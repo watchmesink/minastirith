@@ -1,0 +1,172 @@
+# Validation and measured performance
+
+## Higher-fidelity city revision — 18 November 2026
+
+Geometry revision **3019.12** rebuilds the close architecture and adds a living city, following a request for a far more detailed model and the four reference images supplied with it (described in the [reference specification](REFERENCE-SPECIFICATION.md)). A reusable [architecture module](../assets/source/architecture.py) provides fourteen house kits (arched window reveals with keystones, dormers, oriel bays, corner turrets, chimneys, eaves and crow-stepped, domed, flat or cupola roofs), a stepped-gable Tower Hall with twin lantern towers and an arcaded gallery, a Court of the Fountain with four quadrant lawns, and a Great Gate with capped flanking towers, open bronze-banded doors, king statues, banners and a White Tree relief. The walls gain round towers under domes, battlements or tapered caps, a corbel course and arrow loops; 29 free-standing towers stand in the courtyards between houses; streets gain lamps and benches, and the third circle gains nine market stalls; the mountains gain multi-scale ridges and gullies. A deterministic [population layer](../assets/source/population.py) adds 490 instanced actors — residents, a trader behind each stall with shoppers before it, sentries on the wall walks, guards at the Great Gate and around the White Tree, soldiers, children, dogs, farmers, riders, horse-drawn carts, paddock horses, cattle, goats and bird flocks — on reconstructed streets, ramps, wall walks, the east road, farm tracks and pasture. The 64 herd horses remain modeled in the vegetation asset and are not repeated as actors. A roadside stable with a paddock, seven beacon towers, two causeway forts, a Harlond quay and a broken Osgiliath bridge were added to the regional landscape.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| TypeScript and production build | Passed | `npm run build` |
+| Geometry constraints | 25 passed. New checks cover population paths (streets on their rings, the main route on each ramp, farm tracks on the terrain), the 14-kit footprint range, free-standing tower clearance from houses, streets, ramps and gates, sentries standing on the wall-walk surface clear of gates and the prow, livestock clear of the modeled herd, farms, trees and roads, and the siting of the stable, forts and market stalls | `python3 tests/test_geometry.py` |
+| Unit and exported-flight checks | 35 passed in five files. New checks cover instanced actors, the optional population entry in the manifest, flight being blocked by every free-standing tower and by the stable, and standing figures and street walkers resting on solid ground in open space. The tower check failed against the earlier collision index and passes now that each tower has a collision shaft | `npm test` |
+| Chrome scenarios | 9 passed against the production build served by `vite preview`. The list reporter was used, so the September JSON report was not regenerated | `npm run test:browser` |
+| Chrome visual inspection | 12 fixed captures: eleven daylight views and one evening view; zero recorded page or console errors; all 14 actor kits present | [Camera metadata](../output/playwright/detail-captures.json), [Tower Hall](../output/playwright/detail-tower-hall.png), [White Tree guards](../output/playwright/detail-tree-guards.png), [prow and court](../output/playwright/detail-prow.png), [Great Gate](../output/playwright/detail-gate.png), [market](../output/playwright/detail-market.png), [walls](../output/playwright/detail-walls.png), [stables](../output/playwright/detail-stables.png) |
+| Headless Chrome route, 2560 × 1440, Balanced | 59.32 and 59.44 mean FPS; 49 FPS in the slowest ≈1 s window of each run; longest frame 83.3 ms in each | [First route](validation/iterations/3019.12/benchmark-chrome-balanced-headless-1.json), [repeat](validation/iterations/3019.12/benchmark-chrome-balanced-headless-2.json) |
+
+Fixed constraints were kept and rechecked: seven ascending circles, alternating gates, the 213.36 m court and 304.8 m tower pinnacle, the White Tree's position, the palace rear and cliff contact, all seven gate openings, all six prow tunnels, every saved viewpoint and the benchmark route. Wall towers, the gate towers and statues, the Tower Hall and the court lawns belong to collision through their wall and landmark meshes; each free-standing tower has a plain collision shaft and the stable has plain collision massing. Trebuchets, lamps, benches, market stalls and props, the paddock rails, the beacons, forts, quay and broken bridge, and all population actors are visual only: the camera passes through them.
+
+Current delivery: 551 houses from 14 kits, 29 free-standing towers, 2,102 landscape trees, 64 modeled herd horses, 490 actors, 813,771 collision triangles, 7,965,848 bytes for the compressed collision index, 12,954,448 bytes for the four initial scene GLBs, 205,053 bytes for `population.json` and 114,941,329 bytes in 61 files for `dist/`. The route peaked at 749 draw calls and 15,116,294 drawn triangles, against 634 and 14,758,760 recorded for revision 3019.10. The 99th-percentile frame time was 16.8 ms in both headless runs; 10 and 8 frames exceeded 33.4 ms, so occasional streaming stalls remain. Both runs were recorded in one page session, the second with districts already cached. These figures are not a controlled comparison with the earlier native-window runs.
+
+Limits: the request asked for roughly five times the detail, and no such ratio was measured. The four initial GLBs grew by about 29% in bytes and `dist/` by about 9%; the added geometry is ornament on houses, walls, towers, the gate and the citadel. Houses still recur from fourteen kits on regular rings, districts beyond roughly 210 m in Balanced quality use simpler massing, and the figures are built from boxes: they read as people, riders and animals at street distance but are not character models. Actors do not avoid one another or the camera, stalls and lamps have no collision, and only the third circle has a market. Ornament, actor placement and the regional landmark forms are reconstruction. No Firefox, Safari or native-window benchmark was run for this revision.
+
+## Current mountain revision — 5 October 2026
+
+Geometry revision **3019.11** updates the mountain placement, ridge shapes and rock shading described in the [terrain reference notes](TERRAIN-REFERENCES.md). The source and compressed runtime geometry, dependent planting, flight collision mesh/index and `dist/` were rebuilt together.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| TypeScript and production build | Passed | [Build log](validation/terrain-production-build.log) |
+| Geometry constraints | 18 passed, including palace contact, buried western cap, Hallows clearance, terrain seams and grounded planting | [Geometry log](validation/terrain-geometry-tests.log) |
+| Unit and exported flight checks | 30 passed in four files | [Unit log](validation/terrain-unit-tests.log) |
+| Chrome visual inspection | 11 fixed captures: nine daylight views and two evening views; zero recorded page or console errors | [Camera metadata](../output/playwright/terrain-captures.json), [arrival comparison](../output/playwright/terrain-comparison.jpg) |
+| Delivery consistency | All 56 public files match the production copies | [Revision audit](validation/terrain-validation.json) |
+
+The range now runs west-northwest from Mindolluin, with unequal descending buttresses and an open northern approach. The palace connection and Hallows remain exposed in their close views. The corrected rock shading avoids the speckled ridge artifacts found during the first visual pass. A wider **Mindolluin** viewpoint shows the overall terrain placement.
+
+Current delivery: 2,108 landscape trees, 688,956 collision triangles, 7,136,523 bytes for the compressed collision index, 10,015,396 bytes for the four initial scene GLBs, and 105,483,759 bytes for `dist/`. Exact terrain elevations remain reconstructed; no new Firefox/Safari coverage or performance benchmark is claimed for this terrain revision.
+
+## Earlier full acceptance record — 25 September 2026
+
+The remainder of this document records geometry revision **3019.10**. Its Chrome and Firefox checks used the production `dist/` build, served locally over HTTP. Safari's manual observations cover revision **3019.7** and are explicitly narrower in scope.
+
+The shadow-update optimization and rebuilt production bundle from **5 October 2026** are documented in the [performance improvement plan](PERFORMANCE-IMPROVEMENT-PLAN.md). The checks and bundle hashes below describe the September build; the October build completed TypeScript and Vite compilation, and its matched headless performance runs are recorded in that plan.
+
+This delivery is a working, original procedural reconstruction. It is not a photogrammetric model or a faithful reproduction of every film elevation. The functional checks below pass; the visual differences and incomplete Safari coverage remain part of the acceptance record.
+
+At 1440p, native Chrome averaged **59.68 FPS**, with **49.00 FPS** in its slowest approximately one-second window. Native Firefox averaged **59.89 FPS**, with **56.00 FPS** in its slowest window. These runs approach the 60 FPS target and exceed the 30 FPS minimum over those windows; occasional individual frames take longer.
+
+## Automated checks
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| TypeScript and Vite production build | Passed | [Build log](validation/production-build.log) |
+| Vitest | 30 passed, four files | [Unit test log](validation/unit-tests.log) |
+| Python geometry checks | 18 passed | [Geometry test log](validation/geometry-tests.log) |
+| Chrome acceptance scenarios | 9 passed | [Browser log](validation/chrome-tests.log), [JSON report](validation/chrome-tests.json) |
+| Firefox native checks | 10 passed, including performance recording | [Firefox report](validation/firefox-tests.json) |
+| Root and nested static deployment | Both passed | [Production report](validation/production-tests.json) |
+| Fixed camera captures | 25 completed, zero recorded page errors | [Comparison gallery](comparisons/index.html) |
+| Delivery integrity | All 56 public files match `dist/`; local documentation links resolve | [Delivery audit and build hashes](validation/delivery-audit.json) |
+
+The unit and exported-geometry checks cover:
+
+- Seven ascending levels, alternate intermediate gate offsets, metre units and geographic axes.
+- Valid local GLBs, correct manifest byte lengths and preserved UV attributes in every render GLB.
+- All seven gate openings and all six tunnels through the prow using the exported collision index.
+- Saved camera positions outside collision surfaces, the White Tree and Rammas Echor obstacles, and a 6,000-sample flight through the performance route.
+- Swept movement, wall sliding, rapid travel and invalid collision data.
+- Nonintersecting ordinary house footprints, outward roof normals, both exposed arch end faces, ground clearance and matching near/far terrain edges.
+- Leafless tree geometry, riverbank/channel joins, western-bank Rammas placement and Osgiliath ruins on both banks.
+- A closed cliff touching the palace rear up to its roof, the removal of the long flat rear shelf, a rising profile and a western cap buried in Mindolluin; clearance along the northern Hallows terrace; collision against the new face and ridge and passage along the exterior Hallows approach.
+- Visible nearby planting; landscape tree roots on the rendered terrain and clear of the city and main roads; collision against an orchard trunk.
+
+These tests establish specific geometric properties. They do not establish that every building, ornament or landscape surface matches the films.
+
+## Browser coverage
+
+| Browser | Version and method | Covered |
+| --- | --- | --- |
+| Google Chrome | 152.0.7977.85; Playwright with Metal | Scene loading; places; orbit/overhead; keyboard controls; drone flight through the gate and against walls; Escape; focus loss; reset; lighting; resize; preferences; reduced motion; loading errors and retries; benchmark interruption; graphics context loss and reload; WebGL unavailable fallback |
+| Mozilla Firefox | 156.0.1; native window through GeckoDriver 0.37.1 | WebGL 2 and assets; places; overhead; lighting; gate flight; Escape; focus loss; reset; reduced motion; resize; performance route; WebGL unavailable fallback |
+| Apple Safari | 26.5.2, build 21624.2.5.11.8; manual native interface | Scene rendering; places; pointer capture; Escape; tab focus loss; overhead and reduced motion; lighting/reset; fullscreen/resize; exposed accessible controls |
+
+Chrome failures were injected for an essential GLB, a district GLB, the collision index and four simultaneous surface files. Repeated district failures retain Retry, and simultaneous errors keep their separate recovery actions. The distant district remains visible when refinement fails. Collision failure leaves helicopter navigation available. Graphics context loss exposes a reload action, verified by successful recovery.
+
+Benchmark interruption checks cover hidden tabs, resize, navigation/settings changes and graphics context loss. Interrupted recordings reject instead of exporting partial measurements, and the saved camera is restored.
+
+**Safari limits:** remote automation was disabled. No valid Safari performance recording, sustained WASD/collision sequence or injected loading-failure check was completed. The nine manual observations and observed viewport sizes are in [safari-manual.json](validation/safari-manual.json). Safari consumes the first Escape to dismiss its native pointer-capture banner while that banner is visible; the next Escape releases capture. Full cross-browser acceptance therefore remains incomplete.
+
+## Performance method
+
+Hardware: **Apple M2 Max, 64 GiB unified memory, macOS 26.5.2**. Hardware values were read from this Mac using `sysctl` and `sw_vers`; [hardware record](validation/hardware.json).
+
+- Viewport and render buffer: **2560 × 1440**, rendering scale **1.0**, Balanced quality, daylight.
+- A fixed 45-second, 21-waypoint route passes the Great Gate, first-circle streets, dense middle terraces, citadel and overhead view. The first 750 ms are excluded, leaving approximately 44.27 seconds of samples.
+- The expanded route in `src/benchmark.ts` is shared by Chrome and Firefox. Revision 3019.7 used a shorter 19-waypoint route, so older results are not substituted for the final measurements.
+- Rendering, district streaming and browser scheduling are included. Chrome starts at the arrival view. Firefox is measured after its navigation checks and may retain districts from those visits. These are not cold-network download benchmarks.
+- Native pointer and keyboard events are isolated in the benchmark harness during recording; visibility and resize cancellation remain active. The production viewer retains its normal controls and interruption handling.
+- Peak counters include all rendering passes. They are drawn-triangle counts, not unique model triangles. Up to 12 districts were resident during the route; residency does not imply they were all simultaneously visible.
+- Mean FPS is frame count divided by sampled time. Median FPS is the reciprocal of median frame time. `onePercentLowFps` is the reciprocal of the 99th-percentile frame time, **not** the average of the slowest one percent of frames.
+- `minimumOneSecondFps` is the slowest moving window of approximately one second, as implemented by `summarizeFrames` (windows of at least 950 ms). The longest individual frame is reported separately.
+
+### Final route measurements (3019.10)
+
+| Browser / run | Mean FPS | Median FPS | Slowest ≈1 s FPS | Reciprocal p99 FPS | Longest frame |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Chrome, native window, completed first route | 59.68 | 59.88 | 49.00 | 56.82 | 83.30 ms |
+| Firefox, native window, completed route | 59.89 | 60.02 | 56.00 | 56.82 | 50.00 ms |
+
+Raw frame intervals and metadata:
+
+- [Chrome native first route](validation/benchmark-chrome-balanced-headed-1.json)
+- [Firefox native route](validation/benchmark-firefox-balanced-headed-1.json)
+
+The final recorded routes reached **634 draw calls**, **14,758,760 drawn triangles** and **12 resident districts** at their respective peaks. The native runs approach the 60 FPS target and meet the 30 FPS minimum over the approximately one-second windows. Individual streaming/scheduling stalls exceed a 33.3 ms frame budget. These short traces do not certify a strict per-frame minimum or every possible view. Performance/High quality, alternative rendering scales and evening lighting were not separately benchmarked. Chrome's benchmark harness requests Metal and GPU acceleration; these results cover that rendering configuration.
+
+Two Chrome repeat attempts were interrupted by a [camera-mode change](validation/iterations/3019.10/chrome-interrupted-repeat.log) and a [hidden tab](validation/iterations/3019.10/chrome-interrupted-hidden.log). Neither partial repeat was accepted. An earlier complete first route measured 59.55 FPS mean / 46.95 FPS in its slowest second; its [raw record](validation/iterations/3019.10/chrome-first-before-interruption.json) is retained. The table uses the later completed first route with native input isolated. No completed warm Chrome repeat is claimed for this revision.
+
+The first Firefox attempt lost its browser window during recording. Its [interruption report](validation/iterations/3019.10/interrupted-firefox-tests.json) is retained; a fresh session completed all ten checks and the flight reported above. The production application's interactive cancellation behavior is unchanged.
+
+### Earlier diagnostic measurements
+
+Revision 3019.9 native Chrome measured 59.57 / 59.59 FPS mean, with 47.95 / 49.96 FPS in its slowest seconds; Firefox measured 58.46 / 39.98. These [Chrome first](validation/iterations/3019.9/benchmark-chrome-balanced-headed-1.json), [Chrome repeat](validation/iterations/3019.9/benchmark-chrome-balanced-headed-2.json) and [Firefox](validation/iterations/3019.9/benchmark-firefox-balanced-headed-1.json) records predate the direct palace contact.
+
+Revision 3019.8 headless Chrome measured 54.40 FPS mean / 30.00 FPS in its slowest second on the first route, and 59.03 / 35.00 on the repeat. These [first](validation/iterations/3019.8/benchmark-chrome-balanced-1.json) and [repeated](validation/iterations/3019.8/benchmark-chrome-balanced-2.json) records predate the mountain and tree update and are not final revision measurements.
+
+Firefox headless on revision 3019.7 measured 13.83 FPS mean and 12.57 FPS over its slowest second. The native browser performed much better. The [headless record](validation/benchmark-firefox-balanced-headless-1.json) is retained, but its different route and mode make it unsuitable as the final native-desktop result. The exact reason for the mode difference was not isolated. Firefox's WebGL renderer string is privacy-sanitized to “Apple M1, or similar”; it is not the actual hardware model.
+
+No Safari benchmark result is available.
+
+## Reference and close-view comparison
+
+The [reference specification](REFERENCE-SPECIFICATION.md) records authority, dimensions and film/book differences. The [gallery](comparisons/index.html) contains the film frame, Wētā supporting photograph and current model views. Camera coordinates, target, field of view, resolution, lighting, quality, revision, source ID and timestamp are retained in the capture JSON files.
+
+The 25 captures comprise three structure views, six landmark views, thirteen final daylight views and three evening views. Structure/landmark stages are reproducible diagnostic render modes of the current revision, not a fabricated chronology of production milestones. A [contact sheet](comparisons/contact-sheet.jpg) provides an overview.
+
+The [palace comparison](comparisons/palace-mountain-comparison.jpg) shows revisions 3019.9 and 3019.10 from the same close camera and crop. The 412.5 m flat shelf behind the hall is replaced by a rising rock face at its rear wall. Close palace, courtyard, overhead, arrival and Hallows views were inspected. The embedded rear windows and buttresses have been removed; the Hallows terrace remains exposed. The exact direct contact is a reconstruction decision, not independently verified film geometry.
+
+The [earlier landscape comparison](comparisons/mountain-and-trees-comparison.jpg) shows revisions 3019.8 and 3019.9. That change joined the far western spur to the mountain and added visible nearby groves, but retained the palace shelf corrected in 3019.10. Exact mountain forms and planting locations remain reconstructed. The [3019.9 capture archive](comparisons/iterations/3019.9/final-captures.json) preserves the preceding evidence.
+
+| Area | Findings | Remaining differences / limits |
+| --- | --- | --- |
+| Structure: frontal, overhead, oblique | Seven stepped walls, eastern prow, tall citadel and western saddle are visible. The court is 213.36 m and the tower pinnacle 304.8 m above the gate. The flat platform now ends at the citadel and a rising cliff abuts the palace rear. | Equal terrace rises and very regular circular geometry are stronger than in the film reference. The mountain profile and direct palace contact are interpreted. No registered camera match or true overhead reference photograph was available. |
+| Gate arrangement and routes | Intermediate gates alternate north/south; seven openings and six prow tunnels pass exported collision checks. Ramps join levels. | Precise angles, tunnel profiles, retaining structures and street routes are reconstructed. The Great Gate's carving, door decoration and flanking figures are simplified. |
+| Citadel and White Tree | Tower, court, fountain and a dead, leafless tree are separately authored. The tree uses continuous tapered curved limbs. The rear hall wall meets the cliff at X=−62.5, with rock above the roof; the dedicated palace view makes the join visible. | Tower ornament, halls, court layout and the exact cliff contact are interpretations. The tree is sparser and more stylized than the film prop; the water is a simple surface. |
+| Healing and Rath Dínen | Healing precinct occupies the southern sixth circle; hallows occupy the rear northern shoulder with a connected approach. | Plans, garden planting and tomb elevations are inferred. The gardens are restrained and the tombs use repeated forms. |
+| Streets, roofs and courtyards | Doors and windows have recesses; roofs, arches, parapets, buttresses and stairs have modeled surfaces. The close gate, alley, healing and court views show readable masonry and paving. | Houses share recurring kits and narrow footprint families. Carved ornament and small props are limited. The inspection samples selected places rather than all 680 buildings. Interiors are opaque exterior boundaries. |
+| Surfaces and detail transitions | All render GLBs retain UVs; ordinary buildings and landmarks use common metre-scale maps. Higher detail dissolves over approximately 600 ms while the distant version remains available. | Repeated masonry/roof textures can be recognized at close range. Dither can be visible during replacement; collision uses massing rather than every decorative recess. No comprehensive automatic texture-stretch metric was used. |
+| Landscape | Mindolluin is west and now directly adjoins the city's rear; Anduin is east and runs north/south; Osgiliath sits northeast on both banks; Rammas stays west of the river. Farms, roads, orchard rows and groves occupy the Pelennor. Channel banks and terrain boundaries have numerical checks. | Mountain silhouettes and farmland boundaries are conspicuously procedural. Terrain lacks reference-specific erosion and geology. Regional distances, river width and ruin layouts are inferred. |
+| Planting | 2,084 instanced landscape trees use broad crowns, pine and cypress variants; 440 lie within 1 km of the city centre. The same arrival view now shows nearby groves and the field views show orchard rows. | Exact species, grove outlines and seasonal foliage are reconstructed. Leaf clusters remain simplified; landscape collision covers trunks, not the complete canopy. |
+
+The final views show no obvious open roof surfaces or missing arch end faces in the sampled locations. Automated normals, footprint and terrain-boundary checks provide additional evidence. This is not an exhaustive surface-by-surface survey, and the remaining visual differences prevent a claim of film-miniature fidelity.
+
+Wētā's photographed collectible is a derivative of the film miniature, not a surveyed production model. Tolkien's c.1948 working map was inspected separately from its draft status; a published Christopher Tolkien map facsimile was not independently obtained. Regional placements are therefore qualitative and the exact model distances remain interpretations.
+
+## Static delivery and asset audit
+
+The production server was checked at both `/` and `/exhibits/minas-tirith/`. Each returned the complete scene with working relative URLs, ready collision data, free-flight capture/release and the WebGL fallback. No external runtime requests or page errors were recorded. The `.gz` collision response was served verbatim without `Content-Encoding`; the gzip signature `[31, 139]` and successful browser decompression were checked. The loader also handles HTTP-decoded responses, but that server configuration was not separately deployed in this check.
+
+| Delivered component | Size / count |
+| --- | --- |
+| Complete `dist/` | 105,827,946 bytes; 60 files |
+| Four initial scene GLBs | 10,043,752 bytes |
+| Runtime surface maps | 18 WebP files; 2,600,320 bytes |
+| Editable PNG masters | 18 files; 15,152,833 bytes |
+| Uncompressed GLB exports | 31 files; 413,912,580 bytes |
+| Collision index | 672,236 triangles; 131,071 nodes; 7,300,248 bytes gzip / 29,443,352 bytes decoded |
+| Ordinary architecture | 680 houses; 12 districts; medium and high district exports plus the combined distant city |
+| Landscape vegetation | 2,084 trees; nine shared tree variants; ten GPU instance nodes including farms |
+
+Geometry recipes, surface generators, layouts and source exports remain editable without Blender. Meshopt compresses delivery geometry. WebP is transfer compression; textures are decoded to ordinary GPU textures, not KTX2/Basis GPU-compressed storage. Reference photos, source exports and development tools are outside `dist/`. Local font, Three.js and Meshoptimizer license notices are included in the production build.
+
+Launch, rebuilding, recapturing and repeatable benchmark commands are in the [README](../README.md). Asset conventions and reconstruction decisions are in [Asset production](ASSET-PRODUCTION.md).

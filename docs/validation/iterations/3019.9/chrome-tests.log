@@ -1,0 +1,26 @@
+
+> minas-tirith@1.0.0 test:browser
+> playwright test
+
+(node:19365) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19365) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2mRunning [22m9[2m tests using [22m1[2m worker[22m
+
+(node:19367) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19367) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  [32m✓[39m  [2m1 [22mtests/browser/exploration.spec.ts:9:1 › loads the city, landmarks, lighting, overhead view and keyboard controls[2m (6.3s)[22m
+  [32m✓[39m  [2m2 [22mtests/browser/exploration.spec.ts:38:1 › flies through the Great Gate, stops at walls, releases capture, and stops on focus loss[2m (5.0s)[22m
+  [32m✓[39m  [2m3 [22mtests/browser/exploration.spec.ts:64:1 › resizes correctly, preserves settings, and respects reduced motion[2m (3.7s)[22m
+  [32m✓[39m  [2m4 [22mtests/browser/exploration.spec.ts:80:1 › shows a recoverable error for an essential scene asset[2m (2.2s)[22m
+  [32m✓[39m  [2m5 [22mtests/browser/exploration.spec.ts:88:1 › keeps distant districts visible and retries failed detail assets[2m (2.3s)[22m
+  [32m✓[39m  [2m6 [22mtests/browser/exploration.spec.ts:103:1 › recovers missing collision data without disabling helicopter navigation[2m (2.2s)[22m
+  [32m✓[39m  [2m7 [22mtests/browser/exploration.spec.ts:119:1 › preserves every surface recovery when multiple textures fail[2m (2.8s)[22m
+  [32m✓[39m  [2m8 [22mtests/browser/exploration.spec.ts:137:1 › discards interrupted benchmarks and restores the saved camera[2m (5.6s)[22m
+  [32m✓[39m  [2m9 [22mtests/browser/exploration.spec.ts:164:1 › explains WebGL unavailability and exposes a keyboard accessible retry[2m (255ms)[22m
+
+[32m  9 passed[39m[2m (46.9s)[22m

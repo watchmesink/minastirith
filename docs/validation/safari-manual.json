@@ -1,0 +1,67 @@
+{
+  "capturedAt": "2026-09-25T12:17:48.142617+00:00",
+  "browser": "Safari",
+  "browserVersion": "26.5.2",
+  "build": "21624.2.5.11.8",
+  "assetRevision": "3019.7",
+  "method": "Manual native UI inspection through accessibility and screenshots; Safari remote automation was disabled.",
+  "viewportObserved": [
+    1304,
+    758
+  ],
+  "fullscreenViewportObserved": [
+    3008,
+    1692
+  ],
+  "checks": [
+    {
+      "name": "Render and local asset loading",
+      "passed": true,
+      "evidence": "Pale masonry, roof colors, terrain, seven circles and the scene controls rendered; loading completed with EXPLORING GONDOR."
+    },
+    {
+      "name": "Landmark chooser",
+      "passed": true,
+      "evidence": "Opened Places and selected the Great Gate; heading and camera changed, dialog closed."
+    },
+    {
+      "name": "Drone capture",
+      "passed": true,
+      "evidence": "Free flight acquired pointer lock and displayed the native Safari capture banner."
+    },
+    {
+      "name": "Escape release",
+      "passed": true,
+      "evidence": "First Escape dismissed the native Safari banner; second Escape released capture and restored Click to take flight."
+    },
+    {
+      "name": "Tab focus loss",
+      "passed": true,
+      "evidence": "Returned from the other existing tab with capture released, speed 0 m/s and unchanged 16 m altitude."
+    },
+    {
+      "name": "Reduced motion and overhead",
+      "passed": true,
+      "evidence": "Enabled Reduce camera motion and used O; directly overhead view was immediate with 1250 m altitude."
+    },
+    {
+      "name": "Lighting and reset",
+      "passed": true,
+      "evidence": "Evening toggle reflected in settings; R returned to the arrival viewpoint."
+    },
+    {
+      "name": "Resize/fullscreen",
+      "passed": true,
+      "evidence": "Fullscreen rendered at 3008\u00d71692; returning to the window restored 1304\u00d7758 and correct controls."
+    },
+    {
+      "name": "Accessible settings",
+      "passed": true,
+      "evidence": "Landmark buttons, quality radios, sliders, motion/performance checkboxes and dialogs were exposed to accessibility navigation."
+    }
+  ],
+  "limits": [
+    "No complete 1440p Safari benchmark was recorded. Instantaneous readouts are not benchmark evidence.",
+    "Sustained WASD flight was automated in Chrome and Firefox. Injected loading failures were tested in Chrome. Neither sequence was fully repeated through the manual Safari session."
+  ]
+}

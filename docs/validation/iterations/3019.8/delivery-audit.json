@@ -1,0 +1,35 @@
+{
+  "capturedAt": "2026-09-25T12:41:57.470728+00:00",
+  "assetRevision": "3019.8",
+  "passed": true,
+  "localDocumentationLinksChecked": 30,
+  "missingLinks": [],
+  "publicFilesMatchProduction": 56,
+  "productionFiles": 60,
+  "productionBytes": 104336690,
+  "productionContainsSourceOrReferenceFiles": false,
+  "captureRecords": 22,
+  "captureErrors": 0,
+  "nativeBenchmarks": [
+    {
+      "file": "benchmark-chrome-balanced-headed-1.json",
+      "meanFps": 59.59,
+      "minimumOneSecondFps": 48.97
+    },
+    {
+      "file": "benchmark-chrome-balanced-headed-2.json",
+      "meanFps": 59.66,
+      "minimumOneSecondFps": 49.97
+    },
+    {
+      "file": "benchmark-firefox-balanced-headed-1.json",
+      "meanFps": 59.03,
+      "minimumOneSecondFps": 49.96
+    }
+  ],
+  "entryPointSha256": "b3b13b598d3fda565fb73ae2ef43a2dd900de589c5fd0f8b27cf26a5f476f07b",
+  "bundleSha256": {
+    "index-ByYZoAsW.js": "d97b62752843fffd71cc899ad6d7840e5f2fc0680372179cb2ec87d7f5dfcd9f",
+    "three-fMXWi0gv.js": "df28bf588acff3c92ef53735249f33872e54f71a05c4e7aab8e8fabea7666095"
+  }
+}

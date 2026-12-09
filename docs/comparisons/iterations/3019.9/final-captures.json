@@ -1,0 +1,557 @@
+{
+  "records": [
+    {
+      "capturedAt": "2026-09-25T12:51:15.853Z",
+      "view": "arrival",
+      "position": [
+        1100,
+        485,
+        940
+      ],
+      "target": [
+        -40,
+        104.00000000000001,
+        0
+      ],
+      "fov": 44,
+      "near": 2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.9",
+      "reference": "film-arrival",
+      "stats": {
+        "fps": 60.007742934572164,
+        "frameMs": 16.66451612903227,
+        "drawCalls": 288,
+        "triangles": 3493600,
+        "loadedSectors": 0,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5,
+        "landscapeTrees": 2084
+      }
+    },
+    {
+      "capturedAt": "2026-09-25T12:51:18.508Z",
+      "view": "front",
+      "position": [
+        1449.9999999999998,
+        180,
+        8.87868929381831e-14
+      ],
+      "target": [
+        0,
+        128,
+        0
+      ],
+      "fov": 43,
+      "near": 2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.9",
+      "reference": "weta-003",
+      "stats": {
+        "fps": 60.007742934572164,
+        "frameMs": 16.66451612903227,
+        "drawCalls": 288,
+        "triangles": 3493600,
+        "loadedSectors": 0,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5,
+        "landscapeTrees": 2084
+      }
+    },
+    {
+      "capturedAt": "2026-09-25T12:51:21.168Z",
+      "view": "overhead",
+      "position": [
+        0,
+        1250,
+        0.09999999917284812
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "fov": 44,
+      "near": 1.9230769292307692,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.9",
+      "reference": "ROTK-V.1",
+      "stats": {
+        "fps": 59.996129281981936,
+        "frameMs": 16.667741935483836,
+        "drawCalls": 288,
+        "triangles": 3493600,
+        "loadedSectors": 0,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5,
+        "landscapeTrees": 2084
+      }
+    },
+    {
+      "capturedAt": "2026-09-25T12:51:23.756Z",
+      "view": "gate",
+      "position": [
+        476.00000000000006,
+        16.000000000000007,
+        37.00000000000001
+      ],
+      "target": [
+        405.00000000000006,
+        13.000000000000004,
+        0
+      ],
+      "fov": 54,
+      "near": 0.2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.9",
+      "reference": "film-arrival",
+      "stats": {
+        "fps": 60.00774293457237,
+        "frameMs": 16.66451612903221,
+        "drawCalls": 310,
+        "triangles": 8296836,
+        "loadedSectors": 6,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5,
+        "landscapeTrees": 2084
+      }
+    },
+    {
+      "capturedAt": "2026-09-25T12:51:26.353Z",
+      "view": "terraces",
+      "position": [
+        391.99999999999994,
+        154,
+        367.00000000000006
+      ],
+      "target": [
+        85,
+        113,
+        12
+      ],
+      "fov": 50,
+      "near": 0.7248015439460024,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.9",
+      "reference": "weta-003",
+      "stats": {
+        "fps": 60.007742934572164,
+        "frameMs": 16.66451612903227,
+        "drawCalls": 288,
+        "triangles": 5315888,
+        "loadedSectors": 6,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5,
+        "landscapeTrees": 2084
+      }
+    },
+    {
+      "capturedAt": "2026-09-25T12:51:28.948Z",
+      "view": "citadel",
+      "position": [
+        76.00000000000001,
+        226,
+        36.00000000000001
+      ],
+      "target": [
+        -18,
+        246,
+        -4
+      ],
+      "fov": 56,
+      "near": 0.2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.9",
+      "reference": "ROTK-V.1",
+      "stats": {
+        "fps": 59.99612928198214,
+        "frameMs": 16.66774193548378,
+        "drawCalls": 288,
+        "triangles": 6197364,
+        "loadedSectors": 10,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5,
+        "landscapeTrees": 2084
+      }
+    },
+    {
+      "capturedAt": "2026-09-25T12:51:31.490Z",
+      "view": "tree",
+      "position": [
+        50,
+        217,
+        14.000000000000002
+      ],
+      "target": [
+        36,
+        219,
+        0
+      ],
+      "fov": 52,
+      "near": 0.2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.9",
+      "reference": "ROTK-VI.5",
+      "stats": {
+        "fps": 60.00774293457237,
+        "frameMs": 16.66451612903221,
+        "drawCalls": 276,
+        "triangles": 6165128,
+        "loadedSectors": 8,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5,
+        "landscapeTrees": 2084
+      }
+    },
+    {
+      "capturedAt": "2026-09-25T12:51:34.090Z",
+      "view": "alley",
+      "position": [
+        318,
+        6.000000000000001,
+        212
+      ],
+      "target": [
+        299,
+        8,
+        234
+      ],
+      "fov": 65,
+      "near": 0.2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.9",
+      "reference": "reconstruction",
+      "stats": {
+        "fps": 59.99612928198214,
+        "frameMs": 16.66774193548378,
+        "drawCalls": 164,
+        "triangles": 6083364,
+        "loadedSectors": 9,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5,
+        "landscapeTrees": 2084
+      }
+    },
+    {
+      "capturedAt": "2026-09-25T12:51:36.725Z",
+      "view": "healing",
+      "position": [
+        41,
+        198.99999999999994,
+        159
+      ],
+      "target": [
+        -31.000000000000004,
+        180.99999999999994,
+        102.99999999999999
+      ],
+      "fov": 52,
+      "near": 0.2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.9",
+      "reference": "ROTK-V.8",
+      "stats": {
+        "fps": 60.00774293457237,
+        "frameMs": 16.66451612903221,
+        "drawCalls": 288,
+        "triangles": 5727344,
+        "loadedSectors": 10,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5,
+        "landscapeTrees": 2084
+      }
+    },
+    {
+      "capturedAt": "2026-09-25T12:51:39.358Z",
+      "view": "hallows",
+      "position": [
+        -120.00000000000001,
+        201,
+        -188.00000000000006
+      ],
+      "target": [
+        -220,
+        185,
+        -126.00000000000003
+      ],
+      "fov": 53,
+      "near": 0.2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.9",
+      "reference": "ROTK-V.7",
+      "stats": {
+        "fps": 60.00774293457237,
+        "frameMs": 16.66451612903221,
+        "drawCalls": 170,
+        "triangles": 6128732,
+        "loadedSectors": 8,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5,
+        "landscapeTrees": 2084
+      }
+    },
+    {
+      "capturedAt": "2026-09-25T12:51:41.930Z",
+      "view": "pelennor",
+      "position": [
+        1049.9999999999986,
+        660.0000000000005,
+        -1600.0000000000005
+      ],
+      "target": [
+        3380,
+        8,
+        -550
+      ],
+      "fov": 56,
+      "near": 2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.9",
+      "reference": "tolkien-1948",
+      "stats": {
+        "fps": 60.00774293457237,
+        "frameMs": 16.66451612903221,
+        "drawCalls": 52,
+        "triangles": 2303952,
+        "loadedSectors": 8,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5,
+        "landscapeTrees": 2084
+      }
+    },
+    {
+      "capturedAt": "2026-09-25T12:51:44.463Z",
+      "view": "anduin",
+      "position": [
+        4490,
+        370.00000000000006,
+        -990
+      ],
+      "target": [
+        5570,
+        2,
+        -1820
+      ],
+      "fov": 55,
+      "near": 2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.9",
+      "reference": "tolkien-1948",
+      "stats": {
+        "fps": 59.996129281981716,
+        "frameMs": 16.667741935483896,
+        "drawCalls": 50,
+        "triangles": 2102640,
+        "loadedSectors": 8,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5,
+        "landscapeTrees": 2084
+      }
+    }
+  ],
+  "errors": []
+}

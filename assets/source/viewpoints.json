@@ -1,0 +1,266 @@
+[
+  {
+    "id": "arrival",
+    "title": "The White City",
+    "subtitle": "Minas Tirith, at the foot of Mindolluin",
+    "position": [
+      1100,
+      485,
+      940
+    ],
+    "target": [
+      -40,
+      104,
+      0
+    ],
+    "fov": 44,
+    "reference": "film-arrival",
+    "category": "panorama"
+  },
+  {
+    "id": "mindolluin",
+    "title": "Mindolluin",
+    "subtitle": "The White City at the eastern end of the range",
+    "position": [3100, 1350, 3350],
+    "target": [-1450, 660, -550],
+    "fov": 52,
+    "reference": "tolkien-1948",
+    "category": "panorama"
+  },
+  {
+    "id": "gate",
+    "title": "The Great Gate",
+    "subtitle": "The threshold of Gondor",
+    "position": [
+      476,
+      16,
+      37
+    ],
+    "target": [
+      405,
+      13,
+      0
+    ],
+    "fov": 54,
+    "reference": "film-arrival",
+    "category": "landmark"
+  },
+  {
+    "id": "terraces",
+    "title": "The Seven Circles",
+    "subtitle": "A city rising through seven walled levels",
+    "position": [
+      392,
+      154,
+      367
+    ],
+    "target": [
+      85,
+      113,
+      12
+    ],
+    "fov": 50,
+    "reference": "weta-003",
+    "category": "landmark"
+  },
+  {
+    "id": "citadel",
+    "title": "The Court of the Fountain",
+    "subtitle": "Beneath the Tower of Ecthelion",
+    "position": [
+      76,
+      226,
+      36
+    ],
+    "target": [
+      -18,
+      246,
+      -4
+    ],
+    "fov": 56,
+    "reference": "ROTK-V.1",
+    "category": "landmark"
+  },
+  {
+    "id": "palace",
+    "title": "The Citadel and Mindolluin",
+    "subtitle": "The great hall against the mountain face",
+    "position": [
+      120,
+      310,
+      170
+    ],
+    "target": [
+      -60,
+      238,
+      -5
+    ],
+    "fov": 52,
+    "reference": "reconstruction",
+    "category": "panorama"
+  },
+  {
+    "id": "tree",
+    "title": "The White Tree",
+    "subtitle": "The old tree, still waiting for the King",
+    "position": [
+      50,
+      217,
+      14
+    ],
+    "target": [
+      36,
+      219,
+      0
+    ],
+    "fov": 52,
+    "reference": "ROTK-VI.5",
+    "category": "landmark"
+  },
+  {
+    "id": "healing",
+    "title": "The Houses of Healing",
+    "subtitle": "Quiet gardens of the sixth circle",
+    "position": [
+      41,
+      199,
+      159
+    ],
+    "target": [
+      -31,
+      181,
+      103
+    ],
+    "fov": 52,
+    "reference": "ROTK-V.8",
+    "category": "landmark"
+  },
+  {
+    "id": "hallows",
+    "title": "Rath D\u00ednen",
+    "subtitle": "The Silent Street beyond the city",
+    "position": [
+      -120,
+      201,
+      -188
+    ],
+    "target": [
+      -220,
+      185,
+      -126
+    ],
+    "fov": 53,
+    "reference": "ROTK-V.7",
+    "category": "landmark"
+  },
+  {
+    "id": "pelennor",
+    "title": "The Pelennor Fields",
+    "subtitle": "Farmlands between the mountain and the river",
+    "position": [
+      1050,
+      660,
+      -1600
+    ],
+    "target": [
+      3380,
+      8,
+      -550
+    ],
+    "fov": 56,
+    "reference": "tolkien-1948",
+    "category": "landscape"
+  },
+  {
+    "id": "anduin",
+    "title": "The Great River",
+    "subtitle": "Anduin, flowing past the ruins of Osgiliath",
+    "position": [
+      4490,
+      370,
+      -990
+    ],
+    "target": [
+      5570,
+      2,
+      -1820
+    ],
+    "fov": 55,
+    "reference": "tolkien-1948",
+    "category": "landscape"
+  },
+  {
+    "id": "overhead",
+    "title": "Seven levels of stone",
+    "subtitle": "A survey of the city and its eastern prow",
+    "position": [
+      0,
+      1250,
+      0.1
+    ],
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "fov": 44,
+    "reference": "ROTK-V.1",
+    "category": "survey"
+  },
+  {
+    "id": "front",
+    "title": "The eastern elevation",
+    "subtitle": "The walls, the prow, the White Tower",
+    "position": [
+      1450,
+      180,
+      0
+    ],
+    "target": [
+      0,
+      128,
+      0
+    ],
+    "fov": 43,
+    "reference": "weta-003",
+    "category": "survey"
+  },
+  {
+    "id": "alley",
+    "title": "Streets of the First Circle",
+    "subtitle": "Among the houses of the White City",
+    "position": [
+      318,
+      6,
+      212
+    ],
+    "target": [
+      299,
+      8,
+      234
+    ],
+    "fov": 65,
+    "reference": "reconstruction",
+    "category": "street"
+  },
+  {
+    "id": "market",
+    "title": "The Market Street",
+    "subtitle": "Merchants, stalls, and traffic through the lower circles",
+    "position": [132, 102, 310],
+    "target": [94, 74, 252],
+    "fov": 62,
+    "reference": "reconstruction",
+    "category": "street"
+  },
+  {
+    "id": "stables",
+    "title": "The Pelennor Stables",
+    "subtitle": "A roadside stable and paddock on the road east of the Great Gate",
+    "position": [1145, 9, 4],
+    "target": [1100, 2, -27.5],
+    "fov": 50,
+    "reference": "reconstruction",
+    "category": "landmark"
+  }
+]

@@ -1,0 +1,15 @@
+(node:39368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Recording balanced, 2560 × 1440, route 1/2…
+{"schema":1,"capturedAt":"2026-09-25T13:20:24.289Z","durationSeconds":44.283,"frames":2643,"medianFps":59.88,"meanFps":59.68,"onePercentLowFps":56.82,"minimumOneSecondFps":49,"p95FrameMs":17.4,"longestFrameMs":83.3,"assetRevision":"3019.10","headless":false,"peakWorkload":{"drawCalls":634,"triangles":14758760,"loadedSectors":12},"errors":[]}
+Recording balanced, 2560 × 1440, route 2/2…
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Error: The performance flight was interrupted while the tab was hidden. Keep it visible and run it again.
+    at an.cancelBenchmark (http://127.0.0.1:8088/assets/index-D5XpjjkW.js:367:50557)
+    at HTMLDocument.<anonymous> (http://127.0.0.1:8088/assets/index-D5XpjjkW.js:367:41346)
+    at [90m/Users/Gleb.Melnikov/Projects/minastirith/minas-tirith/[39mscripts/benchmark.mjs:21:29
+
+Node.js v22.23.0

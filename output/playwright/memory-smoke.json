@@ -1,0 +1,59 @@
+{
+  "base": "http://127.0.0.1:5173/",
+  "browserVersion": "154.0.8037.93",
+  "samples": [
+    {
+      "cycle": 0,
+      "frames": null,
+      "peakDetailedSectors": null,
+      "browserRssMiB": 1206,
+      "heapUsedMiB": 8,
+      "heapCommittedMiB": 9,
+      "jsEventListeners": 112,
+      "nodes": 908,
+      "geometries": 145,
+      "textures": 26,
+      "programs": 32,
+      "loadedAssets": 6,
+      "detailedSectors": 0,
+      "pendingSectors": 0,
+      "view": "arrival",
+      "quality": "balanced"
+    },
+    {
+      "cycle": 1,
+      "frames": 4720,
+      "peakDetailedSectors": 8,
+      "browserRssMiB": 1541,
+      "heapUsedMiB": 8,
+      "heapCommittedMiB": 9,
+      "jsEventListeners": 112,
+      "nodes": 908,
+      "geometries": 145,
+      "textures": 26,
+      "programs": 32,
+      "loadedAssets": 6,
+      "detailedSectors": 0,
+      "pendingSectors": 0,
+      "view": "arrival",
+      "quality": "balanced"
+    }
+  ],
+  "checks": {
+    "low": {
+      "loaded": 0,
+      "pending": 0
+    },
+    "balanced": {
+      "loaded": 6,
+      "pending": 0
+    },
+    "disposed": {
+      "globalCleared": true,
+      "loadedAssets": 0,
+      "detailedSectors": 0,
+      "pendingSectors": 0
+    }
+  },
+  "errors": []
+}

@@ -1,0 +1,15 @@
+test_arch_has_both_exposed_end_faces (__main__.GeometryChecks.test_arch_has_both_exposed_end_faces) ... ok
+test_banks_meet_water_and_cover_the_coarse_channel (__main__.GeometryChecks.test_banks_meet_water_and_cover_the_coarse_channel) ... ok
+test_house_footprints_do_not_intersect (__main__.GeometryChecks.test_house_footprints_do_not_intersect) ... ok
+test_near_terrain_edges_match_the_distant_grid (__main__.GeometryChecks.test_near_terrain_edges_match_the_distant_grid) ... ok
+test_osgiliath_ruins_stand_on_both_banks (__main__.GeometryChecks.test_osgiliath_ruins_stand_on_both_banks) ... ok
+test_rammas_remains_on_the_western_bank (__main__.GeometryChecks.test_rammas_remains_on_the_western_bank) ... ok
+test_roof_slopes_face_outward (__main__.GeometryChecks.test_roof_slopes_face_outward) ... ok
+test_seven_levels_and_published_heights (__main__.GeometryChecks.test_seven_levels_and_published_heights) ... ok
+test_terrain_clears_first_circle_paving (__main__.GeometryChecks.test_terrain_clears_first_circle_paving) ... ok
+test_tree_is_leafless (__main__.GeometryChecks.test_tree_is_leafless) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.719s
+
+OK

@@ -1,0 +1,97 @@
+{
+  "records": [
+    {
+      "capturedAt": "2026-09-25T12:52:27.063Z",
+      "view": "arrival",
+      "position": [
+        1100,
+        485,
+        940
+      ],
+      "target": [
+        -40,
+        104.00000000000001,
+        0
+      ],
+      "fov": 44,
+      "near": 2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "evening",
+      "stage": "final",
+      "revision": "3019.9",
+      "reference": "film-arrival",
+      "stats": {
+        "fps": 60.007742934572164,
+        "frameMs": 16.66451612903227,
+        "drawCalls": 288,
+        "triangles": 3493600,
+        "loadedSectors": 0,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5,
+        "landscapeTrees": 2084
+      }
+    },
+    {
+      "capturedAt": "2026-09-25T12:52:29.683Z",
+      "view": "citadel",
+      "position": [
+        76.00000000000001,
+        226,
+        36.00000000000001
+      ],
+      "target": [
+        -18,
+        246,
+        -4
+      ],
+      "fov": 56,
+      "near": 0.2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "evening",
+      "stage": "final",
+      "revision": "3019.9",
+      "reference": "ROTK-V.1",
+      "stats": {
+        "fps": 60.007742934572164,
+        "frameMs": 16.66451612903227,
+        "drawCalls": 288,
+        "triangles": 6197364,
+        "loadedSectors": 8,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5,
+        "landscapeTrees": 2084
+      }
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,99 @@
+# Asset production
+
+## Editable source
+
+The authoritative assets are the Python recipes, JSON viewpoints and PNG surface masters. No DCC application is required. The pipeline uses Python 3.11, NumPy, Pillow, Node.js and glTF Transform. `package-lock.json` and `requirements.txt` record the dependencies.
+
+| Source | What to edit |
+| --- | --- |
+| `assets/source/city.py` | Terrace dimensions, staggered gates, architecture kits, individual landmarks, rock, terrain and landscape |
+| `assets/source/architecture.py` | Reusable house, gate, citadel, market, farmstead and regional structure kits |
+| `assets/source/population.py` | Deterministic resident, patrol, traveler, livestock and bird paths exported as JSON |
+| `assets/source/landforms.py` | Connected White Mountains and Ephel Duath crest paths, asymmetric buttresses, gullies and terrain deformation |
+| `assets/source/mesh.py` | Geometry containers, normals, metre-scale UVs and standards-based GLB export |
+| `assets/source/viewpoints.json` | Camera position, look target, field of view, source reference and display name |
+| `public/population.json` | Generated actor counts and route coordinates; edit the population recipe instead |
+| `scripts/textures.py` | Original limestone, paving, slate, fractured rock and ground PBR surfaces |
+| `scripts/build-collision.py` | Offline triangle BVH and gzip delivery |
+| `scripts/optimize-assets.mjs` | Mesh welding, deduplication, instancing and Meshopt compression |
+
+`model.json`, `house-layout.json`, `spire-layout.json`, `planting-layout.json`, `horse-layout.json` and `population.json` are generated audit/runtime records. Edit the recipe or layout function rather than these generated records. `assets/source/exports/` retains uncompressed GLBs so another glTF-capable editor can inspect and modify the result. If editing a GLB directly, preserve material names and custom `extras`; record that edit separately because a recipe rebuild replaces generated exports.
+
+## Coordinate and scale conventions
+
+- Metres; +X east, +Y up, −Z north.
+- The Great Gate faces east. The first-circle pavement is Y=0.
+- Court elevation: 213.36 m. Tower pinnacle: 304.8 m, with the pennant staff extending above it.
+- All levels, gates, camera locations and world bounds are recorded in the scene manifest.
+- Limestone and paving repeat over 4 m; slate over 2 m. The same maps are used across ordinary buildings and landmarks. UVs are retained during optimization even though the application assigns textures at runtime.
+- Window reveals and door recesses are geometry. Opaque backs define the exterior-only boundary. Roofs, gate arches, parapets, stairs and buttresses are modeled geometry; stone courses and slate tiles use PBR maps.
+
+## Pipeline
+
+`npm run assets` performs these steps in order:
+
+1. Generate 1024×1024 PNG masters and WebP albedo, normal, roughness and applicable AO maps.
+2. Export the structure, landmarks, distant landscape, near terrain, distant city and medium/high district GLBs, plus the deterministic `public/population.json`. Terrain and the White Tree receive appropriate smoothed normals; masonry retains hard edges.
+3. Write the explicit collision mesh and build an offline BVH. The runtime decodes a gzip binary index instead of constructing a large spatial tree during startup.
+4. Optimize delivery GLBs. Meshopt compresses mesh buffers; the vegetation/farm file uses `EXT_mesh_gpu_instancing`. The terrain and collision meshes keep floating-point positions so shared boundaries do not diverge through quantization.
+5. Write actual byte sizes, population path/counts and scene revision into `public/scene-manifest.json` for validation and weighted loading progress.
+
+The WebP textures are compressed for transfer and decoded to ordinary GPU textures with mipmaps. They are not KTX2/Basis GPU-compressed textures. The source PNGs remain lossless.
+
+Incremental geometry export is available:
+
+```sh
+python3 assets/source/city.py --only structure.glb,landmarks.glb,collision.glb
+python3 scripts/build-collision.py
+node scripts/optimize-assets.mjs
+```
+
+The recipe still evaluates the whole model to preserve deterministic layout and writes the manifest. Always run the optimizer afterwards to restore asset byte sizes. Its timestamp check resumes unchanged exports; use `--force` after changing optimization rules. Rebuild `collision.glb` whenever walls, roofs, landmarks, ground, roads or landscape obstacles move.
+
+## Rendering and streaming
+
+Revision 3019.12's initial GLBs total 12,954,448 bytes and provide the complete distant city, structural shell, landmarks and regional landscape. The 18 local WebP maps total about 2.60 MB and load in parallel; the 205,053-byte population JSON adds 490 animated actors after the final scene is available. Nearby terrain and instanced farms/orchards refine afterwards. Collision loading is independent; free-flight capture waits for it while orbit remains usable. The complete delivery includes optional district LODs and fallback collision geometry; these are not all downloaded at startup.
+
+Ordinary architecture is divided into north/south sectors on the first six levels. The seventh level is part of the individually authored citadel. Distance is measured to an annular district, including altitude and angular extent. Balanced mode refines nearby districts within approximately 210 m, High within 360 m. A hysteresis band and roughly 600 ms complementary dither transition reduce abrupt changes. A missing replacement leaves the distant geometry visible. Unused sectors can be unloaded and fetched again.
+
+The combined distant city contains the same massing as the separate `-mid.glb` files. These separate files are delivered as reusable sector LODs; the runtime uses the combined version to provide the whole city promptly. Performance mode uses the distant city without high district details or SSAO. Balanced/High use half-resolution SSAO and 2048/4096 directional shadows, respectively. Rendering resolution is independent of device pixel ratio so a Retina display does not silently quadruple the default workload.
+
+## Collision
+
+The flight controller sweeps a sphere of radius 1.15 m in steps shorter than its radius, resolves the deepest triangle contact and slides along surfaces. The collision asset includes city walls with their round towers, roofs, ramps, gate/tunnel surfaces, landmark exteriors, the White Tree, terrain, field walls, Rammas Echor, landscape tree trunks, farm buildings and background ruin geometry. Ordinary window and trim details use building massing colliders, each free-standing tower uses a plain tapered shaft, and the roadside stable uses two plain boxes. Population actors, street lamps, benches, market stalls and props, paddock rails, wall trebuchets and the distant beacons/quays/forts/bridge are visual-only and do not enter collision.
+
+The index is independent of visible LODs. Rapid travel never waits for a streamed building before its wall can block the camera. Revision 3019.12 contains 813,771 collision triangles and 131,071 BVH nodes; the gzip index is 7,965,848 bytes. A glTF/Octree fallback exists for environments without `DecompressionStream`; current validated browsers use the offline index.
+
+## Reconstruction decisions
+
+Revision **3019.12** builds on the connected mountain forms from 3019.11 with multi-scale ridges/gullies, a varied fourteen-kit house catalogue, arched window panels, a rebuilt Great Gate and expanded Citadel, market/street props, regional landmarks and 490 actors. Revision 3019.11's [terrain reference notes](TERRAIN-REFERENCES.md) document the film/map comparison; the detailed 3019.9 and 3019.10 notes below describe earlier geometry revisions. The palace buttress still begins at X=−1080 and its western nominal crest is Y=710.
+
+The population recipe takes its sites from the tested layouts. `market_layout()` places the stalls that `population.py` staffs; `wall_walk_clear()` limits sentries to open wall walk; `pasture_checker()` keeps cattle and goats off roads, farms, field walls, trunks and the modeled herd; `stable_site()` founds the stable on the highest ground under its footprint. Moving actors carry a `lane` offset to the right of their route so opposing flows pass; standing actors carry a fixed `yaw` and do not animate. Both house rows face outward, so the inner row's doors open onto the street between the rows.
+
+The [reference specification](REFERENCE-SPECIFICATION.md) establishes evidence and authority. Published dimensions constrain the high court and tower. All geometry is an original interpretation, including landmarks linked to a source; those links do not imply that their complete elevations or plans are documented. The 820 m first-circle diameter, equal 35.56 m rises, exact gate angles, ordinary streets, building footprints, tombs, gardens and regional distances are interpretations. The film's pale outer wall and the book's cultivated fields are combined deliberately.
+
+The rock shell is a tapered east-facing prow with six open vaulted crossings. Its flat top ends at the citadel; a separately authored rising cliff connects the palace rear to Mindolluin. Fractured limestone maps and irregular surface geometry distinguish it from masonry. Rath Dínen occupies a reconstructed cut shelf on the rear northern shoulder; its exterior approach leads toward the sixth circle. The old White Tree is leafless, built from continuous curved tapered limbs and original bark relief.
+
+Mindolluin, foothills and eastern mountains are deterministic terrain meshes. The Anduin follows a north/south channel east of the city, with a recessed coarse channel and separate graded banks joining the regional terrain. Its modeled water surface is Y=−4.7 m and approximately 382 m wide; these are reconstruction parameters. The Rammas Echor follows the western side and leaves openings for the modeled east, north and south roads. Osgiliath uses broken walls, arches and column stumps on both banks to the northeast. Farm and ruin placement samples the actual terrain grid. No unavailable production mesh, photogrammetry, downloaded environment kit or unlicensed surface image is part of the application.
+
+### Mountain connection and trees, revision 3019.9
+
+`MINDOLLUIN_PEAK` places the dominant mountain form at X=−1350, Z=−220, 700 m nearer the city along the east/west axis than revision 3019.8. `mountain_shoulder()` joined the former spur's western end at X=−475. This broader landscape adjustment left the palace's rear shelf in place; the next revision below corrects that local gap. Radiating gullies and buttresses articulate the mountain face; darker rock separates it visually from the pale city.
+
+`vegetation_layout()` places **2,108 landscape trees**, including **448 within 1 km of the city centre**: 840 in foothill groves, 555 in orchard rows, 231 along field boundaries, 249 scattered through pasture and 233 near the riverbank. Their broad crowns, pine tiers and slender cypress forms share nine original mesh variants. `horse_layout()` adds reconstructed grazing and standing herds across the Pelennor, including two near the city; the optimized vegetation/farm/horse GLB shares its tree, farm and coat/pose kits through GPU instancing. Horses use vertex-coloured coats and simple body collision boxes; `horse-layout.json` records their placements.
+
+The placement recipe samples the exact triangulated ground surface, reserves a 470 m radius around the city centre, leaves at least 25 m from the main road centrelines and excludes steep slopes, farm buildings, field walls and the river channel. The detailed city districts and Healing gardens retain their smaller planted courtyards. Orchard and grove positions, species and density remain reconstruction decisions; Tolkien's cultivated Pelennor supports the inclusion of orchards.
+
+### Palace against the mountain, revision 3019.10
+
+The great hall's rear wall is X=−62.5, 412.5 m east of the former flat spur end. `SPUR_SECTIONS` now ends the western flat platform at X=−70. `PALACE_RIDGE`, `palace_ridge_point()` and `palace_cliff()` define a closed rock volume from X=−740 to a contact face at X=−62.25. Its nominal front crest is Y=279, above the hall's Y=252.36 roof ridge; it rises westward until the main Mindolluin terrain encloses it. The 0.25 m overlap seals the hidden rear wall junction. The rear facade is blind and has no buried buttresses.
+
+Shared section vertices close the top, flanks, base and end caps. The top is rounded and uneven, and exposed parts of the front face retreat into shallow crags. The northern flank stays south of Z=−79 alongside Rath Dínen, preserving its terrace and exterior approach. The cliff is present in both `structure.glb` and `collision.glb`, so it is visible from the first distant load and protects flight independently of district streaming. Its material shares the surrounding terrain's world-space rock colour and macro variation.
+
+The source geometry checks cover the palace contact, rising profile, buried western cap, northern clearance and a closed mesh. Exported collision checks cover rapid travel toward the face above the hall, descent onto the former shelf and the exterior Hallows approach. `?view=palace` selects the close inspection camera; the [matching before/after images](comparisons/palace-mountain-comparison.jpg) use this identical pose. The direct rear contact is an explicit reconstruction decision.
+
+## Visual comparison
+
+Use the fixed cameras from `viewpoints.json` for repeated captures. `?stage=structure` shows the structural shell and fixed landmark silhouettes in clay, with ordinary housing omitted. `?stage=landmarks` shows those landmarks with their exterior materials; the default stage adds ordinary districts and final materials. Stage images are reproducible diagnostic views of the current revision, not a claim that every image was taken at a different historical production date.
+
+Record the asset revision, source reference, camera/target/FOV, viewport, rendering size, lighting and quality alongside every image. Compare front, overhead and oblique silhouettes before accepting detailed changes. Inspect the gates, narrow streets, court, tree, gardens, roofs and terrain junctions at close range. Keep remaining differences in [Validation](VALIDATION.md).

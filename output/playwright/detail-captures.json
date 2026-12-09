@@ -1,0 +1,476 @@
+{
+ "capturedAt": "2026-11-18",
+ "browser": "Google Chrome, headless, Metal",
+ "source": "production build (dist/) served by vite preview, after the final asset and collision rebuild",
+ "pageOrConsoleErrors": [],
+ "captures": [
+  {
+   "file": "detail-arrival.png",
+   "light": "daylight",
+   "quality": "balanced",
+   "viewport": [
+    1440,
+    900
+   ],
+   "revision": "3019.12",
+   "position": [
+    1100,
+    485,
+    940
+   ],
+   "target": [
+    -40,
+    104,
+    0
+   ],
+   "fov": 44,
+   "drawCalls": 373,
+   "triangles": 4105330,
+   "population": [
+    "Population_citizen:170",
+    "Population_merchant:21",
+    "Population_customer:38",
+    "Population_guard:62",
+    "Population_soldier:32",
+    "Population_child:20",
+    "Population_dog:14",
+    "Population_rider:10",
+    "Population_cart:6",
+    "Population_farmer:22",
+    "Population_horse:3",
+    "Population_goat:13",
+    "Population_cow:39",
+    "Population_bird:40"
+   ]
+  },
+  {
+   "file": "detail-tower-hall.png",
+   "light": "daylight",
+   "quality": "balanced",
+   "viewport": [
+    1440,
+    900
+   ],
+   "revision": "3019.12",
+   "position": [
+    78,
+    244,
+    -5
+   ],
+   "target": [
+    -20,
+    238,
+    -5
+   ],
+   "fov": 50,
+   "drawCalls": 389,
+   "triangles": 7016784,
+   "population": [
+    "Population_citizen:170",
+    "Population_merchant:21",
+    "Population_customer:38",
+    "Population_guard:62",
+    "Population_soldier:32",
+    "Population_child:20",
+    "Population_dog:14",
+    "Population_rider:10",
+    "Population_cart:6",
+    "Population_farmer:22",
+    "Population_horse:3",
+    "Population_goat:13",
+    "Population_cow:39",
+    "Population_bird:40"
+   ]
+  },
+  {
+   "file": "detail-court.png",
+   "light": "daylight",
+   "quality": "balanced",
+   "viewport": [
+    1440,
+    900
+   ],
+   "revision": "3019.12",
+   "position": [
+    70,
+    262,
+    40
+   ],
+   "target": [
+    30,
+    214,
+    -2
+   ],
+   "fov": 54,
+   "drawCalls": 383,
+   "triangles": 6972044,
+   "population": [
+    "Population_citizen:170",
+    "Population_merchant:21",
+    "Population_customer:38",
+    "Population_guard:62",
+    "Population_soldier:32",
+    "Population_child:20",
+    "Population_dog:14",
+    "Population_rider:10",
+    "Population_cart:6",
+    "Population_farmer:22",
+    "Population_horse:3",
+    "Population_goat:13",
+    "Population_cow:39",
+    "Population_bird:40"
+   ]
+  },
+  {
+   "file": "detail-tree-guards.png",
+   "light": "daylight",
+   "quality": "balanced",
+   "viewport": [
+    1440,
+    900
+   ],
+   "revision": "3019.12",
+   "position": [
+    52,
+    217.5,
+    10
+   ],
+   "target": [
+    36,
+    215,
+    0
+   ],
+   "fov": 50,
+   "drawCalls": 375,
+   "triangles": 6969640,
+   "population": [
+    "Population_citizen:170",
+    "Population_merchant:21",
+    "Population_customer:38",
+    "Population_guard:62",
+    "Population_soldier:32",
+    "Population_child:20",
+    "Population_dog:14",
+    "Population_rider:10",
+    "Population_cart:6",
+    "Population_farmer:22",
+    "Population_horse:3",
+    "Population_goat:13",
+    "Population_cow:39",
+    "Population_bird:40"
+   ]
+  },
+  {
+   "file": "detail-prow.png",
+   "light": "daylight",
+   "quality": "balanced",
+   "viewport": [
+    1440,
+    900
+   ],
+   "revision": "3019.12",
+   "position": [
+    470,
+    330,
+    150
+   ],
+   "target": [
+    60,
+    200,
+    0
+   ],
+   "fov": 50,
+   "drawCalls": 349,
+   "triangles": 4094146,
+   "population": [
+    "Population_citizen:170",
+    "Population_merchant:21",
+    "Population_customer:38",
+    "Population_guard:62",
+    "Population_soldier:32",
+    "Population_child:20",
+    "Population_dog:14",
+    "Population_rider:10",
+    "Population_cart:6",
+    "Population_farmer:22",
+    "Population_horse:3",
+    "Population_goat:13",
+    "Population_cow:39",
+    "Population_bird:40"
+   ]
+  },
+  {
+   "file": "detail-skyline.png",
+   "light": "daylight",
+   "quality": "balanced",
+   "viewport": [
+    1440,
+    900
+   ],
+   "revision": "3019.12",
+   "position": [
+    300,
+    150,
+    330
+   ],
+   "target": [
+    60,
+    150,
+    0
+   ],
+   "fov": 54,
+   "drawCalls": 387,
+   "triangles": 6816912,
+   "population": [
+    "Population_citizen:170",
+    "Population_merchant:21",
+    "Population_customer:38",
+    "Population_guard:62",
+    "Population_soldier:32",
+    "Population_child:20",
+    "Population_dog:14",
+    "Population_rider:10",
+    "Population_cart:6",
+    "Population_farmer:22",
+    "Population_horse:3",
+    "Population_goat:13",
+    "Population_cow:39",
+    "Population_bird:40"
+   ]
+  },
+  {
+   "file": "detail-walls.png",
+   "light": "daylight",
+   "quality": "balanced",
+   "viewport": [
+    1440,
+    900
+   ],
+   "revision": "3019.12",
+   "position": [
+    250,
+    96,
+    250
+   ],
+   "target": [
+    200,
+    96,
+    210
+   ],
+   "fov": 58,
+   "drawCalls": 411,
+   "triangles": 7414278,
+   "population": [
+    "Population_citizen:170",
+    "Population_merchant:21",
+    "Population_customer:38",
+    "Population_guard:62",
+    "Population_soldier:32",
+    "Population_child:20",
+    "Population_dog:14",
+    "Population_rider:10",
+    "Population_cart:6",
+    "Population_farmer:22",
+    "Population_horse:3",
+    "Population_goat:13",
+    "Population_cow:39",
+    "Population_bird:40"
+   ]
+  },
+  {
+   "file": "detail-alley.png",
+   "light": "daylight",
+   "quality": "balanced",
+   "viewport": [
+    1440,
+    900
+   ],
+   "revision": "3019.12",
+   "position": [
+    318,
+    6,
+    212
+   ],
+   "target": [
+    299,
+    8,
+    234
+   ],
+   "fov": 65,
+   "drawCalls": 261,
+   "triangles": 6765916,
+   "population": [
+    "Population_citizen:170",
+    "Population_merchant:21",
+    "Population_customer:38",
+    "Population_guard:62",
+    "Population_soldier:32",
+    "Population_child:20",
+    "Population_dog:14",
+    "Population_rider:10",
+    "Population_cart:6",
+    "Population_farmer:22",
+    "Population_horse:3",
+    "Population_goat:13",
+    "Population_cow:39",
+    "Population_bird:40"
+   ]
+  },
+  {
+   "file": "detail-market.png",
+   "light": "daylight",
+   "quality": "balanced",
+   "viewport": [
+    1440,
+    900
+   ],
+   "revision": "3019.12",
+   "position": [
+    132,
+    102,
+    310
+   ],
+   "target": [
+    94,
+    74,
+    252
+   ],
+   "fov": 62,
+   "drawCalls": 357,
+   "triangles": 7288948,
+   "population": [
+    "Population_citizen:170",
+    "Population_merchant:21",
+    "Population_customer:38",
+    "Population_guard:62",
+    "Population_soldier:32",
+    "Population_child:20",
+    "Population_dog:14",
+    "Population_rider:10",
+    "Population_cart:6",
+    "Population_farmer:22",
+    "Population_horse:3",
+    "Population_goat:13",
+    "Population_cow:39",
+    "Population_bird:40"
+   ]
+  },
+  {
+   "file": "detail-gate.png",
+   "light": "daylight",
+   "quality": "balanced",
+   "viewport": [
+    1440,
+    900
+   ],
+   "revision": "3019.12",
+   "position": [
+    476,
+    16,
+    37
+   ],
+   "target": [
+    405,
+    13,
+    0
+   ],
+   "fov": 54,
+   "drawCalls": 417,
+   "triangles": 9150522,
+   "population": [
+    "Population_citizen:170",
+    "Population_merchant:21",
+    "Population_customer:38",
+    "Population_guard:62",
+    "Population_soldier:32",
+    "Population_child:20",
+    "Population_dog:14",
+    "Population_rider:10",
+    "Population_cart:6",
+    "Population_farmer:22",
+    "Population_horse:3",
+    "Population_goat:13",
+    "Population_cow:39",
+    "Population_bird:40"
+   ]
+  },
+  {
+   "file": "detail-stables.png",
+   "light": "daylight",
+   "quality": "balanced",
+   "viewport": [
+    1440,
+    900
+   ],
+   "revision": "3019.12",
+   "position": [
+    1145,
+    9,
+    4
+   ],
+   "target": [
+    1100,
+    2,
+    -27.5
+   ],
+   "fov": 50,
+   "drawCalls": 349,
+   "triangles": 4056690,
+   "population": [
+    "Population_citizen:170",
+    "Population_merchant:21",
+    "Population_customer:38",
+    "Population_guard:62",
+    "Population_soldier:32",
+    "Population_child:20",
+    "Population_dog:14",
+    "Population_rider:10",
+    "Population_cart:6",
+    "Population_farmer:22",
+    "Population_horse:3",
+    "Population_goat:13",
+    "Population_cow:39",
+    "Population_bird:40"
+   ]
+  },
+  {
+   "file": "detail-evening-skyline.png",
+   "light": "evening",
+   "quality": "balanced",
+   "viewport": [
+    1440,
+    900
+   ],
+   "revision": "3019.12",
+   "position": [
+    300,
+    150,
+    330
+   ],
+   "target": [
+    60,
+    150,
+    0
+   ],
+   "fov": 54,
+   "drawCalls": 387,
+   "triangles": 6816912,
+   "population": [
+    "Population_citizen:170",
+    "Population_merchant:21",
+    "Population_customer:38",
+    "Population_guard:62",
+    "Population_soldier:32",
+    "Population_child:20",
+    "Population_dog:14",
+    "Population_rider:10",
+    "Population_cart:6",
+    "Population_farmer:22",
+    "Population_horse:3",
+    "Population_goat:13",
+    "Population_cow:39",
+    "Population_bird:40"
+   ]
+  }
+ ]
+}

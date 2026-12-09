@@ -1,0 +1,91 @@
+{
+  "browser": {
+    "acceptInsecureCerts": false,
+    "browserName": "firefox",
+    "browserVersion": "156.0.1",
+    "moz:accessibilityChecks": false,
+    "moz:buildID": "20260921121718",
+    "moz:geckodriverVersion": "0.37.1",
+    "moz:headless": true,
+    "moz:platformVersion": "25.5.0",
+    "moz:processID": 79227,
+    "moz:profile": "/var/folders/dk/g_69cy1j4q71fvp73l_f2s940000gp/T/rust_mozprofileCntV2w",
+    "moz:shutdownTimeout": 60000,
+    "moz:webdriverClick": true,
+    "moz:windowless": false,
+    "pageLoadStrategy": "normal",
+    "platformName": "mac",
+    "proxy": {},
+    "setWindowRect": true,
+    "strictFileInteractability": false,
+    "timeouts": {
+      "implicit": 0,
+      "pageLoad": 300000,
+      "script": 30000
+    },
+    "unhandledPromptBehavior": "dismiss and notify",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:156.0) Gecko/20100101 Firefox/156.0"
+  },
+  "checks": [
+    {
+      "name": "WebGL 2, seven levels, textures and local collision index",
+      "passed": true,
+      "detail": true
+    },
+    {
+      "name": "Landmark selection and screenshot",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Directly overhead keyboard view",
+      "passed": true,
+      "detail": true
+    },
+    {
+      "name": "Daylight and evening presets",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Drone flight through the gate and Escape release",
+      "passed": true,
+      "detail": [
+        403.48065354195273,
+        6.0000000000000036,
+        -5.239044783793708e-15
+      ]
+    },
+    {
+      "name": "Focus loss stops movement and releases capture",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Reset and reduced motion",
+      "passed": true,
+      "detail": true
+    },
+    {
+      "name": "Window resizing",
+      "passed": true,
+      "detail": true
+    },
+    {
+      "name": "1440p performance flight",
+      "passed": true,
+      "detail": {
+        "medianFps": 15,
+        "meanFps": 13.83,
+        "minimumOneSecondFps": 12.57,
+        "onePercentLowFps": 10
+      }
+    },
+    {
+      "name": "WebGL unavailability has a visible recovery message",
+      "passed": true,
+      "detail": true
+    }
+  ],
+  "capturedAt": "2026-09-25T12:01:36Z"
+}

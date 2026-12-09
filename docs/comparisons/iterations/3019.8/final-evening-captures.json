@@ -1,0 +1,95 @@
+{
+  "records": [
+    {
+      "capturedAt": "2026-09-25T12:36:10.152Z",
+      "view": "arrival",
+      "position": [
+        1100,
+        485,
+        940
+      ],
+      "target": [
+        -40,
+        104.00000000000001,
+        0
+      ],
+      "fov": 44,
+      "near": 2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "evening",
+      "stage": "final",
+      "revision": "3019.8",
+      "reference": "film-arrival",
+      "stats": {
+        "fps": 59.99612928198183,
+        "frameMs": 16.667741935483864,
+        "drawCalls": 256,
+        "triangles": 1275064,
+        "loadedSectors": 0,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5
+      }
+    },
+    {
+      "capturedAt": "2026-09-25T12:36:12.717Z",
+      "view": "citadel",
+      "position": [
+        76.00000000000001,
+        226,
+        36.00000000000001
+      ],
+      "target": [
+        -18,
+        246,
+        -4
+      ],
+      "fov": 56,
+      "near": 0.2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "evening",
+      "stage": "final",
+      "revision": "3019.8",
+      "reference": "ROTK-V.1",
+      "stats": {
+        "fps": 59.99612928198183,
+        "frameMs": 16.667741935483864,
+        "drawCalls": 256,
+        "triangles": 3974092,
+        "loadedSectors": 8,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5
+      }
+    }
+  ],
+  "errors": []
+}

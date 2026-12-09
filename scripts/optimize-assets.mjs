@@ -1,0 +1,63 @@
+import { NodeIO, Logger } from '@gltf-transform/core';
+import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
+import { dedup, weld, prune, instance, meshopt, reorder, quantize } from '@gltf-transform/functions';
+import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
+import { readdir, stat, writeFile, readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const source = path.join(root, 'assets/source/exports');
+const target = path.join(root, 'public/assets');
+await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
+  'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder,
+});
+const sizes = [];
+const priority=['structure.glb','landmarks.glb','landscape-low.glb','city-distant.glb','collision.glb','landscape-near.glb'];
+const files=(await readdir(source)).filter(f=>f.endsWith('.glb')).sort((a,b)=>{
+  const ai=priority.indexOf(a),bi=priority.indexOf(b);
+  return (ai<0?99:ai)-(bi<0?99:bi)||a.localeCompare(b);
+});
+for (const file of files) {
+  const originalInfo=await stat(path.join(source,file));
+  try {
+    const previous=await stat(path.join(target,file));
+    const header=await readFile(path.join(target,file));
+    if(!process.argv.includes('--force')&&previous.mtimeMs>originalInfo.mtimeMs&&header.length>=12&&header.readUInt32LE(0)===0x46546c67&&header.readUInt32LE(8)===header.length) {
+      sizes.push({file,originalBytes:originalInfo.size,bytes:previous.size,saving:+(1-previous.size/originalInfo.size).toFixed(3)});
+      console.log(`${file}: up to date`);continue;
+    }
+  } catch { /* First export. */ }
+  const doc = await io.read(path.join(source, file));
+  doc.setLogger(new Logger(Logger.Verbosity.WARN));
+  if(file==='collision.glb')for(const mesh of doc.getRoot().listMeshes())for(const primitive of mesh.listPrimitives()){
+    for(const semantic of primitive.listSemantics())if(semantic!=='POSITION')primitive.setAttribute(semantic,null);
+    primitive.setMaterial(null);
+  }
+  // Materials are bound at runtime. Their metre-scale UVs must survive pruning.
+  await doc.transform(dedup(), weld(), prune({keepAttributes:true,keepExtras:true}));
+  if (file === 'farms-and-orchards.glb') await doc.transform(instance({ min: 3 }));
+  if(file.startsWith('landscape-')||file==='collision.glb'){
+    // Shared terrain boundaries retain exact float positions across sectors.
+    await doc.transform(reorder({encoder:MeshoptEncoder,target:'size'}),quantize({pattern:/^(NORMAL|COLOR_0)$/,quantizeNormal:12,quantizeColor:8}));
+    doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({method:EXTMeshoptCompression.EncoderMethod.QUANTIZE});
+  }else await doc.transform(meshopt({
+    encoder: MeshoptEncoder, level: 'medium',
+    quantizePosition: 16, quantizeNormal: 12, quantizeTexcoord: 16,
+    quantizeColor: 8,
+  }));
+  for(const mesh of doc.getRoot().listMeshes())for(const primitive of mesh.listPrimitives()){
+    if(file!=='collision.glb'&&!primitive.getAttribute('TEXCOORD_0'))throw new Error(`${file}: the surface UVs were removed during optimization.`);
+  }
+  await io.write(path.join(target, file), doc);
+  const original = (await stat(path.join(source, file))).size;
+  const bytes = (await stat(path.join(target, file))).size;
+  sizes.push({ file, originalBytes: original, bytes, saving: +(1 - bytes / original).toFixed(3) });
+  console.log(`${file}: ${(original / 1048576).toFixed(2)} → ${(bytes / 1048576).toFixed(2)} MiB`);
+}
+await writeFile(path.join(root, 'docs/validation/asset-sizes.json'), JSON.stringify(sizes, null, 2));
+const manifestPath = path.join(root, 'public/scene-manifest.json');
+const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+manifest.assetBytes = Object.fromEntries(sizes.map(a=>[`assets/${a.file}`, a.bytes]));
+await writeFile(manifestPath, JSON.stringify(manifest, null, 2));

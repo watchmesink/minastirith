@@ -1,0 +1,230 @@
+{
+  "records": [
+    {
+      "capturedAt": "2026-09-25T12:35:54.353Z",
+      "view": "gate",
+      "position": [
+        476.00000000000006,
+        16.000000000000007,
+        37.00000000000001
+      ],
+      "target": [
+        405.00000000000006,
+        13.000000000000004,
+        0
+      ],
+      "fov": 54,
+      "near": 0.2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "landmarks",
+      "revision": "3019.8",
+      "reference": "film-arrival",
+      "stats": {
+        "fps": 60.007742934572214,
+        "frameMs": 16.664516129032254,
+        "drawCalls": 46,
+        "triangles": 384039,
+        "loadedSectors": 0,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5
+      }
+    },
+    {
+      "capturedAt": "2026-09-25T12:35:56.904Z",
+      "view": "citadel",
+      "position": [
+        76.00000000000001,
+        226,
+        36.00000000000001
+      ],
+      "target": [
+        -18,
+        246,
+        -4
+      ],
+      "fov": 56,
+      "near": 0.2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "landmarks",
+      "revision": "3019.8",
+      "reference": "ROTK-V.1",
+      "stats": {
+        "fps": 60.00774293457227,
+        "frameMs": 16.66451612903224,
+        "drawCalls": 35,
+        "triangles": 409991,
+        "loadedSectors": 0,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5
+      }
+    },
+    {
+      "capturedAt": "2026-09-25T12:35:59.458Z",
+      "view": "tree",
+      "position": [
+        50,
+        217,
+        14.000000000000002
+      ],
+      "target": [
+        36,
+        219,
+        0
+      ],
+      "fov": 52,
+      "near": 0.2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "landmarks",
+      "revision": "3019.8",
+      "reference": "ROTK-VI.5",
+      "stats": {
+        "fps": 60.007742934572164,
+        "frameMs": 16.66451612903227,
+        "drawCalls": 31,
+        "triangles": 395073,
+        "loadedSectors": 0,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5
+      }
+    },
+    {
+      "capturedAt": "2026-09-25T12:36:02.103Z",
+      "view": "healing",
+      "position": [
+        41,
+        198.99999999999994,
+        159
+      ],
+      "target": [
+        -31.000000000000004,
+        180.99999999999994,
+        102.99999999999999
+      ],
+      "fov": 52,
+      "near": 0.2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "landmarks",
+      "revision": "3019.8",
+      "reference": "ROTK-V.8",
+      "stats": {
+        "fps": 60.007742934572164,
+        "frameMs": 16.66451612903227,
+        "drawCalls": 38,
+        "triangles": 381849,
+        "loadedSectors": 0,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5
+      }
+    },
+    {
+      "capturedAt": "2026-09-25T12:36:04.726Z",
+      "view": "hallows",
+      "position": [
+        -120.00000000000001,
+        201,
+        -188.00000000000006
+      ],
+      "target": [
+        -220,
+        185,
+        -126.00000000000003
+      ],
+      "fov": 53,
+      "near": 0.2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "landmarks",
+      "revision": "3019.8",
+      "reference": "ROTK-V.7",
+      "stats": {
+        "fps": 59.996129281981936,
+        "frameMs": 16.667741935483836,
+        "drawCalls": 23,
+        "triangles": 347477,
+        "loadedSectors": 0,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5
+      }
+    }
+  ],
+  "errors": []
+}

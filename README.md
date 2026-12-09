@@ -1,0 +1,323 @@
+# Minas Tirith
+
+A desktop exterior exploration of the intact White City and the Pelennor, before the siege. The viewer is built with TypeScript, Vite, Three.js and WebGL 2. Editable geometry and surface recipes use Python, NumPy, Pillow and glTF Transform; **Blender is not a dependency**.
+
+![The White City](output/playwright/detail-arrival.png)
+
+This is an interpreted, procedural reconstruction, not a photogrammetric model or a claim of film-miniature fidelity. Published dimensions and geography are distinguished from inferred footprints, terrain and regional distances in the [reference specification](docs/REFERENCE-SPECIFICATION.md). The model keeps more regular streets and simpler ornament than the film miniature; the [validation report](docs/VALIDATION.md) records those limits.
+
+The [mountain revision](docs/TERRAIN-REFERENCES.md) uses film imagery and Tolkien's map to place Mindolluin at the eastern end of a continuous range, with broken ridges, descending buttresses and open approaches. Open **Places → Mindolluin** or `?view=mindolluin` for the wider landscape. [Compare the terrain before and after](output/playwright/terrain-comparison.jpg).
+
+[See the palace correction](docs/comparisons/palace-mountain-comparison.jpg): the former 412.5 m rear shelf is replaced by a cliff meeting the hall. The exact contact is a reconstruction decision. Open `?view=palace` for the same close camera. The [earlier mountain and planting comparison](docs/comparisons/mountain-and-trees-comparison.jpg) records the preceding landscape update.
+
+### Contents
+
+- [Features and scope](#features-and-scope)
+- [Requirements and quick start](#requirements-and-quick-start)
+- [Controls and saved views](#controls-and-saved-views)
+- [URL parameters](#url-parameters)
+- [Settings and quality](#settings-and-quality)
+- [Architecture and loading flow](#architecture-and-loading-flow)
+- [Scene manifest](#scene-manifest)
+- [Development and npm scripts](#development-and-npm-scripts)
+- [Asset pipeline](#asset-pipeline)
+- [Tests, captures and benchmarks](#tests-captures-and-benchmarks)
+- [Static deployment](#static-deployment)
+- [Troubleshooting](#troubleshooting)
+- [Documentation and licenses](#documentation-and-licenses)
+
+### Features and scope
+
+- Seven distinct walled levels, alternating gateways, six connecting ramps and six open tunnels through the eastern rock prow.
+- Individually authored Great Gate, Tower of Ecthelion, Court of the Fountain, leafless White Tree, Healing precinct and Hallows exteriors.
+- 551 houses across 12 streamed districts, using 14 house kits with arched window panels, domes, lead/slate roofs, flat-roof terraces and carved street fronts.
+- A lived-in city: 490 low-polygon residents, stall traders and shoppers, wall sentries, gate and Citadel guards, soldiers, children, dogs, farmers, riders, horse-drawn carts, paddock horses, cattle, goats and birds on deterministic streets, ramps, wall walks, the east road and pasture. See the [White Tree guards](output/playwright/detail-tree-guards.png) and the [roadside stable](output/playwright/detail-stables.png).
+- Rebuilt Great Gate and Citadel with a stepped-gable Tower Hall and a four-lawn Court of the Fountain; round wall towers; 29 free-standing towers among the houses; street lamps, nine market stalls and wall trebuchets; a roadside stable and paddock, seven beacon towers, two causeway forts, a Harlond quay and a broken Osgiliath bridge. Close views: [Tower Hall](output/playwright/detail-tower-hall.png), [prow and court](output/playwright/detail-prow.png), [Great Gate](output/playwright/detail-gate.png), [market](output/playwright/detail-market.png).
+- Mindolluin and its foothills, multi-scale ridges and gullies, farmland, roads, Rammas Echor, the Anduin channel, and background Osgiliath and mountains.
+- A rising rock face directly against the palace's rear wall, continuing into Mindolluin, plus landscape trees in foothill groves, orchard rows, field boundaries and riverbank planting, with grazing and standing horses across the Pelennor.
+- Meshopt-compressed GLBs, original WebP PBR maps, complete distant geometry, nearby detail, instanced plants, farms and horses, and an offline collision index.
+- Source notes, fixed-view comparison images, automated checks and recorded performance data.
+
+All runtime geometry, textures, fonts and decoder code are local. The application has no backend, account, remote asset dependency or analytics. Preferences are stored in browser local storage.
+
+### Requirements and quick start
+
+| Use | Requirements |
+| --- | --- |
+| Run the built viewer | Current desktop Chrome, Safari or Firefox with WebGL 2 and hardware acceleration; a static HTTP server |
+| Develop and build the viewer | Node.js 22.12 or later and npm |
+| Rebuild geometry and textures | Python 3.11 or later, NumPy and Pillow from `requirements.txt`, plus the Node dependencies |
+| Run browser automation | Installed Google Chrome and the development server; Firefox checks additionally use GeckoDriver |
+
+Do not open `index.html` as a `file:` URL. Models and the scene manifest are fetched over HTTP. From the workspace containing the `minas-tirith/` application directory:
+
+```sh
+cd minas-tirith
+npm ci
+npm run dev
+```
+
+Open **http://127.0.0.1:5173/**. The development server binds to `127.0.0.1` by default.
+
+To create and serve a production build locally:
+
+```sh
+npm run build
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
+```
+
+Open **http://127.0.0.1:8080/**. `npm run preview` is also available for previewing a Vite build.
+
+### Controls and saved views
+
+| Action | Controls |
+| --- | --- |
+| Helicopter/orbit view | `1`; drag to orbit, right-drag or arrow keys to pan |
+| Zoom | Mouse wheel, `+` / `−` |
+| Change orbit altitude | `Page Up` / `Page Down` |
+| Directly overhead | `O` |
+| Free-flight/drone view | `2`, then click the scene to capture the mouse |
+| Fly / look | `W A S D` / mouse |
+| Descend / ascend | `Q` / `E` |
+| Speed | Mouse wheel or speed slider; hold `Shift` for a temporary boost |
+| Release the mouse | `Escape`; leaving the window also stops movement |
+| Reset to arrival | `R` |
+| Hide / show controls | `H` |
+| Help | `?` |
+
+**Places** opens the saved cameras listed below. The settings panel includes daylight/evening, three quality levels, rendering resolution, reduced camera motion, landmark markers and performance recording. The minimap can be collapsed.
+
+Flight paths become available after the distant scene. Orbit is usable while the collision data loads. If an optional file fails, the distant geometry or plain surface remains visible and the notification provides a Retry action; simultaneous failures retain separate recovery actions.
+
+Safari displays its own mouse-capture banner. While that banner is visible, the first `Escape` dismisses it and the next releases the mouse.
+
+### URL parameters
+
+| Parameter | Effect | Example |
+| --- | --- | --- |
+| `view` | Select a saved viewpoint by ID. The query parameter takes precedence over a hash. An unknown ID leaves the default camera in place. | `?view=palace` |
+| `#<view-id>` | Select a saved viewpoint when `view` is not present. | `#mindolluin` |
+| `stage` | Choose a diagnostic scene stage: `structure`, `landmarks` or `final`. Missing or unrecognized values use `final`. | `?stage=structure&view=front` |
+| `webgl=off` | Deliberately show the WebGL 2 unavailable/recovery screen; useful for checking the fallback. | `?webgl=off` |
+
+For example, `/minas-tirith/?view=palace` opens the palace camera under a nested static path. The default saved camera is `arrival`.
+
+| Stage | Scene contents |
+| --- | --- |
+| `structure` | Structural and landmark geometry in a clay-style material, without the distant ordinary city or vegetation; landscape geometry remains. |
+| `landmarks` | Structural and landmark geometry with their normal materials, without the distant ordinary city or vegetation; landscape geometry remains. |
+| `final` | The complete distant city, streamed district detail, landscape refinement and vegetation. This is the default experience. |
+
+### Views
+
+These IDs are declared in `public/scene-manifest.json` and can be used in the Places panel, `?view=...`, or a URL hash.
+
+| ID | View | Category |
+| --- | --- | --- |
+| `arrival` | The White City | Panorama |
+| `mindolluin` | Mindolluin | Panorama |
+| `gate` | The Great Gate | Landmark |
+| `terraces` | The Seven Circles | Landmark |
+| `citadel` | The Court of the Fountain | Landmark |
+| `palace` | The Citadel and Mindolluin | Panorama |
+| `tree` | The White Tree | Landmark |
+| `healing` | The Houses of Healing | Landmark |
+| `hallows` | Rath Dínen | Landmark |
+| `pelennor` | The Pelennor Fields | Landscape |
+| `anduin` | The Great River | Landscape |
+| `overhead` | Seven levels of stone | Survey |
+| `front` | The eastern elevation | Survey |
+| `alley` | Streets of the First Circle | Street |
+| `market` | The Market Street | Street |
+| `stables` | The Pelennor Stables | Landmark |
+
+Each viewpoint stores a camera position and target in metres, a field of view, display title and subtitle, category, and reference identifier.
+
+### Settings and quality
+
+The settings panel controls quality, rendering resolution, daylight/evening lighting, reduced camera motion, landmark labels and performance recording. Preferences are saved under the local-storage key `minas-tirith-preferences`; storage is optional, so restricted/private browsing can use defaults without saving changes. Resolution is clamped to 65–150% (`0.65`–`1.5`). Reduced motion defaults to the browser's `prefers-reduced-motion` setting.
+
+| Quality | Nearby district detail | Directional shadow map | Ambient occlusion |
+| --- | --- | ---: | --- |
+| Low | High-detail streamed districts disabled | 1024 × 1024 | Disabled |
+| Balanced | Refine within approximately 210 m; up to 8 detailed districts resident | 2048 × 2048 | Half-resolution in `final` stage |
+| High | Refine within approximately 360 m; up to 10 detailed districts resident | 4096 × 4096 | Half-resolution in `final` stage |
+
+The complete distant city remains visible while district detail loads or if refinement fails. Quality changes detail budgets and rendering work; they do not change the underlying scene data. The distance thresholds and transition behavior are described in [Asset production](docs/ASSET-PRODUCTION.md).
+
+### Architecture and loading flow
+
+The application is a static client-side viewer. `index.html` provides the page shell; `src/main.ts` boots the viewer, and `src/style.css` styles the interface.
+
+| Module | Responsibility |
+| --- | --- |
+| `src/main.ts` | Reads URL parameters, fetches and validates the scene manifest, creates the viewer and interface, selects the requested view, and reports fatal startup/loading errors. |
+| `src/engine.ts` | Owns the Three.js renderer, scene, camera, post-processing, preferences, settings, rendering loop, load orchestration and benchmark flight. |
+| `src/assets.ts` | Loads local GLBs with the Meshopt decoder and manages distance-based sector LOD loading, fades, cancellation and eviction. |
+| `src/materials.ts` | Applies runtime surface materials and loads the local maps. |
+| `src/life.ts` | Builds instanced low-poly actors, follows population paths and updates contact shadows. |
+| `src/atmosphere.ts` | Sets daylight/evening lighting, sky and directional shadows. |
+| `src/flight.ts` | Handles helicopter/orbit and free-flight controls, pointer capture, camera transitions and movement. |
+| `src/collision.ts` | Loads the offline collision hierarchy or builds a fallback from collision geometry, then resolves swept-sphere movement. |
+| `src/benchmark.ts` | Defines the scripted performance route and summarizes recorded frame intervals. |
+| `src/ui.ts` | Connects saved views, dialogs, settings, loading state, notices and retry actions to the viewer. |
+| `src/types.ts` | Defines and validates the scene manifest and shared scene types. |
+
+At startup, `main.ts` reads `stage`, checks the optional `webgl=off` switch, fetches `public/scene-manifest.json`, validates it and starts the requested/default view. The engine loads the initial GLBs and prepares rendering; in `final` stage the complete distant city is available before nearby districts stream in. Nearby terrain, vegetation and the optional `population.json` life layer are refined after the initial view, while collision data loads independently. Free flight waits for collision readiness; helicopter/orbit navigation remains available during that interval.
+
+The collision index is gzip-compressed for delivery. The browser decodes a raw `.gz` response when needed; servers that send `Content-Encoding: gzip` may have the browser decode it automatically. If `DecompressionStream` is unavailable, the viewer can build the collision structure from the fallback GLB. The collision controller sweeps a sphere of radius 1.15 m in substeps to prevent tunnelling through thin walls and slides along contacts.
+
+### Scene manifest
+
+`public/scene-manifest.json` is the authoritative runtime scene index. It uses metres, with east `+X`, up `+Y` and north `-Z`. World bounds, camera coordinates, level heights and model positions use that same coordinate system.
+
+The manifest includes:
+
+- `version`, `revision`, `units` and `orientation` to identify the schema and coordinate conventions.
+- `initialAssets`, `landscapeDetail`, `vegetation`, optional `population` path/counts, `collisionGeometry` and optional `collisionIndex` asset paths.
+- `bounds` (`min` and `max` vectors), seven `levels` (ID, radius, height, gate angle and gate position), and `tunnels` (level, centre and clear/exit widths).
+- Twelve `sectors`, each with an ID/name, level, bounds, medium/high LOD URLs and distances, collision asset, reconstruction flag and references.
+- `viewpoints` with IDs, titles, subtitles, camera positions/targets, FOV, categories and reference IDs; and `landmarks` with positions, viewpoint links and reconstruction/reference metadata.
+- `counts` for houses/house kits, terraces, districts, authored surface sets, landscape trees, horses and population; optional `terrain` reconstruction parameters; `sources`; and optional `assetBytes` used for weighted loading progress.
+
+`src/types.ts` validates the manifest before scene loading, including the seven-level sequence, vectors and bounds, asset paths, unique viewpoint/sector IDs, LOD entries and landmark-to-viewpoint references.
+
+### Development and npm scripts
+
+Run the following from the application directory:
+
+| Command | Purpose |
+| --- | --- |
+| `npm ci` | Install the locked Node dependencies. |
+| `npm run dev` | Start the Vite development server at `http://127.0.0.1:5173/`. |
+| `npm run build` | Type-check with `tsc --noEmit`, then create the static production build in `dist/`. |
+| `npm run preview` | Preview the Vite build locally. |
+| `npm run assets` | Run the complete Python geometry/texture and asset build pipeline. |
+| `npm run assets:optimize` | Optimize delivery assets with glTF Transform/Meshopt. |
+| `npm test` | Run the Vitest unit tests. |
+| `npm run test:browser` | Run the Playwright browser checks. |
+| `npm run benchmark` | Run the Chrome scripted-route benchmark (`node scripts/benchmark.mjs` arguments can also be supplied directly). |
+
+Useful project locations:
+
+| Path | Contents |
+| --- | --- |
+| `index.html`, `src/` | Entry point, navigation, rendering, streaming, collision and interface |
+| `public/scene-manifest.json` | Typed scene data: metres, orientation, assets, bounds, levels, landmarks, views and sources |
+| `assets/source/` | Editable architecture, city, terrain and population recipes, GLB writer, parameters, layouts and viewpoints |
+| `assets/source/exports/` | Uncompressed editable GLB exports |
+| `assets/textures/` | Original PNG surface masters |
+| `public/assets/`, `public/textures/` | Optimized runtime assets |
+| `dist/` | Complete static production build |
+| `docs/comparisons/` | Fixed-camera captures, metadata and comparison gallery |
+| `docs/validation/` | Test reports, benchmark frame times and asset audit records |
+
+### Asset pipeline
+
+Python 3.11 or later is needed only to rebuild assets. Install the pinned Python dependencies and Node packages, then build:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+npm ci
+npm run assets
+npm run build
+```
+
+The authoritative assets are Python recipes, JSON viewpoints/layouts and PNG surface masters. Edit `assets/source/city.py` for geometry and planting, `assets/source/landforms.py` for mountain ridges, `assets/source/viewpoints.json` for saved cameras, and `scripts/textures.py` for surfaces. `assets/source/mesh.py` implements geometry/export helpers. Generated `model.json`, `house-layout.json`, `planting-layout.json` and `horse-layout.json` are audit records; edit their source recipes instead. The planting and horse layouts record tree/horse positions and reconstruction assignments.
+
+`npm run assets` generates texture masters and WebP maps, exports geometry and collision meshes, builds the offline collision BVH, writes deterministic `public/population.json`, optimizes delivery GLBs and updates the scene manifest. Meshopt compresses geometry; the vegetation/farm/horse asset uses GPU instancing. Runtime life uses a small set of instanced actor kits and is excluded from collision. WebP is transfer compression and is decoded to ordinary GPU textures with mipmaps; these are not KTX2/Basis GPU-compressed textures. Original PNG masters and uncompressed GLB exports remain available for editing. No DCC application is required.
+
+For geometry-only incremental work, the documented example is:
+
+```sh
+python3 assets/source/city.py --only structure.glb,landmarks.glb,collision.glb
+python3 scripts/build-collision.py
+node scripts/optimize-assets.mjs
+```
+
+Rebuild collision data whenever collidable geometry changes, and run optimization after incremental exports so asset byte sizes in the manifest stay current. See [Asset production](docs/ASSET-PRODUCTION.md) for pipeline details, coordinate conventions and reconstruction decisions.
+
+### Tests, captures and benchmarks
+
+Run the unit, geometry and browser checks with:
+
+```sh
+npm test
+python3 tests/test_geometry.py
+npm run test:browser
+```
+
+The Python geometry checks need the dependencies in `requirements.txt`. Browser tests use installed Google Chrome and the running development server; start it with `npm run dev` in another terminal. Playwright uses a fresh browser profile and writes reports under `docs/validation/`.
+
+| Environment variable | Used by | Meaning |
+| --- | --- | --- |
+| `MINAS_URL` | Browser tests, captures, benchmarks, Firefox and memory profiling | Base URL of the local viewer; defaults to `http://127.0.0.1:5173/`. Use it to point checks at another local server or a production build. |
+| `MINAS_LIGHT` | `scripts/capture-views.mjs` | Capture lighting preset, `daylight` or `evening`; defaults to `daylight`. |
+| `MINAS_FIREFOX_BINARY` | `scripts/check-firefox.py` | Firefox executable path; defaults to `/Applications/Firefox.app/Contents/MacOS/firefox`. |
+
+Capture reproducible views at a selected stage. The optional second argument is a comma-separated list of view IDs; captures and metadata are written under `docs/comparisons/`.
+
+```sh
+node scripts/capture-views.mjs structure arrival,front,overhead
+node scripts/capture-views.mjs landmarks gate,citadel,palace,tree,healing,hallows
+node scripts/capture-views.mjs final arrival,front,overhead,gate,terraces,citadel,palace,tree,alley,healing,hallows,pelennor,anduin
+MINAS_LIGHT=evening node scripts/capture-views.mjs final arrival,citadel,palace
+python3 scripts/build-gallery.py
+```
+
+The benchmark runs a fixed 45-second route at 2560 × 1440 and 100% rendering scale, including district streaming during travel. Run sequentially, close other GPU-heavy scene tabs, and keep the browser tab visible and at a fixed size. The default uses headless Chrome with Metal; `--headed` measures a normal Chrome window. Interrupted or resized recordings are discarded. Raw frame intervals and browser/GPU metadata are written to `docs/validation/`.
+
+```sh
+node scripts/benchmark.mjs balanced 2
+node scripts/benchmark.mjs balanced 2 --headed
+```
+
+For Firefox, start GeckoDriver on port 4446 and run the isolated session check. Add `--headed` for a native window and `--benchmark` to include the performance route:
+
+```sh
+MINAS_FIREFOX_BINARY=/Applications/Firefox.app/Contents/MacOS/firefox \
+  python3 scripts/check-firefox.py --headed --benchmark
+```
+
+The script closes its Firefox session after the checks. The measured headless run was much slower on this machine than the native window; see the [validation report](docs/VALIDATION.md) for dated results, methods and coverage limits. Safari can be checked manually through its normal interface; automation requires Safari's separate remote-automation setting.
+
+Check a built deployment at one or more root or nested URLs with:
+
+```sh
+node scripts/check-production.mjs http://127.0.0.1:8080/ http://127.0.0.1:8080/minas-tirith/
+```
+
+The production check waits for both the scene and collision index, checks navigation and pointer capture/release, verifies the WebGL-unavailable screen, and reports page errors or external requests. Serve the built `dist/` contents at the tested URL(s) first. Results are saved in `docs/validation/production-tests.json`.
+
+### Static deployment
+
+Build with `npm run build`, then copy the **contents of `dist/`** to the destination directory. Relative asset URLs support deployment beneath a subdirectory, such as `/minas-tirith/`. Keep the path's trailing slash or serve `index.html` explicitly. No rewrite rules or server-side rendering are required.
+
+The server must return real 404 responses for missing assets rather than an HTML fallback. Deploy a build's manifest and assets together. Use normal revalidation for the manifest and models, whose filenames are stable between builds; Vite's hashed JavaScript and CSS may use immutable caching. The scene loader accepts either the raw gzip collision-index file or an HTTP response already decoded through `Content-Encoding: gzip`.
+
+### Troubleshooting
+
+| Symptom | Checks and recovery |
+| --- | --- |
+| Blank page or manifest unavailable | Serve over HTTP rather than opening `index.html` as a file. Confirm `dist/` was built and the manifest and assets are deployed together. |
+| Viewer reports WebGL 2 unavailable | Use a current desktop browser with WebGL 2 and hardware acceleration enabled. `?webgl=off` intentionally shows this fallback and is not a rendering mode. |
+| Missing model or texture / 404 | Check URL casing, nested base path and server responses. Missing assets must return a real 404, not the site's HTML fallback. Use the notification's Retry action after correcting the server or file. |
+| Districts appear less detailed | Nearby high-detail assets stream after the complete distant city. Move closer, use Balanced or High quality, and check network/404 errors; the distant representation remains as a fallback. |
+| Free flight is not ready | Collision data loads after the initial scene. Orbit remains available until flight paths are ready; if loading fails, use the notification's Retry action. |
+| Poor frame rate | Try Low or Balanced quality and reduce rendering resolution. Close other GPU-heavy tabs. The benchmark is a controlled route, not a guarantee of every frame rate on every device. |
+| Pointer remains captured | Press `Escape` or leave the window. In Safari, dismiss its capture banner with the first `Escape`, then press it again to release the mouse. |
+| Nested deployment loads the page but not assets | Keep the deployment URL's trailing slash or serve `index.html` explicitly; verify relative asset paths and that the server does not rewrite missing files to HTML. |
+
+### Documentation and licenses
+
+- [Reference specification](docs/REFERENCE-SPECIFICATION.md)
+- [Asset production and reconstruction decisions](docs/ASSET-PRODUCTION.md)
+- [Terrain reference notes](docs/TERRAIN-REFERENCES.md)
+- [Validation, browser coverage and measured performance](docs/VALIDATION.md)
+- [Performance improvement plan and measurements](docs/PERFORMANCE-IMPROVEMENT-PLAN.md)
+- [Comparison gallery](docs/comparisons/index.html)
+- [Licenses and attributions](THIRD-PARTY-NOTICES.md)
+
+The notices file records third-party software and asset attributions. Runtime dependencies, fonts, textures, decoder code and models are served locally with the build; the viewer does not fetch remote assets at runtime.

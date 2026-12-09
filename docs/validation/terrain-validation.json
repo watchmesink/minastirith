@@ -1,0 +1,33 @@
+{
+  "revision": "3019.11",
+  "date": "2026-10-05",
+  "build": "passed",
+  "geometryTests": 18,
+  "unitTests": 30,
+  "browserCaptures": 11,
+  "browserErrors": [],
+  "publicFilesCompared": 56,
+  "publicDistMismatches": [],
+  "counts": {
+    "houses": 680,
+    "terraces": 7,
+    "districts": 12,
+    "authoredSurfaceSets": 5,
+    "landscapeTrees": 2108
+  },
+  "initialAssetBytes": 10015396,
+  "productionBytes": 105483759,
+  "collision": {
+    "format": "MTC1",
+    "version": 1,
+    "nodes": 131071,
+    "triangles": 688956,
+    "bytes": 7136523,
+    "decodedBytes": 30045272,
+    "buildSeconds": 6.91,
+    "leafSize": 16,
+    "source": "assets/source/exports/collision.glb"
+  },
+  "captureMetadata": "../../output/playwright/terrain-captures.json",
+  "references": "../TERRAIN-REFERENCES.md"
+}

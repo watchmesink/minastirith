@@ -1,0 +1,86 @@
+{
+  "browser": {
+    "acceptInsecureCerts": false,
+    "browserName": "firefox",
+    "browserVersion": "156.0.1",
+    "moz:accessibilityChecks": false,
+    "moz:buildID": "20260921121718",
+    "moz:geckodriverVersion": "0.37.1",
+    "moz:headless": false,
+    "moz:platformVersion": "25.5.0",
+    "moz:processID": 96267,
+    "moz:profile": "/var/folders/dk/g_69cy1j4q71fvp73l_f2s940000gp/T/rust_mozprofileY6hs9T",
+    "moz:shutdownTimeout": 60000,
+    "moz:webdriverClick": true,
+    "moz:windowless": false,
+    "pageLoadStrategy": "normal",
+    "platformName": "mac",
+    "proxy": {},
+    "setWindowRect": true,
+    "strictFileInteractability": false,
+    "timeouts": {
+      "implicit": 0,
+      "pageLoad": 300000,
+      "script": 30000
+    },
+    "unhandledPromptBehavior": "dismiss and notify",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:156.0) Gecko/20100101 Firefox/156.0"
+  },
+  "checks": [
+    {
+      "name": "WebGL 2, seven levels, textures and local collision index",
+      "passed": true,
+      "detail": true
+    },
+    {
+      "name": "Landmark selection and screenshot",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Directly overhead keyboard view",
+      "passed": true,
+      "detail": true
+    },
+    {
+      "name": "Daylight and evening presets",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Drone flight through the gate and Escape release",
+      "passed": true,
+      "detail": [
+        397.49179364747687,
+        6.334031486624163,
+        6.502649776164737
+      ]
+    },
+    {
+      "name": "Focus loss stops movement and releases capture",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "Reset and reduced motion",
+      "passed": true,
+      "detail": true
+    },
+    {
+      "name": "Window resizing",
+      "passed": true,
+      "detail": true
+    },
+    {
+      "name": "1440p performance flight",
+      "passed": false,
+      "error": "{'error': 'The performance flight was cancelled by navigation.'}"
+    },
+    {
+      "name": "WebGL unavailability has a visible recovery message",
+      "passed": true,
+      "detail": true
+    }
+  ],
+  "capturedAt": "2026-09-25T12:03:43Z"
+}

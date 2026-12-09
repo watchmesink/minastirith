@@ -1,0 +1,51 @@
+{
+  "records": [
+    {
+      "capturedAt": "2026-09-25T13:04:54.757Z",
+      "view": "palace",
+      "position": [
+        120.00000000000003,
+        310,
+        170.00000000000003
+      ],
+      "target": [
+        -60.00000000000001,
+        238.00000000000003,
+        -5
+      ],
+      "fov": 52,
+      "near": 0.4017977353325218,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.9",
+      "reference": "reconstruction",
+      "stats": {
+        "fps": 60.007742934572164,
+        "frameMs": 16.66451612903227,
+        "drawCalls": 298,
+        "triangles": 4960520,
+        "loadedSectors": 6,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 680,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5,
+        "landscapeTrees": 2084
+      }
+    }
+  ],
+  "errors": []
+}

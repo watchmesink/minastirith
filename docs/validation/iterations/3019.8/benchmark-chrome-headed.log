@@ -1,0 +1,6 @@
+(node:15073) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Recording balanced, 2560 × 1440, route 1/2…
+{"schema":1,"capturedAt":"2026-09-25T12:40:21.910Z","durationSeconds":44.283,"frames":2639,"medianFps":59.88,"meanFps":59.59,"onePercentLowFps":56.82,"minimumOneSecondFps":48.97,"p95FrameMs":17.4,"longestFrameMs":83.4,"assetRevision":"3019.8","headless":false,"peakWorkload":{"drawCalls":577,"triangles":11306362,"loadedSectors":12},"errors":[]}
+Recording balanced, 2560 × 1440, route 2/2…
+{"schema":1,"capturedAt":"2026-09-25T12:41:08.160Z","durationSeconds":44.266,"frames":2641,"medianFps":59.88,"meanFps":59.66,"onePercentLowFps":56.5,"minimumOneSecondFps":49.97,"p95FrameMs":17.4,"longestFrameMs":83.4,"assetRevision":"3019.8","headless":false,"peakWorkload":{"drawCalls":577,"triangles":11306362,"loadedSectors":12},"errors":[]}

@@ -1,0 +1,45 @@
+{
+  "capturedAt": "2026-09-25T13:25:15.758029+00:00",
+  "assetRevision": "3019.10",
+  "passed": true,
+  "localDocumentationLinksChecked": 43,
+  "missingLinks": [],
+  "publicFilesMatchProduction": 56,
+  "mismatchedPublicFiles": [],
+  "productionFiles": 60,
+  "productionBytes": 105827946,
+  "productionContainsSourceOrReferenceFiles": false,
+  "captureRecords": 25,
+  "captureErrors": 0,
+  "palaceComparisonCameraMatched": true,
+  "palaceCliff": {
+    "source": "assets/source/city.py:palace_cliff",
+    "rearWallX": -62.5,
+    "contactX": -62.25,
+    "frontCrest": 279,
+    "flatSpurWestX": -70,
+    "reference": "reconstruction"
+  },
+  "landscapeTrees": 2084,
+  "treesWithin1km": 440,
+  "nativeBenchmarks": [
+    {
+      "file": "benchmark-chrome-balanced-headed-1.json",
+      "assetRevision": "3019.10",
+      "meanFps": 59.68,
+      "minimumOneSecondFps": 49
+    },
+    {
+      "file": "benchmark-firefox-balanced-headed-1.json",
+      "assetRevision": "3019.10",
+      "meanFps": 59.89,
+      "minimumOneSecondFps": 56
+    }
+  ],
+  "warmChromeRepeat": "Interrupted; no partial result accepted. Logs retained in iterations/3019.10.",
+  "entryPointSha256": "14593a0998dd0afff4eb382e2dfdcf6e63a225b3d8bfeed94e641c9f9f41dcee",
+  "bundleSha256": {
+    "index-D5XpjjkW.js": "546259737adabf6f820f08044375fdcbd29cbdfaf95cbb4af292ef8b46a3040b",
+    "three-fMXWi0gv.js": "df28bf588acff3c92ef53735249f33872e54f71a05c4e7aab8e8fabea7666095"
+  }
+}

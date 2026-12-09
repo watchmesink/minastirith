@@ -1,0 +1,123 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { Vector3 } from 'three';
+import { CollisionWorld } from '../../src/collision';
+import { BenchmarkFlight } from '../../src/benchmark';
+
+const manifest=JSON.parse(readFileSync('public/scene-manifest.json','utf8'));
+const decoded=gunzipSync(readFileSync('public/assets/collision-index.bin.gz'));
+const world=new CollisionWorld(manifest.bounds);
+world.loadIndex(decoded.buffer.slice(decoded.byteOffset,decoded.byteOffset+decoded.byteLength));
+describe('exported city collision',()=>{
+  it('rejects truncated collision indexes',()=>{
+    expect(()=>new CollisionWorld(manifest.bounds).loadIndex(new ArrayBuffer(4))).toThrow();
+  });
+  it('opens the seven staggered gateways at their recorded positions',()=>{
+    for(const level of manifest.levels){
+      const g=level.gateAngle,r=level.radius;
+      const p=new Vector3((r+13)*Math.cos(g),level.height+4,(r+13)*Math.sin(g));
+      const delta=new Vector3(-25*Math.cos(g),0,-25*Math.sin(g));
+      const desired=p.clone().add(delta);world.move(p,delta);
+      expect(p.distanceTo(desired),`gate ${level.id}: ${p.toArray()}`).toBeLessThan(.25);
+    }
+  });
+  it('permits flight through all six tunnels across the rock prow',()=>{
+    for(const tunnel of manifest.tunnels){
+      const p=new Vector3(...tunnel.centre);p.z=tunnel.exitHalfWidth;
+      world.move(p,new Vector3(0,0,-tunnel.exitHalfWidth*2));
+      expect(p.z,`prow tunnel ${tunnel.level}`).toBeCloseTo(-tunnel.exitHalfWidth,1);
+    }
+  });
+  it('starts every saved viewpoint outside collision surfaces',()=>{
+    for(const view of manifest.viewpoints)expect(world.intersects(new Vector3().fromArray(view.position)),view.id).toBe(false);
+  });
+  it('protects the Rammas Echor in the surrounding landscape',()=>{
+    const p=new Vector3(2275,3,5775);
+    expect(world.move(p,new Vector3(0,0,-50))).toBe(true);
+    expect(p.z).toBeGreaterThan(5750);
+  });
+  it('protects the old White Tree at close range',()=>{
+    const p=new Vector3(40,216,0);
+    expect(world.move(p,new Vector3(-8,0,0))).toBe(true);
+    expect(p.x).toBeGreaterThan(36.8);
+  });
+  it('blocks rapid flight into the cliff directly behind the palace roof',()=>{
+    const p=new Vector3(-40,265,-5);
+    expect(world.intersects(p)).toBe(false);
+    expect(world.move(p,new Vector3(-100,0,0))).toBe(true);
+    expect(p.x).toBeGreaterThan(-68);
+    expect(p.x).toBeLessThan(-60);
+    expect(world.intersects(p)).toBe(false);
+  });
+  it('protects the rising ridge where the flat rear shelf used to be',()=>{
+    const p=new Vector3(-165,330,-5);
+    expect(world.intersects(p)).toBe(false);
+    expect(world.move(p,new Vector3(0,-12,0))).toBe(true);
+    expect(p.y).toBeGreaterThan(320);
+    expect(p.y).toBeLessThan(330);
+    expect(world.intersects(p)).toBe(false);
+  });
+  it('keeps the Rath Dinen approach open beside the new cliff',()=>{
+    // Begin on the exterior approach, beyond the sixth-circle wall end.
+    const p=new Vector3(-99,182,-106),delta=new Vector3(-61,0,-20);
+    const desired=p.clone().add(delta);
+    expect(world.intersects(p)).toBe(false);
+    world.move(p,delta);
+    expect(p.distanceTo(desired)).toBeLessThan(.25);
+  });
+  it('protects orchard trunks without blocking the nearby approach',()=>{
+    const planting=JSON.parse(readFileSync('assets/source/planting-layout.json','utf8'));
+    const {position:[x,y,z]}=planting.find((tree:{zone:string})=>tree.zone==='orchard');
+    const p=new Vector3(x+6,y+3,z);
+    expect(world.intersects(p)).toBe(false);
+    expect(world.move(p,new Vector3(-12,0,0))).toBe(true);
+    expect(p.x).toBeGreaterThan(x+1.15);
+  });
+  it('blocks flight through every free-standing tower among the circles',()=>{
+    const spires=JSON.parse(readFileSync('assets/source/spire-layout.json','utf8'));
+    expect(spires.length).toBeGreaterThanOrEqual(12);
+    for(const {position:[x,y,z],height,radius} of spires){
+      const length=Math.hypot(x,z),ux=x/length,uz=z/length;
+      const p=new Vector3(x+ux*(radius+6),y+height/2,z+uz*(radius+6));
+      expect(world.intersects(p),`approach to the tower at ${x}, ${z}`).toBe(false);
+      expect(world.move(p,new Vector3(-ux*(radius+10),0,-uz*(radius+10))),`tower at ${x}, ${z}`).toBe(true);
+      expect(Math.hypot(p.x-x,p.z-z),`tower at ${x}, ${z}`).toBeGreaterThan(radius*.84);
+    }
+  });
+  it('stands sentries, shoppers and street walkers on solid ground in open space',()=>{
+    const population=JSON.parse(readFileSync('public/population.json','utf8'));
+    const paths=new Map<string,number[][]>(population.paths.map((path:{id:string;points:number[][]})=>[path.id,path.points]));
+    const standing=[...paths.keys()].filter(id=>/^(gate-sentry|tree-guard|stall-\d+-shopper)/.test(id));
+    expect(standing).toHaveLength(4+4+18);
+    const spots=standing.map(id=>[id,paths.get(id)![0]] as const);
+    for(let level=1;level<=6;level++)spots.push([`street-${level}`,paths.get(`street-${level}`)![20]]);
+    for(const [id,[x,y,z]] of spots){
+      // The 1.15 m flight sphere fits where the figure stands and rests at its feet.
+      const p=new Vector3(x,y+1.4,z);
+      expect(world.intersects(p),id).toBe(false);
+      expect(world.move(p,new Vector3(0,-.8,0)),id).toBe(true);
+      expect(p.y-y,id).toBeGreaterThan(1.05);
+      expect(p.y-y,id).toBeLessThan(1.3);
+    }
+  });
+  it('blocks flight through the roadside stable',()=>{
+    const stable=manifest.landmarks.find((landmark:{id:string})=>landmark.id==='stables');
+    const [x,y,z]=stable.position;
+    const p=new Vector3(x,y+2,z+6);
+    expect(world.intersects(p)).toBe(false);
+    expect(world.move(p,new Vector3(0,0,-20))).toBe(true);
+    expect(p.z).toBeGreaterThan(z+3.4);
+  });
+  it('keeps the repeatable performance flight clear of walls and roofs',()=>{
+    const flight=new BenchmarkFlight(45000,()=>{});const p=flight.positionCurve.getPoint(0),next=new Vector3(),step=new Vector3();
+    let worst=0,at=0;
+    for(let i=1;i<=6000;i++){
+      flight.positionCurve.getPoint(i/6000,next);step.subVectors(next,p);
+      world.move(p,step);const error=p.distanceTo(next);
+      if(error>worst){worst=error;at=i/6000;}
+      p.copy(next);
+    }
+    expect(worst,`route obstruction at t=${at.toFixed(4)}, displacement=${worst.toFixed(3)} m`).toBeLessThan(.12);
+  });
+});

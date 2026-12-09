@@ -1,0 +1,10 @@
+PASS WebGL 2, seven levels, textures and local collision index
+PASS Landmark selection and screenshot
+PASS Directly overhead keyboard view
+PASS Daylight and evening presets
+PASS Drone flight through the gate and Escape release
+PASS Focus loss stops movement and releases capture
+PASS Reset and reduced motion
+PASS Window resizing
+PASS 1440p performance flight
+PASS WebGL unavailability has a visible recovery message

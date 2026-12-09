@@ -1,0 +1,10 @@
+PASS WebGL 2, seven levels, textures and local collision index
+PASS Landmark selection and screenshot
+PASS Directly overhead keyboard view
+PASS Daylight and evening presets
+PASS Drone flight through the gate and Escape release
+PASS Focus loss stops movement and releases capture
+PASS Reset and reduced motion
+PASS Window resizing
+FAIL 1440p performance flight: {'error': 'The performance flight was interrupted while the tab was hidden. Keep it visible and run it again.'}
+FAIL WebGL unavailability has a visible recovery message: {"value":{"error":"no such window","message":"Browsing context has been discarded","stacktrace":"RemoteError@chrome://remote/content/shared/RemoteError.sys.mjs:8:8\nWebDriverError@chrome://remote/content/shared/webdriver/Errors.sys.mjs:169:5\nNoSuchWindowError@chrome://remote/content/shared/webdriver/Errors.sys.mjs:781:5\nassert.that/<@chrome://remote/content/shared/webdriver/Assert.sys.mjs:581:13\nassert.open@chrome://remote/content/shared/webdriver/Assert.sys.mjs:169:4\nnavigateTo@chrome://remote/content/marionette/driver.sys.mjs:2407:41\ndispatch@chrome://remote/content/marionette/server.sys.mjs:317:49\nexecute@chrome://remote/content/marionette/server.sys.mjs:289:16\nonPacket/<@chrome://remote/content/marionette/server.sys.mjs:262:20\nonPacket@chrome://remote/content/marionette/server.sys.mjs:263:9\n_onJSONObjectReady/<@chrome://remote/content/marionette/transport.sys.mjs:493:20\n"}}

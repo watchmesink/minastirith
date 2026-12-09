@@ -1,0 +1,333 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minas Tirith · Reference comparisons</title>
+<style>
+:root{color-scheme:dark;--ink:#eae7dc;--muted:#a9b5af;--gold:#cec097}*{box-sizing:border-box}body{margin:0;background:#14201e;color:var(--ink);font:15px/1.65 system-ui,sans-serif}header,main,footer{max-width:1500px;margin:auto;padding:48px 5vw}header{border-bottom:1px solid #42514c}header p{max-width:790px;color:var(--muted)}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.25em;text-transform:uppercase}h1{font:clamp(38px,5vw,72px)/1.08 Georgia,serif;margin:20px 0}h2{font:32px Georgia,serif;margin:42px 0 20px}a{color:var(--gold)}nav{display:flex;flex-wrap:wrap;gap:12px 24px}nav a{text-decoration:none}a:focus-visible,summary:focus-visible{outline:2px solid #eeddb5;outline-offset:4px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}figure{margin:0;border:1px solid #3b4b46;background:#1b2a26;border-radius:6px;overflow:hidden}img{width:100%;height:auto;display:block}figcaption{padding:16px 20px}figcaption strong{display:block;font-weight:500;font-size:18px}figcaption span{display:block;color:var(--muted);font-size:12px}summary{cursor:pointer;color:var(--gold);font-size:12px;margin-top:12px}pre{white-space:pre-wrap;font-size:12px;color:#bbcbc1}p.note{color:var(--muted);max-width:870px}.reference img{height:360px;object-fit:contain;background:#090d0b}.full{grid-column:1/-1}footer{font-size:12px;color:var(--muted)}@media(max-width:850px){.grid{grid-template-columns:1fr}.reference img{height:auto}header,main,footer{padding:32px 20px}}
+</style></head><body><header><div class="eyebrow">A study in seven levels · T.A. 3019</div><h1>Minas Tirith<br>Reference comparisons</h1><p>Fixed cameras for checking the city’s silhouette, landmark positions, exterior detail and surrounding geography. Click any capture for its full resolution. These are diagnostic stages of the current model.</p><nav><a href="#references">Sources</a><a href="#palace-update">Palace &amp; mountain</a><a href="#landscape-update">Mountain &amp; trees</a><a href="#structure">Structure</a><a href="#landmarks">Landmarks</a><a href="#final">Materials</a><a href="#final-evening">Evening</a><a href="../VALIDATION.md">Validation report</a></nav></header><main>
+<section id="references"><h2>Architectural references</h2><p class="note">The film frame and Wētā collectible constrain visual vocabulary and silhouette. These are not registered camera matches or dimensioned production surveys. Source images remain private study material outside the application build.</p><div class="grid reference"><figure><img src="../references/film-arrival.jpg" alt="Film arrival frame used as an architectural reference"><figcaption><strong>Film arrival</strong><span>The Return of the King (2003), reproduced on Wikipedia; see reference notes.</span></figcaption></figure><figure><img src="../references/weta-oblique.jpg" alt="Oblique Wētā collectible photograph"><figcaption><strong>Wētā supporting elevation</strong><span>A derivative of the film miniature; exact scale and camera pose are unknown.</span></figcaption></figure></div><p class="note">Source authority, published dimensions and interpretation choices: <a href="../REFERENCE-SPECIFICATION.md">reference specification</a>. Remaining differences: more regular terrace spacing, repeated house kits, simplified carved ornament and interpreted terrain.</p></section>
+<section id="palace-update"><h2>The palace against the mountain</h2><p class="note">Revision 3019.10 replaces the 412.5 m flat shelf behind the hall with a closed, rising rock face against its rear wall. The front crest rises above the roof and continues west into Mindolluin. Rath Dínen and its exterior approach remain exposed on the northern flank. This direct contact is a reconstruction decision.</p><figure><a href="palace-mountain-comparison.jpg" target="_blank"><img src="palace-mountain-comparison.jpg" alt="Matching close views showing the flat shelf replaced by a rising rock face against the palace rear"></a><figcaption><strong>3019.9 → 3019.10</strong><span>Identical camera, daylight and crop. Full captures: <a href="iterations/3019.9/final-palace.png">before</a> · <a href="final-palace.png">after</a>.</span></figcaption></figure></section>
+<section id="landscape-update"><h2>Earlier mountain connection and planting</h2><p class="note">The same arrival camera before and after revision 3019.9: a rising shoulder joined the far rear of the spur to Mindolluin, with 2,084 landscape trees in nearby groves, orchards and field boundaries. This earlier change left the palace shelf, corrected above, in place. The exact terrain and planting are reconstruction decisions.</p><figure><a href="mountain-and-trees-comparison.jpg" target="_blank"><img src="mountain-and-trees-comparison.jpg" alt="Matching arrival views before and after the earlier mountain connection and tree planting update"></a><figcaption><strong>3019.8 → 3019.9</strong><span>Identical camera, field of view and daylight preset. Click to inspect at full resolution.</span></figcaption></figure></section>
+<section id="structure"><h2>Structure / silhouette</h2><div class="grid"><figure><a href="structure-arrival.png" target="_blank"><img loading="lazy" src="structure-arrival.png" alt="arrival — Structure / silhouette"/></a><figcaption><strong>Arrival</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 44°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    1100,
+    485,
+    940
+  ],
+  &quot;target&quot;: [
+    -40,
+    104.00000000000001,
+    0
+  ],
+  &quot;reference&quot;: &quot;film-arrival&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="structure-front.png" target="_blank"><img loading="lazy" src="structure-front.png" alt="front — Structure / silhouette"/></a><figcaption><strong>Front</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 43°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    1449.9999999999998,
+    180,
+    8.87868929381831e-14
+  ],
+  &quot;target&quot;: [
+    0,
+    128,
+    0
+  ],
+  &quot;reference&quot;: &quot;weta-003&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="structure-overhead.png" target="_blank"><img loading="lazy" src="structure-overhead.png" alt="overhead — Structure / silhouette"/></a><figcaption><strong>Overhead</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 44°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    0,
+    1250,
+    0.09999999917284812
+  ],
+  &quot;target&quot;: [
+    0,
+    0,
+    0
+  ],
+  &quot;reference&quot;: &quot;ROTK-V.1&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure></div></section><section id="landmarks"><h2>Landmark exteriors</h2><div class="grid"><figure><a href="landmarks-gate.png" target="_blank"><img loading="lazy" src="landmarks-gate.png" alt="gate — Landmark exteriors"/></a><figcaption><strong>Gate</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 54°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    476.00000000000006,
+    16.000000000000007,
+    37.00000000000001
+  ],
+  &quot;target&quot;: [
+    405.00000000000006,
+    13.000000000000004,
+    0
+  ],
+  &quot;reference&quot;: &quot;film-arrival&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="landmarks-citadel.png" target="_blank"><img loading="lazy" src="landmarks-citadel.png" alt="citadel — Landmark exteriors"/></a><figcaption><strong>Citadel</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 56°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    76.00000000000001,
+    226,
+    36.00000000000001
+  ],
+  &quot;target&quot;: [
+    -18,
+    246,
+    -4
+  ],
+  &quot;reference&quot;: &quot;ROTK-V.1&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="landmarks-palace.png" target="_blank"><img loading="lazy" src="landmarks-palace.png" alt="palace — Landmark exteriors"/></a><figcaption><strong>Palace</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 52°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    120.00000000000003,
+    310,
+    170.00000000000003
+  ],
+  &quot;target&quot;: [
+    -60.00000000000001,
+    238.00000000000003,
+    -5
+  ],
+  &quot;reference&quot;: &quot;reconstruction&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="landmarks-tree.png" target="_blank"><img loading="lazy" src="landmarks-tree.png" alt="tree — Landmark exteriors"/></a><figcaption><strong>Tree</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 52°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    50,
+    217,
+    14.000000000000002
+  ],
+  &quot;target&quot;: [
+    36,
+    219,
+    0
+  ],
+  &quot;reference&quot;: &quot;ROTK-VI.5&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="landmarks-healing.png" target="_blank"><img loading="lazy" src="landmarks-healing.png" alt="healing — Landmark exteriors"/></a><figcaption><strong>Healing</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 52°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    41,
+    198.99999999999994,
+    159
+  ],
+  &quot;target&quot;: [
+    -31.000000000000004,
+    180.99999999999994,
+    102.99999999999999
+  ],
+  &quot;reference&quot;: &quot;ROTK-V.8&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="landmarks-hallows.png" target="_blank"><img loading="lazy" src="landmarks-hallows.png" alt="hallows — Landmark exteriors"/></a><figcaption><strong>Hallows</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 53°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    -120.00000000000001,
+    201,
+    -188.00000000000006
+  ],
+  &quot;target&quot;: [
+    -220,
+    185,
+    -126.00000000000003
+  ],
+  &quot;reference&quot;: &quot;ROTK-V.7&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure></div></section><section id="final"><h2>Final materials / exploration</h2><div class="grid"><figure><a href="final-palace.png" target="_blank"><img loading="lazy" src="final-palace.png" alt="palace — Final materials / exploration"/></a><figcaption><strong>Palace</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 52°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    120.00000000000003,
+    310,
+    170.00000000000003
+  ],
+  &quot;target&quot;: [
+    -60.00000000000001,
+    238.00000000000003,
+    -5
+  ],
+  &quot;reference&quot;: &quot;reconstruction&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="final-arrival.png" target="_blank"><img loading="lazy" src="final-arrival.png" alt="arrival — Final materials / exploration"/></a><figcaption><strong>Arrival</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 44°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    1100,
+    485,
+    940
+  ],
+  &quot;target&quot;: [
+    -40,
+    104.00000000000001,
+    0
+  ],
+  &quot;reference&quot;: &quot;film-arrival&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="final-front.png" target="_blank"><img loading="lazy" src="final-front.png" alt="front — Final materials / exploration"/></a><figcaption><strong>Front</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 43°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    1449.9999999999998,
+    180,
+    8.87868929381831e-14
+  ],
+  &quot;target&quot;: [
+    0,
+    128,
+    0
+  ],
+  &quot;reference&quot;: &quot;weta-003&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="final-overhead.png" target="_blank"><img loading="lazy" src="final-overhead.png" alt="overhead — Final materials / exploration"/></a><figcaption><strong>Overhead</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 44°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    0,
+    1250,
+    0.09999999917284812
+  ],
+  &quot;target&quot;: [
+    0,
+    0,
+    0
+  ],
+  &quot;reference&quot;: &quot;ROTK-V.1&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="final-gate.png" target="_blank"><img loading="lazy" src="final-gate.png" alt="gate — Final materials / exploration"/></a><figcaption><strong>Gate</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 54°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    476.00000000000006,
+    16.000000000000007,
+    37.00000000000001
+  ],
+  &quot;target&quot;: [
+    405.00000000000006,
+    13.000000000000004,
+    0
+  ],
+  &quot;reference&quot;: &quot;film-arrival&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="final-terraces.png" target="_blank"><img loading="lazy" src="final-terraces.png" alt="terraces — Final materials / exploration"/></a><figcaption><strong>Terraces</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 50°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    391.99999999999994,
+    154,
+    367.00000000000006
+  ],
+  &quot;target&quot;: [
+    85,
+    113,
+    12
+  ],
+  &quot;reference&quot;: &quot;weta-003&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="final-citadel.png" target="_blank"><img loading="lazy" src="final-citadel.png" alt="citadel — Final materials / exploration"/></a><figcaption><strong>Citadel</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 56°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    76.00000000000001,
+    226,
+    36.00000000000001
+  ],
+  &quot;target&quot;: [
+    -18,
+    246,
+    -4
+  ],
+  &quot;reference&quot;: &quot;ROTK-V.1&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="final-tree.png" target="_blank"><img loading="lazy" src="final-tree.png" alt="tree — Final materials / exploration"/></a><figcaption><strong>Tree</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 52°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    50,
+    217,
+    14.000000000000002
+  ],
+  &quot;target&quot;: [
+    36,
+    219,
+    0
+  ],
+  &quot;reference&quot;: &quot;ROTK-VI.5&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="final-alley.png" target="_blank"><img loading="lazy" src="final-alley.png" alt="alley — Final materials / exploration"/></a><figcaption><strong>Alley</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 65°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    318,
+    6.000000000000001,
+    212
+  ],
+  &quot;target&quot;: [
+    299,
+    8,
+    234
+  ],
+  &quot;reference&quot;: &quot;reconstruction&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="final-healing.png" target="_blank"><img loading="lazy" src="final-healing.png" alt="healing — Final materials / exploration"/></a><figcaption><strong>Healing</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 52°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    41,
+    198.99999999999994,
+    159
+  ],
+  &quot;target&quot;: [
+    -31.000000000000004,
+    180.99999999999994,
+    102.99999999999999
+  ],
+  &quot;reference&quot;: &quot;ROTK-V.8&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="final-hallows.png" target="_blank"><img loading="lazy" src="final-hallows.png" alt="hallows — Final materials / exploration"/></a><figcaption><strong>Hallows</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 53°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    -120.00000000000001,
+    201,
+    -188.00000000000006
+  ],
+  &quot;target&quot;: [
+    -220,
+    185,
+    -126.00000000000003
+  ],
+  &quot;reference&quot;: &quot;ROTK-V.7&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="final-pelennor.png" target="_blank"><img loading="lazy" src="final-pelennor.png" alt="pelennor — Final materials / exploration"/></a><figcaption><strong>Pelennor</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 56°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    1049.9999999999986,
+    660.0000000000005,
+    -1600.0000000000005
+  ],
+  &quot;target&quot;: [
+    3380,
+    8,
+    -550
+  ],
+  &quot;reference&quot;: &quot;tolkien-1948&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="final-anduin.png" target="_blank"><img loading="lazy" src="final-anduin.png" alt="anduin — Final materials / exploration"/></a><figcaption><strong>Anduin</strong><span>3019.10 · daylight · balanced · 1680 × 1050 · 55°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    4490,
+    370.00000000000006,
+    -990
+  ],
+  &quot;target&quot;: [
+    5570,
+    2,
+    -1820
+  ],
+  &quot;reference&quot;: &quot;tolkien-1948&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure></div></section><section id="final-evening"><h2>Evening light</h2><div class="grid"><figure><a href="final-evening-arrival.png" target="_blank"><img loading="lazy" src="final-evening-arrival.png" alt="arrival — Evening light"/></a><figcaption><strong>Arrival</strong><span>3019.10 · evening · balanced · 1680 × 1050 · 44°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    1100,
+    485,
+    940
+  ],
+  &quot;target&quot;: [
+    -40,
+    104.00000000000001,
+    0
+  ],
+  &quot;reference&quot;: &quot;film-arrival&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="final-evening-citadel.png" target="_blank"><img loading="lazy" src="final-evening-citadel.png" alt="citadel — Evening light"/></a><figcaption><strong>Citadel</strong><span>3019.10 · evening · balanced · 1680 × 1050 · 56°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    76.00000000000001,
+    226,
+    36.00000000000001
+  ],
+  &quot;target&quot;: [
+    -18,
+    246,
+    -4
+  ],
+  &quot;reference&quot;: &quot;ROTK-V.1&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure><figure><a href="final-evening-palace.png" target="_blank"><img loading="lazy" src="final-evening-palace.png" alt="palace — Evening light"/></a><figcaption><strong>Palace</strong><span>3019.10 · evening · balanced · 1680 × 1050 · 52°</span><details><summary>Camera and reference</summary><pre>{
+  &quot;position&quot;: [
+    120.00000000000003,
+    310,
+    170.00000000000003
+  ],
+  &quot;target&quot;: [
+    -60.00000000000001,
+    238.00000000000003,
+    -5
+  ],
+  &quot;reference&quot;: &quot;reconstruction&quot;,
+  &quot;collisionReady&quot;: true
+}</pre></details></figcaption></figure></div></section></main><footer>Original model and surface assets. Copyright in the reference photographs remains with their respective holders. The application build contains original local assets only.</footer></body></html>

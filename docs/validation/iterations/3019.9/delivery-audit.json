@@ -1,0 +1,37 @@
+{
+  "capturedAt": "2026-09-25T12:57:45.373207+00:00",
+  "assetRevision": "3019.9",
+  "passed": true,
+  "localDocumentationLinksChecked": 34,
+  "missingLinks": [],
+  "publicFilesMatchProduction": 56,
+  "productionFiles": 60,
+  "productionBytes": 105251702,
+  "productionContainsSourceOrReferenceFiles": false,
+  "captureRecords": 22,
+  "captureErrors": 0,
+  "landscapeTrees": 2084,
+  "treesWithin1km": 440,
+  "nativeBenchmarks": [
+    {
+      "file": "benchmark-chrome-balanced-headed-1.json",
+      "meanFps": 59.57,
+      "minimumOneSecondFps": 47.95
+    },
+    {
+      "file": "benchmark-chrome-balanced-headed-2.json",
+      "meanFps": 59.59,
+      "minimumOneSecondFps": 49.96
+    },
+    {
+      "file": "benchmark-firefox-balanced-headed-1.json",
+      "meanFps": 58.46,
+      "minimumOneSecondFps": 39.98
+    }
+  ],
+  "entryPointSha256": "08457cb9d61a433d33e8f3947bd2b67a66752aeb9dea6b76c0c9fb7f35a2e489",
+  "bundleSha256": {
+    "index-DHROmJMF.js": "7e514db0d125f7dafd22bddadb41c7b4061da346c1bab6466192b0d0a9482f6e",
+    "three-fMXWi0gv.js": "df28bf588acff3c92ef53735249f33872e54f71a05c4e7aab8e8fabea7666095"
+  }
+}

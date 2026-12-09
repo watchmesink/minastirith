@@ -1,0 +1,1175 @@
+{
+  "version": 1,
+  "revision": "3019.12",
+  "units": "metres",
+  "orientation": {
+    "east": "+X",
+    "up": "+Y",
+    "north": "-Z"
+  },
+  "initialAssets": [
+    "assets/landscape-low.glb",
+    "assets/structure.glb",
+    "assets/landmarks.glb",
+    "assets/city-distant.glb"
+  ],
+  "landscapeDetail": "assets/landscape-near.glb",
+  "vegetation": "assets/farms-and-orchards.glb",
+  "population": {
+    "path": "population.json",
+    "counts": {
+      "citizen": 170,
+      "merchant": 21,
+      "customer": 38,
+      "guard": 62,
+      "soldier": 32,
+      "child": 20,
+      "dog": 14,
+      "rider": 10,
+      "cart": 6,
+      "farmer": 22,
+      "horse": 3,
+      "goat": 13,
+      "cow": 39,
+      "bird": 40
+    }
+  },
+  "collisionGeometry": "assets/collision.glb",
+  "collisionIndex": "assets/collision-index.bin.gz",
+  "bounds": {
+    "min": [
+      -10400,
+      -20,
+      -13000
+    ],
+    "max": [
+      17000,
+      4800,
+      13000
+    ]
+  },
+  "levels": [
+    {
+      "id": 1,
+      "radius": 410,
+      "height": 0,
+      "gateAngle": 0,
+      "gatePosition": [
+        410,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 2,
+      "radius": 352,
+      "height": 35.56,
+      "gateAngle": -0.68,
+      "gatePosition": [
+        273.70559700032663,
+        35.56,
+        -221.33514445450095
+      ]
+    },
+    {
+      "id": 3,
+      "radius": 294,
+      "height": 71.12,
+      "gateAngle": 0.78,
+      "gatePosition": [
+        209.00858017560952,
+        71.12,
+        206.76414924492062
+      ]
+    },
+    {
+      "id": 4,
+      "radius": 236,
+      "height": 106.68,
+      "gateAngle": -0.86,
+      "gatePosition": [
+        153.97524248671624,
+        106.68,
+        -178.85084484328536
+      ]
+    },
+    {
+      "id": 5,
+      "radius": 184,
+      "height": 142.24,
+      "gateAngle": 0.96,
+      "gatePosition": [
+        105.52767743733203,
+        142.24,
+        150.7312485673837
+      ]
+    },
+    {
+      "id": 6,
+      "radius": 134,
+      "height": 177.8,
+      "gateAngle": -1.05,
+      "gatePosition": [
+        66.67452041749141,
+        177.8,
+        -116.23471222959827
+      ]
+    },
+    {
+      "id": 7,
+      "radius": 86,
+      "height": 213.36,
+      "gateAngle": 0,
+      "gatePosition": [
+        86,
+        213.36,
+        0
+      ]
+    }
+  ],
+  "tunnels": [
+    {
+      "level": 1,
+      "centre": [
+        381,
+        4,
+        0
+      ],
+      "exitHalfWidth": 12.719849613955542,
+      "clearWidth": 12.6
+    },
+    {
+      "level": 2,
+      "centre": [
+        323,
+        39.56,
+        0
+      ],
+      "exitHalfWidth": 23.24118312974034,
+      "clearWidth": 12.6
+    },
+    {
+      "level": 3,
+      "centre": [
+        265,
+        75.12,
+        0
+      ],
+      "exitHalfWidth": 30.790780494834685,
+      "clearWidth": 12.6
+    },
+    {
+      "level": 4,
+      "centre": [
+        210,
+        110.68,
+        0
+      ],
+      "exitHalfWidth": 30.93782437486186,
+      "clearWidth": 12.6
+    },
+    {
+      "level": 5,
+      "centre": [
+        159,
+        146.24,
+        0
+      ],
+      "exitHalfWidth": 38.28440961064404,
+      "clearWidth": 12.6
+    },
+    {
+      "level": 6,
+      "centre": [
+        110,
+        181.8,
+        0
+      ],
+      "exitHalfWidth": 37.28573229690774,
+      "clearWidth": 12.6
+    }
+  ],
+  "sectors": [
+    {
+      "id": "level-1-north",
+      "name": "Circle 1 · north",
+      "level": 1,
+      "bounds": {
+        "min": [
+          -410,
+          0,
+          -410
+        ],
+        "max": [
+          410,
+          36,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-1-north-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-1-north-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    },
+    {
+      "id": "level-1-south",
+      "name": "Circle 1 · south",
+      "level": 1,
+      "bounds": {
+        "min": [
+          -410,
+          0,
+          0
+        ],
+        "max": [
+          410,
+          36,
+          410
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-1-south-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-1-south-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    },
+    {
+      "id": "level-2-north",
+      "name": "Circle 2 · north",
+      "level": 2,
+      "bounds": {
+        "min": [
+          -352,
+          35.56,
+          -352
+        ],
+        "max": [
+          352,
+          71.56,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-2-north-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-2-north-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    },
+    {
+      "id": "level-2-south",
+      "name": "Circle 2 · south",
+      "level": 2,
+      "bounds": {
+        "min": [
+          -352,
+          35.56,
+          0
+        ],
+        "max": [
+          352,
+          71.56,
+          352
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-2-south-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-2-south-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    },
+    {
+      "id": "level-3-north",
+      "name": "Circle 3 · north",
+      "level": 3,
+      "bounds": {
+        "min": [
+          -294,
+          71.12,
+          -294
+        ],
+        "max": [
+          294,
+          107.12,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-3-north-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-3-north-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    },
+    {
+      "id": "level-3-south",
+      "name": "Circle 3 · south",
+      "level": 3,
+      "bounds": {
+        "min": [
+          -294,
+          71.12,
+          0
+        ],
+        "max": [
+          294,
+          107.12,
+          294
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-3-south-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-3-south-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    },
+    {
+      "id": "level-4-north",
+      "name": "Circle 4 · north",
+      "level": 4,
+      "bounds": {
+        "min": [
+          -236,
+          106.68,
+          -236
+        ],
+        "max": [
+          236,
+          142.68,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-4-north-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-4-north-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    },
+    {
+      "id": "level-4-south",
+      "name": "Circle 4 · south",
+      "level": 4,
+      "bounds": {
+        "min": [
+          -236,
+          106.68,
+          0
+        ],
+        "max": [
+          236,
+          142.68,
+          236
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-4-south-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-4-south-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    },
+    {
+      "id": "level-5-north",
+      "name": "Circle 5 · north",
+      "level": 5,
+      "bounds": {
+        "min": [
+          -184,
+          142.24,
+          -184
+        ],
+        "max": [
+          184,
+          178.24,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-5-north-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-5-north-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    },
+    {
+      "id": "level-5-south",
+      "name": "Circle 5 · south",
+      "level": 5,
+      "bounds": {
+        "min": [
+          -184,
+          142.24,
+          0
+        ],
+        "max": [
+          184,
+          178.24,
+          184
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-5-south-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-5-south-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    },
+    {
+      "id": "level-6-north",
+      "name": "Circle 6 · north",
+      "level": 6,
+      "bounds": {
+        "min": [
+          -134,
+          177.8,
+          -134
+        ],
+        "max": [
+          134,
+          213.8,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-6-north-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-6-north-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    },
+    {
+      "id": "level-6-south",
+      "name": "Circle 6 · south",
+      "level": 6,
+      "bounds": {
+        "min": [
+          -134,
+          177.8,
+          0
+        ],
+        "max": [
+          134,
+          213.8,
+          134
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-6-south-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-6-south-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "arrival",
+      "title": "The White City",
+      "subtitle": "Minas Tirith, at the foot of Mindolluin",
+      "position": [
+        1100,
+        485,
+        940
+      ],
+      "target": [
+        -40,
+        104,
+        0
+      ],
+      "fov": 44,
+      "reference": "film-arrival",
+      "category": "panorama"
+    },
+    {
+      "id": "mindolluin",
+      "title": "Mindolluin",
+      "subtitle": "The White City at the eastern end of the range",
+      "position": [
+        3100,
+        1350,
+        3350
+      ],
+      "target": [
+        -1450,
+        660,
+        -550
+      ],
+      "fov": 52,
+      "reference": "tolkien-1948",
+      "category": "panorama"
+    },
+    {
+      "id": "gate",
+      "title": "The Great Gate",
+      "subtitle": "The threshold of Gondor",
+      "position": [
+        476,
+        16,
+        37
+      ],
+      "target": [
+        405,
+        13,
+        0
+      ],
+      "fov": 54,
+      "reference": "film-arrival",
+      "category": "landmark"
+    },
+    {
+      "id": "terraces",
+      "title": "The Seven Circles",
+      "subtitle": "A city rising through seven walled levels",
+      "position": [
+        392,
+        154,
+        367
+      ],
+      "target": [
+        85,
+        113,
+        12
+      ],
+      "fov": 50,
+      "reference": "weta-003",
+      "category": "landmark"
+    },
+    {
+      "id": "citadel",
+      "title": "The Court of the Fountain",
+      "subtitle": "Beneath the Tower of Ecthelion",
+      "position": [
+        76,
+        226,
+        36
+      ],
+      "target": [
+        -18,
+        246,
+        -4
+      ],
+      "fov": 56,
+      "reference": "ROTK-V.1",
+      "category": "landmark"
+    },
+    {
+      "id": "palace",
+      "title": "The Citadel and Mindolluin",
+      "subtitle": "The great hall against the mountain face",
+      "position": [
+        120,
+        310,
+        170
+      ],
+      "target": [
+        -60,
+        238,
+        -5
+      ],
+      "fov": 52,
+      "reference": "reconstruction",
+      "category": "panorama"
+    },
+    {
+      "id": "tree",
+      "title": "The White Tree",
+      "subtitle": "The old tree, still waiting for the King",
+      "position": [
+        50,
+        217,
+        14
+      ],
+      "target": [
+        36,
+        219,
+        0
+      ],
+      "fov": 52,
+      "reference": "ROTK-VI.5",
+      "category": "landmark"
+    },
+    {
+      "id": "healing",
+      "title": "The Houses of Healing",
+      "subtitle": "Quiet gardens of the sixth circle",
+      "position": [
+        41,
+        199,
+        159
+      ],
+      "target": [
+        -31,
+        181,
+        103
+      ],
+      "fov": 52,
+      "reference": "ROTK-V.8",
+      "category": "landmark"
+    },
+    {
+      "id": "hallows",
+      "title": "Rath Dínen",
+      "subtitle": "The Silent Street beyond the city",
+      "position": [
+        -120,
+        201,
+        -188
+      ],
+      "target": [
+        -220,
+        185,
+        -126
+      ],
+      "fov": 53,
+      "reference": "ROTK-V.7",
+      "category": "landmark"
+    },
+    {
+      "id": "pelennor",
+      "title": "The Pelennor Fields",
+      "subtitle": "Farmlands between the mountain and the river",
+      "position": [
+        1050,
+        660,
+        -1600
+      ],
+      "target": [
+        3380,
+        8,
+        -550
+      ],
+      "fov": 56,
+      "reference": "tolkien-1948",
+      "category": "landscape"
+    },
+    {
+      "id": "anduin",
+      "title": "The Great River",
+      "subtitle": "Anduin, flowing past the ruins of Osgiliath",
+      "position": [
+        4490,
+        370,
+        -990
+      ],
+      "target": [
+        5570,
+        2,
+        -1820
+      ],
+      "fov": 55,
+      "reference": "tolkien-1948",
+      "category": "landscape"
+    },
+    {
+      "id": "overhead",
+      "title": "Seven levels of stone",
+      "subtitle": "A survey of the city and its eastern prow",
+      "position": [
+        0,
+        1250,
+        0.1
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "fov": 44,
+      "reference": "ROTK-V.1",
+      "category": "survey"
+    },
+    {
+      "id": "front",
+      "title": "The eastern elevation",
+      "subtitle": "The walls, the prow, the White Tower",
+      "position": [
+        1450,
+        180,
+        0
+      ],
+      "target": [
+        0,
+        128,
+        0
+      ],
+      "fov": 43,
+      "reference": "weta-003",
+      "category": "survey"
+    },
+    {
+      "id": "alley",
+      "title": "Streets of the First Circle",
+      "subtitle": "Among the houses of the White City",
+      "position": [
+        318,
+        6,
+        212
+      ],
+      "target": [
+        299,
+        8,
+        234
+      ],
+      "fov": 65,
+      "reference": "reconstruction",
+      "category": "street"
+    },
+    {
+      "id": "market",
+      "title": "The Market Street",
+      "subtitle": "Merchants, stalls, and traffic through the lower circles",
+      "position": [
+        132,
+        102,
+        310
+      ],
+      "target": [
+        94,
+        74,
+        252
+      ],
+      "fov": 62,
+      "reference": "reconstruction",
+      "category": "street"
+    },
+    {
+      "id": "stables",
+      "title": "The Pelennor Stables",
+      "subtitle": "A roadside stable and paddock on the road east of the Great Gate",
+      "position": [
+        1145,
+        9,
+        4
+      ],
+      "target": [
+        1100,
+        2,
+        -27.5
+      ],
+      "fov": 50,
+      "reference": "reconstruction",
+      "category": "landmark"
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "gate",
+      "name": "The Great Gate",
+      "position": [
+        405,
+        13,
+        0
+      ],
+      "viewpoint": "gate",
+      "reference": "film-arrival",
+      "reconstruction": false
+    },
+    {
+      "id": "terraces",
+      "name": "The Seven Circles",
+      "position": [
+        85,
+        113,
+        12
+      ],
+      "viewpoint": "terraces",
+      "reference": "weta-003",
+      "reconstruction": false
+    },
+    {
+      "id": "citadel",
+      "name": "The Court of the Fountain",
+      "position": [
+        -18,
+        246,
+        -4
+      ],
+      "viewpoint": "citadel",
+      "reference": "ROTK-V.1",
+      "reconstruction": false
+    },
+    {
+      "id": "tree",
+      "name": "The White Tree",
+      "position": [
+        36,
+        219,
+        0
+      ],
+      "viewpoint": "tree",
+      "reference": "ROTK-VI.5",
+      "reconstruction": false
+    },
+    {
+      "id": "healing",
+      "name": "The Houses of Healing",
+      "position": [
+        -31,
+        181,
+        103
+      ],
+      "viewpoint": "healing",
+      "reference": "ROTK-V.8",
+      "reconstruction": true
+    },
+    {
+      "id": "hallows",
+      "name": "Rath Dínen",
+      "position": [
+        -220,
+        185,
+        -126
+      ],
+      "viewpoint": "hallows",
+      "reference": "ROTK-V.7",
+      "reconstruction": true
+    },
+    {
+      "id": "alley",
+      "name": "Streets of the First Circle",
+      "position": [
+        299,
+        8,
+        234
+      ],
+      "viewpoint": "alley",
+      "reference": "reconstruction",
+      "reconstruction": true
+    },
+    {
+      "id": "market",
+      "name": "The Market Street",
+      "position": [
+        94,
+        74,
+        252
+      ],
+      "viewpoint": "market",
+      "reference": "reconstruction",
+      "reconstruction": true
+    },
+    {
+      "id": "stables",
+      "name": "The Pelennor Stables",
+      "position": [
+        1100,
+        2,
+        -27.5
+      ],
+      "viewpoint": "stables",
+      "reference": "reconstruction",
+      "reconstruction": true
+    }
+  ],
+  "counts": {
+    "houses": 551,
+    "houseKits": 14,
+    "terraces": 7,
+    "districts": 12,
+    "authoredSurfaceSets": 5,
+    "landscapeTrees": 2102,
+    "horses": 64,
+    "population": 490
+  },
+  "terrain": {
+    "source": "assets/source/city.py:terrain_height",
+    "nearStep": 24,
+    "distantStep": 145,
+    "mindolluinPeak": [
+      -2250,
+      -460,
+      2140
+    ],
+    "shoulder": "rising closed cliff directly against the palace rear, merging into Mindolluin",
+    "ridgeSource": "assets/source/landforms.py",
+    "whiteMountainsSpine": [
+      [
+        -11100,
+        -3270,
+        2620
+      ],
+      [
+        -9270,
+        -2850,
+        2310
+      ],
+      [
+        -7970,
+        -2440,
+        2720
+      ],
+      [
+        -6590,
+        -2110,
+        2110
+      ],
+      [
+        -5480,
+        -1710,
+        2510
+      ],
+      [
+        -4430,
+        -1450,
+        1900
+      ],
+      [
+        -3500,
+        -1070,
+        2290
+      ],
+      [
+        -2870,
+        -820,
+        1690
+      ],
+      [
+        -2250,
+        -460,
+        2140
+      ],
+      [
+        -1790,
+        -235,
+        1370
+      ],
+      [
+        -1320,
+        -105,
+        1130
+      ],
+      [
+        -860,
+        -35,
+        890
+      ],
+      [
+        -490,
+        -5,
+        390
+      ],
+      [
+        -290,
+        -5,
+        170
+      ]
+    ],
+    "placement": "White Mountains extend west-northwest from Mindolluin; Ephel Duath lies east of Anduin and runs north-south",
+    "reference": "film-arrival-amc; tolkien-1948; exact crest positions and elevations reconstructed",
+    "palaceCliff": {
+      "source": "assets/source/city.py:palace_cliff",
+      "rearWallX": -62.5,
+      "contactX": -62.25,
+      "frontCrest": 279,
+      "flatSpurWestX": -70,
+      "reference": "reconstruction"
+    }
+  },
+  "sources": {
+    "film-arrival": "https://en.wikipedia.org/wiki/Minas_Tirith#Film",
+    "film-arrival-amc": "https://www.amctheatres.com/movies/lord-of-the-rings-return-of-the-king-2024-76432",
+    "weta-003": "https://www.wetanz.com/us/minas-tirith",
+    "tolkien-1948": "https://www.tolkienestate.com/painting/maps/",
+    "tolkien-city-sketch": "https://tolkiengateway.net/wiki/File:J.R.R._Tolkien_-_Minas_Tirith.jpg",
+    "ROTK-V.1": "The Return of the King, Book V, chapter 1",
+    "ROTK-V.7": "The Return of the King, Book V, chapter 7",
+    "ROTK-V.8": "The Return of the King, Book V, chapter 8",
+    "ROTK-VI.5": "The Return of the King, Book VI, chapter 5",
+    "reconstruction": "Original reconstruction; not directly shown by primary sources"
+  },
+  "assetBytes": {
+    "assets/structure.glb": 4723076,
+    "assets/landmarks.glb": 1972076,
+    "assets/landscape-low.glb": 1664396,
+    "assets/city-distant.glb": 4594900,
+    "assets/collision.glb": 4760304,
+    "assets/landscape-near.glb": 978804,
+    "assets/farms-and-orchards.glb": 354796,
+    "assets/level-1-north-high.glb": 9959164,
+    "assets/level-1-north-mid.glb": 671584,
+    "assets/level-1-south-high.glb": 14618360,
+    "assets/level-1-south-mid.glb": 1025988,
+    "assets/level-2-north-high.glb": 11073284,
+    "assets/level-2-north-mid.glb": 625556,
+    "assets/level-2-south-high.glb": 7828684,
+    "assets/level-2-south-mid.glb": 419640,
+    "assets/level-3-north-high.glb": 7000968,
+    "assets/level-3-north-mid.glb": 293580,
+    "assets/level-3-south-high.glb": 9342204,
+    "assets/level-3-south-mid.glb": 368724,
+    "assets/level-4-north-high.glb": 7313412,
+    "assets/level-4-north-mid.glb": 510464,
+    "assets/level-4-south-high.glb": 4266908,
+    "assets/level-4-south-mid.glb": 284268,
+    "assets/level-5-north-high.glb": 2101536,
+    "assets/level-5-north-mid.glb": 129412,
+    "assets/level-5-south-high.glb": 2931456,
+    "assets/level-5-south-mid.glb": 150536,
+    "assets/level-6-north-high.glb": 1793880,
+    "assets/level-6-north-mid.glb": 99476,
+    "assets/level-6-south-high.glb": 286828,
+    "assets/level-6-south-mid.glb": 33664
+  }
+}

@@ -1,0 +1,401 @@
+{
+  "records": [
+    {
+      "view": "arrival",
+      "position": [
+        1100,
+        485,
+        940
+      ],
+      "target": [
+        -40,
+        104.00000000000001,
+        0
+      ],
+      "fov": 44,
+      "near": 2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.4",
+      "reference": "film-arrival",
+      "stats": {
+        "fps": 60.007742934572164,
+        "frameMs": 16.66451612903227,
+        "drawCalls": 224,
+        "triangles": 932456,
+        "loadedSectors": 0,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 692,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5
+      }
+    },
+    {
+      "view": "gate",
+      "position": [
+        476.00000000000006,
+        16.000000000000007,
+        37.00000000000001
+      ],
+      "target": [
+        405.00000000000006,
+        13.000000000000004,
+        0
+      ],
+      "fov": 54,
+      "near": 0.2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.4",
+      "reference": "film-arrival",
+      "stats": {
+        "fps": 60.00774293457237,
+        "frameMs": 16.66451612903221,
+        "drawCalls": 258,
+        "triangles": 4952332,
+        "loadedSectors": 6,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 692,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5
+      }
+    },
+    {
+      "view": "citadel",
+      "position": [
+        76.00000000000001,
+        226,
+        36.00000000000001
+      ],
+      "target": [
+        -18,
+        246,
+        -4
+      ],
+      "fov": 56,
+      "near": 0.2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.4",
+      "reference": "ROTK-V.1",
+      "stats": {
+        "fps": 60.00774293457195,
+        "frameMs": 16.66451612903233,
+        "drawCalls": 240,
+        "triangles": 3179948,
+        "loadedSectors": 10,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 692,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5
+      }
+    },
+    {
+      "view": "tree",
+      "position": [
+        50,
+        217,
+        14.000000000000002
+      ],
+      "target": [
+        36,
+        219,
+        0
+      ],
+      "fov": 52,
+      "near": 0.2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.4",
+      "reference": "ROTK-VI.5",
+      "stats": {
+        "fps": 60.00774293457195,
+        "frameMs": 16.66451612903233,
+        "drawCalls": 230,
+        "triangles": 3178960,
+        "loadedSectors": 8,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 692,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5
+      }
+    },
+    {
+      "view": "alley",
+      "position": [
+        318,
+        6.000000000000001,
+        212
+      ],
+      "target": [
+        299,
+        8,
+        234
+      ],
+      "fov": 65,
+      "near": 0.2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.4",
+      "reference": "reconstruction",
+      "stats": {
+        "fps": 60.00774293457237,
+        "frameMs": 16.66451612903221,
+        "drawCalls": 126,
+        "triangles": 3187784,
+        "loadedSectors": 9,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 692,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5
+      }
+    },
+    {
+      "view": "healing",
+      "position": [
+        41,
+        198.99999999999994,
+        159
+      ],
+      "target": [
+        -31.000000000000004,
+        180.99999999999994,
+        102.99999999999999
+      ],
+      "fov": 52,
+      "near": 0.2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.4",
+      "reference": "ROTK-V.8",
+      "stats": {
+        "fps": 59.996129281981716,
+        "frameMs": 16.667741935483896,
+        "drawCalls": 236,
+        "triangles": 2840696,
+        "loadedSectors": 10,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 692,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5
+      }
+    },
+    {
+      "view": "hallows",
+      "position": [
+        -120.00000000000001,
+        201,
+        -188.00000000000006
+      ],
+      "target": [
+        -220,
+        185,
+        -126.00000000000003
+      ],
+      "fov": 53,
+      "near": 0.2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.4",
+      "reference": "ROTK-V.7",
+      "stats": {
+        "fps": 60.00774293457237,
+        "frameMs": 16.66451612903221,
+        "drawCalls": 126,
+        "triangles": 2513348,
+        "loadedSectors": 8,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 692,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5
+      }
+    },
+    {
+      "view": "pelennor",
+      "position": [
+        1049.9999999999986,
+        660.0000000000005,
+        -1600.0000000000005
+      ],
+      "target": [
+        3380,
+        8,
+        -550
+      ],
+      "fov": 56,
+      "near": 2,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.4",
+      "reference": "tolkien-1948",
+      "stats": {
+        "fps": 60.00774293457195,
+        "frameMs": 16.66451612903233,
+        "drawCalls": 28,
+        "triangles": 436340,
+        "loadedSectors": 8,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 692,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5
+      }
+    },
+    {
+      "view": "overhead",
+      "position": [
+        0,
+        1250,
+        0.09999999917284812
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "fov": 44,
+      "near": 1.9230769292307692,
+      "viewport": [
+        1680,
+        1050
+      ],
+      "renderSize": [
+        1680,
+        1050
+      ],
+      "quality": "balanced",
+      "light": "daylight",
+      "stage": "final",
+      "revision": "3019.4",
+      "reference": "ROTK-V.1",
+      "stats": {
+        "fps": 59.98800239952027,
+        "frameMs": 16.669999999999952,
+        "drawCalls": 224,
+        "triangles": 932456,
+        "loadedSectors": 8,
+        "resolution": "1680 × 1050",
+        "speed": 0
+      },
+      "collisionReady": true,
+      "counts": {
+        "houses": 692,
+        "terraces": 7,
+        "districts": 12,
+        "authoredSurfaceSets": 5
+      }
+    }
+  ],
+  "errors": []
+}
