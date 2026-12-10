@@ -155,7 +155,18 @@ export class Materials {
         // The Hill of Guard: paler stone, like the city carved from it, and
         // more of it bare than on the open foothills.
         float hillZone=(1.-smoothstep(380.,980.,length(ground-vec2(-170.,-20.))+landNoise(ground/140.)*160.))*(1.-smoothstep(330.,720.,vLandPosition.y))*step(ground.x,40.);
-        float geology=${rockOnly ? '1.' : 'max(max(smoothstep(170.,1250.,vLandPosition.y),smoothstep(.10,.34,slope)),hillZone*smoothstep(.05,.22,slope))'};
+        // Bare rock follows the steep faces. Turf holds on benches and at the
+        // foot of the slopes, and gives way to bare ground high on the mountain.
+        float high=smoothstep(900.,1750.,vLandPosition.y+(landNoise(ground/310.)-.5)*300.);
+        float steep=smoothstep(.13-.05*high,.31-.08*high,slope+(landNoise(ground/37.)-.5)*.07);
+        float geology=${rockOnly ? '1.' : 'max(max(steep,high*.85),hillZone*smoothstep(.05,.22,slope))'};
+        ${rockOnly ? '' : `// Darker scrub patches on the lower slopes, scree below the steep faces.
+        float mountainGround=smoothstep(35.,150.,vLandPosition.y)*(1.-region);
+        float scrub=mountainGround*(1.-smoothstep(520.,1050.,vLandPosition.y))*smoothstep(.02,.09,slope)
+          *smoothstep(.48,.72,landNoise(ground/47.)+.25*landNoise(ground/13.));
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.60,.69,.50),scrub*(1.-geology)*.85);
+        float scree=mountainGround*smoothstep(.09,.17,slope)*(1.-steep)*(1.-high*.5)
+          *smoothstep(.32,.7,landNoise(ground/61.)+.3*landNoise(ground/19.));`}
         float fold=vLandPosition.y+ground.x*.17+ground.y*.09+landNoise(ground/240.)*48.;
         float bedding=landNoise(vec2(fold/22.,(ground.x-ground.y*.3)/440.));
         float seams=smoothstep(.57,.78,bedding)*.20;
@@ -167,6 +178,8 @@ export class Materials {
         strata=mix(strata,vec3(.43,.42,.39)*(.92+seams*1.4),hillZone*.8);
         diffuseColor.rgb*=.90+landNoise(ground/85.)*.17;
         diffuseColor.rgb=mix(diffuseColor.rgb,crag*strata*macro,geology);
+        ${rockOnly ? '' : `vec3 screeColor=vec3(.31,.30,.27)*(.86+.28*landNoise(ground/5.3))*(.75+.35*macro);
+        diffuseColor.rgb=mix(diffuseColor.rgb,screeColor,scree*.7);`}
         // Moss and turf hold on ledges and the tops of fallen blocks.
         float moss=smoothstep(.66,.9,landNormal.y)*smoothstep(.32,.68,landNoise(ground/19.+vLandPosition.y*.031))*geology;
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.33,.20)*(.8+.4*macro),moss*.85);
@@ -191,7 +204,7 @@ export class Materials {
         normal=normalize(mix(normal,rockNormal,geology));
       `);
     };
-    mat.customProgramCacheKey = () => rockOnly ? 'mindolluin-cliff-v4' : 'pelennor-fields-v6';
+    mat.customProgramCacheKey = () => rockOnly ? 'mindolluin-cliff-v4' : 'pelennor-fields-v7';
   }
 
   apply(root: THREE.Object3D, shadows = true): void {

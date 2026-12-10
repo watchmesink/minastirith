@@ -1,0 +1,138 @@
+{
+  "capturedAt": "2026-12-10",
+  "before": "revision 3019.14 (clean export of the previous commit)",
+  "after": "revision 3019.15",
+  "viewport": [
+    1440,
+    900
+  ],
+  "script": "scripts/capture-mountain.mjs",
+  "records": [
+    {
+      "before": "before-pelennor.jpg",
+      "after": "after-pelennor.jpg",
+      "camera": "pelennor",
+      "shading": "textured",
+      "light": "daylight",
+      "position": [
+        1450,
+        22,
+        820
+      ],
+      "target": [
+        -260,
+        230,
+        -140
+      ],
+      "fov": 38
+    },
+    {
+      "before": "before-arrival.jpg",
+      "after": "after-arrival.jpg",
+      "camera": "arrival",
+      "shading": "textured",
+      "light": "daylight",
+      "position": [
+        1100,
+        485,
+        940
+      ],
+      "target": [
+        -40,
+        104,
+        0
+      ],
+      "fov": 44
+    },
+    {
+      "before": "before-mindolluin.jpg",
+      "after": "after-mindolluin.jpg",
+      "camera": "mindolluin",
+      "shading": "textured",
+      "light": "daylight",
+      "position": [
+        3100,
+        1350,
+        3350
+      ],
+      "target": [
+        -1450,
+        660,
+        -550
+      ],
+      "fov": 52
+    },
+    {
+      "before": "before-clay-arrival.jpg",
+      "after": "after-clay-arrival.jpg",
+      "camera": "arrival",
+      "shading": "clay",
+      "light": "daylight",
+      "position": [
+        1100,
+        485,
+        940
+      ],
+      "target": [
+        -40,
+        104,
+        0
+      ],
+      "fov": 44
+    },
+    {
+      "before": "before-clay-mindolluin.jpg",
+      "after": "after-clay-mindolluin.jpg",
+      "camera": "mindolluin",
+      "shading": "clay",
+      "light": "daylight",
+      "position": [
+        3100,
+        1350,
+        3350
+      ],
+      "target": [
+        -1450,
+        660,
+        -550
+      ],
+      "fov": 52
+    },
+    {
+      "before": "before-patch-south.jpg",
+      "after": "after-patch-south.jpg",
+      "camera": "patch-south",
+      "shading": "textured",
+      "light": "daylight",
+      "position": [
+        160,
+        240,
+        780
+      ],
+      "target": [
+        -470,
+        150,
+        410
+      ],
+      "fov": 48
+    },
+    {
+      "before": "before-weta-south.jpg",
+      "after": "after-weta-south.jpg",
+      "camera": "weta-south",
+      "shading": "textured",
+      "light": "daylight",
+      "position": [
+        150,
+        330,
+        820
+      ],
+      "target": [
+        -140,
+        175,
+        -40
+      ],
+      "fov": 40
+    }
+  ]
+}

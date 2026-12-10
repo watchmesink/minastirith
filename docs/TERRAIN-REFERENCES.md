@@ -1,5 +1,28 @@
 # Mountain terrain
 
+## Revision 3019.15: the shoulder behind the city
+
+10 December 2026. This revision reshapes the mountain directly behind the Citadel and the nearest part of the range. The hall contact, the ridge nose behind the hall, Rath Dínen and the bridge from 3019.14 are kept.
+
+Before this change, the palace ridge stood as a narrow slab in the arrival view. Its south face rose 250–330 m sheer above the slope beside it, its top edge was straight, and it ended against the mountainside in a block. In the wide view the buttresses descended to the plain at similar angles from one apex, so the range looked pleated. The visual target is the [ROTK arrival still](references/film-arrival-amc.jpg): a broad shoulder beside the city, with broken, overlapping ridges behind it.
+
+### Changes
+
+- **A broad shoulder on the side away from the Hallows.** `citadel_shoulder()` in `city.py` raises the ground south of the palace ridge to a broken rock band 10–65 m below the ridge's south edge. The ridge now reads as the rock crest of a shoulder, not a slab standing on the hillside. Inland, the flank reaches farther south and runs into the first foothill. Gullies follow the fall line, with ribs between them, so the flank keeps its relief outside the 4 m hill patch. The shoulder fades out within 170 m of the city walls and east of X=−170. The hall contact, the nose and the north (Hallows) side are therefore unchanged.
+- **A summit and a saddle.** The shoulder rises to its own summit, about 795 m high at X=−770. Behind it the ground dips about 100 m to a saddle at X=−1000 before climbing to Mindolluin. Seen from the Pelennor, the city-side shoulder, the ridge behind it and the main face now separate by outline. The palace ridge rises out of the summit's eastern flank instead of ending in a block. West of that point it stays buried, under the saddle as well.
+- **A broken crest.** Knolls and saddles of up to about 60 m break the ridge's straight inland crest (`palace_crest_relief()`). Behind the hall the crest keeps its 3019.14 profile.
+- **Unequal buttresses.** The nearest spur now leaves the spine east of the summit. It dips to a saddle, rises to a knoll and then runs low and long, as a rounded hogback, to the plain south of the city. The next spur stops high on the mountain in a steep nose. More than about 900 m from the city, knolls and saddles of ±7.5% of the crest height break every crest of the range. Gullies run straight down each flank inside the detailed terrain. A station's optional sixth value in `landforms.py` sets how rounded its crest is.
+- **Rock and turf.** Bare rock now follows the steep faces instead of rising with altitude. Turf holds on benches and lower slopes, with darker scrub patches. Scree lies at the foot of steep ground, and bare ground and snow take over high on the mountain.
+- **Review aids.** `scripts/capture-mountain.mjs` adds a `pelennor` camera framed like the film still. Two options render the same cameras differently:
+  - `MINAS_SHADING=clay` renders everything in plain grey, to judge outlines alone.
+  - `MINAS_TERRAIN=low` shows the 145 m terrain that is on screen until the 24 m terrain arrives.
+
+### Visual review
+
+The [comparison sheet](comparisons/shoulder-comparison.jpg) shows identical cameras in 3019.14 and 3019.15: the Pelennor, arrival and Mindolluin views, clay renders of the arrival and wide views, and the south patch edge. Single captures are in [comparisons/shoulder](comparisons/shoulder/).
+
+The result is still procedural terrain. The summit, saddle and buttress ends are an interpretation of the film still, scaled to the model, not a survey. Behind the hall the nose still shows a face of about 80–100 m above the hill, as designed in 3019.14. The 145 m terrain shown for the first second after loading is coarser than the 24 m terrain. The skyline therefore still changes slightly when the detailed terrain arrives, as it did before; the buried part of the palace ridge no longer shows through it.
+
 ## Revision 3019.14: the Hill of Guard and Rath Dínen
 
 9 December 2026. This revision reworks the rock directly behind the city, following the Wētā environment's view of the bridge to the Hallows ([brief](references/weta-rath-dinen-brief.jpg), the circled knoll and arches). The palace contact of revision 3019.10, the range layout of 3019.11 and the Citadel of 3019.13 are kept.

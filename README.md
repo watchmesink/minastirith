@@ -12,6 +12,8 @@ The [mountain revision](docs/TERRAIN-REFERENCES.md) uses film imagery and Tolkie
 
 **Rath Dínen** (revision 3019.14): following the Wētā environment, the Hallows now stand on a broken rock spur, reached from the sixth circle by a four-arched bridge over a ravine. The hill and the palace buttress behind the city are fractured rock with moss on the ledges. Open **Places → Rath Dínen** or `?view=hallows`, or [compare before and after](docs/comparisons/rath-dinen-comparison.jpg); the [terrain notes](docs/TERRAIN-REFERENCES.md) list the changes and their limits.
 
+**The shoulder behind the city** (revision 3019.15): the palace ridge no longer stands as a slab on the hillside. On its south side it is now the rock crest of a broad shoulder, which rises to its own summit and is divided from Mindolluin by a saddle. The nearest buttresses end differently, and rock follows the steep faces. [Compare before and after](docs/comparisons/shoulder-comparison.jpg); the [terrain notes](docs/TERRAIN-REFERENCES.md) list the changes and their limits.
+
 [See the palace correction](docs/comparisons/palace-mountain-comparison.jpg): the former 412.5 m rear shelf is replaced by a cliff meeting the hall. The exact contact is a reconstruction decision. Open `?view=palace` for the same close camera. The [earlier mountain and planting comparison](docs/comparisons/mountain-and-trees-comparison.jpg) records the preceding landscape update.
 
 ### Contents
@@ -272,8 +274,12 @@ node scripts/capture-views.mjs landmarks gate,citadel,palace,tree,healing,hallow
 node scripts/capture-views.mjs final arrival,front,overhead,gate,terraces,citadel,palace,tree,alley,healing,hallows,pelennor,anduin
 MINAS_LIGHT=evening node scripts/capture-views.mjs final arrival,citadel,palace
 node scripts/capture-mountain.mjs docs/comparisons/mountain weta-south,weta-north,bridge,hallows
+MINAS_SHADING=clay node scripts/capture-mountain.mjs docs/comparisons/shoulder arrival,mindolluin
+MINAS_TERRAIN=low node scripts/capture-mountain.mjs docs/comparisons/shoulder pelennor,arrival
 python3 scripts/build-gallery.py
 ```
+
+`MINAS_SHADING=clay` renders every mesh in plain grey, to judge landforms by their outlines. `MINAS_TERRAIN=low` shows the 145 m terrain that is on screen until the 24 m terrain arrives.
 
 For the Citadel close-ups used in the 3019.13 comparison, hidden interface and fixed cameras (including the tunnel interior), run `node scripts/capture-citadel.mjs <output-folder> [camera,...]`; `MINAS_LIGHT=evening` selects the evening light.
 

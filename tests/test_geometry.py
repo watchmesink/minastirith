@@ -6,6 +6,7 @@ from collections import Counter
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'assets/source'))
 from city import Batch,HEIGHTS,RADII,GATES,roof,white_tree,house_layout,house,terrain_height,near_height,coarse_near_height,tower_and_court,rammas_segments,osgiliath_layout,river_centre,riverbank_height,coarse_regional_height,surface_height,vegetation_layout,clear_of_roads,horse,horse_layout,farm_layout,field_boundaries,ramp_path,HOUSE_KIT_COUNT
 from city import SPUR_SECTIONS,PALACE_REAR_X,CLIFF_FRONT_X,PALACE_RIDGE,palace_ridge_point,palace_cliff
+from city import palace_crest_relief,citadel_shoulder
 from city import spire_layout,near_ramp,spur_width,city_walls,population_layout,stable_site,market_layout,FORT_SITES
 from city import APPROACH,spur_portal,SPUR_PORTAL_RADIUS,citadel_works
 from city import HILL_BOUNDS,NEAR_BOUNDS,hill_patch_height,sample_grid_height,hallows
@@ -208,10 +209,37 @@ class GeometryChecks(unittest.TestCase):
             if np.ptp(p[:,2])<1e-8:self.assertGreater(n[2]*p[0,2],0)
     def test_tree_is_leafless(self):
         self.assertNotIn('leaves',white_tree().m)
-    def test_mindolluin_backdrop_rises_toward_the_west(self):
+    def test_mindolluin_backdrop_rises_past_the_shoulder_saddle(self):
         for z in np.linspace(-75,75,13):self.assertGreater(surface_height(-475,z),213.36)
-        heights=[terrain_height(x,0) for x in [-475,-540,-650,-800,-1050,-1350]]
+        # Behind the prow the shoulder climbs to its own summit...
+        heights=[terrain_height(x,0) for x in [-475,-540,-650,-760]]
         self.assertTrue(all(b>a for a,b in zip(heights,heights[1:])))
+        # ...dips to a saddle, and Mindolluin rises beyond it.
+        crest=lambda x:max(terrain_height(x,z) for z in range(-300,101,10))
+        summit=max(crest(x) for x in range(-860,-679,20))
+        saddle=min(crest(x) for x in range(-1060,-939,20))
+        self.assertGreater(summit-saddle,60)
+        heights=[saddle]+[crest(x) for x in [-1200,-1350,-1600]]
+        self.assertTrue(all(b>a for a,b in zip(heights,heights[1:])))
+    def test_shoulder_buries_the_south_face_but_not_the_hallows_cliff(self):
+        # South of the palace ridge the slope climbs to a rock band below its edge,
+        # so the ridge is the crest of a shoulder rather than a free-standing slab.
+        # On the north it still stands as the cliff behind the Hallows.
+        for x in np.linspace(-520,-300,12):
+            south=palace_ridge_point(x,1,1);north=palace_ridge_point(x,-1,1)
+            self.assertLess(south[1]-surface_height(x,south[2]+25),75)
+            self.assertGreater(north[1]-surface_height(x,north[2]-25),110)
+    def test_ridge_crest_is_broken_inland_and_unchanged_behind_the_hall(self):
+        self.assertGreater(max(abs(palace_crest_relief(x)) for x in range(-1000,-339,10)),25)
+        self.assertTrue(all(palace_crest_relief(x)==0 for x in np.linspace(-210,CLIFF_FRONT_X,40)))
+        self.assertTrue(all(citadel_shoulder(x,z)==0 for x in np.linspace(-170,0,18) for z in np.linspace(-300,300,31)))
+    def test_nearest_buttresses_end_differently(self):
+        # The nearest spur runs low and long to the plain south of the city...
+        for (x,z),low,high in [((-700,1180),250,480),((-330,1560),80,230),((-150,1790),5,80)]:
+            self.assertTrue(low<terrain_height(x,z)<high,(x,z,terrain_height(x,z)))
+        # ...while the next ends high on the mountain in a steep nose.
+        self.assertGreater(terrain_height(-2400,1230),220)
+        self.assertLess(terrain_height(-2250,1600),20)
     def test_flat_spur_ends_at_the_palace_instead_of_a_rear_shelf(self):
         self.assertLessEqual(PALACE_REAR_X-SPUR_SECTIONS[0][0],8)
         self.assertGreaterEqual(CLIFF_FRONT_X,PALACE_REAR_X)

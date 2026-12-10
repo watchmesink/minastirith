@@ -181,10 +181,100 @@ def surface_height(x,z):
     return coarse_regional_height(x,z)
 
 
+def palace_ridge_section(x):
+    """Crest elevation and north/south foot and upper widths of the palace ridge at X."""
+    for a,c in zip(PALACE_RIDGE,PALACE_RIDGE[1:]):
+        if a[0]<=x<=c[0]:
+            f=(x-a[0])/(c[0]-a[0])
+            return [aa+(cc-aa)*f for aa,cc in zip(a[1:],c[1:])]
+    raise ValueError('Palace ridge point outside authored sections')
+
+
+def palace_crest_relief(x):
+    """Knolls and saddles that break the ridge's straight inland crest.
+
+    Zero behind the hall, so the nose keeps its measured contact. West of the
+    shoulder's summit the buried ridge is lowered beneath the saddle.
+    """
+    inland=hill.smoothstep(-210,-340,x)
+    if inland<=0:return 0
+    # Pointed knolls between broader saddles, at two scales.
+    k=terrain_noise(x/112+2.7,5.9)
+    knolls=46*max(0,k)**.8-24*max(0,-k)+15*terrain_noise(x/43+8,1.3)
+    # West of the shoulder's summit the buried ridge dives under the saddle.
+    return knolls*inland-150*hill.smoothstep(-830,-980,x)
+
+
+def city_clearance(x,z):
+    """Horizontal distance from the walled sector of the city (radius 452 m)."""
+    radius=math.hypot(x,z);angle=abs(math.atan2(z,x))
+    if angle<=ARC:return max(0,radius-452)
+    ex,ez=math.cos(ARC),math.sin(ARC)
+    px,pz=x,abs(z)
+    t=max(0,min(452,px*ex+pz*ez))
+    return math.hypot(px-ex*t,pz-ez*t)
+
+
+CITADEL_SHOULDER_WEST=-1060   # buried in Mindolluin; the palace ridge starts at -1080
+CITADEL_SHOULDER_EAST=-170    # behind the hall the nose stands alone, as before 3019.15
+
+
+def citadel_shoulder(x,z):
+    """The broad shoulder on the palace ridge's south side, away from the Hallows.
+
+    The slope climbs to a broken band just below the ridge's south edge, so the
+    ridge reads as the rock crest of a mountain shoulder rather than a slab
+    standing on the hillside. Inland its flank reaches farther south and runs
+    into the first foothill. The north (Hallows) side is left unchanged.
+    """
+    if not CITADEL_SHOULDER_WEST<x<CITADEL_SHOULDER_EAST or z<-80:return 0
+    crest,_,sbase,ntop,stop=palace_ridge_section(x)
+    crest+=palace_crest_relief(x)
+    edge=crest-(12+crest*.18)       # the ridge's south top edge, inland
+    # The exposed rock band below that edge varies from about 10 m to 65 m.
+    # Where the ridge leaves the summit's flank the band is narrow, so the
+    # ridge rises out of the mountain instead of ending in a block.
+    band=34+20*terrain_noise(x/97+5,3.3)+9*terrain_noise(x/31,8.1)
+    emerge=hill.smoothstep(-640,-440,x)
+    contact=edge-4-band*emerge+14*(1-emerge)   # buried by 10 m west of the emergence
+    face=-5+stop+.2*(sbase-stop)    # the south face near the contact height
+    s=z-face
+    if s<0:
+        # Under the ridge the ground stays inside the rock, clear of the north face.
+        h=contact*hill.smoothstep(-5-.75*ntop,-5-.25*ntop,z)
+        cover=hill.smoothstep(-560,-680,x)
+        if cover>0:
+            # Before the ridge emerges the summit's flank covers its rounded top.
+            u=max(-1,min(1,(z+5)/(stop if z>-5 else ntop)))
+            h=max(h,palace_ridge_point(x,u,1)[1]+10-60*(1-cover))
+    else:
+        # The flank's reach grows inland, so its foot swings south-west into the
+        # first foothill; near the city it is short and steep.
+        reach=250+560*hill.smoothstep(-250,-1000,x)
+        reach*=1+.16*terrain_noise(x/190+1,z/270+4)
+        t=s/reach
+        if t>=1:return 0
+        # Steep below the band, easing into scree at the foot.
+        h=contact*(1-t)**1.3
+        # Gullies follow the fall line south; ribs stand between them. Outside
+        # the 4 m hill patch they carry the flank's relief on their own.
+        across=x/52+1.6*terrain_noise(x/230+3,z/310)
+        gully=(1-abs(terrain_noise(across,z/260+2)))**3
+        minor=(1-abs(terrain_noise(across*2.3+7,z/150-4)))**4
+        rib=max(0,terrain_noise(across*1.4+3,z/120+9))**2
+        h*=1-(.15*gully+.07*minor-.05*rib+.04*abs(terrain_noise(x/37,z/45)))*hill.smoothstep(20,90,s)
+    # Fade toward the nose behind the hall and away from the city walls.
+    h*=hill.smoothstep(CITADEL_SHOULDER_EAST,CITADEL_SHOULDER_EAST-110,x)
+    h*=hill.smoothstep(25,170,city_clearance(x,z))
+    return h
+
+
 def mountain_shoulder(x,z):
     """The Hill of Guard joins a rising shoulder, without a meadow behind its prow."""
+    # The saddle at -1000 and the summit at -770 separate the shoulder from
+    # Mindolluin; the palace ridge emerges from the summit's eastern flank.
     profile=[(-2350,1780,1220),(-1790,1280,1000),(-1300,1120,870),
-             (-980,1000,790),(-740,855,590),(-540,555,365),
+             (-1000,700,720),(-770,800,600),(-640,665,450),(-540,555,365),
              (-400,325,225),(-310,218,130),(-165,205,60)]
     if x<profile[0][0] or x>profile[-1][0]:return 0
     for (a,h,w),(c,hh,ww) in zip(profile,profile[1:]):
@@ -203,7 +293,7 @@ def mountain_shoulder(x,z):
 @lru_cache(maxsize=196608)
 def terrain_height(x,z):
     base = -3 + 2.8*math.sin(x/370)*math.cos(z/530) + 1.7*math.sin((x+z)/110)
-    h=max(base,white_mountains_height(x,z),mountain_shoulder(x,z))
+    h=max(base,white_mountains_height(x,z),mountain_shoulder(x,z),citadel_shoulder(x,z))
     radius=math.hypot(x,z);angle=abs(math.atan2(z,x))
     if x<0 and angle>ARC+.02:
         h=max(h,min(213.36,max(0,(410-radius)*213.36/324)))
@@ -1183,12 +1273,8 @@ def palace_ridge_point(x,u,v):
     u runs north/south; v runs from the buried foot to the uneven rounded crest.
     The same function defines the end caps and skin, so their vertices coincide.
     """
-    for a,c in zip(PALACE_RIDGE,PALACE_RIDGE[1:]):
-        if a[0]<=x<=c[0]:
-            f=(x-a[0])/(c[0]-a[0])
-            crest,nbase,sbase,ntop,stop=[aa+(cc-aa)*f for aa,cc in zip(a[1:],c[1:])]
-            break
-    else:raise ValueError('Palace ridge point outside authored sections')
+    crest,nbase,sbase,ntop,stop=palace_ridge_section(x)
+    crest+=palace_crest_relief(x)
     top_width=ntop if u<0 else stop
     base_width=nbase if u<0 else sbase
     top_width*=1+.025*terrain_noise(x/36,2 if u<0 else 11)
@@ -1503,7 +1589,7 @@ def build():
 
     views=json.loads((ROOT/'assets/source/viewpoints.json').read_text())
     manifest={
-        'version':1,'revision':'3019.14','units':'metres','orientation':{'east':'+X','up':'+Y','north':'-Z'},
+        'version':1,'revision':'3019.15','units':'metres','orientation':{'east':'+X','up':'+Y','north':'-Z'},
         'initialAssets':['assets/landscape-low.glb','assets/structure.glb','assets/landmarks.glb','assets/city-distant.glb'],
         'landscapeDetail':'assets/landscape-near.glb','vegetation':'assets/farms-and-orchards.glb',
         'population':{'path':'population.json','counts':population['counts']},
@@ -1524,6 +1610,7 @@ def build():
                    'placement':'White Mountains extend west-northwest from Mindolluin; Ephel Duath lies east of Anduin and runs north-south',
                    'reference':'film-arrival-amc; tolkien-1948; exact crest positions and elevations reconstructed',
                    'palaceCliff':{'source':'assets/source/city.py:palace_cliff','rearWallX':PALACE_REAR_X,'contactX':CLIFF_FRONT_X,'frontCrest':PALACE_RIDGE[-1][1],'flatSpurWestX':SPUR_SECTIONS[0][0],'reference':'reconstruction'},
+                   'citadelShoulder':{'source':'assets/source/city.py:citadel_shoulder','westX':CITADEL_SHOULDER_WEST,'eastX':CITADEL_SHOULDER_EAST,'summit':[-770,-30],'saddle':[-1000,-60],'reference':'reconstruction; film-arrival-amc'},
                    'hillPatch':{'source':'assets/source/hill.py:hill_relief','bounds':[round(v,3) for v in HILL_BOUNDS],'step':[round(v,3) for v in HILL_STEP],'reference':'reconstruction; Weta environment and film arrival'},
                    'rathDinen':{'source':'assets/source/hill.py:rath_dinen','bridgeStart':list(hill.BRIDGE_START),'bridgeEnd':list(hill.BRIDGE_END),'arches':len(hill.bridge_arches()),'deck':hill.SIXTH_Y,'tombs':len(hill.tomb_footprints()),'reference':'reconstruction; ROTK V.7; Weta environment'}},
         'sources':{'film-arrival':'https://en.wikipedia.org/wiki/Minas_Tirith#Film','film-arrival-amc':'https://www.amctheatres.com/movies/lord-of-the-rings-return-of-the-king-2024-76432','weta-003':'https://www.wetanz.com/us/minas-tirith','tolkien-1948':'https://www.tolkienestate.com/painting/maps/','tolkien-city-sketch':'https://tolkiengateway.net/wiki/File:J.R.R._Tolkien_-_Minas_Tirith.jpg','ROTK-V.1':'The Return of the King, Book V, chapter 1','ROTK-V.7':'The Return of the King, Book V, chapter 7','ROTK-V.8':'The Return of the King, Book V, chapter 8','ROTK-VI.5':'The Return of the King, Book VI, chapter 5','reconstruction':'Original reconstruction; not directly shown by primary sources'},

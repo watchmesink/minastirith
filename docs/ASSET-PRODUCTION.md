@@ -53,7 +53,7 @@ The recipe still evaluates the whole model to preserve deterministic layout and 
 
 ## Rendering and streaming
 
-Revision 3019.14's initial GLBs total 14,134,204 bytes (13,599,252 in 3019.13 and 12,954,448 in 3019.12) and provide the complete distant city, structural shell, landmarks and regional landscape. The 18 local WebP maps total about 2.60 MB and load in parallel; the 211,071-byte population JSON adds 494 animated actors after the final scene is available. Nearby terrain and instanced farms/orchards refine afterwards. Collision loading is independent; free-flight capture waits for it while orbit remains usable. The complete delivery includes optional district LODs and fallback collision geometry; these are not all downloaded at startup.
+Revision 3019.15's initial GLBs total 14,151,552 bytes (14,134,204 in 3019.14, 13,599,252 in 3019.13 and 12,954,448 in 3019.12) and provide the complete distant city, structural shell, landmarks and regional landscape. The 18 local WebP maps total about 2.60 MB and load in parallel; the 211,071-byte population JSON adds 494 animated actors after the final scene is available. Nearby terrain and instanced farms/orchards refine afterwards. Collision loading is independent; free-flight capture waits for it while orbit remains usable. The complete delivery includes optional district LODs and fallback collision geometry; these are not all downloaded at startup.
 
 Ordinary architecture is divided into north/south sectors on the first six levels. The seventh level is part of the individually authored citadel. Distance is measured to an annular district, including altitude and angular extent. Balanced mode refines nearby districts within approximately 210 m, High within 360 m. A hysteresis band and roughly 600 ms complementary dither transition reduce abrupt changes. A missing replacement leaves the distant geometry visible. Unused sectors can be unloaded and fetched again.
 
@@ -63,7 +63,7 @@ The combined distant city contains the same massing as the separate `-mid.glb` f
 
 The flight controller sweeps a sphere of radius 1.15 m in steps shorter than its radius, resolves the deepest triangle contact and slides along surfaces. The collision asset includes city walls with their round towers, roofs, ramps, gate/tunnel surfaces, landmark exteriors, the White Tree, terrain, field walls, Rammas Echor, landscape tree trunks, farm buildings and background ruin geometry. Ordinary window and trim details use building massing colliders, each free-standing tower uses a plain tapered shaft, and the roadside stable uses two plain boxes. Population actors, street lamps, benches, market stalls and props, paddock rails, wall trebuchets and the distant beacons/quays/forts/bridge are visual-only and do not enter collision.
 
-The index is independent of visible LODs. Rapid travel never waits for a streamed building before its wall can block the camera. Revision 3019.14 contains 939,665 collision triangles and 131,071 BVH nodes; the gzip index is 9,019,919 bytes. Revision 3019.13, before the 4 m hill terrain, had 841,030 triangles and an 8,229,399-byte index. The Citadel approach, the Seventh Gate, the seven towers, the prow parapets and the new halls are collidable through the landmark mesh; their lanterns, lamp standards, banners and pennants are geometry inside that mesh but small enough not to obstruct the tested routes. A glTF/Octree fallback exists for environments without `DecompressionStream`; current validated browsers use the offline index.
+The index is independent of visible LODs. Rapid travel never waits for a streamed building before its wall can block the camera. Revision 3019.15 contains 939,745 collision triangles and 131,071 BVH nodes; the gzip index is 9,018,435 bytes (939,665 triangles and 9,019,919 bytes in 3019.14). Revision 3019.13, before the 4 m hill terrain, had 841,030 triangles and an 8,229,399-byte index. The Citadel approach, the Seventh Gate, the seven towers, the prow parapets and the new halls are collidable through the landmark mesh; their lanterns, lamp standards, banners and pennants are geometry inside that mesh but small enough not to obstruct the tested routes. A glTF/Octree fallback exists for environments without `DecompressionStream`; current validated browsers use the offline index.
 
 ## Reconstruction decisions
 
@@ -90,6 +90,25 @@ The placement recipe samples the exact triangulated ground surface, reserves a 4
 The great hall's rear wall is X=−62.5, 412.5 m east of the former flat spur end. `SPUR_SECTIONS` now ends the western flat platform at X=−70. `PALACE_RIDGE`, `palace_ridge_point()` and `palace_cliff()` define a closed rock volume from X=−740 to a contact face at X=−62.25. Its nominal front crest is Y=271, above the hall's Y=252.36 roof ridge; it rises westward until the main Mindolluin terrain encloses it. Since revision 3019.14 the nose matches the hall: the face is flush only across the hall's 43 m width and below its roof ridge. Above the roof the face leans back 0.8 m per metre, so the crest starts about 16 m behind the rear wall. Toward the hall's side walls the rock drops below the eaves to a low bench, set 4–6 m back from the rear wall, so the hall's rear corners stand free. The hill relief is faded out within 135 m of the centre, so the Citadel's rear corners stay level with the court. The 0.25 m overlap seals the hidden rear wall junction. The rear facade is blind and has no buried buttresses.
 
 Shared section vertices close the top, flanks, base and end caps. The top is rounded and uneven, and exposed parts of the front face retreat into shallow crags. Since revision 3019.14 the flanks are cut inward by irregular columns, warped vertical clefts and short ledges, and the crest is notched; the cuts only remove rock, so the hall contact and the northern clearance are unchanged. The northern flank stays south of Z=−79 alongside Rath Dínen, preserving its terrace and exterior approach. The cliff is present in both `structure.glb` and `collision.glb`, so it is visible from the first distant load and protects flight independently of district streaming. Its material shares the surrounding terrain's world-space rock colour and macro variation.
+
+### The shoulder behind the city (revision 3019.15)
+
+`citadel_shoulder()` in `city.py` adds ground on the palace ridge's south side, the side away from the Hallows, between X=−1060 and X=−170 (`CITADEL_SHOULDER_WEST`, `CITADEL_SHOULDER_EAST`). Its height comes from the ridge section: `palace_ridge_section()` interpolates `PALACE_RIDGE`, and `palace_crest_relief()` adds the crest's knolls and saddles.
+
+- **Near the face.** The ground meets the south face a varying 10–65 m band below the ridge's south edge.
+- **Down the flank.** The flank's reach grows inland, from about 250 m near the city to about 800 m, so its foot meets the first foothill. Fall-line gullies, minor channels and ribs break it up.
+- **Fades.** The shoulder fades out toward X=−170 and within 170 m of the walled sector (`city_clearance()`).
+- **Where the ridge is buried.** West of X=−560 the ground follows the ridge's rounded top 10 m above it, so the ridge stays buried until it leaves the shoulder's summit. West of X=−830 the buried ridge dives 150 m, under the saddle. The terrain is combined with the other landforms by `max`, before `hill_relief()`, so inside the 4 m patch the shoulder also receives cliff bands and couloirs.
+
+The spine in `landforms.py` gains a summit station at X=−770 and a saddle at X=−1000; `mountain_shoulder()`'s profile follows them. `ridge_segments()` now records each segment's run along its path. `ridge_height()` uses that run for three effects:
+
+- crest knolls and saddles more than about 900 m from the city;
+- fall-line gullies inside the detailed terrain;
+- an optional per-station roundness (sixth value) that turns a sharp crest into a hogback.
+
+The white mountains now stop at X=400 instead of X=−200, so the nearest spur's tail can reach the plain south of the city.
+
+In `materials.ts` the terrain's rock cover follows slope, with altitude adding bare ground only above about 900 m. Scrub darkens the lower slopes, and scree covers moderate slopes below steep faces. The palace cliff material is unchanged.
 
 ### The Hill of Guard and Rath Dínen (revision 3019.14)
 

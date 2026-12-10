@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "3019.14",
+  "revision": "3019.15",
   "units": "metres",
   "orientation": {
     "east": "+X",
@@ -1177,7 +1177,7 @@
     "terraces": 7,
     "districts": 12,
     "authoredSurfaceSets": 5,
-    "landscapeTrees": 2102,
+    "landscapeTrees": 2106,
     "horses": 64,
     "population": 494
   },
@@ -1249,9 +1249,14 @@
         1130
       ],
       [
-        -860,
-        -35,
-        890
+        -1000,
+        -60,
+        700
+      ],
+      [
+        -770,
+        -30,
+        810
       ],
       [
         -490,
@@ -1273,6 +1278,20 @@
       "frontCrest": 271,
       "flatSpurWestX": -70,
       "reference": "reconstruction"
+    },
+    "citadelShoulder": {
+      "source": "assets/source/city.py:citadel_shoulder",
+      "westX": -1060,
+      "eastX": -170,
+      "summit": [
+        -770,
+        -30
+      ],
+      "saddle": [
+        -1000,
+        -60
+      ],
+      "reference": "reconstruction; film-arrival-amc"
     },
     "hillPatch": {
       "source": "assets/source/hill.py:hill_relief",
@@ -1317,13 +1336,13 @@
     "reconstruction": "Original reconstruction; not directly shown by primary sources"
   },
   "assetBytes": {
-    "assets/structure.glb": 5155964,
+    "assets/structure.glb": 5163284,
     "assets/landmarks.glb": 2718944,
-    "assets/landscape-low.glb": 1664396,
+    "assets/landscape-low.glb": 1674424,
     "assets/city-distant.glb": 4594900,
-    "assets/collision.glb": 5329880,
-    "assets/landscape-near.glb": 1726500,
-    "assets/farms-and-orchards.glb": 354772,
+    "assets/collision.glb": 5325668,
+    "assets/landscape-near.glb": 1761712,
+    "assets/farms-and-orchards.glb": 355076,
     "assets/level-1-north-high.glb": 9959164,
     "assets/level-1-north-mid.glb": 671584,
     "assets/level-1-south-high.glb": 14618360,

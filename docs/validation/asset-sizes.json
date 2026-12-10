@@ -2,8 +2,8 @@
   {
     "file": "structure.glb",
     "originalBytes": 24746872,
-    "bytes": 5155964,
-    "saving": 0.792
+    "bytes": 5163284,
+    "saving": 0.791
   },
   {
     "file": "landmarks.glb",
@@ -14,8 +14,8 @@
   {
     "file": "landscape-low.glb",
     "originalBytes": 11992384,
-    "bytes": 1664396,
-    "saving": 0.861
+    "bytes": 1674424,
+    "saving": 0.86
   },
   {
     "file": "city-distant.glb",
@@ -25,20 +25,20 @@
   },
   {
     "file": "collision.glb",
-    "originalBytes": 84866996,
-    "bytes": 5329880,
+    "originalBytes": 84873140,
+    "bytes": 5325668,
     "saving": 0.937
   },
   {
     "file": "landscape-near.glb",
     "originalBytes": 18842144,
-    "bytes": 1726500,
-    "saving": 0.908
+    "bytes": 1761712,
+    "saving": 0.907
   },
   {
     "file": "farms-and-orchards.glb",
-    "originalBytes": 1236348,
-    "bytes": 354772,
+    "originalBytes": 1237216,
+    "bytes": 355076,
     "saving": 0.713
   },
   {

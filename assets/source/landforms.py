@@ -3,7 +3,8 @@
 Tolkien's Gondor map constrains the range directions. The ROTK arrival shot
 constrains the broken skyline, long buttresses and deeply incised flanks.
 These metre-scale crest positions are reconstruction, not surveyed elevations.
-Each station is (east, south, height, left foot width, right foot width).
+Each station is (east, south, height, left foot width, right foot width), with
+an optional sixth value from 0 (a sharp crest) to 1 (a rounded hogback).
 """
 import math
 
@@ -36,20 +37,27 @@ WHITE_MOUNTAINS_SPINE = [
     MINDOLLUIN_PEAK,
     (-1790, -235, 1370, 1080, 1390),
     (-1320, -105, 1130, 780, 1050),
-    (-860, -35, 890, 545, 720),
+    # A saddle divides Mindolluin from the city's own shoulder, whose summit
+    # stands above the palace ridge; the ridge leaves its eastern flank.
+    (-1000, -60, 700, 600, 760),
+    (-770, -30, 810, 500, 660),
     (-490, -5, 390, 215, 285),
     (-290, -5, 170, 80, 100),
 ]
 
 # Unequal descending spurs leave open glens between them. In the arrival view
 # the southern buttresses overlap into the long diagonal foothill silhouette.
+# The nearest spur leaves the spine east of the summit, dips to a saddle and
+# rises to a knoll, then runs low and long to the plain south of the city. The
+# next one stops high on the mountain in a steep nose, so the two do not repeat.
 WHITE_MOUNTAINS_BUTTRESSES = [
-    [MINDOLLUIN_PEAK, (-1870, 175, 1400, 630, 770),
-     (-1430, 550, 850, 500, 610), (-910, 935, 360, 350, 460),
-     (-540, 1300, 12, 210, 240)],
+    [(-1790, -235, 1370, 1080, 1390), (-1650, 140, 960, 560, 640),
+     (-1420, 440, 1110, 520, 610, .15), (-1090, 800, 690, 470, 560, .5),
+     (-700, 1180, 380, 420, 500, .75), (-330, 1560, 150, 360, 430, .85),
+     (-150, 1790, 8, 280, 320, .85)],
     [(-3500, -1070, 2290, 1560, 2180), (-3010, -100, 1500, 660, 860),
-     (-2640, 765, 970, 510, 720), (-2040, 1600, 390, 470, 620),
-     (-1450, 2230, 8, 320, 400)],
+     (-2700, 640, 1180, 560, 700), (-2490, 1040, 880, 430, 520),
+     (-2400, 1230, 430, 300, 360)],
     [(-5480, -1710, 2510, 1940, 2440), (-4880, -420, 1670, 770, 1000),
      (-4130, 640, 1080, 670, 900), (-3420, 1710, 610, 560, 800),
      (-2560, 2850, 12, 460, 620)],
@@ -75,27 +83,45 @@ EPHEL_DUATH_SPINE = [
 ]
 
 
-def ridge_segments(paths):
+def ridge_segments(paths, knolls=0.0, gullies=0.0):
+    """Segments with their run along the path, so crest relief is continuous.
+
+    `knolls` is the fractional height of the knolls and saddles along each crest;
+    `gullies` the fractional depth of the channels cut down each flank.
+    """
     segments = []
-    for path in paths:
+    for k, path in enumerate(paths):
+        run = 0.0
         for a, b in zip(path, path[1:]):
             dx, dz = b[0]-a[0], b[1]-a[1]
             length2 = dx*dx+dz*dz
             reach = max(a[3], a[4], b[3], b[4])
             bounds = (min(a[0], b[0])-reach, max(a[0], b[0])+reach,
                       min(a[1], b[1])-reach, max(a[1], b[1])+reach)
-            segments.append((a, b, dx, dz, 1/length2, bounds))
+            round_a, round_b = (a[5] if len(a) > 5 else 0), (b[5] if len(b) > 5 else 0)
+            segments.append((a, b, dx, dz, 1/length2, bounds, run, math.sqrt(length2), k,
+                             knolls, gullies, round_a, round_b))
+            run += math.sqrt(length2)
     return segments
 
 
-WESTERN_SEGMENTS = ridge_segments([WHITE_MOUNTAINS_SPINE, *WHITE_MOUNTAINS_BUTTRESSES])
+WESTERN_SEGMENTS = ridge_segments([WHITE_MOUNTAINS_SPINE, *WHITE_MOUNTAINS_BUTTRESSES],
+                                  knolls=.075, gullies=.13)
 EASTERN_SEGMENTS = ridge_segments([EPHEL_DUATH_SPINE])
 
 
 def ridge_height(x, z, segments):
     """Compact, asymmetric ridge flanks with sharp crests and flatter scree feet."""
     height = 0
-    for a, b, dx, dz, inverse_length2, bounds in segments:
+    # Near the city the crests keep their authored profile (the shoulder's
+    # summit and saddle); farther out they break into knolls and saddles.
+    radius = math.hypot(x, z)
+    near = max(0, min(1, (radius-900)/900))
+    # Flank gullies stay inside the detailed terrain, where the 24 m grid
+    # resolves them, and leave the Hill of Guard to its own couloirs.
+    edge = min(x+3800, 1400-x, z+2800, 2800-z)
+    channels = max(0, min(1, (edge-150)/450))*max(0, min(1, (radius-500)/300))
+    for a, b, dx, dz, inverse_length2, bounds, run, length, k, knolls, gullies, round_a, round_b in segments:
         if not (bounds[0] < x < bounds[1] and bounds[2] < z < bounds[3]):
             continue
         t = max(0, min(1, ((x-a[0])*dx+(z-a[1])*dz)*inverse_length2))
@@ -105,13 +131,32 @@ def ridge_height(x, z, segments):
         q = math.hypot(rx, rz)/width
         if q < 1:
             crest = a[2]+(b[2]-a[2])*t
-            # Linear slope at the crest, progressively gentler at the foot.
-            height = max(height, crest*(1-q)**1.42)
+            along = run+t*length
+            if knolls and near > 0:
+                crest *= 1+knolls*near*(terrain_noise(along/330+17*k, 3.1+k)
+                                       +.45*terrain_noise(along/115+5*k, 7.3-k))
+            # Linear slope at the crest, progressively gentler at the foot; low
+            # spurs round off into hogbacks.
+            sharp = (1-q)**1.42
+            roundness = round_a+(round_b-round_a)*t
+            if roundness:
+                sharp += ((1-q*q)**1.9-sharp)*roundness
+            if gullies and channels > 0 and .05 < q < 1:
+                # Channels run straight down each flank, square to the crest,
+                # wandering a little as they descend; ribs stand between them.
+                flank = 1 if side == 3 else -1
+                across = along/150+.9*terrain_noise(along/520+7*k+flank, q*1.6+2)
+                major = (1-abs(terrain_noise(across+31*flank, q*1.25+k)))**3
+                minor = (1-abs(terrain_noise(across*2.1+13*flank+5, q*2.6-k)))**4
+                ramp = min(1, (q-.05)/.25)*min(1, (1-q)/.28)
+                sharp *= 1-gullies*channels*ramp*ramp*(3-2*ramp)*(.75*major+.35*minor)
+            height = max(height, crest*sharp)
     return height
 
 
 def white_mountains_height(x, z):
-    if x > -200 or z < -7400 or z > 5300:
+    # East of the city only the nearest spur's tail reaches the plain.
+    if x > 400 or z < -7400 or z > 5300:
         return 0
     # Warp the geology at two scales without wandering into the city.
     inland = max(0, min(1, (-x-400)/1100))
@@ -127,7 +172,7 @@ def white_mountains_height(x, z):
     ridge = 1-abs(terrain_noise((wx-wz*.18)/205-7, (wz+wx*.12)/285+3))
     fine_ridge = 1-abs(terrain_noise(wx/83-5, wz/109+19))
     gully = max(0, abs(terrain_noise((wx+wz*.4)/67+13, wz/93-8))-.35)
-    detail = .98+.055*fold+.055*ridge+.025*fine_ridge-.15*ravine-.07*gully
+    detail = .98+.055*fold+.055*ridge+.025*fine_ridge-.09*ravine-.07*gully
     far_slope = max(0, min(1, (-x-260)/850))
     return height*(1+(detail-1)*min(1, height/230)*(.28+.72*far_slope))
 

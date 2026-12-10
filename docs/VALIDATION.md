@@ -1,5 +1,22 @@
 # Validation and measured performance
 
+## Shoulder behind the city revision — 10 December 2026
+
+Geometry revision **3019.15** turns the palace ridge into the crest of a broad shoulder on its south side. The shoulder rises to its own summit with a saddle behind it. The two nearest buttresses now end differently, crests break into knolls, and rock follows the steep faces. The hall contact, the ridge nose, Rath Dínen and the bridge are unchanged. The [terrain notes](TERRAIN-REFERENCES.md#revision-301915-the-shoulder-behind-the-city) describe the changes, and the [comparison sheet](comparisons/shoulder-comparison.jpg) uses fixed cameras from `scripts/capture-mountain.mjs`.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| TypeScript and production build | Passed | `npm run build` |
+| Geometry constraints | 35 passed. The backdrop check now expects the ground to rise west to the shoulder's summit, dip at least 60 m to a saddle (about 100 m as built) and climb to Mindolluin. New checks: (1) south of the ridge the ground stays within 75 m of its edge, while the Hallows cliff on the north still drops more than 110 m; (2) the inland crest is broken, while the crest behind the hall and the ground east of X=−170 are unchanged; (3) the nearest spur runs low to the plain south of the city, and the next ends in a high nose | `python3 tests/test_geometry.py` |
+| Unit and exported-flight checks | 38 passed in five files, unchanged | `npm test` |
+| Chrome scenarios | 9 passed against the development server | `npm run test:browser` |
+| Production build served from `dist/` | Passed at `/` and `/exhibits/minas-tirith/`: scene and collision index ready, flight available, WebGL fallback shown, no external requests or page errors | `node scripts/check-production.mjs` |
+| Chrome visual inspection | Before and after: Pelennor, arrival, Mindolluin, clay arrival and Mindolluin, south patch edge, Wētā south. Checked, unchanged except for the new shoulder rock: palace, Hallows, bridge, south and rear ridge views. In the 145 m terrain shown before the 24 m terrain arrives, the buried part of the palace ridge no longer shows through. No page or console errors | [Comparison sheet](comparisons/shoulder-comparison.jpg), [captures and cameras](comparisons/shoulder/captures.json) |
+| Delivery | Initial GLBs 14,151,552 bytes (14,134,204 in 3019.14). Nearby terrain 1,761,712 bytes (+35,212). Collision index 9,018,435 bytes, 939,745 triangles (939,665 before). The landscape trees follow the new ground: 2,106 instead of 2,102 | [Asset sizes](validation/asset-sizes.json), [collision index](validation/collision-index.json) |
+| Performance | Not re-measured. Terrain triangle counts are unchanged, since both grids keep their spacing. The terrain shader gains a few noise lookups per fragment | — |
+
+Limits: behind the hall the nose still shows a face of about 80–100 m above the hill, as designed in 3019.14. The 145 m terrain on screen for the first second after loading is coarser than the 24 m terrain, so the skyline still changes slightly when the detailed terrain arrives. The summit, saddle and buttress ends are reconstruction, not a survey.
+
 ## Hill of Guard and Rath Dínen revision — 10 December 2026
 
 Geometry revision **3019.14** adds a 4 m terrain patch behind the city, Rath Dínen on a rock spur with a four-arched bridge from Fen Hollen, and a fractured palace buttress; it keeps the 3019.13 Citadel. The [terrain notes](TERRAIN-REFERENCES.md) describe the changes, and the [comparison sheet](comparisons/rath-dinen-comparison.jpg) uses fixed cameras from `scripts/capture-mountain.mjs`.

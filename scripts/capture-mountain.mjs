@@ -1,6 +1,10 @@
 // Fixed cameras on the mountain behind the city, for before/after comparison.
 // Usage: node scripts/capture-mountain.mjs <output-folder> [camera,camera,...]
 // The viewer must already be served at MINAS_URL (default http://127.0.0.1:5173/).
+// MINAS_SHADING=clay renders every mesh in one plain grey, so a review judges
+// the landforms by their outlines alone; files then carry a `clay-` prefix.
+// MINAS_TERRAIN=low shows the 145 m terrain that is visible before the 24 m
+// terrain arrives, to check the skyline does not jump; files carry `low-`.
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -17,6 +21,8 @@ const CAMERAS = {
   hallows: { position: [-120, 215, -250], target: [-300, 205, -60], fov: 52 },
   // From the north-west, over the ridge toward the Citadel.
   rear: { position: [-760, 520, -620], target: [-90, 200, -40], fov: 46 },
+  // Low on the Pelennor south-east of the gate, framed like the film's arrival still.
+  pelennor: { position: [1450, 22, 820], target: [-260, 230, -140], fov: 38 },
   // The saved arrival and Mindolluin panoramas.
   arrival: { position: [1100, 485, 940], target: [-40, 104, 0], fov: 44 },
   mindolluin: { position: [3100, 1350, 3350], target: [-1450, 660, -550], fov: 52 },
@@ -32,6 +38,8 @@ const CAMERAS = {
 
 const base = process.env.MINAS_URL || 'http://127.0.0.1:5173/';
 const light = process.env.MINAS_LIGHT || 'daylight';
+const clay = process.env.MINAS_SHADING === 'clay';
+const lowTerrain = process.env.MINAS_TERRAIN === 'low';
 const folder = path.resolve(process.argv[2] || 'docs/comparisons/mountain');
 const names = (process.argv[3] || Object.keys(CAMERAS).join(',')).split(',');
 await mkdir(folder, { recursive: true });
@@ -58,9 +66,33 @@ try {
     await page.waitForTimeout(1500);
     await page.waitForFunction(() => !window.__MINAS__.streamer?.loadingCount, undefined, { timeout: 90000 });
     await page.waitForTimeout(900);
-    const file = `${light === 'daylight' ? '' : light + '-'}${name}.png`;
+    if (lowTerrain) {
+      await page.evaluate(() => {
+        const app = window.__MINAS__;
+        app.content.traverse(o => { if (o.userData?.nearTerrainLow) o.visible = true; });
+        const near = app.assets.loaded.get(app.manifest.landscapeDetail);
+        if (!near) throw new Error('The detailed terrain has not loaded');
+        near.visible = false;
+      });
+      await page.waitForTimeout(600);
+    }
+    if (clay) {
+      // Streamed sectors arrive with their own materials, so re-apply per view.
+      await page.evaluate(() => {
+        const app = window.__MINAS__;
+        const meshes = [];
+        app.content.traverse(o => { if (o.isMesh) meshes.push(o); });
+        // The page does not expose THREE; borrow the standard material's class.
+        const sample = meshes.flatMap(o => [o.material].flat()).find(m => m?.isMeshStandardMaterial);
+        if (!sample) throw new Error('No standard material to derive the clay from');
+        const grey = new sample.constructor({ color: 0xb8bab4, roughness: .95, metalness: 0 });
+        for (const o of meshes) o.material = grey;
+      });
+      await page.waitForTimeout(600);
+    }
+    const file = `${clay ? 'clay-' : ''}${lowTerrain ? 'low-' : ''}${light === 'daylight' ? '' : light + '-'}${name}.png`;
     await page.screenshot({ path: path.join(folder, file) });
-    records.push({ file, light, ...camera });
+    records.push({ file, light, shading: clay ? 'clay' : 'textured', terrain: lowTerrain ? 'low' : 'detailed', ...camera });
     console.log('captured', file);
   }
   await writeFile(path.join(folder, `${light}-captures.json`), JSON.stringify({ capturedAt: new Date().toISOString(), base, records, errors }, null, 2));
