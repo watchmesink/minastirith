@@ -1,4 +1,33 @@
-# Mountain terrain revision 3019.11
+# Mountain terrain
+
+## Revision 3019.14: the Hill of Guard and Rath Dínen
+
+9 December 2026. This revision reworks the rock directly behind the city, following the Wētā environment's view of the bridge to the Hallows ([brief](references/weta-rath-dinen-brief.jpg), the circled knoll and arches). The palace contact of revision 3019.10, the range layout of 3019.11 and the Citadel of 3019.13 are kept.
+
+| Reference | What it establishes for this revision |
+| --- | --- |
+| [Wētā Workshop environment](https://www.wetanz.com/us/minas-tirith): [brief](references/weta-rath-dinen-brief.jpg), [oblique](references/weta-oblique.jpg), [front](references/weta-front.jpg) | The Hallows' domed tombs stand on a broken rock ridge beside the Citadel. A tall arched bridge crosses a ravine to a rocky knoll. The rock is fractured, with vertical clefts and moss on its ledges. |
+| *The Return of the King*, V.1, V.4 and V.7; [Tolkien Gateway: Mindolluin](https://tolkiengateway.net/wiki/Mindolluin) | The Hallows lie behind the Citadel, in the shadow of Mindolluin, and are reached from the sixth circle through Fen Hollen. The book gives no bridge or spur dimensions. |
+
+### Changes
+
+- **A 4 m terrain patch around the Hill of Guard.** It covers X −574…−20 and Z ±421 and replaces the 24 m grid there. It shares its edge exactly with the coarse terrain. Patchy cliff bands, couloirs, rock ribs and outcrops break up the formerly smooth 33° slope beside the city.
+- **Rath Dínen on a rock spur.** The cut terrace with vertical pedestal walls is gone. The spur's rim of pinnacles and its knoll crags frame the Hallows gate. Its faces are 40–75 m cliff bands above scree, cut by buttresses and couloirs, falling to the plain on the north.
+- **A four-arched bridge from Fen Hollen.** It replaces the flat walkway over a narrow ravine and follows the established approach line from the sixth-circle wall end. The ravine descends north-west between the spur and the city's flank, and the deepest arch opens about 55 m above its floor.
+- **New tombs.** Eight domed tombs with verdigris domes and the porticoed House of the Stewards line the Silent Street.
+- **A fractured palace buttress.** Its flanks are cut inward by irregular columns, warped vertical clefts and short ledges, and its crest is notched. The cuts only remove rock, so the hall contact and the clearance beside the Hallows are unchanged.
+- **Paler rock near the city.** Rock near the city shades paler, like the stone the city is built from, and fades into the darker range uphill. Moss holds on ledges and on the tops of blocks.
+- **Updated Rath Dínen view.** **Places → Rath Dínen** (`?view=hallows`) now frames the bridge and the Silent Street.
+
+`assets/source/hill.py` contains the spur outline, ravine path, bridge spans and tomb layout; `city.py` samples the patch.
+
+### Visual review
+
+`scripts/capture-mountain.mjs` captures fixed cameras for this area. They include `weta-south` and `weta-north`, which approximate the collectible's photographs, plus `bridge`, `hallows`, `rear`, `arrival`, `mindolluin`, `palace` and two patch-edge views. The [comparison sheet](comparisons/rath-dinen-comparison.jpg) shows identical cameras in revision 3019.12 and in 3019.14, which also contains the 3019.13 Citadel. Single captures are in [comparisons/mountain](comparisons/mountain/).
+
+The result is still procedural terrain. The spur, ravine, bridge spans and tombs are an interpretation of the collectible and film, scaled to the model; none is a measured survey. The palace buttress's north face is in shade under the default sun, so its clefts read mainly at its edges and in evening light.
+
+## Revision 3019.11
 
 5 October 2026. The range placement follows Tolkien's geography; the ridge shapes and exposed rock take their visual cues from the arrival at Minas Tirith in *The Return of the King*. Heights and individual ridge coordinates remain an authored reconstruction.
 

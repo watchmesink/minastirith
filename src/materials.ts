@@ -8,6 +8,7 @@ const colors: Record<string, number> = {
   bark: 0x625c4f, white_bark: 0xeeeae0, garden: 0x758357, banner: 0x253b43, mountain: 0xc8cecc, hide: 0xffffff,
   gold:0xb88c39, cloth:0xc2b89e, white_banner:0xe9e5d7, glow:0xffbf70, lamp:0xe7ad53,
   flame:0xffc77a, silver:0xe4e8ea,
+  verdigris:0x7fa596,
 };
 const surfaces: Record<string, string> = {
   stone: 'limestone', trim: 'limestone', rock: 'rock', roof: 'slate',
@@ -151,7 +152,10 @@ export class Materials {
         vec3 crag=mix(landRock(vLandPosition/23.,rockWeight),
           landRock(vLandPosition/91.+vec3(7.1,3.7,-2.8),rockWeight),.38);
         float slope=1.-abs(landNormal.y);
-        float geology=${rockOnly ? '1.' : 'max(smoothstep(170.,1250.,vLandPosition.y),smoothstep(.10,.34,slope))'};
+        // The Hill of Guard: paler stone, like the city carved from it, and
+        // more of it bare than on the open foothills.
+        float hillZone=(1.-smoothstep(380.,980.,length(ground-vec2(-170.,-20.))+landNoise(ground/140.)*160.))*(1.-smoothstep(330.,720.,vLandPosition.y))*step(ground.x,40.);
+        float geology=${rockOnly ? '1.' : 'max(max(smoothstep(170.,1250.,vLandPosition.y),smoothstep(.10,.34,slope)),hillZone*smoothstep(.05,.22,slope))'};
         float fold=vLandPosition.y+ground.x*.17+ground.y*.09+landNoise(ground/240.)*48.;
         float bedding=landNoise(vec2(fold/22.,(ground.x-ground.y*.3)/440.));
         float seams=smoothstep(.57,.78,bedding)*.20;
@@ -160,8 +164,12 @@ export class Materials {
         float macro=.64+landNoise((ground+vLandPosition.y*.37)/190.)*.25+landNoise(ground/53.)*.17;
         macro*=mix(.76,1.05,smoothstep(.20,.67,ravine));
         vec3 strata=mix(vec3(.22,.26,.30),vec3(.36,.37,.36),seams);
+        strata=mix(strata,vec3(.43,.42,.39)*(.92+seams*1.4),hillZone*.8);
         diffuseColor.rgb*=.90+landNoise(ground/85.)*.17;
         diffuseColor.rgb=mix(diffuseColor.rgb,crag*strata*macro,geology);
+        // Moss and turf hold on ledges and the tops of fallen blocks.
+        float moss=smoothstep(.66,.9,landNormal.y)*smoothstep(.32,.68,landNoise(ground/19.+vLandPosition.y*.031))*geology;
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.33,.20)*(.8+.4*macro),moss*.85);
         float snowline=1450.+landNoise(ground/230.)*250.+landNoise(ground/61.)*110.;
         float snow=smoothstep(snowline,snowline+350.,vLandPosition.y);
         snow*=(1.-smoothstep(.22,.63,slope))*(.54+.46*smoothstep(-.3,.35,-landNormal.z));
@@ -183,7 +191,7 @@ export class Materials {
         normal=normalize(mix(normal,rockNormal,geology));
       `);
     };
-    mat.customProgramCacheKey = () => rockOnly ? 'mindolluin-cliff-v3' : 'pelennor-fields-v5';
+    mat.customProgramCacheKey = () => rockOnly ? 'mindolluin-cliff-v4' : 'pelennor-fields-v6';
   }
 
   apply(root: THREE.Object3D, shadows = true): void {

@@ -59,12 +59,24 @@ describe('exported city collision',()=>{
     expect(world.intersects(p)).toBe(false);
   });
   it('keeps the Rath Dinen approach open beside the new cliff',()=>{
-    // Begin on the exterior approach, beyond the sixth-circle wall end.
+    // Begin on the bridge deck beyond Fen Hollen and cross to the Hallows gate.
     const p=new Vector3(-99,182,-106),delta=new Vector3(-61,0,-20);
     const desired=p.clone().add(delta);
     expect(world.intersects(p)).toBe(false);
     world.move(p,delta);
     expect(p.distanceTo(desired)).toBeLessThan(.25);
+  });
+  it('passes beneath a tall arch of the Rath Dinen bridge but not through its pier',()=>{
+    // 60 m above the ravine floor, crossing the bridge line at right angles.
+    const delta=new Vector3(5.625,0,-17.099);
+    const arch=new Vector3(-124.98,150,-105),desired=arch.clone().add(delta);
+    expect(world.intersects(arch)).toBe(false);
+    world.move(arch,delta);
+    expect(arch.distanceTo(desired)).toBeLessThan(.25);
+    const pier=new Vector3(-118.16,150,-102.76),start=pier.clone();
+    expect(world.intersects(pier)).toBe(false);
+    expect(world.move(pier,delta)).toBe(true);
+    expect(pier.distanceTo(start)).toBeLessThan(4.6);
   });
   it('protects orchard trunks without blocking the nearby approach',()=>{
     const planting=JSON.parse(readFileSync('assets/source/planting-layout.json','utf8'));

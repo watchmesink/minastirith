@@ -8,6 +8,8 @@ from city import Batch,HEIGHTS,RADII,GATES,roof,white_tree,house_layout,house,te
 from city import SPUR_SECTIONS,PALACE_REAR_X,CLIFF_FRONT_X,PALACE_RIDGE,palace_ridge_point,palace_cliff
 from city import spire_layout,near_ramp,spur_width,city_walls,population_layout,stable_site,market_layout,FORT_SITES
 from city import APPROACH,spur_portal,SPUR_PORTAL_RADIUS,citadel_works
+from city import HILL_BOUNDS,NEAR_BOUNDS,hill_patch_height,sample_grid_height,hallows
+import hill
 from architecture import HOUSE_KITS
 import citadel
 
@@ -235,6 +237,33 @@ class GeometryChecks(unittest.TestCase):
             for v in np.linspace(0,1,25):
                 x,y,z=palace_ridge_point(PALACE_RIDGE[0][0],u,v)
                 self.assertLess(y,surface_height(x,z)-5)
+    def test_hill_patch_meets_the_coarse_terrain(self):
+        x0,x1,z0,z1=HILL_BOUNDS
+        for t in np.linspace(0,1,41):
+            for x,z in [(x0+(x1-x0)*t,z0),(x0+(x1-x0)*t,z1),(x0,z0+(z1-z0)*t),(x1,z0+(z1-z0)*t)]:
+                self.assertAlmostEqual(hill_patch_height(x,z),sample_grid_height(x,z,NEAR_BOUNDS,24,near_height),places=5)
+    def test_rath_dinen_bridge_spans_an_open_ravine(self):
+        crown=hill.SIXTH_Y-.06-hill.BRIDGE_DECK-1.3
+        clear=[crown-max(surface_height(*hill.bridge_point(c,o)) for o in (-4,0,4)) for c,r in hill.bridge_arches()]
+        self.assertTrue(all(c>8 for c in clear),clear)
+        self.assertGreater(max(clear),50)
+        # The deck clears the ground from Fen Hollen to the knoll.
+        for s in np.linspace(0,hill.BRIDGE_LENGTH,145):
+            for o in (-hill.BRIDGE_HALF,0,hill.BRIDGE_HALF):
+                self.assertLess(surface_height(*hill.bridge_point(s,o)),hill.SIXTH_Y-.05)
+    def test_silent_street_and_tombs_stand_on_level_rock(self):
+        for (ax,az),(cx,cz) in zip(hill.STREET,hill.STREET[1:]):
+            for t in np.linspace(0,1,15):
+                self.assertAlmostEqual(surface_height(ax+(cx-ax)*t,az+(cz-az)*t),hill.PAD_Y,delta=.05)
+        for x,z,w,d,_,yaw in hill.tomb_footprints():
+            c,s=math.cos(yaw),math.sin(yaw)
+            for lx in (-w/2,0,w/2):
+                for lz in (-d/2,0,d/2):
+                    self.assertAlmostEqual(surface_height(x+c*lx+s*lz,z-s*lx+c*lz),hill.PAD_Y,delta=.3)
+        self.assertIn('verdigris',hallows().m)
+    def test_hallows_spur_falls_to_the_plain_in_cliffs(self):
+        for x in np.linspace(-290,-224,4):
+            self.assertGreater(surface_height(x,-170)-surface_height(x,-250),80)
     def test_palace_cliff_is_a_closed_mesh(self):
         b=palace_cliff();edges=Counter()
         for f in b.f:

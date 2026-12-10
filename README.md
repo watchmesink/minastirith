@@ -10,6 +10,8 @@ The [mountain revision](docs/TERRAIN-REFERENCES.md) uses film imagery and Tolkie
 
 **The Citadel** (revision 3019.13) is now reached as Tolkien describes: the sixth-circle ramp enters a carved, lamp-lit tunnel in the rock prow that climbs to an east-facing Seventh Gate. Seven towers ring its wall, a battlement crowns the prow, and Merethrond, the King's House, guard quarters and an armoury stand around the Court of the Fountain. Open `?view=seventh-gate` or `?view=prow`, or [compare before and after](docs/comparisons/citadel/citadel-before-after.jpg). The [reference specification](docs/REFERENCE-SPECIFICATION.md#the-citadel-seventh-level) lists each element with its evidence.
 
+**Rath Dínen** (revision 3019.14): following the Wētā environment, the Hallows now stand on a broken rock spur, reached from the sixth circle by a four-arched bridge over a ravine. The hill and the palace buttress behind the city are fractured rock with moss on the ledges. Open **Places → Rath Dínen** or `?view=hallows`, or [compare before and after](docs/comparisons/rath-dinen-comparison.jpg); the [terrain notes](docs/TERRAIN-REFERENCES.md) list the changes and their limits.
+
 [See the palace correction](docs/comparisons/palace-mountain-comparison.jpg): the former 412.5 m rear shelf is replaced by a cliff meeting the hall. The exact contact is a reconstruction decision. Open `?view=palace` for the same close camera. The [earlier mountain and planting comparison](docs/comparisons/mountain-and-trees-comparison.jpg) records the preceding landscape update.
 
 ### Contents
@@ -31,13 +33,13 @@ The [mountain revision](docs/TERRAIN-REFERENCES.md) uses film imagery and Tolkie
 ### Features and scope
 
 - Seven distinct walled levels, alternating gateways, six connecting ramps and six open tunnels through the eastern rock prow.
-- Individually authored Great Gate, Tower of Ecthelion, Court of the Fountain, leafless White Tree, Healing precinct and Hallows exteriors.
+- Individually authored Great Gate, Tower of Ecthelion, Court of the Fountain, leafless White Tree and Healing precinct. Rath Dínen has nine domed tombs on a rock spur, reached by a four-arched bridge from Fen Hollen.
 - 551 houses across 12 streamed districts, using 14 house kits with arched window panels, domes, lead/slate roofs, flat-roof terraces and carved street fronts.
 - A lived-in city: 494 low-polygon residents, stall traders and shoppers, wall sentries, gate and Citadel guards, soldiers, children, dogs, farmers, riders, horse-drawn carts, paddock horses, cattle, goats and birds on deterministic streets, ramps, wall walks, the east road and pasture. See the [White Tree guards](output/playwright/detail-tree-guards.png) and the [roadside stable](output/playwright/detail-stables.png).
 - The Citadel: a carved entrance in the prow's south flank, a 131 m lamp-lit tunnel and walled cutting up to the twin-towered Seventh Gate, seven wall towers, a crenellated prow battlement with a processional way, a ribbed and galleried White Tower, a buttressed Merethrond, the King's House with loggia and belvedere, guard quarters, an armoury and vault stair-houses. Close views: [entrance](docs/comparisons/citadel/portal-close.jpg), [tunnel](docs/comparisons/citadel/tunnel.jpg), [Seventh Gate](docs/comparisons/citadel/seventh-gate.jpg), [prow](docs/comparisons/citadel/prow-view.jpg), [court](docs/comparisons/citadel/court-axis.jpg).
 - Rebuilt Great Gate; a stepped-gable Tower Hall and a four-lawn Court of the Fountain; round wall towers; 29 free-standing towers among the houses; street lamps, nine market stalls and wall trebuchets; a roadside stable and paddock, seven beacon towers, two causeway forts, a Harlond quay and a broken Osgiliath bridge. Close views: [Tower Hall](output/playwright/detail-tower-hall.png), [prow and court](output/playwright/detail-prow.png), [Great Gate](output/playwright/detail-gate.png), [market](output/playwright/detail-market.png).
 - Mindolluin and its foothills, multi-scale ridges and gullies, farmland, roads, Rammas Echor, the Anduin channel, and background Osgiliath and mountains.
-- A rising rock face directly against the palace's rear wall, continuing into Mindolluin, plus landscape trees in foothill groves, orchard rows, field boundaries and riverbank planting, with grazing and standing horses across the Pelennor.
+- A fractured rock face directly against the palace's rear wall, continuing into Mindolluin, above a hill sampled at 4 m with cliff bands, couloirs and a ravine; plus landscape trees in foothill groves, orchard rows, field boundaries and riverbank planting, with grazing and standing horses across the Pelennor.
 - Meshopt-compressed GLBs, original WebP PBR maps, complete distant geometry, nearby detail, instanced plants, farms and horses, and an offline collision index.
 - Source notes, fixed-view comparison images, automated checks and recorded performance data.
 
@@ -127,7 +129,7 @@ These IDs are declared in `public/scene-manifest.json` and can be used in the Pl
 | `seventh-gate` | The Seventh Gate | Landmark |
 | `prow` | The Prow of the Citadel | Landmark |
 | `healing` | The Houses of Healing | Landmark |
-| `hallows` | Rath Dínen | Landmark |
+| `hallows` | Rath Dínen and its bridge | Landmark |
 | `pelennor` | The Pelennor Fields | Landscape |
 | `anduin` | The Great River | Landscape |
 | `overhead` | Seven levels of stone | Survey |
@@ -230,7 +232,7 @@ npm run assets
 npm run build
 ```
 
-The authoritative assets are Python recipes, JSON viewpoints/layouts and PNG surface masters. Edit `assets/source/city.py` for geometry and planting, `assets/source/landforms.py` for mountain ridges, `assets/source/viewpoints.json` for saved cameras, and `scripts/textures.py` for surfaces. `assets/source/mesh.py` implements geometry/export helpers. Generated `model.json`, `house-layout.json`, `planting-layout.json` and `horse-layout.json` are audit records; edit their source recipes instead. The planting and horse layouts record tree/horse positions and reconstruction assignments.
+The authoritative assets are Python recipes, JSON viewpoints/layouts and PNG surface masters. Edit `assets/source/city.py` for geometry and planting, `assets/source/landforms.py` for mountain ridges, `assets/source/hill.py` for the hill behind the city, Rath Dínen and its bridge, `assets/source/viewpoints.json` for saved cameras, and `scripts/textures.py` for surfaces. `assets/source/mesh.py` implements geometry/export helpers. Generated `model.json`, `house-layout.json`, `planting-layout.json` and `horse-layout.json` are audit records; edit their source recipes instead. The planting and horse layouts record tree/horse positions and reconstruction assignments.
 
 `npm run assets` generates texture masters and WebP maps, exports geometry and collision meshes, builds the offline collision BVH, writes deterministic `public/population.json`, optimizes delivery GLBs and updates the scene manifest. Meshopt compresses geometry; the vegetation/farm/horse asset uses GPU instancing. Runtime life uses a small set of instanced actor kits and is excluded from collision. WebP is transfer compression and is decoded to ordinary GPU textures with mipmaps; these are not KTX2/Basis GPU-compressed textures. Original PNG masters and uncompressed GLB exports remain available for editing. No DCC application is required.
 
@@ -269,6 +271,7 @@ node scripts/capture-views.mjs structure arrival,front,overhead
 node scripts/capture-views.mjs landmarks gate,citadel,palace,tree,healing,hallows
 node scripts/capture-views.mjs final arrival,front,overhead,gate,terraces,citadel,palace,tree,alley,healing,hallows,pelennor,anduin
 MINAS_LIGHT=evening node scripts/capture-views.mjs final arrival,citadel,palace
+node scripts/capture-mountain.mjs docs/comparisons/mountain weta-south,weta-north,bridge,hallows
 python3 scripts/build-gallery.py
 ```
 

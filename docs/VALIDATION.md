@@ -1,5 +1,19 @@
 # Validation and measured performance
 
+## Hill of Guard and Rath Dínen revision — 10 December 2026
+
+Geometry revision **3019.14** adds a 4 m terrain patch behind the city, Rath Dínen on a rock spur with a four-arched bridge from Fen Hollen, and a fractured palace buttress; it keeps the 3019.13 Citadel. The [terrain notes](TERRAIN-REFERENCES.md) describe the changes, and the [comparison sheet](comparisons/rath-dinen-comparison.jpg) uses fixed cameras from `scripts/capture-mountain.mjs`.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| TypeScript and production build | Passed | `npm run build` |
+| Geometry constraints | 32 passed. New: the 4 m patch meets the 24 m terrain exactly on all four edges; the bridge deck clears the ground from Fen Hollen to the knoll, every arch is open and one stands more than 50 m above the ravine; the Silent Street and every tomb plinth are level; the spur falls more than 80 m to the plain on the north | `python3 tests/test_geometry.py` |
+| Unit and exported-flight checks | 38 passed in five files. New: a flight sphere passes beneath an arch of the bridge 60 m above the ravine floor and is stopped at the adjacent pier | `npm test` |
+| Chrome scenarios | 9 passed against the development server. In the first full run the unchanged Great Gate flight scenario failed once; it passed on its own and in a second full run | `npm run test:browser` |
+| Production build served from `dist/` | Passed: scene and collision index ready, flight available, WebGL fallback shown, no external requests or page errors | `node scripts/check-production.mjs` |
+| Delivery | Initial GLBs 14,118,600 bytes (13,599,252 in 3019.13). Collision index 9,024,889 bytes, 939,665 triangles. Nearby terrain 1.66 MiB | [Asset sizes](validation/asset-sizes.json), [collision index](validation/collision-index.json) |
+| Performance | Not re-measured. The machine was under load from other work, as for 3019.13 | — |
+
 ## Citadel revision — 9 December 2026
 
 Geometry revision **3019.13** rebuilds the seventh level against the Citadel description supplied with the request; the [reference specification](REFERENCE-SPECIFICATION.md#the-citadel-seventh-level) maps each element to its evidence. A new [Citadel module](../assets/source/citadel.py) adds the carved entrance in the prow's south flank, a lamp-lit vaulted tunnel and open cutting up to an east-facing Seventh Gate, seven wall towers, a crenellated battlement and processional way along the prow, and rebuilt Merethrond and King's House, plus guard quarters, an armoury and vault stair-houses. The White Tower gains face lancets, corner ribs, flying buttresses, a gallery, an open lantern and silver crown bands. The fountain gains a tiered bowl and a water curtain. Before this revision the sixth-circle ramp ran into blank rock: the Citadel had no reachable entrance.

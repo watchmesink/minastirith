@@ -150,18 +150,18 @@
   {
     "id": "hallows",
     "title": "Rath D\u00ednen",
-    "subtitle": "The Silent Street beyond the city",
+    "subtitle": "The bridge to the Silent Street",
     "position": [
-      -120,
-      201,
-      -188
+      -20,
+      250,
+      -330
     ],
     "target": [
-      -220,
-      185,
-      -126
+      -170,
+      190,
+      -95
     ],
-    "fov": 53,
+    "fov": 50,
     "reference": "ROTK-V.7",
     "category": "landmark"
   },

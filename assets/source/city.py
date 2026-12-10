@@ -17,6 +17,7 @@ import citadel
 from citadel import ApproachPath, PORTAL_T, PORTAL_FLOOR, HALF as APPROACH_HALF, WALL as APPROACH_WALL
 from landforms import (MINDOLLUIN_PEAK, WHITE_MOUNTAINS_SPINE, terrain_noise,
                        white_mountains_height, eastern_mountains_height)
+import hill
 ROOT=Path(__file__).resolve().parents[2]
 RAW=ROOT/'assets/source/exports'
 RAW.mkdir(parents=True,exist_ok=True)
@@ -54,6 +55,7 @@ PALETTE = {
     'hide': (1, 1, 1), 'gold': (.72, .55, .22), 'cloth': (.72, .69, .57),
     'white_banner': (.91, .90, .82), 'glow': (1, .69, .28), 'lamp': (.82, .64, .35),
     'flame': (1, .74, .40), 'silver': (.86, .88, .90),
+    'verdigris': (.36, .52, .46),
 }
 
 def collection(name):
@@ -172,6 +174,7 @@ def surface_height(x,z):
         height=max(riverbank_height(distance),coarse)
         blend=max(0,min(1,(distance-525)/125))
         return height*(1-blend)+coarse*blend
+    if hill_patch_contains(x,z):return hill_patch_height(x,z)
     if -3800<x<1400 and -2800<z<2800:return sample_grid_height(x,z,NEAR_BOUNDS,24,near_height)
     return coarse_regional_height(x,z)
 
@@ -202,6 +205,8 @@ def terrain_height(x,z):
     radius=math.hypot(x,z);angle=abs(math.atan2(z,x))
     if x<0 and angle>ARC+.02:
         h=max(h,min(213.36,max(0,(410-radius)*213.36/324)))
+    fade=hill_patch_fade(x,z)
+    if fade>0:h=hill.hill_relief(x,z,h,fade)
     h=max(h,eastern_mountains_height(x,z))
     river=river_centre(z)
     d=abs(x-river)
@@ -210,13 +215,92 @@ def terrain_height(x,z):
     if d<315:h=-10
     elif d<525:h=min(h,-10*(1-(d-315)/210)**2)
     if angle<ARC+.04 and radius<452:
-        h=-2.0
+        if fade>.99 and angle>ARC+.002:
+            # The 4 m patch meets the level ends without the coarse grid's
+            # 6 m slot; beyond the outer wall it eases into the apron ramp.
+            if radius>411:
+                ramp=-2+(max(h,-2)+2)*hill.smoothstep(416,452,radius)
+                h=ramp+(h-ramp)*hill.smoothstep(ARC,ARC+.12,angle)
+        elif fade>.99 and radius>411:
+            # Beside the outer wall the hill slopes down to its foot, not into a pit.
+            h=-2+(max(h,-2)+2)*hill.smoothstep(416,452,radius)
+        else:
+            h=-2.0
     if 405<x<478 and abs(z)<36:
         h=-1.0
     return h
 
 
 NEAR_BOUNDS=(-3800,1400,-2800,2800)
+NEAR_CELLS=(int((NEAR_BOUNDS[1]-NEAR_BOUNDS[0])/24),int((NEAR_BOUNDS[3]-NEAR_BOUNDS[2])/24))
+NEAR_DX=(NEAR_BOUNDS[1]-NEAR_BOUNDS[0])/NEAR_CELLS[0]
+NEAR_DZ=(NEAR_BOUNDS[3]-NEAR_BOUNDS[2])/NEAR_CELLS[1]
+# The Hill of Guard is sampled at 4 m inside whole 24 m cells, so its edge
+# vertices lie on the coarse triangles' edges and the two meshes meet exactly.
+HILL_CELLS=(134,157,99,134)
+HILL_SPLIT=6
+HILL_BOUNDS=(NEAR_BOUNDS[0]+HILL_CELLS[0]*NEAR_DX,NEAR_BOUNDS[0]+HILL_CELLS[1]*NEAR_DX,
+             NEAR_BOUNDS[2]+HILL_CELLS[2]*NEAR_DZ,NEAR_BOUNDS[2]+HILL_CELLS[3]*NEAR_DZ)
+HILL_STEP=(NEAR_DX/HILL_SPLIT,NEAR_DZ/HILL_SPLIT)
+HILL_COUNT=((HILL_CELLS[1]-HILL_CELLS[0])*HILL_SPLIT,(HILL_CELLS[3]-HILL_CELLS[2])*HILL_SPLIT)
+
+
+def hill_patch_contains(x,z):
+    return HILL_BOUNDS[0]<=x<=HILL_BOUNDS[1] and HILL_BOUNDS[2]<=z<=HILL_BOUNDS[3]
+
+
+def hill_patch_fade(x,z):
+    """1 well inside the patch, 0 at its edge; the eastern edge lies inside the city."""
+    if not hill_patch_contains(x,z):return 0
+    edge=min(x-HILL_BOUNDS[0],z-HILL_BOUNDS[2],HILL_BOUNDS[3]-z)
+    return hill.smoothstep(0,hill.PATCH_FADE,edge)
+
+
+@lru_cache(maxsize=None)
+def hill_vertex(i,j):
+    """Patch vertex height; edge vertices follow the coarse triangle edges."""
+    x=HILL_BOUNDS[0]+i*HILL_STEP[0];z=HILL_BOUNDS[2]+j*HILL_STEP[1]
+    nx,nz=HILL_COUNT
+    if i in (0,nx) or j in (0,nz):
+        if i in (0,nx):
+            k=j//HILL_SPLIT;f=(j-k*HILL_SPLIT)/HILL_SPLIT
+            a=near_height(x,HILL_BOUNDS[2]+k*NEAR_DZ);c=near_height(x,HILL_BOUNDS[2]+min(k+1,HILL_CELLS[3]-HILL_CELLS[2])*NEAR_DZ)
+        else:
+            k=i//HILL_SPLIT;f=(i-k*HILL_SPLIT)/HILL_SPLIT
+            a=near_height(HILL_BOUNDS[0]+k*NEAR_DX,z);c=near_height(HILL_BOUNDS[0]+min(k+1,HILL_CELLS[1]-HILL_CELLS[0])*NEAR_DX,z)
+        return a+(c-a)*f
+    return near_height(x,z)
+
+
+def hill_split(i,j):
+    """Each 4 m cell is cut along the diagonal that keeps crests and clefts sharp."""
+    h00,h01,h11,h10=hill_vertex(i,j),hill_vertex(i,j+1),hill_vertex(i+1,j+1),hill_vertex(i+1,j)
+    return abs(h00-h11)<=abs(h01-h10)
+
+
+def hill_patch_height(x,z):
+    nx,nz=HILL_COUNT
+    fx=(x-HILL_BOUNDS[0])/HILL_STEP[0];fz=(z-HILL_BOUNDS[2])/HILL_STEP[1]
+    i=max(0,min(nx-1,int(fx)));j=max(0,min(nz-1,int(fz)))
+    u,v=fx-i,fz-j
+    h00,h01,h11,h10=hill_vertex(i,j),hill_vertex(i,j+1),hill_vertex(i+1,j+1),hill_vertex(i+1,j)
+    if hill_split(i,j):
+        return h00*(1-v)+h01*(v-u)+h11*u if v>=u else h00*(1-u)+h11*v+h10*(u-v)
+    # Diagonal from (0,1) to (1,0).
+    return h01*v+h10*u+h00*(1-u-v) if u+v<=1 else h11*(u+v-1)+h01*(1-u)+h10*(1-v)
+
+
+def hill_patch_mesh(b):
+    nx,nz=HILL_COUNT
+    P=lambda i,j:(HILL_BOUNDS[0]+i*HILL_STEP[0],hill_vertex(i,j),HILL_BOUNDS[2]+j*HILL_STEP[1])
+    c=(.89,.94,.88,1)
+    for j in range(nz):
+        for i in range(nx):
+            p0,p1,p2,p3=P(i,j),P(i,j+1),P(i+1,j+1),P(i+1,j)
+            if hill_split(i,j):
+                b.face([p0,p1,p2],'terrain',c);b.face([p0,p2,p3],'terrain',c)
+            else:
+                b.face([p0,p1,p3],'terrain',c);b.face([p1,p2,p3],'terrain',c)
 
 
 def sample_grid_height(x,z,extent,step=145,height_function=None):
@@ -254,8 +338,11 @@ def terrain_mesh(step=145, extent=(-10500,17500,-13500,13500)):
     b=Batch();x0,x1,z0,z1=extent
     nx,nz=int((x1-x0)/step),int((z1-z0)/step)
     dx,dz=(x1-x0)/nx,(z1-z0)/nz
+    fine=extent==NEAR_BOUNDS and step<100
+    if fine:hill_patch_mesh(b)
     for zi in range(nz):
         for xi in range(nx):
+            if fine and HILL_CELLS[0]<=xi<HILL_CELLS[1] and HILL_CELLS[2]<=zi<HILL_CELLS[3]:continue
             pts=[]; shades=[]
             for xx,zz in [(xi,zi),(xi,zi+1),(xi+1,zi+1),(xi+1,zi)]:
                 x,z=x0+xx*dx,z0+zz*dz;h=near_height(x,z) if extent==NEAR_BOUNDS and step<100 else terrain_height(x,z)
@@ -805,37 +892,10 @@ def healing_gardens():
 
 
 def hallows():
-    b=Batch();h=177.8
-    street_z=-126
-    # A cut terrace on the mountain shoulder, with a broken natural cliff edge.
-    outline=[(-281,-164),(-249,-172),(-196,-172),(-164,-168),(-149,-158),(-150,-101),(-168,-82),(-229,-82),(-268,-89),(-281,-113)]
-    centre=(-215,h-.08,street_z)
-    for j,(x,z) in enumerate(outline):
-        xx,zz=outline[(j+1)%len(outline)]
-        a=(x,h-.08,z);c=(xx,h-.08,zz)
-        b.face([centre,c,a],'paving')
-        bottom=lambda qx,qz:(qx+(qx+215)*.1,min(h-17,terrain_height(qx,qz)-3),qz+(qz+126)*.15)
-        ba,bc=bottom(x,z),bottom(xx,zz)
-        ma=((x+ba[0])*.5+math.sin(j*1.3)*2,(h+ba[1])*.5,(z+ba[2])*.5)
-        mc=((xx+bc[0])*.5+math.sin((j+1)*1.3)*2,(h+bc[1])*.5,(zz+bc[2])*.5)
-        b.quad(a,c,mc,ma,'rock',.9);b.quad(ma,mc,bc,ba,'rock',.86)
-    b.box((-217,h+.05,street_z),(126,.1,14),'paving')
-    # Open exterior approach from the rear of the sixth circle.
-    b.box((-122,h-.65,-113.5),(84,1.3,14),'paving',-.318)
-    for side in [-1,1]:rail(b,(-84,h,-101+side*6),(-160,h,-126+side*6),1.25)
-    for j in range(4):
-        for sign in [-1,1]:
-            x,z=-170-j*28,street_z+sign*25
-            b.box((x,h+5,z),(18,10,23),'stone')
-            b.tube((x,h+10,z),(x,h+15,z),10,5,'trim',12)
-            b.tube((x,h+15,z),(x,h+17.5,z),5,.1,'stone',12)
-            b.box((x,h+3.5,z-sign*11.55),(3,7,.12),'dark')
-            b.arch((x,h+5.5,z-sign*12),3.2,0,.7,1,0,'trim',10)
-            for dx in [-7,7]:b.tube((x+dx,h,z-sign*12),(x+dx,h+10.5,z-sign*12),.8,.65,'trim',8)
-    b.arch((-153,h,street_z),10,6.5,1.3,4,PI/2,'trim',16)
-    for z in [-7,7]:b.box((-153,h+4,street_z+z),(5,8,3),'stone')
-    for sign in [-1,1]:rail(b,(-276,h,street_z+sign*42),(-155,h,street_z+sign*42),1.4)
-    return b
+    """Rath Dinen on its rock spur, reached by the arched bridge from Fen Hollen."""
+    from types import SimpleNamespace
+    kit=SimpleNamespace(Batch=Batch,transform=transform,surface_height=surface_height)
+    return hill.rath_dinen(kit)
 
 
 def rammas_segments():
@@ -1136,6 +1196,26 @@ def palace_ridge_point(x,u,v):
     y=-12+(top+12)*v
     z=-5+u*(base_width+(top_width-base_width)*v**.7)
     z+=abs(u)**1.6*math.sin(PI*v)*(terrain_noise(x/26,v*9)*2.8+terrain_noise(x/8,v*21)*1.2)*(1+inland*1.7)
+    # Fractured rock, cut inward only so the hall contact and clearances hold:
+    # vertical clefts, stepped ledges and a notched crest, as on the Weta rock.
+    side=1 if u>=0 else -1
+    half=abs(z+5)
+    wall=abs(u)**6*min(1,v*5)*(1-v**14)
+    if wall>0:
+        # Irregular columns 30-60 m wide, fluted by warped, mostly vertical
+        # clefts at two scales, with short broken ledges between them.
+        wx=x+18*terrain_noise(x/90+side*3,y/110)+6*terrain_noise(x/23,y/31+side)
+        column=hill.smoothstep(-.25,.6,terrain_noise(wx/43+side*9,y/170+wx/400))
+        cleft=(1-abs(terrain_noise(wx/15,y/62+side*5)))**4
+        fine=(1-abs(terrain_noise(wx/6.5+11,y/24-side*3)))**3
+        ledge=hill.smoothstep(.35,.8,terrain_noise(wx/21+4,y/9+side*2))*hill.smoothstep(0,.5,terrain_noise(wx/60,y/50))
+        cut=(.40*column+.32*cleft+.14*fine+.14*ledge)*min(15,.2*half)
+        z-=side*cut*wall
+    notch=v**10*max(0,min(1,(-x-95)/90))
+    if notch>0:
+        crest_cut=(1-abs(terrain_noise(x/16+3,u*3.5+7)))**2.2*(8+10*inland)
+        crest_cut+=hill.smoothstep(.1,.7,terrain_noise(x/38+1,u*1.3+2))*(6+9*inland)
+        y-=notch*crest_cut*(1-.55*abs(u)**4)
     # Cut the hidden contact flush to the rear wall; exposed rock retreats west
     # into shallow crags. Never project east through the palace or its roof.
     contact_distance=max(0,abs(z+5)-24,y-257)
@@ -1153,11 +1233,11 @@ def palace_cliff():
     This replaces the 412.5 m flat shelf with a rising, traversable landform.
     All faces, including buried caps, also go into the independent collision mesh.
     """
-    b=Batch();columns=32;bands=38
+    b=Batch();columns=36;bands=64
     us=[-1+2*j/columns for j in range(columns+1)]
     vs=[j/bands for j in range(bands+1)]
     xs=set(s[0] for s in PALACE_RIDGE)
-    xs.update(np.linspace(PALACE_RIDGE[0][0],CLIFF_FRONT_X,math.ceil((CLIFF_FRONT_X-PALACE_RIDGE[0][0])/6)+1))
+    xs.update(np.linspace(PALACE_RIDGE[0][0],CLIFF_FRONT_X,math.ceil((CLIFF_FRONT_X-PALACE_RIDGE[0][0])/5)+1))
     xs=sorted(xs)
     # Clockwise around a Y/Z section as seen from east (+X).
     perimeter=[(u,1) for u in us]
@@ -1405,7 +1485,7 @@ def build():
 
     views=json.loads((ROOT/'assets/source/viewpoints.json').read_text())
     manifest={
-        'version':1,'revision':'3019.13','units':'metres','orientation':{'east':'+X','up':'+Y','north':'-Z'},
+        'version':1,'revision':'3019.14','units':'metres','orientation':{'east':'+X','up':'+Y','north':'-Z'},
         'initialAssets':['assets/landscape-low.glb','assets/structure.glb','assets/landmarks.glb','assets/city-distant.glb'],
         'landscapeDetail':'assets/landscape-near.glb','vegetation':'assets/farms-and-orchards.glb',
         'population':{'path':'population.json','counts':population['counts']},
@@ -1425,7 +1505,9 @@ def build():
                    'ridgeSource':'assets/source/landforms.py','whiteMountainsSpine':[list(p[:3]) for p in WHITE_MOUNTAINS_SPINE],
                    'placement':'White Mountains extend west-northwest from Mindolluin; Ephel Duath lies east of Anduin and runs north-south',
                    'reference':'film-arrival-amc; tolkien-1948; exact crest positions and elevations reconstructed',
-                   'palaceCliff':{'source':'assets/source/city.py:palace_cliff','rearWallX':PALACE_REAR_X,'contactX':CLIFF_FRONT_X,'frontCrest':279,'flatSpurWestX':SPUR_SECTIONS[0][0],'reference':'reconstruction'}},
+                   'palaceCliff':{'source':'assets/source/city.py:palace_cliff','rearWallX':PALACE_REAR_X,'contactX':CLIFF_FRONT_X,'frontCrest':279,'flatSpurWestX':SPUR_SECTIONS[0][0],'reference':'reconstruction'},
+                   'hillPatch':{'source':'assets/source/hill.py:hill_relief','bounds':[round(v,3) for v in HILL_BOUNDS],'step':[round(v,3) for v in HILL_STEP],'reference':'reconstruction; Weta environment and film arrival'},
+                   'rathDinen':{'source':'assets/source/hill.py:rath_dinen','bridgeStart':list(hill.BRIDGE_START),'bridgeEnd':list(hill.BRIDGE_END),'arches':len(hill.bridge_arches()),'deck':hill.SIXTH_Y,'tombs':len(hill.tomb_footprints()),'reference':'reconstruction; ROTK V.7; Weta environment'}},
         'sources':{'film-arrival':'https://en.wikipedia.org/wiki/Minas_Tirith#Film','film-arrival-amc':'https://www.amctheatres.com/movies/lord-of-the-rings-return-of-the-king-2024-76432','weta-003':'https://www.wetanz.com/us/minas-tirith','tolkien-1948':'https://www.tolkienestate.com/painting/maps/','tolkien-city-sketch':'https://tolkiengateway.net/wiki/File:J.R.R._Tolkien_-_Minas_Tirith.jpg','ROTK-V.1':'The Return of the King, Book V, chapter 1','ROTK-V.7':'The Return of the King, Book V, chapter 7','ROTK-V.8':'The Return of the King, Book V, chapter 8','ROTK-VI.5':'The Return of the King, Book VI, chapter 5','reconstruction':'Original reconstruction; not directly shown by primary sources'},
     }
     (ROOT/'public/scene-manifest.json').write_text(json.dumps(manifest,indent=2))

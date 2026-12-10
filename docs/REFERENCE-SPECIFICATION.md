@@ -34,7 +34,7 @@ Three.js world: +X east, +Y up, −Z north. The first-circle ground is Y=0. The 
 | Mountain range | A connected west-northwest crest ends at Mindolluin; long descending buttresses frame open northern/eastern approaches; Ephel Duath runs north–south beyond Anduin | Tolkien's Gondor map and the film arrival silhouette; exact crest coordinates are reconstructed in `landforms.py` |
 | Palace / mountain contact | Rear hall wall X=−62.5; rock contact X=−62.25; nominal front crest Y=279; ridge rises west into Mindolluin | Revision 3019.10 reconstruction requested by the user. Direct contact and exact profile are not independently established by the available film or collectible views |
 | Houses of Healing | Sixth circle, southern gardens looking toward the river | Book V.8; footprints reconstructed from film vocabulary |
-| Rath Dínen | Exterior tomb street behind citadel, accessed from sixth circle | Book V.1/V.7. Tomb footprints and west saddle reconstructed |
+| Rath Dínen | Tomb street on a rock spur behind the citadel, reached from the sixth circle across a four-arched bridge over a ravine | Book V.1/V.7 for the Hallows and Fen Hollen; Wētā environment and film for the bridge and broken ridge. Spur, ravine, bridge spans and tomb footprints reconstructed (revision 3019.14) |
 | Anduin | East of city; flows from north toward south | Original map and published geography |
 | Osgiliath | Northeast, on both banks; background ruins | Published geography; placement is a schematic distance interpretation |
 | Pelennor | Cultivated fields, orchards, roads, scattered farms and grazing/standing horses within Rammas Echor | Book V.1 supports cultivation; herd presence and locations are reconstruction |
