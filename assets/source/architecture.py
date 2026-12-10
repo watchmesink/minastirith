@@ -144,52 +144,66 @@ def build_house(Batch, variant, detail=True, *, facade, roof, transform, PI, TAU
     return b, (w, d, h+roof_height)
 
 
-def build_great_gate(Batch, *, transform, PI):
+def build_great_gate(Batch, *, transform, PI, x0=410.0):
+    """The Great Gate at the east point of the first wall (radius x0).
+
+    Revision 3019.14 follows the film arrival: two flat-topped, crenellated towers
+    on corbel tables flank a tall round-headed gate; no pointed slate caps.
+    """
     b = Batch()
-    origin = (410, 0, 0)
+    X = lambda dx: x0+dx
+    origin = (x0, 0, 0)
     yaw = PI/2
     for side in [-1, 1]:
-        for y, w, d, hh in [(10.5, 11.5, 16, 21), (21.3, 12.5, 17, 1), (24, 9.6, 12.7, 4.4)]:
-            b.box(transform((side*13.2, y, 0), origin, yaw), (w, hh, d), 'stone', yaw)
-        for k in range(4):
-            b.box(transform((side*13.2-4.8+k*3.2, 27.3, 6), origin, yaw),
-                  (1.6, 2.5, 1.7), 'trim', yaw)
-        for y in [8, 15, 22]:
-            b.box(transform((side*13.2, y, 8.05), origin, yaw), (1.4, 3.4, .18), 'dark', yaw)
-            b.arch(transform((side*13.2, y+1.4, 8.2), origin, yaw), 1.5, .1, .4, .35, yaw)
-        for offset in [-4.7, 4.7]:
-            b.box(transform((side*13.2+offset, 10.4, 8.2), origin, yaw),
-                  (1.4, 20.8, 3.5), 'trim', yaw)
-        # Corbel band, corner turrets and a tapered cap crown each gate tower;
-        # all of it stands above and outside the open carriageway.
         tz = side*13.2
-        b.box((410, 21.0, tz), (17.2, .7, 12.6), 'trim')
-        b.tube((410, 26.2, tz), (410, 35.0, tz), 6.4, 0, 'roof', 4)
-        b.tube((410, 34.4, tz), (410, 37.2, tz), .2, .1, 'trim', 6)
-        for cxs in [-7, 7]:
-            for czs in [-4.6, 4.6]:
-                b.tube((410+cxs, 21, tz+czs), (410+cxs, 28.5, tz+czs), 1.25, 1.05, 'stone', 8)
-                b.tube((410+cxs, 28.3, tz+czs), (410+cxs, 28.8, tz+czs), 1.5, 1.5, 'trim', 8)
-                b.tube((410+cxs, 28.8, tz+czs), (410+cxs, 32.0, tz+czs), 1.45, 0, 'roof', 8)
+        for y, w, d, hh in [(10.5, 11.5, 16, 21), (21.3, 12.5, 17, 1), (24.6, 10.6, 14.2, 5.6)]:
+            b.box(transform((tz, y, 0), origin, yaw), (w, hh, d), 'stone', yaw)
+        for y in [8, 15, 22.6]:
+            b.box(transform((tz, y, 8.05), origin, yaw), (1.4, 3.4, .18), 'dark', yaw)
+            b.arch(transform((tz, y+1.4, 8.2), origin, yaw), 1.5, .1, .4, .35, yaw)
+        for offset in [-4.7, 4.7]:
+            b.box(transform((tz+offset, 10.4, 8.2), origin, yaw), (1.4, 20.8, 3.5), 'trim', yaw)
+        # Corbel table, machicolated parapet and merlons crown each tower.
+        b.box((X(0), 21.0, tz), (17.2, .7, 12.6), 'trim')
+        b.box((X(0), 27.6, tz), (15.6, .5, 11.8), 'trim')
+        b.box((X(0), 28.7, tz), (16.6, 1.7, 12.8), 'stone')
+        b.box((X(0), 29.62, tz), (16.9, .16, 13.1), 'trim')
+        for k in range(6):
+            b.box((X(8.1), 26.95, tz-5.2+k*2.08), (.8, .8, .55), 'trim')
+            b.box((X(8.0), 30.4, tz-5.5+k*2.2), (.7, 1.4, 1.2), 'stone')
+            b.box((X(-8.0), 30.4, tz-5.5+k*2.2), (.7, 1.4, 1.2), 'stone')
+        for k in range(7):
+            b.box((X(-7.0+k*2.33), 30.4, tz+side*6.1), (1.2, 1.4, .7), 'stone')
+        # Square corner bartizans on corbels at the outer corners.
+        for czs in [-5.6, 5.6]:
+            b.box((X(7.6), 23.2, tz+czs), (2.4, .6, 2.4), 'trim')
+            b.box((X(7.6), 25.5, tz+czs), (2.1, 4.0, 2.1), 'stone')
+            b.box((X(7.6), 27.7, tz+czs), (2.5, .4, 2.5), 'trim')
+            b.box((X(8.68), 25.5, tz+czs), (.08, 1.4, .4), 'dark')
         # Blind arcade on the outer face and a standard beside each tower.
         for az in [-3.4, 0, 3.4]:
-            b.box((418.1, 13.5, tz+az), (.2, 5.0, 1.5), 'dark')
-            b.arch((418.15, 16.0, tz+az), 1.7, 0, .35, .3, PI/2, 'trim', 8)
-        b.tube((421, 0, side*21.5), (421, 13, side*21.5), .14, .1, 'metal', 6)
-        b.face([(421, 12.7, side*21.5), (421, 12.2, side*21.5+2.6),
-                (421, 8.6, side*21.5+2.2), (421, 8.9, side*21.5)], 'white_banner')
+            b.box((X(8.1), 13.5, tz+az), (.2, 5.0, 1.5), 'dark')
+            b.arch((X(8.15), 16.0, tz+az), 1.7, 0, .35, .3, PI/2, 'trim', 8)
+        b.tube((X(11), 0, side*21.5), (X(11), 13, side*21.5), .14, .1, 'metal', 6)
+        b.face([(X(11), 12.7, side*21.5), (X(11), 12.2, side*21.5+2.6),
+                (X(11), 8.6, side*21.5+2.2), (X(11), 8.9, side*21.5)], 'white_banner')
         # Narrow, elevated king figures flank the main opening.
         statue_z = side*25.2
-        b.box((410, 1.2, statue_z), (3.4, 2.4, 3.4), 'trim')
-        b.tube((410, 2.6, statue_z), (410, 8.3, statue_z), 1.05, .72, 'stone', 8)
-        b.box((410, 10.1, statue_z), (1.5, 2.1, 1.35), 'trim')
-        b.tube((410, 8.0, statue_z), (410, 11.8, statue_z), .68, .22, 'stone', 8)
-        b.tube((410, 8.1, statue_z), (410, 12.2, statue_z), .12, .09, 'metal', 6)
+        b.box((X(0), 1.2, statue_z), (3.4, 2.4, 3.4), 'trim')
+        b.tube((X(0), 2.6, statue_z), (X(0), 8.3, statue_z), 1.05, .72, 'stone', 8)
+        b.box((X(0), 10.1, statue_z), (1.5, 2.1, 1.35), 'trim')
+        b.tube((X(0), 8.0, statue_z), (X(0), 11.8, statue_z), .68, .22, 'stone', 8)
+        b.tube((X(0), 8.1, statue_z), (X(0), 12.2, statue_z), .12, .09, 'metal', 6)
     b.arch(origin, 15, 9.5, 3.1, 13, yaw, 'trim', 24)
-    b.box((410, 22.7, 0), (12, 5, 19), 'stone')
+    b.box((X(0), 22.7, 0), (12, 5, 19), 'stone')
+    for k in range(5):
+        b.box((X(6.2), 25.85, -5.6+k*2.8), (.7, 1.3, 1.3), 'stone')
+    b.box((X(6.3), 23.9, 0), (1.4, 1.6, 12.5), 'stone')
+    for k in range(5):
+        b.box((X(6.4), 22.75, -5.0+k*2.5), (.7, .7, .6), 'trim')
     # Bronze-banded open leaves are folded against the inner gatehouse walls.
     for side in [-1, 1]:
-        x = 402.5
+        x = X(-7.5)
         z = side*8.15
         b.box((x, 6.7, z), (13, 13.4, .68), 'wood')
         for y in [1.7, 5.2, 8.7, 11.7]:
@@ -197,13 +211,13 @@ def build_great_gate(Batch, *, transform, PI):
         for dx in [-5.6, -2.8, 0, 2.8, 5.6]:
             b.box((x+dx, 6.7, z+side*.38), (.18, 12.8, .14), 'metal')
     # The White Tree relief rises over the gate's keystone.
-    b.tube((416.2, 19.3, 0), (416.2, 24, 0), .2, .13, 'trim', 6)
+    b.tube((X(6.2), 19.3, 0), (X(6.2), 24, 0), .2, .13, 'trim', 6)
     for sign in [-1, 1]:
         for yy in [20, 21.4, 22.6]:
-            b.tube((416.2, yy, 0), (416.25, yy+1.2, sign*(24-yy)*.55), .15, .055, 'trim', 6)
-    b.box((437, -.04, 0), (52, .15, 52), 'paving')
+            b.tube((X(6.2), yy, 0), (X(6.25), yy+1.2, sign*(24-yy)*.55), .15, .055, 'trim', 6)
+    b.box((X(27), -.04, 0), (52, .15, 52), 'paving')
     # A small equestrian memorial stands beside, not in, the through-road.
-    sx, sz = 431, 21
+    sx, sz = X(21), 21
     b.box((sx, .42, sz), (10, .84, 5.4), 'trim')
     b.tube((sx-.8, 2.05, sz), (sx+1.2, 2.05, sz), 1.1, .95, 'stone', 10)
     for x in [sx-1.6, sx+1.4]:

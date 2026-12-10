@@ -14,6 +14,9 @@ from architecture import (HOUSE_KIT_COUNT, HOUSE_KITS, beacon, build_great_gate,
                           causeway_fort, farmstead, harlond_quays, stable_yard, street_props)
 from population import build_population
 import citadel
+import circles
+from circles import (RADII, HEIGHTS, GATES, ARC, SPUR_SECTIONS, WALL_H, spur_width, street_radius,
+                     ramp_angles, ramp_radius, side, MARKET, outer_back, inner_front, round_towers)
 from citadel import ApproachPath, PORTAL_T, PORTAL_FLOOR, HALF as APPROACH_HALF, WALL as APPROACH_WALL
 from landforms import (MINDOLLUIN_PEAK, WHITE_MOUNTAINS_SPINE, terrain_noise,
                        white_mountains_height, eastern_mountains_height)
@@ -24,13 +27,9 @@ ONLY=set(sys.argv[sys.argv.index('--only')+1].split(',')) if '--only' in sys.arg
 random.seed(3019)
 PI=math.pi
 TAU=PI*2
-RADII=[410,352,294,236,184,134,86]
-HEIGHTS=[round(213.36*i/6,2) for i in range(7)]
-GATES=[0,-.68,.78,-.86,.96,-1.05,0]
-ARC=2.28
+# RADII, HEIGHTS, GATES, ARC and SPUR_SECTIONS live in circles.py (revision 3019.14).
 PALACE_REAR_X=-62.5
 CLIFF_FRONT_X=PALACE_REAR_X+.25
-SPUR_SECTIONS=[(-70,43.92),(30,37),(145,29),(245,21),(325,12),(382,.7)]
 # X, crest elevation, north/south foot widths, north/south upper widths.
 # The first section is buried in Mindolluin; the final face meets the great hall.
 # The narrow northern flank leaves the Hallows terrace and approach exposed.
@@ -53,7 +52,7 @@ PALETTE = {
     'garden': (.35, .43, .22), 'banner': (.10, .17, .19), 'mountain': (.54,.57,.55),
     'hide': (1, 1, 1), 'gold': (.72, .55, .22), 'cloth': (.72, .69, .57),
     'white_banner': (.91, .90, .82), 'glow': (1, .69, .28), 'lamp': (.82, .64, .35),
-    'flame': (1, .74, .40), 'silver': (.86, .88, .90),
+    'flame': (1, .74, .40), 'silver': (.86, .88, .90), 'patina': (.50, .60, .55),
 }
 
 def collection(name):
@@ -201,17 +200,25 @@ def terrain_height(x,z):
     h=max(base,white_mountains_height(x,z),mountain_shoulder(x,z))
     radius=math.hypot(x,z);angle=abs(math.atan2(z,x))
     if x<0 and angle>ARC+.02:
-        h=max(h,min(213.36,max(0,(410-radius)*213.36/324)))
+        # Behind the circles the Hill of Guard continues their slope; further round,
+        # the 3019.13 profile still carries the Rath Dinen shoulder.
+        cone=(RADII[0]-radius)*213.36/(RADII[0]-RADII[6])
+        back=max(0,min(1,(angle-ARC-.02)/.23))*(410-radius)*213.36/324
+        h=max(h,min(213.36,max(0,cone,back)))
     h=max(h,eastern_mountains_height(x,z))
+    # Rath Dinen sits on a knoll of the shoulder. With the smaller circles of 3019.14
+    # it is seen from the east, so its terrace no longer stands on a bare pier.
+    e=math.hypot((x+215)/74,(z+127)/52)
+    if e<2.85:h=max(h,166-max(0,e-1)*90)
     river=river_centre(z)
     d=abs(x-river)
     # The coarse regional grid stays beneath the separately authored riverbanks.
     # This prevents coarse triangles from protruding through the water surface.
     if d<315:h=-10
     elif d<525:h=min(h,-10*(1-(d-315)/210)**2)
-    if angle<ARC+.04 and radius<452:
+    if angle<ARC+.04 and radius<RADII[0]+42:
         h=-2.0
-    if 405<x<478 and abs(z)<36:
+    if RADII[0]-5<x<RADII[0]+68 and abs(z)<36:
         h=-1.0
     return h
 
@@ -284,15 +291,6 @@ def radial(r,a,y):
     return (r*math.cos(a),y,r*math.sin(a))
 
 
-def spur_width(x,y):
-    for (a,w),(c,ww) in zip(SPUR_SECTIONS,SPUR_SECTIONS[1:]):
-        if a<=x<=c:
-            taper=max(0,1-y/213.36)
-            crags=(terrain_noise(x/23+y*.015,y/37)*6.2+terrain_noise(x/8,y/14)*1.7)*math.sin(PI*max(0,min(1,y/213.36)))
-            return max(.5,w+(ww-w)*(x-a)/(c-a)+8*taper+crags)
-    return 0
-
-
 def ring_floor(b,r,inner,y,bottom,mat='paving',segments=176):
     for j in range(segments):
         a=-ARC+2*ARC*j/segments;c=-ARC+2*ARC*(j+1)/segments
@@ -303,81 +301,53 @@ def ring_floor(b,r,inner,y,bottom,mat='paving',segments=176):
         b.face(pts if a==ARC else list(reversed(pts)),'rock')
 
 
+def citadel_wall(b,solid):
+    """The seventh wall from 3019.13; its gatehouse and seven towers are in citadel.py."""
+    r,h,gate=RADII[6],HEIGHTS[6],GATES[6]
+    bottom=HEIGHTS[5]-.3;wall_h=8.4
+    ring_floor(b,r-3,0,h-.08,bottom);ring_floor(solid,r-3,0,h-.08,bottom)
+    segments=round(r*2*ARC/3.5);gap=5.8/r
+    for j in range(segments):
+        a=-ARC+2*ARC*j/segments;c=-ARC+2*ARC*(j+1)/segments
+        mid=(a+c)/2
+        if abs(mid-gate)<gap:continue
+        pts=[radial(rr,aa,yy) for yy in [h,h+wall_h] for rr in [r-4,r] for aa in [a,c]]
+        for ids in [(0,1,3,2),(4,6,7,5),(2,3,7,6),(0,4,5,1)]:
+            b.face([pts[t] for t in reversed(ids)],'stone');solid.face([pts[t] for t in reversed(ids)],'stone')
+        length=(c-a)*r
+        b.box(radial(r-1.8,mid,h+wall_h+.38),(length+.1,.8,5.2),'trim',PI/2-mid)
+        b.box(radial(r+.12,mid,h+wall_h-.85),(length*.96,.5,.85),'trim',PI/2-mid)
+        if j%2==0:
+            b.box(radial(r-.2,mid,h+wall_h+1.85),(length*.65,2.3,1.7),'stone',PI/2-mid)
+        else:
+            b.box(radial(r+.1,mid,h+wall_h+1.7),(length*.5,1.3,.4),'trim',PI/2-mid)
+        if j%3==1:
+            b.box(radial(r+.05,mid,h+wall_h*.52),(.3,2.4,.12),'dark',PI/2-mid)
+        if j%7==0 and abs(mid-gate)>gap*3:
+            by=bottom+(h+wall_h-bottom)/2
+            b.box(radial(r+.5,mid,by),(1.7,h+wall_h-bottom,3.8),'stone',PI/2-mid,.9)
+            b.box(radial(r+.5,mid,h+wall_h+.5),(2.2,1,4.4),'trim',PI/2-mid)
+
+
 def city_walls(detail=True):
-    b=Batch(); road=Batch()
-    for i,(r,h,gate) in enumerate(zip(RADII,HEIGHTS,GATES)):
-        bottom=-3 if i==0 else HEIGHTS[i-1]-.3
-        ring_floor(b,r-3,0,h-.08,bottom)
-        segments=round(r*2*ARC/3.5)
-        gap=(5.8 if i else 7.3)/r
-        for j in range(segments):
-            a=-ARC+2*ARC*j/segments;c=-ARC+2*ARC*(j+1)/segments
-            mid=(a+c)/2
-            if abs(mid-gate)<gap:
-                continue
-            wall_h=8.4 if i else 15.5
-            pts=[radial(rr,aa,yy) for yy in [h,h+wall_h] for rr in [r-4,r] for aa in [a,c]]
-            for ids in [(0,1,3,2),(4,6,7,5),(2,3,7,6),(0,4,5,1)]:
-                b.face([pts[t] for t in reversed(ids)],'stone')
-            if detail:
-                # String course, corbel table, alternating merlons and arrow loops.
-                length=(c-a)*r
-                centre=radial(r-1.8,mid,h+wall_h+.38)
-                b.box(centre,(length+.1,.8,5.2),'trim',PI/2-mid)
-                b.box(radial(r+.12,mid,h+wall_h-.85),(length*.96,.5,.85),'trim',PI/2-mid)
-                if j%2==0:
-                    b.box(radial(r-.2,mid,h+wall_h+1.85),(length*.65,2.3,1.7),'stone',PI/2-mid)
-                else:
-                    b.box(radial(r+.1,mid,h+wall_h+1.7),(length*.5,1.3,.4),'trim',PI/2-mid)
-                if j%3==1:
-                    b.box(radial(r+.05,mid,h+wall_h*.52),(.3,2.4,.12),'dark',PI/2-mid)
-                if j%7==0 and abs(mid-gate)>gap*3:
-                    by=bottom+(h+wall_h-bottom)/2
-                    b.box(radial(r+.5,mid,by),(1.7,h+wall_h-bottom,3.8),'stone',PI/2-mid,.9)
-                    b.box(radial(r+.5,mid,h+wall_h+.5),(2.2,1,4.4),'trim',PI/2-mid)
-                if j%29==12 and abs(mid-gate)>gap*5 and i<6:
-                    # Round wall towers rise from the terrace below, past the
-                    # parapet, under a dome, a battlement or a tapered cap.
-                    th=h+wall_h+4.0-bottom;tx,_,tz=radial(r+.8,mid,bottom);top=bottom+th
-                    b.tube((tx,bottom,tz),(tx,top,tz),4.0,3.7,'stone',12)
-                    for frac in [.3,.58,.82]:
-                        b.tube((tx,bottom+th*frac,tz),(tx,bottom+th*frac+.45,tz),3.98,3.98,'trim',12)
-                    b.tube((tx,top-.1,tz),(tx,top+.6,tz),4.3,4.3,'trim',12)
-                    kind=(j//29+i)%3
-                    if kind==0:
-                        for s in range(6):
-                            aa,cc=s*PI/12,(s+1)*PI/12
-                            b.tube((tx,top+.6+3.5*math.sin(aa),tz),(tx,top+.6+3.5*math.sin(cc),tz),
-                                   3.5*math.cos(aa),3.5*math.cos(cc),'stone',12)
-                        b.tube((tx,top+4.0,tz),(tx,top+5.6,tz),.16,.07,'trim',6)
-                    elif kind==1:
-                        for s in range(10):
-                            t=s*TAU/10
-                            b.box((tx+3.7*math.cos(t),top+1.4,tz+3.7*math.sin(t)),(.9,1.7,1.3),'stone',-t)
-                    else:
-                        b.tube((tx,top+.6,tz),(tx,top+7.4,tz),4.1,0,'roof',12)
-                        b.tube((tx,top+6.8,tz),(tx,top+8.8,tz),.14,.07,'trim',6)
-                    for yy in range(7,int(th-3),7):
-                        rr=4.0-.3*yy/th
-                        for offset in [-.7,0,.7]:
-                            b.box((tx+rr*math.cos(mid+offset),bottom+yy,tz+rr*math.sin(mid+offset)),
-                                  (.3,2.4,.5),'dark',-mid-offset)
-        # Gateway piers and true opening; the Great Gate and the Seventh Gate
-        # are separately authored landmarks.
-        if 0<i<6:
-            origin=radial(r-1,gate,h)
-            yaw=PI/2-gate
-            for side in [-1,1]:
-                b.box(transform((side*7.8,7.8,0),origin,yaw),(4.4,15.6,10),'stone',yaw)
-                b.box(transform((side*7.8,15.8,0),origin,yaw),(5.3,.8,11),'trim',yaw)
-            b.arch(origin,11.6,7.8,2,10,yaw,'trim',16)
-        # The street centres pass through the cut tunnels in the prow.
-        inner=RADII[i+1] if i<6 else 16
+    """Walls, gatehouses, stairs and streets: visual batch, street batch and colliders.
+
+    Circles one to six are built by circles.py (revision 3019.14); the seventh wall
+    keeps its 3019.13 form."""
+    b,solid=circles.build_walls(Batch,transform)
+    citadel_wall(b,solid)
+    for i in range(1,6):
+        gv,gs=circles.gatehouse(Batch,transform,i,lamp=True);b.append(gv);solid.append(gs)
+    sv,ss=circles.build_stairs(Batch);b.append(sv);solid.append(ss)
+    road,kerbs=circles.build_streets(Batch);b.append(kerbs)
+    # The sixth-circle street passes the Houses of Healing and its prow tunnel.
+    for i in (5,6):
+        r,h=RADII[i],HEIGHTS[i];inner=RADII[i+1] if i<6 else 16
         street_r=(r+inner)/2
         for j in range(150):
             a=-ARC+2*ARC*j/150;c=-ARC+2*ARC*(j+1)/150
             road.quad(radial(street_r-5,a,h+.025),radial(street_r-5,c,h+.025),radial(street_r+5,c,h+.025),radial(street_r+5,a,h+.025),'paving',1.09)
-    return b,road
+    return b,road,solid
 
 
 def wall_decor():
@@ -432,51 +402,28 @@ def tower_prop(height,radius=3.0,cap='cone'):
 
 
 def city_spires():
-    """Slender towers and domed turrets among the circles, plus plain collision shafts."""
-    b=Batch();solid=Batch();records=[];r=random.Random(7731);caps=['cone','dome','crenel','dome']
+    """Slender square towers raised against the tier walls, plus plain collision shafts."""
+    b=Batch();solid=Batch();records=[]
     for site in spire_layout():
-        height=r.uniform(15,25)+(5-site['level'])*2.2;tr=r.uniform(2.3,3.2)
-        x,y,z=site['position'];cap=caps[site['index']%len(caps)]
-        b.append(tower_prop(height,tr,cap),(x,y,z),PI/2-site['angle'])
-        solid.tube((x,y,z),(x,y+height+tr,z),tr+.3,tr*.84,'stone',8)
+        x,y,z=site['position'];s=site['size'];height=site['height']
+        b.append(circles.square_tower(Batch,s,height,site['cap']),(x,y,z),site['yaw'])
+        solid.box((x,y+(height+2)/2,z),(s+1.2,height+2,s+1.2),'stone',site['yaw'])
         records.append({'level':site['level']+1,'position':[round(x,3),y,round(z,3)],
-                        'height':round(height,3),'radius':round(tr,3),'cap':cap})
+                        'height':round(height,3),'radius':round(s/2,3),'size':s,'cap':site['cap']})
     return b,solid,records
 
 
 def spire_layout():
-    """Free-standing tower sites in the courtyards left open by house_layout()."""
-    houses=house_layout();sites=[];clearance=4.6
-    for level in range(6):
-        inner=RADII[level+1];base=HEIGHTS[level]
-        radius=inner+(12.5 if level<4 else 8.5)
-        local=[(a['position'][0],a['position'][2],math.cos(a['yaw']),math.sin(a['yaw']),
-                HOUSE_KITS[a['variant']][0]/2,HOUSE_KITS[a['variant']][1]/2)
-               for a in houses if a['level']==level]
-        steps=int(2*ARC*radius/2.5);placed=[]
-        for step in range(steps):
-            angle=-ARC+.05+(2*ARC-.1)*step/(steps-1)
-            x,z=radius*math.cos(angle),radius*math.sin(angle)
-            if abs(angle-GATES[level])*radius<26 or near_ramp(level,x,z,20):continue
-            if abs(z)<(54 if x<30 else 46 if x<180 else 31 if x<300 else 23):continue
-            if SPUR_SECTIONS[0][0]<=x<=SPUR_SECTIONS[-1][0] and abs(z)<spur_width(x,base)+14:continue
-            if level==5 and (z>58 or x<-36):continue
-            if any(abs(angle-other)*radius<34 for other in placed):continue
-            blocked=False
-            for hx,hz,c,s,half_w,half_d in local:
-                dx,dz=x-hx,z-hz
-                if abs(c*dx-s*dz)<half_w+clearance and abs(s*dx+c*dz)<half_d+clearance:
-                    blocked=True;break
-            if blocked:continue
-            placed.append(angle)
-            sites.append({'level':level,'index':len(sites),'angle':angle,'position':[x,base,z]})
-    return sites
+    """Square towers in the inner house rows of circles one to five (circles.row_layout)."""
+    _,towers=circles.terrace_layout()
+    return [dict(t,index=j) for j,t in enumerate(towers)]
 
 
 def ramp_plan(i,t):
-    """Plan position of ramp i on the circle below it, before any tunnel."""
+    """Plan position of ramp i: circles 1-5 hug their wall; the seventh keeps 3019.13."""
+    if i<6:return circles.ramp_plan(i,t)
     sign=1 if GATES[i]>=0 else -1
-    start=GATES[i]+sign*(1.03 if i<6 else 1.35)
+    start=GATES[i]+sign*1.35
     angle=start+(GATES[i]-start)*t
     r0=(RADII[i-1]+RADII[i])/2
     r=r0+(RADII[i]-2-r0)*(t*t)
@@ -503,21 +450,23 @@ def ramp_path(i,t):
 
 
 def ramps():
-    """Open ramps; the seventh stops at its portal, where citadel.py takes over."""
-    b=Batch()
-    for i in range(1,7):
-        stations=[j/58 for j in range(59)] if i<6 else [PORTAL_T*j/44 for j in range(45)]
-        for t0,t1 in zip(stations,stations[1:]):
-            p=Vector(ramp_path(i,t0));q=Vector(ramp_path(i,t1))
-            tangent=(q-p).normalized();side=Vector((-tangent.z,0,tangent.x)).normalized()
-            p1,p2=p-side*4.8,p+side*4.8;q1,q2=q-side*4.8,q+side*4.8
-            # Top, closed retaining walls, and a low protective parapet.
-            b.face([tuple(p2),tuple(q2),tuple(q1),tuple(p1)],'paving')
+    """Ramps against the walls of circles 2-6 and the sixth-circle climb to the portal."""
+    b=Batch();solid=Batch()
+    for i in range(1,6):
+        rv,rs=circles.build_ramp(Batch,i);b.append(rv);solid.append(rs)
+    i=6;stations=[PORTAL_T*j/44 for j in range(45)]
+    for t0,t1 in zip(stations,stations[1:]):
+        p=Vector(ramp_path(i,t0));q=Vector(ramp_path(i,t1))
+        tangent=(q-p).normalized();side_=Vector((-tangent.z,0,tangent.x)).normalized()
+        p1,p2=p-side_*4.8,p+side_*4.8;q1,q2=q-side_*4.8,q+side_*4.8
+        for bt in (b,solid):
+            bt.face([tuple(p2),tuple(q2),tuple(q1),tuple(p1)],'paving')
             for a,c in [(p1,q1),(q2,p2)]:
                 d=Vector((a.x,HEIGHTS[i-1]-.25,a.z));e=Vector((c.x,HEIGHTS[i-1]-.25,c.z))
-                b.face([tuple(a),tuple(c),tuple(e),tuple(d)],'stone',.89)
-                b.tube(tuple(a+Vector((0,.65,0))),tuple(c+Vector((0,.65,0))),.36,.36,'trim',4)
-    return b
+                bt.face([tuple(a),tuple(c),tuple(e),tuple(d)],'stone',.89)
+        for a,c in [(p1,q1),(q2,p2)]:
+            b.tube(tuple(a+Vector((0,.65,0))),tuple(c+Vector((0,.65,0))),.36,.36,'trim',4)
+    return b,solid
 
 
 
@@ -597,40 +546,48 @@ def near_ramp(i,x,z,margin=12):
     return False
 
 
+def sixth_circle_houses():
+    """The sixth circle's single 3019.13 row, rebuilt from the terraced kits."""
+    houses=[];shade=random.Random(301912);level=5
+    r,h=RADII[level],HEIGHTS[level];rr=r-14;a=-ARC;j=0
+    post=circles.postern_angle(5)
+    while a<ARC:
+        variant=list(range(8))[(j*3+level)%8]
+        width,depth,height,_=HOUSE_KITS[variant]
+        a+=width/(2*rr)
+        x,z=rr*math.cos(a),rr*math.sin(a)
+        reserved=circles.in_prow(x,z,h,14)
+        reserved|=abs(a-GATES[level])*rr<19 or near_ramp(level,x,z,17)
+        reserved|=-72<x<72 and z>70           # the Houses of Healing
+        reserved|=abs(a-post)*rr<9             # the postern from the fifth circle
+        reserved|=(j+level*3)%23 in (0,1)
+        if not reserved:
+            floors=max(3,min(6,round((height-circles.GROUND)/circles.STOREY)+1))
+            houses.append({'level':level,'row':'outer','position':[x,h,z],'angle':a,'yaw':PI/2-a,
+                           'kit':[width,round(depth),floors,variant*3+1,True],'shade':round(shade.uniform(.86,1.05),4)})
+        a+=(width+2.7)/rr;j+=1
+    return houses
+
+
 def house_layout():
-    all_houses=[];shade=random.Random(301912)
-    for level in range(6):
-        r,inner,h=RADII[level],RADII[level+1],HEIGHTS[level]
-        rows=[r-14.5,inner+12.5]
-        if level>=4:rows=[r-14]
-        for row,rr in enumerate(rows):
-            a=-ARC;j=0
-            while a<ARC:
-                variants=range(8) if row==0 else range(8,HOUSE_KIT_COUNT)
-                variant=list(variants)[(j*3+level+row*5)%len(variants)]
-                width,_,_,_=HOUSE_KITS[variant]
-                centre=a+width/(2*rr)
-                a=centre
-                x,z=rr*math.cos(a),rr*math.sin(a)
-                reserved=abs(z)<(50 if x<30 else 42 if x<180 else 27 if x<300 else 19)
-                reserved|=SPUR_SECTIONS[0][0]<=x<=SPUR_SECTIONS[-1][0] and abs(z)<spur_width(x,h)+14
-                reserved|=abs(a-GATES[level])*rr<19 or near_ramp(level,x,z,17)
-                # Reserve the sixth circle's southern healing precinct.
-                if level==5 and -72<x<72 and z>70:reserved=True
-                if (j+level*3+row*5)%23 in (0,1):reserved=True
-                if not reserved:
-                    # Both rows turn their doors outward: the outer row to the wall
-                    # lane and the plain, the inner row to the street between them.
-                    yaw=PI/2-a
-                    all_houses.append({'level':level,'position':[x,h,z],'yaw':yaw,
-                                       'variant':variant,'shade':shade.uniform(.84,1.06)})
-                a+= (width+2.7)/rr
-                j+=1
-    return all_houses
+    """Terraced rows on circles one to five (circles.row_layout) and the sixth circle's row."""
+    houses,_=circles.terrace_layout()
+    return [dict(a) for a in houses]+sixth_circle_houses()
+
+
+@lru_cache(maxsize=None)
+def house_kit(key,detail):
+    w,d,floors,style,back=key
+    return circles.house_kit(Batch,w,d,floors,style,back,detail,facade=facade,transform=transform,roof=roof)
+
+
+def house_size(key):
+    w,d,floors,style,_=key
+    return (w,d,circles.kit_total_height(floors,style,w,d))
 
 
 def great_gate():
-    return build_great_gate(Batch,transform=transform,PI=PI)
+    return build_great_gate(Batch,transform=transform,PI=PI,x0=RADII[0])
 
 
 def tower_and_court():
@@ -864,7 +821,7 @@ def osgiliath_layout():
 
 
 def clear_of_roads(x,z,margin=25):
-    if x>405 and abs(z+max(0,x-900)*.34)<margin:return False
+    if x>RADII[0]-5 and abs(z+max(0,x-900)*.34)<margin:return False
     if abs(x-(570+130*math.sin(z/2900)))<margin:return False
     return True
 
@@ -987,8 +944,8 @@ def landscape_details():
             xx=x+k*12;h=surface_height(xx,z)
             b.box((xx,h+.65,z),(12.15,1.3,1.1),'stone',0,.81)
     # The east road continues from the Great Gate towards Osgiliath.
-    for j in range(140):
-        x=430+j*48;xx=x+48
+    for j in range(143):
+        x=RADII[0]+20+j*48;xx=x+48
         z=-max(0,x-900)*.34;zz=-max(0,xx-900)*.34
         if min(abs(x-river_centre(z)),abs(xx-river_centre(zz)))<193:continue
         pts=[(x,surface_height(x,z-7)+.18,z-7),(x,surface_height(x,z+7)+.18,z+7),(xx,surface_height(xx,zz+7)+.18,zz+7),(xx,surface_height(xx,zz-7)+.18,zz-7)]
@@ -1053,20 +1010,20 @@ def stable_site():
 
 
 def market_layout():
-    """Stalls along both sides of the third-circle market street, facing it."""
-    level=2;street=(RADII[level]+RADII[level+1])/2;stalls=[]
-    for side,angles in [(-1,[1.00,1.10,1.20,1.30,1.40]),(1,[1.05,1.25,1.35,1.45])]:
-        for angle in angles:
-            radius=street+side*4.6
-            stalls.append({'position':[radius*math.cos(angle),HEIGHTS[level],radius*math.sin(angle)],
-                           'yaw':PI/2-angle+(PI if side>0 else 0),'angle':angle,'side':side})
+    """Stalls along the parapet of the third-circle market square, facing the street."""
+    level,lo,hi=MARKET;radius=outer_back(level)-2.2;stalls=[]
+    for j in range(9):
+        angle=lo+.035+(hi-lo-.11)*j/8
+        stalls.append({'position':[radius*math.cos(angle),HEIGHTS[level],radius*math.sin(angle)],
+                       'yaw':PI/2-angle+PI,'angle':angle,'side':1})
     return stalls
 
 
 def wall_walk_clear(level,angle):
-    """True where a sentry can walk a wall top: clear of gates, wall ends and the prow."""
+    """True where a sentry can walk a wall top: clear of gates, towers, wall ends and the prow."""
     r=RADII[level];x,z=r*math.cos(angle),r*math.sin(angle)
     if abs(angle)>ARC-.1 or abs(angle-GATES[level])*r<(27 if level==0 else 17):return False
+    if 1<=level<=5 and any(abs(angle-t)*r<6.5 for t in round_towers(level)):return False
     return not (SPUR_SECTIONS[0][0]<=x<=SPUR_SECTIONS[-1][0] and abs(z)<spur_width(x,HEIGHTS[level])+4.5)
 
 
@@ -1088,13 +1045,34 @@ def pasture_checker(planting,farms,walls,horses,stable):
     return clear
 
 
+def grand_route():
+    """The principal way from the Great Gate to inside the sixth gate (Book V.1):
+    along each street, back up the ramp against the next wall, through the gate."""
+    street=-.045;pts=[[RADII[0]+.5,-.1,0],[RADII[0]-10,street,0]]
+    for level in range(5):
+        i=level+1;rs=street_radius(level);h=HEIGHTS[level]
+        start=0 if level==0 else GATES[level]
+        foot,land,end=ramp_angles(i);over=foot+side(i)*5/rs
+        n=max(6,int(abs(over-start)*rs/10))
+        for j in range(n+1):
+            a=start+(over-start)*j/n
+            pts.append([rs*math.cos(a),h+street,rs*math.sin(a)])
+        for j in range(61):
+            x,y,z=ramp_path(i,j/60);pts.append([x,y+street,z])
+        g=GATES[i];rc=ramp_radius(i);y=HEIGHTS[i]+street
+        for rr in (rc,RADII[i]+1.5,RADII[i]-4.5,RADII[i]-9.6):
+            pts.append([rr*math.cos(g),y,rr*math.sin(g)])
+    return pts
+
+
 def population_layout():
     """Actors and routes for the runtime life layer, from the tested layouts."""
     horses=horse_layout();farms=farm_layout();stable=stable_site()
     clear=pasture_checker(vegetation_layout(),farms,field_boundaries(),horses,stable)
     return build_population(surface_height,HEIGHTS,RADII,GATES,ramp_path,horses,farms,
                             wall_clear=wall_walk_clear,pasture_clear=clear,
-                            market=market_layout(),stable=stable)
+                            market=market_layout(),stable=stable,
+                            street_radius=street_radius,grand=grand_route())
 
 
 def regional_landmarks():
@@ -1193,11 +1171,12 @@ def spur_portal():
 
 
 def make_spur(coll):
-    """A closed rock shell, with six open road tunnels, the Citadel entrance in its
+    """A closed rock shell, with five open road tunnels, the Citadel entrance in its
     south flank and the open cutting that leads to the Seventh Gate."""
     b=Batch()
     sections=SPUR_SECTIONS
-    tunnels=[((RADII[i]+RADII[i+1])/2,HEIGHTS[i]-.4,6.3,6.5) for i in range(6)]
+    # The first circle is not divided by the prow (Book V.1), so five tunnels.
+    tunnels=[(street_radius(i),HEIGHTS[i]-.4,6.3,6.5) for i in range(1,6)]
     xs=set(x for x,w in sections)|set(np.arange(sections[0][0],sections[-1][0],4))|set(SPUR_SLOT)
     for cx,base,r,spring in tunnels:
         for j in range(19):
@@ -1255,20 +1234,20 @@ def make_spur(coll):
         lo=-3 if tunnel is None else tunnel[1]+tunnel[3]+math.sqrt(max(0,tunnel[2]**2-(x-tunnel[0])**2))
         pts=[(x,lo,-width(x,lo)),(x,lo,width(x,lo)),(x,y,width(x,y)),(x,y,-width(x,y))]
         b.face(pts if x==sections[0][0] else list(reversed(pts)),'rock')
-    obj=b.object('Eastern rock prow, six open arched tunnels and the Citadel entrance',coll,True)
+    obj=b.object('Eastern rock prow, five open arched tunnels and the Citadel entrance',coll,True)
     obj['reference']='ROTK V.1; film arrival; Weta 003 / 006'
     return obj
 
 
 def build():
     structures=collection('Seven circles and connecting routes')
-    walls,roads=city_walls(True)
-    walls.object('Seven separately measured walled levels',structures)
+    walls,roads,wall_solids=city_walls(True)
+    walls.object('Seven walled levels, gatehouses and wall stairs',structures)
     roads.object('Reconstructed streets',structures)
     wall_decor().object('Non-colliding trebuchets and wall-walk details',structures)
     spires,spire_solids,spire_records=city_spires()
-    spires.object('Free-standing towers, turrets and spires among the circles',structures)
-    ramp=ramps();ramp.object('Six connecting ramp routes',structures)
+    spires.object('Square towers raised against the tier walls',structures)
+    ramp,ramp_solids=ramps();ramp.object('Ramps against the walls and the sixth-circle climb',structures)
     spur=make_spur(structures)
     cliff=palace_cliff().object('Rising Mindolluin cliff against the citadel hall',structures,True)
     cliff['reference']='reconstruction; film silhouette and ROTK V.1 mountain connection'
@@ -1299,11 +1278,9 @@ def build():
     export(near,'landscape-near.glb')
 
     layout=house_layout()
-    kits={v:house(v,True)[0] for v in range(HOUSE_KIT_COUNT)}
-    lowkits={v:house(v,False)[0] for v in range(HOUSE_KIT_COUNT)}
     market_props=street_props(Batch)
     sectors=[];distant=collection('Complete distant city')
-    colliders=Batch();colliders.append(walls);colliders.append(ramp);colliders.append(spire_solids)
+    colliders=Batch();colliders.append(wall_solids);colliders.append(ramp_solids);colliders.append(spire_solids)
     for batch in landmark_batches:colliders.append(batch)
     colliders.append(regional_details)
     site=stable_site();colliders.append(stable_yard(Batch)[1],tuple(site['position']),site['yaw'])
@@ -1314,40 +1291,37 @@ def build():
             high=Batch();medium=Batch()
             chosen=[a for a in layout if a['level']==level and (a['position'][2]<0)==(half=='north')]
             for a in chosen:
-                high.append(kits[a['variant']],a['position'],a['yaw'],shade=a['shade'])
-                medium.append(lowkits[a['variant']],a['position'],a['yaw'],shade=a['shade'])
-                colliders.append(lowkits[a['variant']],a['position'],a['yaw'])
-            if level==2 and half=='south':
+                kit=tuple(a['kit'])
+                high.append(house_kit(kit,True),a['position'],a['yaw'],shade=a['shade'])
+                low=house_kit(kit,False)
+                medium.append(low,a['position'],a['yaw'],shade=a['shade'])
+                colliders.append(low,a['position'],a['yaw'])
+            if level==MARKET[0] and half=='south':
                 for j,stall in enumerate(market):
                     origin=tuple(stall['position']);yaw=stall['yaw']
                     high.append(market_props['stall'],origin,yaw,shade=.96)
                     high.append(market_props['barrel' if j%2 else 'crate'],transform((3.4,0,-.4),origin,yaw),yaw,shade=.94)
                     if j%3==0:high.append(market_props['crate'],transform((-3.3,0,.5),origin,yaw),yaw+.4,shade=.9)
-                angle=1.58;radius=(RADII[level]+RADII[level+1])/2+10
-                x,z=radius*math.cos(angle),radius*math.sin(angle)
-                high.append(market_props['cart'],(x,HEIGHTS[level],z),PI/2-angle,shade=.96)
-                high.append(market_props['well'],(x-10,HEIGHTS[level],z+6),0,shade=.94)
-            for j in range(5):
-                angle=(-1 if half=='north' else 1)*(.45+j*.35)
-                r=(RADII[level]+RADII[level+1])/2
-                x,z=r*math.cos(angle),r*math.sin(angle);h=HEIGHTS[level]
-                if near_ramp(level,x,z,20) or (level==5 and z>70):continue
-                tree(high,x+5,h,z,random.uniform(.5,.8))
-                high.box((x,h+.48,z+7),(1.25,.95,3.2),'trim')
-                if j in (1,3):high.append(market_props['lamp'],(x-4,h,z-5),0,shade=1)
-                if j==0:high.append(market_props['bench'],(x-3,h,z+4),0,shade=.95)
-                if j==2:
-                    for k in range(10):high.box((x-7+k*.45,h+.14+k*.27,z-6),(.6,.28,3),'stone')
-            # Lamp standards line the outer edge of each street, visual-only.
-            for k in range(12):
-                angle=(-1 if half=='north' else 1)*(.2+k*.17)
-                rr=(RADII[level]+RADII[level+1])/2+6.5
-                x,z=rr*math.cos(angle),rr*math.sin(angle)
-                if abs(angle)>ARC-.05 or near_ramp(level,x,z,12) or abs(angle-GATES[level])*rr<14:continue
-                if SPUR_SECTIONS[0][0]<=x<=SPUR_SECTIONS[-1][0] and abs(z)<spur_width(x,HEIGHTS[level])+6:continue
-                if level==5 and z>70:continue
-                if level==2 and any(s['side']>0 and abs(angle-s['angle'])*rr<6 for s in market):continue
-                high.append(market_props['lamp'],(x,HEIGHTS[level],z),0,shade=1)
+                radius=outer_back(level)-5.0
+                for angle,prop,turn in [(MARKET[1]+.012,'cart',0),(MARKET[2]-.02,'well',0)]:
+                    x,z=radius*math.cos(angle),radius*math.sin(angle)
+                    high.append(market_props[prop],(x,HEIGHTS[level],z),PI/2-angle+turn,shade=.95)
+            # Lamp standards line the street edges; small trees stand inside each gate.
+            if level==5:
+                # Sixth-circle street lamps, clear of the prow, the gate, the climb and the Healing gardens.
+                for k in range(-30,31):
+                    a=k*24/116;x,z=116*math.cos(a),116*math.sin(a)
+                    if abs(a)>ARC-.15 or circles.in_prow(x,z,HEIGHTS[5]+4,4) or abs(a-GATES[5])*116<14:continue
+                    if near_ramp(5,x,z,10) or (-80<x<80 and z>62) or (z<0)!=(half=='north'):continue
+                    high.append(market_props['lamp'],(x,HEIGHTS[5],z),0,shade=1)
+                    medium.append(market_props['lamp'],(x,HEIGHTS[5],z),0,shade=1)
+            if level<5:
+                for x,y,z in circles.street_lamps(level):
+                    if (z<0)==(half=='north'):high.append(market_props['lamp'],(x,y,z),0,shade=1)
+                g=GATES[level];rr=outer_back(level)-2.5
+                for off in (-13.5,13.5):
+                    a=g+off/rr;x,z=rr*math.cos(a),rr*math.sin(a)
+                    if (z<0)==(half=='north') and level>0:tree(high,x,HEIGHTS[level],z,random.uniform(.55,.75))
             hc=collection(key+' detailed');high.object(key,hc);export(hc,key+'-high.glb')
             mc=collection(key+' distant');mo=medium.object(key+' massing',mc);mo['sector']=key
             export(mc,key+'-mid.glb');distant.objects.append(mo.copy())
@@ -1405,20 +1379,22 @@ def build():
 
     views=json.loads((ROOT/'assets/source/viewpoints.json').read_text())
     manifest={
-        'version':1,'revision':'3019.13','units':'metres','orientation':{'east':'+X','up':'+Y','north':'-Z'},
+        'version':1,'revision':'3019.14','units':'metres','orientation':{'east':'+X','up':'+Y','north':'-Z'},
         'initialAssets':['assets/landscape-low.glb','assets/structure.glb','assets/landmarks.glb','assets/city-distant.glb'],
         'landscapeDetail':'assets/landscape-near.glb','vegetation':'assets/farms-and-orchards.glb',
         'population':{'path':'population.json','counts':population['counts']},
         'collisionGeometry':'assets/collision.glb','collisionIndex':'assets/collision-index.bin.gz','bounds':{'min':[-10400,-20,-13000],'max':[17000,4800,13000]},
         'levels':[{'id':i+1,'radius':r,'height':h,'gateAngle':g,'gatePosition':list(radial(r,g,h))} for i,(r,h,g) in enumerate(zip(RADII,HEIGHTS,GATES))],
-        'tunnels':[{'level':i+1,'centre':[(RADII[i]+RADII[i+1])/2,HEIGHTS[i]+4,0],'exitHalfWidth':spur_width((RADII[i]+RADII[i+1])/2,HEIGHTS[i]+4)+4,'clearWidth':12.6} for i in range(6)],
+        'tunnels':[{'level':i+1,'centre':[street_radius(i),HEIGHTS[i]+4,0],'exitHalfWidth':spur_width(street_radius(i),HEIGHTS[i]+4)+4,'clearWidth':12.6} for i in range(1,6)],
+        'routes':{'reference':'ROTK-V.1; reconstruction','ramps':[{'gate':i+1,'level':i,'foot':[round(v,3) for v in ramp_path(i,0)],'landing':[round(v,3) for v in ramp_path(i,1)],'length':round(circles.ramp_length(i),2),'grade':round(circles.ramp_grade(i),4),'stepped':circles.ramp_grade(i)>circles.STEP_GRADE} for i in range(1,6)],
+                  'stairs':[{'level':k+1,'centre':round(circles.stair_angles(k)[0],4),'posternLevel':k+2} for k in range(5)]},
         'sectors':sectors,'viewpoints':views,
-        'landmarks':[{'id':v['id'],'name':v['title'],'position':v['target'],'viewpoint':v['id'],'reference':v['reference'],'reconstruction':v['id'] in ['healing','hallows','alley','market','stables','seventh-gate','prow']} for v in views if v['category'] in ['landmark','street']],
+        'landmarks':[{'id':v['id'],'name':v['title'],'position':v['target'],'viewpoint':v['id'],'reference':v['reference'],'reconstruction':v['id'] in ['healing','hallows','alley','market','stables','seventh-gate','prow','paved-way']} for v in views if v['category'] in ['landmark','street']],
         'citadel':{'source':'assets/source/citadel.py','reference':'ROTK-V.1; reconstruction',
                    'portal':[round(v,3) for v in APPROACH.point(0)],'gate':list(citadel.GATE_END),
                    'approachLength':round(APPROACH.length,2),'coveredLength':round(APPROACH.covered,2),
                    'towers':citadel_record['towers']},
-        'counts':{'houses':len(layout),'houseKits':HOUSE_KIT_COUNT,'terraces':7,'districts':len(sectors),
+        'counts':{'houses':len(layout),'houseKits':len({tuple(a['kit']) for a in layout}),'towers':len(spire_records),'terraces':7,'districts':len(sectors),
                   'authoredSurfaceSets':5,'landscapeTrees':len(planting),'horses':len(horses),
                   'population':len(population['agents'])},
         'terrain':{'source':'assets/source/city.py:terrain_height','nearStep':24,'distantStep':145,'mindolluinPeak':list(MINDOLLUIN_PEAK[:3]),'shoulder':'rising closed cliff directly against the palace rear, merging into Mindolluin',
@@ -1429,7 +1405,7 @@ def build():
         'sources':{'film-arrival':'https://en.wikipedia.org/wiki/Minas_Tirith#Film','film-arrival-amc':'https://www.amctheatres.com/movies/lord-of-the-rings-return-of-the-king-2024-76432','weta-003':'https://www.wetanz.com/us/minas-tirith','tolkien-1948':'https://www.tolkienestate.com/painting/maps/','tolkien-city-sketch':'https://tolkiengateway.net/wiki/File:J.R.R._Tolkien_-_Minas_Tirith.jpg','ROTK-V.1':'The Return of the King, Book V, chapter 1','ROTK-V.7':'The Return of the King, Book V, chapter 7','ROTK-V.8':'The Return of the King, Book V, chapter 8','ROTK-VI.5':'The Return of the King, Book VI, chapter 5','reconstruction':'Original reconstruction; not directly shown by primary sources'},
     }
     (ROOT/'public/scene-manifest.json').write_text(json.dumps(manifest,indent=2))
-    (ROOT/'assets/source/house-layout.json').write_text(json.dumps(layout,indent=2))
+    (ROOT/'assets/source/house-layout.json').write_text(json.dumps([dict(a,size=[round(v,3) for v in house_size(tuple(a['kit']))]) for a in layout],indent=2))
     (ROOT/'assets/source/planting-layout.json').write_text(json.dumps(planting,indent=2))
     (ROOT/'assets/source/horse-layout.json').write_text(json.dumps(horses,indent=2))
     (ROOT/'assets/source/spire-layout.json').write_text(json.dumps(spire_records,indent=2))

@@ -4,13 +4,13 @@
     "title": "The White City",
     "subtitle": "Minas Tirith, at the foot of Mindolluin",
     "position": [
-      1100,
-      485,
-      940
+      815,
+      390,
+      705
     ],
     "target": [
-      -40,
-      104,
+      -30,
+      100,
       0
     ],
     "fov": 44,
@@ -21,10 +21,36 @@
     "id": "mindolluin",
     "title": "Mindolluin",
     "subtitle": "The White City at the eastern end of the range",
-    "position": [3100, 1350, 3350],
-    "target": [-1450, 660, -550],
+    "position": [
+      3100,
+      1350,
+      3350
+    ],
+    "target": [
+      -1450,
+      660,
+      -550
+    ],
     "fov": 52,
     "reference": "tolkien-1948",
+    "category": "panorama"
+  },
+  {
+    "id": "approach",
+    "title": "The Road from the East",
+    "subtitle": "Seven walls against the mountain",
+    "position": [
+      1500,
+      30,
+      -430
+    ],
+    "target": [
+      0,
+      100,
+      0
+    ],
+    "fov": 26,
+    "reference": "film-arrival-amc",
     "category": "panorama"
   },
   {
@@ -32,12 +58,12 @@
     "title": "The Great Gate",
     "subtitle": "The threshold of Gondor",
     "position": [
-      476,
+      346,
       16,
       37
     ],
     "target": [
-      405,
+      275,
       13,
       0
     ],
@@ -50,14 +76,14 @@
     "title": "The Seven Circles",
     "subtitle": "A city rising through seven walled levels",
     "position": [
-      392,
-      154,
-      367
+      300,
+      140,
+      260
     ],
     "target": [
-      85,
-      113,
-      12
+      60,
+      100,
+      10
     ],
     "fov": 50,
     "reference": "weta-003",
@@ -67,8 +93,16 @@
     "id": "citadel",
     "title": "The Court of the Fountain",
     "subtitle": "Beneath the Tower of Ecthelion",
-    "position": [74, 226, 4],
-    "target": [-16, 246, -10],
+    "position": [
+      74,
+      226,
+      4
+    ],
+    "target": [
+      -16,
+      246,
+      -10
+    ],
     "fov": 56,
     "reference": "ROTK-V.1",
     "category": "landmark"
@@ -113,8 +147,16 @@
     "id": "seventh-gate",
     "title": "The Seventh Gate",
     "subtitle": "Up the long lamp-lit slope through the rock",
-    "position": [152, 226, 24],
-    "target": [92, 219, 0],
+    "position": [
+      152,
+      226,
+      24
+    ],
+    "target": [
+      92,
+      219,
+      0
+    ],
     "fov": 52,
     "reference": "ROTK-V.1",
     "category": "landmark"
@@ -123,8 +165,16 @@
     "id": "prow",
     "title": "The Prow of the Citadel",
     "subtitle": "A battlement seven hundred feet above the Gate",
-    "position": [440, 258, 30],
-    "target": [170, 208, 0],
+    "position": [
+      360,
+      250,
+      30
+    ],
+    "target": [
+      150,
+      208,
+      0
+    ],
     "fov": 50,
     "reference": "ROTK-V.1",
     "category": "landmark"
@@ -207,7 +257,7 @@
     "subtitle": "A survey of the city and its eastern prow",
     "position": [
       0,
-      1250,
+      950,
       0.1
     ],
     "target": [
@@ -224,13 +274,13 @@
     "title": "The eastern elevation",
     "subtitle": "The walls, the prow, the White Tower",
     "position": [
-      1450,
-      180,
+      1100,
+      150,
       0
     ],
     "target": [
       0,
-      128,
+      112,
       0
     ],
     "fov": 43,
@@ -242,14 +292,14 @@
     "title": "Streets of the First Circle",
     "subtitle": "Among the houses of the White City",
     "position": [
-      318,
-      6,
-      212
+      193,
+      7,
+      -177
     ],
     "target": [
-      299,
-      8,
-      234
+      150,
+      9,
+      -213
     ],
     "fov": 65,
     "reference": "reconstruction",
@@ -259,18 +309,52 @@
     "id": "market",
     "title": "The Market Street",
     "subtitle": "Merchants, stalls, and traffic through the lower circles",
-    "position": [132, 102, 310],
-    "target": [94, 74, 252],
+    "position": [
+      197.8,
+      82,
+      29.9
+    ],
+    "target": [
+      182.6,
+      73,
+      88.3
+    ],
     "fov": 62,
     "reference": "reconstruction",
+    "category": "street"
+  },
+  {
+    "id": "paved-way",
+    "title": "The Paved Way",
+    "subtitle": "A ramp against the wall to the third gate",
+    "position": [
+      262,
+      82,
+      -150
+    ],
+    "target": [
+      160,
+      76,
+      -119
+    ],
+    "fov": 54,
+    "reference": "ROTK-V.1",
     "category": "street"
   },
   {
     "id": "stables",
     "title": "The Pelennor Stables",
     "subtitle": "A roadside stable and paddock on the road east of the Great Gate",
-    "position": [1145, 9, 4],
-    "target": [1100, 2, -27.5],
+    "position": [
+      1145,
+      9,
+      4
+    ],
+    "target": [
+      1100,
+      2,
+      -27.5
+    ],
     "fov": 50,
     "reference": "reconstruction",
     "category": "landmark"

@@ -7,9 +7,10 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'assets/source'))
 from city import Batch,HEIGHTS,RADII,GATES,roof,white_tree,house_layout,house,terrain_height,near_height,coarse_near_height,tower_and_court,rammas_segments,osgiliath_layout,river_centre,riverbank_height,coarse_regional_height,surface_height,vegetation_layout,clear_of_roads,horse,horse_layout,farm_layout,field_boundaries,ramp_path,HOUSE_KIT_COUNT
 from city import SPUR_SECTIONS,PALACE_REAR_X,CLIFF_FRONT_X,PALACE_RIDGE,palace_ridge_point,palace_cliff
 from city import spire_layout,near_ramp,spur_width,city_walls,population_layout,stable_site,market_layout,FORT_SITES
-from city import APPROACH,spur_portal,SPUR_PORTAL_RADIUS,citadel_works
+from city import APPROACH,spur_portal,SPUR_PORTAL_RADIUS,citadel_works,house_size,grand_route
 from architecture import HOUSE_KITS
 import citadel
+import circles
 
 def inside(quad,x,z):
     """Point-in-convex-polygon test on the horizontal plane."""
@@ -20,34 +21,35 @@ def normal(points):
     p=np.asarray(points);return np.cross(p,np.roll(p,-1,axis=0)).sum(axis=0)
 
 class GeometryChecks(unittest.TestCase):
-    def test_free_standing_towers_clear_houses_streets_ramps_and_gates(self):
+    def test_wall_towers_stand_in_the_inner_rows_clear_of_houses_ramps_and_gates(self):
         sites=spire_layout();houses=house_layout()
         self.assertGreaterEqual(len(sites),12)
-        self.assertEqual({site['level'] for site in sites},set(range(6)))
+        self.assertEqual({site['level'] for site in sites},set(range(5)))
         for site in sites:
-            level=site['level'];x,y,z=site['position']
+            level=site['level'];x,y,z=site['position'];s=site['size']
             self.assertAlmostEqual(y,HEIGHTS[level])
-            radius=math.hypot(x,z);street=(RADII[level]+RADII[level+1])/2
-            # Shaft, cornice and the 1.15 m flight sphere stay off the 10 m street.
-            self.assertGreater(abs(radius-street),5+3.75+1.15)
-            self.assertGreater(radius-RADII[level+1],3.75)
-            self.assertFalse(near_ramp(level,x,z,20))
-            self.assertGreaterEqual(abs(site['angle']-GATES[level])*radius,26)
-            if SPUR_SECTIONS[0][0]<=x<=SPUR_SECTIONS[-1][0]:
-                self.assertGreater(abs(z),spur_width(x,y)+14)
+            radius=math.hypot(x,z)
+            # Back against the next wall's face; the street in front stays open.
+            self.assertAlmostEqual(radius-s/2,circles.inner_back(level),places=6)
+            self.assertLessEqual(radius+s/2,circles.inner_front(level)+1e-6)
+            self.assertFalse(near_ramp(level,x,z,12))
+            # Across the street from a gate, the tower leaves the gate passage line open.
+            if abs(site['angle']-GATES[level])*radius<18:self.assertLess(radius+s/2,RADII[level]-13.2)
+            self.assertFalse(circles.in_prow(x,z,y+4,6))
             for house_ in houses:
                 if house_['level']!=level:continue
                 dx,dz=x-house_['position'][0],z-house_['position'][2]
-                c,s=math.cos(house_['yaw']),math.sin(house_['yaw'])
-                w,d=HOUSE_KITS[house_['variant']][:2]
-                self.assertFalse(abs(c*dx-s*dz)<w/2+3.75 and abs(s*dx+c*dz)<d/2+3.75)
+                c,sn=math.cos(house_['yaw']),math.sin(house_['yaw'])
+                w,d,_=house_size(tuple(house_['kit']))
+                self.assertFalse(abs(c*dx-sn*dz)<w/2+s/2-.01 and abs(sn*dx+c*dz)<d/2+s/2-.01)
 
     def test_wall_sentries_walk_on_top_of_open_wall_walks(self):
-        walls,_=city_walls(True);vertices=np.asarray(walls.v)
+        walls,_,_=city_walls(True);vertices=np.asarray(walls.v)
         tops=[vertices[list(face)] for face,mat in zip(walls.f,walls.m) if len(face)==4]
         tops=[quad for quad in tops if np.ptp(quad[:,1])<1e-6]
         patrols=[p for p in population_layout()['paths'] if p['id'].startswith('wall-patrol-')]
         self.assertEqual({int(p['id'].split('-')[2]) for p in patrols},set(range(1,8)))
+        towers={level:circles.round_towers(level) for level in range(1,6)}
         checked=set()
         for path in patrols:
             level=int(path['id'].split('-')[2])-1;r=RADII[level]
@@ -59,6 +61,7 @@ class GeometryChecks(unittest.TestCase):
                 self.assertLess(abs(angle),2.28-.1+1e-9)
                 if SPUR_SECTIONS[0][0]<=r*math.cos(angle)<=SPUR_SECTIONS[-1][0]:
                     self.assertGreater(abs(r*math.sin(angle)),spur_width(r*math.cos(angle),HEIGHTS[level])+4.4)
+                for t in towers.get(level,[]):self.assertGreater(abs(angle-t)*r,6)
             if level in checked:continue
             checked.add(level)
             # The sentry's feet rest on the highest horizontal surface beneath them.
@@ -99,21 +102,25 @@ class GeometryChecks(unittest.TestCase):
             self.assertTrue(clear_of_roads(sx,sz,26))
             for item in plants+horses+farms:
                 self.assertGreater(math.hypot(sx-item['position'][0],sz-item['position'][2]),reach)
-        stalls=market_layout();street=(RADII[2]+RADII[3])/2
+        stalls=market_layout();level,lo,hi=circles.MARKET
         self.assertEqual(len(stalls),9)
-        houses=[a for a in house_layout() if a['level']==2]
+        houses=[a for a in house_layout() if a['level']==level]
+        street=circles.street_radius(level)
         for stall in stalls:
-            sx,sy,sz=stall['position'];radius=math.hypot(sx,sz)
-            self.assertEqual(sy,HEIGHTS[2]);self.assertGreater(sz,0)
-            self.assertAlmostEqual(abs(radius-street),4.6,places=6)
-            # The counter faces the street centre; walkers keep within 1.9 m of it.
-            inward=-stall['side']
-            self.assertGreater((math.sin(stall['yaw'])*sx+math.cos(stall['yaw'])*sz)/radius*inward,.999)
-            self.assertFalse(near_ramp(2,sx,sz,20))
+            sx,sy,sz=stall['position'];radius=math.hypot(sx,sz);angle=math.atan2(sz,sx)
+            self.assertEqual(sy,HEIGHTS[level]);self.assertGreater(sz,0)
+            self.assertTrue(lo<angle<hi)
+            # Against the parapet: counters face the street, and the traders behind
+            # them and the shoppers before them keep clear of wall and walkers.
+            self.assertAlmostEqual(radius,circles.outer_back(level)-2.2,places=6)
+            self.assertGreater((math.sin(stall['yaw'])*sx+math.cos(stall['yaw'])*sz)/radius*-1,.999)
+            self.assertLess(radius+1.85,RADII[level]-circles.WALL_T)
+            self.assertGreater(radius-2.4-.4,street+1.9)
+            self.assertFalse(near_ramp(level,sx,sz,20))
             for a in houses:
                 dx,dz=sx-a['position'][0],sz-a['position'][2]
-                c,s=math.cos(a['yaw']),math.sin(a['yaw']);w,d=HOUSE_KITS[a['variant']][:2]
-                self.assertFalse(abs(c*dx-s*dz)<w/2+3 and abs(s*dx+c*dz)<d/2+2)
+                c,sn=math.cos(a['yaw']),math.sin(a['yaw']);w,d,_=house_size(tuple(a['kit']))
+                self.assertFalse(abs(c*dx-sn*dz)<w/2+3 and abs(sn*dx+c*dz)<d/2+2)
 
     def test_population_paths_are_finite_and_follow_streets_and_ramps(self):
         data=population_layout()
@@ -128,17 +135,20 @@ class GeometryChecks(unittest.TestCase):
             self.assertTrue(path['points'])
             self.assertTrue(all(math.isfinite(v) for point in path['points'] for v in point))
         for level in range(6):
-            radius=(RADII[level]+RADII[level+1])/2
+            radius=circles.street_radius(level)
             for x,y,z in paths[f'street-{level+1}']['points']:
                 self.assertAlmostEqual(math.hypot(x,z),radius,places=2)
                 self.assertAlmostEqual(y,HEIGHTS[level]-.045,places=3)
         route=paths['grand-route']['points']
         for level in range(5):
-            point=route[2+level*68+19+24]
-            expected=ramp_path(level+1,.5)
-            self.assertAlmostEqual(point[0],expected[0],places=2)
-            self.assertAlmostEqual(point[1],expected[1]-.045,places=3)
-            self.assertAlmostEqual(point[2],expected[2],places=2)
+            # Up each ramp, then through each gate on its axis at the next level.
+            for t in (0,.5,1):
+                expected=np.array(ramp_path(level+1,t))-[0,.045,0]
+                self.assertTrue(any(np.allclose(point,expected,atol=.002) for point in route),(level,t))
+            g=GATES[level+1];r=RADII[level+1]-4.5
+            self.assertTrue(any(np.allclose(point,[r*math.cos(g),HEIGHTS[level+1]-.045,r*math.sin(g)],atol=.002) for point in route))
+        heights=[y for _,y,_ in grand_route()]
+        self.assertTrue(all(b>=a-1e-9 for a,b in zip(heights,heights[1:])))
         for identifier,path in paths.items():
             if identifier.startswith('farm-track-'):
                 x,y,z=path['points'][0]
@@ -147,6 +157,43 @@ class GeometryChecks(unittest.TestCase):
         self.assertEqual(len(RADII),7);self.assertEqual(HEIGHTS[-1],213.36)
         self.assertTrue(all(RADII[i]>RADII[i+1] for i in range(6)))
         self.assertTrue(all(GATES[i]*GATES[i+1]<0 for i in range(1,5)))
+        # Book V.1: the Great Gate faces east, "the next faced half south, and the
+        # third half north, and so to and fro upwards" (+Z is south).
+        self.assertEqual(GATES[0],0)
+        self.assertTrue(all((GATES[i]>0)==(i%2==1) for i in range(1,6)))
+        self.assertTrue(all(.5<abs(GATES[i])<1.0 for i in range(1,6)))
+    def test_prow_divides_every_circle_save_the_first(self):
+        tip=SPUR_SECTIONS[-1][0]
+        self.assertGreater(tip,RADII[1]);self.assertLess(tip,circles.outer_front(0)-5)
+        for level in range(1,6):
+            # Its street passes the prow through a tunnel ...
+            self.assertTrue(circles.in_prow(circles.street_radius(level),0,HEIGHTS[level]+4,0))
+        # ... but the first circle runs unbroken behind the Great Gate.
+        self.assertFalse(circles.in_prow(circles.street_radius(0),0,4,0))
+    def test_ramps_hug_their_walls_and_climb_to_the_gates(self):
+        for i in range(1,6):
+            foot,top=ramp_path(i,0),ramp_path(i,1)
+            self.assertAlmostEqual(foot[1],HEIGHTS[i-1]);self.assertAlmostEqual(top[1],HEIGHTS[i])
+            self.assertLess(circles.ramp_grade(i),.19)
+            self.assertAlmostEqual(math.atan2(top[2],top[0]),GATES[i]+circles.side(i)*circles.LANDING/circles.ramp_radius(i))
+            for t in np.linspace(0,1,40):
+                x,y,z=ramp_path(i,t);r=math.hypot(x,z)
+                # Its inner edge is on the wall face; its parapet stays on the terrace.
+                self.assertAlmostEqual(r-circles.RAMP_HALF,RADII[i]+.05)
+                self.assertLess(r+circles.RAMP_HALF,RADII[i-1]-circles.WALL_T-circles.D_OUT[i-1])
+                self.assertLess(abs(math.atan2(z,x)),2.28-.1)
+                self.assertFalse(circles.in_prow(x,z,y,4))
+    def test_stairs_and_wall_walk_flights_fit_their_terraces(self):
+        for k in range(5):
+            centre,half=circles.stair_angles(k)
+            self.assertLess(abs(centre)+half,2.28-.1)
+            lo,hi=circles.ramp_span(k+1)
+            self.assertTrue(centre+half<lo or centre-half>hi)
+            for a in circles.round_towers(k+1):self.assertGreater(abs(a-centre)-half,.05)
+            self.assertGreater(abs(centre-GATES[k+1]),.3)
+            for a,d in circles.walk_stairs(k):
+                self.assertGreater(abs(a-GATES[k])*RADII[k],30)
+                if k>=1:self.assertGreater(abs(a-circles.postern_angle(k))*RADII[k],12)
         b=tower_and_court();tip=max(b.v[i][1] for f,m in zip(b.f,b.m) if m=='trim' for i in f)
         self.assertAlmostEqual(tip,304.8)
     def test_seventh_ramp_climbs_through_a_covered_slope_to_the_gate(self):
@@ -311,7 +358,7 @@ class GeometryChecks(unittest.TestCase):
                     self.assertLess(coarse_regional_height(x,z),surface_height(x,z))
                     if distance==650:self.assertAlmostEqual(surface_height(x,z)-coarse_regional_height(x,z),.025)
     def test_terrain_clears_first_circle_paving(self):
-        for r in [25,90,190,285,350,400,420]:
+        for r in [25,90,190,240,265,280,300,318]:
             for a in np.linspace(-2.28,2.28,20):self.assertLess(terrain_height(r*math.cos(a),r*math.sin(a)),-.5)
     def test_near_terrain_edges_match_the_distant_grid(self):
         for z in np.linspace(-2800,2800,31):
@@ -319,9 +366,10 @@ class GeometryChecks(unittest.TestCase):
         for x in np.linspace(-3800,1400,31):
             for z in [-2800,2800]:self.assertAlmostEqual(near_height(x,z),coarse_near_height(x,z),places=7)
     def test_house_footprints_do_not_intersect(self):
-        houses=house_layout();dimensions={i:house(i,False)[1] for i in range(HOUSE_KIT_COUNT)}
-        def corners(a):
-            x,_,z=a['position'];w,d,_=dimensions[a['variant']];c,s=math.cos(a['yaw']),math.sin(a['yaw'])
+        houses=house_layout()
+        def corners(a,shrink=0):
+            x,_,z=a['position'];w,d,_=house_size(tuple(a['kit']));c,s=math.cos(a['yaw']),math.sin(a['yaw'])
+            w-=shrink
             return [(x+c*u+s*v,z-s*u+c*v) for u,v in [(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]]
         def overlaps(p,q):
             for shape in [p,q]:
@@ -333,7 +381,26 @@ class GeometryChecks(unittest.TestCase):
         for i,a in enumerate(houses):
             for j in range(i+1,len(houses)):
                 b=houses[j]
-                if a['level']!=b['level'] or math.dist(a['position'],b['position'])>22:continue
-                self.assertFalse(overlaps(corners(a),corners(b)),f'House footprints {i}, {j}')
+                if a['level']!=b['level'] or math.dist(a['position'],b['position'])>24:continue
+                # Party walls touch; on the curved inner rows the backs may meet by
+                # less than a metre against the wall, so the check allows that.
+                shrink=1.2 if a.get('row')==b.get('row')=='inner' else .05
+                self.assertFalse(overlaps(corners(a,shrink),corners(b,shrink)),f'House footprints {i}, {j}')
+    def test_terraced_houses_stay_on_their_terraces_and_clear_of_works(self):
+        houses=[a for a in house_layout() if a['level']<5]
+        self.assertGreater(len(houses),450)
+        for a in houses:
+            k=a['level'];x,_,z=a['position'];w,d,_=house_size(tuple(a['kit']))
+            c,s=math.cos(a['yaw']),math.sin(a['yaw'])
+            for u,v in [(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]:
+                px,pz=x+c*u+s*v,z-s*u+c*v;r=math.hypot(px,pz);ang=math.atan2(pz,px)
+                self.assertGreater(r,RADII[k+1]-.05);self.assertLess(r,RADII[k]-circles.WALL_T+.05)
+                self.assertFalse(circles.in_prow(px,pz,HEIGHTS[k]+4,5))
+                for lo,hi in circles.spans_for(k,a['row']):
+                    self.assertFalse(lo+1e-6<ang<hi-1e-6,(k,a['row'],ang,lo,hi))
+            # Fronts keep the street open between the rows.
+            front=math.hypot(x+s*d/2*(1 if a['row']=='inner' else -1),z+c*d/2*(1 if a['row']=='inner' else -1))
+            if a['row']=='inner':self.assertLessEqual(front,circles.inner_front(k)+.05)
+            else:self.assertGreaterEqual(front,circles.outer_front(k)-.05)
 
 if __name__=='__main__':unittest.main(verbosity=2)

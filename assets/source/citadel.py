@@ -39,8 +39,10 @@ TOWER_ANGLES = (-2.12, -1.70, -1.18, -.62, .62, 1.03, 1.42)
 TOWER_RING = 87.4
 TOWER_RADIUS = 4.6
 TOWER_BASE = 177.5        # the sixth-circle terrace at the citadel wall foot
-PROW_END = 373.0          # where the side parapets turn to the pointed tip
-PROW_TIP = 379.2
+# Revision 3019.14 ends the prow at the second wall (circles.SPUR_SECTIONS ends at X=247).
+PROW_END = 241.0          # where the side parapets turn to the pointed tip
+PROW_TIP = 245.6
+PROW_SECTIONS = (145, 200, 232)
 
 
 class ApproachPath:
@@ -468,7 +470,7 @@ def prow_battlement(kit, portal_x):
     b = kit.Batch()
     edge = lambda x: kit.spur_width(x, COURT_Y)
     # Deck paving inside the parapets, cut by the approach and around the gatehouse.
-    xs = sorted(set([82.0, GATE_END[0], GATEHOUSE_X[1], HAIRPIN_X+.7, 145, 245, 325, PROW_END] +
+    xs = sorted(set([82.0, GATE_END[0], GATEHOUSE_X[1], HAIRPIN_X+.7, *PROW_SECTIONS, PROW_END] +
                     [82+4*k for k in range(int((PROW_END-82)/4)+1)]))
     xs = [x for x in xs if x <= PROW_END]
     for xa, xc in zip(xs, xs[1:]):
@@ -502,7 +504,7 @@ def prow_battlement(kit, portal_x):
                 px, pz = xa+dx*f, za+dz*f
                 b.box((px, COURT_Y+1.86, pz), (1.25, .96, .6), 'stone', yaw)
                 b.box((px+nx*.4, COURT_Y-1.15, pz+nz*.4), (.45, .62, .45), 'trim', yaw)
-    xs = [x for x in sorted(set([81.0, 145, 245, 325, PROW_END] + [81+3*k for k in range(int((PROW_END-81)/3)+1)]))
+    xs = [x for x in sorted(set([81.0, *PROW_SECTIONS, PROW_END] + [81+3*k for k in range(int((PROW_END-81)/3)+1)]))
           if x <= PROW_END]
     for sign in (-1, 1):
         points = [(x, sign*(edge(x)-.35)) for x in xs if sign < 0 or not portal_x[0]-.2 < x < portal_x[1]+.2]
@@ -516,14 +518,15 @@ def prow_battlement(kit, portal_x):
             run(points, sign)
         run([(PROW_END, sign*(edge(PROW_END)-.35)), (PROW_TIP, 0)], sign)
     # Lamp standards along a pale processional way to the prow's peak.
-    for x in range(150, 361, 30):
+    for x in range(150, int(PROW_END)-20, 30):
         for z in (-4.2, 4.2):
             b.append(kit.lamp, (x, COURT_Y+.07, z))
     # A standard at the keel point, where the guard looks down upon the Great Gate.
-    b.box((368.0, COURT_Y+.35, 0), (3.2, .56, 3.2), 'trim')
-    b.tube((368.0, COURT_Y+.6, 0), (368.0, COURT_Y+17.5, 0), .16, .1, 'metal', 8)
-    facing(b, [(368.0, COURT_Y+17.2, 0), (368.0, COURT_Y+17.0, 4.8), (368.0, COURT_Y+14.6, 4.2),
-               (368.0, COURT_Y+14.2, 0)], 'banner', (380, COURT_Y+15, 2))
+    kx = PROW_END-5
+    b.box((kx, COURT_Y+.35, 0), (3.2, .56, 3.2), 'trim')
+    b.tube((kx, COURT_Y+.6, 0), (kx, COURT_Y+17.5, 0), .16, .1, 'metal', 8)
+    facing(b, [(kx, COURT_Y+17.2, 0), (kx, COURT_Y+17.0, 4.8), (kx, COURT_Y+14.6, 4.2),
+               (kx, COURT_Y+14.2, 0)], 'banner', (kx+12, COURT_Y+15, 2))
     return b
 
 

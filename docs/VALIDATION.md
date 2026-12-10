@@ -1,5 +1,60 @@
 # Validation and measured performance
 
+## Circles one to five — 10 December 2026
+
+Geometry revision **3019.14** rebuilds the first five circles, their walls, gates, ramps, stairs, streets and houses. It also rebuilds the sixth wall and its gate, which the fifth-circle ramp reaches. The [reference specification](REFERENCE-SPECIFICATION.md#circles-one-to-five) maps each change to its evidence. The new [circles module](../assets/source/circles.py) holds the layout and geometry.
+
+- **Proportions.** The first wall moves from 410 m to 280 m. Diameter to court height was 3.84 : 1; it is now 2.62 : 1. The film arrival frame measures about 1.8–1.9 : 1 and the Wētā front photograph about 2.1 : 1.
+- **Gates and prow.** The gates follow Book V.1: the second gate faces half south, the third half north, and so on. The prow now stops at the second wall, so the first circle is undivided and five tunnels remain.
+- **Ramps.** They hug the face of the wall they climb instead of crossing the terrace below.
+- **Stairs.** Paired flights climb each tier wall to a postern, and short flights rise to every wall walk.
+- **Walls.** They gain buttress turrets, pilasters, corbel tables, casement windows, square towers on the first wall, and domed round towers.
+- **Gatehouses.** Gates two to six become twin-towered gatehouses with open doors. The Great Gate loses its slate cones.
+- **Houses.** They are now terraced rows backing onto the walls, built from modular kits: 2–6 storeys, mostly flat roofs, low lead hips and small grey-green domes.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| TypeScript and production build | Passed | `npm run build` |
+| Geometry constraints | 32 passed. New checks: the book's gate sides; the prow divides circles 2–6 but not the first; each ramp keeps its inner edge on the wall face and its parapet on the terrace, rises from one circle to the next and stays under 19% grade; stairs and wall-walk flights stay clear of ramps, towers, gates and posterns; houses stay on their terrace, outside every reservation, and keep the street open; wall towers stand in the inner rows. Updated for the new layout: streets, the main route (monotonic, up each ramp and through each gate on its axis), market stalls, sentries clear of round towers, house footprints | `python3 tests/test_geometry.py` |
+| Unit and exported-flight checks | 37 passed in five files. The seven gate passages, five prow tunnels, every saved viewpoint (including the new `approach` and `paved-way`), square towers, standing figures, the Citadel route and the revised benchmark route all pass against the rebuilt collision index | `npm test` |
+| Chrome scenarios | 9 passed against the development server, with the Great Gate fly-through and wall-contact checks moved to the new first wall | `npm run test:browser` |
+| Chrome visual inspection | 14 fixed cameras for the circles, and before/after pairs from the 3019.13 build at identical poses; no page or console errors | [Before/after](comparisons/circles/circles-before-after.jpg), [reference bearings](comparisons/circles/circles-references.jpg), [gate and street](comparisons/circles/circles-close-before-after.jpg), `node scripts/capture-circles.mjs <folder>` |
+| Headless Chrome route, 2560 × 1440, Balanced, production builds, alternating A/B | 3019.13: 59.32 and 59.19 mean FPS, slowest one-second windows 47 and 45 FPS, longest frames 99.9 and 100 ms. 3019.14: 59.84 and 59.96 mean FPS, 57 and 58 FPS, 50 and 33.4 ms | [Runs](validation/iterations/3019.14/), files `ab-…` |
+
+**Workload on the route** peaks at 850 draw calls and 8,005,048 triangles, against 785 and 15,199,127 for 3019.13.
+
+**Delivery sizes**
+
+| | 3019.13 | 3019.14 |
+| --- | ---: | ---: |
+| Four initial GLBs (bytes) | 13,599,252 | 12,786,356 |
+| `structure.glb` (bytes) | 4,689,064 | 7,037,412 |
+| `city-distant.glb` (bytes) | 4,594,900 | 1,556,188 |
+| Twelve high-detail district files (bytes) | 78,516,684 | 19,703,840 |
+| Collision triangles | 841,030 | 555,562 |
+| Gzip collision index (bytes) | 8,229,399 | 5,669,379 |
+| `dist/` | 116,001,767 bytes in 61 files | 48,605,275 bytes in 61 files |
+
+`structure.glb` grows because the walls, gatehouses, ramps, stairs and wall towers carry the new detail. `city-distant.glb` and the district files shrink because the terraced kits are leaner than the 3019.12 houses.
+
+**Counts:** 580 houses (551 before) from 551 distinct modular kits, 19 square wall towers (29 free-standing towers before), 494 actors and `population.json` at 198,610 bytes.
+
+**Benchmark caveats**
+
+- The load average was 4–9, much quieter than the 3019.13 session.
+- Each revision flew its own built-in route. The 3019.14 route is redrawn for the smaller city and enters the Great Gate at X=280, so this is a comparison of revisions, not a same-path geometry A/B.
+- Medians are capped at 59.88 FPS by vsync in both builds.
+
+**Limits**
+
+- *Proportions.* The fit keeps the sixth circle (134 m) and the Citadel (86 m), so the city remains wider than the film and collectible silhouettes. Matching them fully would require shrinking the Citadel too.
+- *Ramps.* The upper ramps are steep: 13.9%, 15.8% and 18.1% for gates four to six. They are built as stepped ramps (cordonata). Ramp grades, gate angles, the stair pairs, posterns, wall-walk flights, square towers, the market square and every house kit are reconstruction.
+- *Houses.* Their fronts vary in width, storeys, set-back, ground floor, balcony, loggia and roof, but they remain procedural and exterior-only. There are no arches over streets.
+- *Wall motif.* The Wētā wall faces show a strong zigzag band under the parapets. The corbel tables suggest it at close range but read weakly from a distance.
+- *Rath Dínen.* It was hidden behind the larger city and is now visible from the east, so a terrain knoll was added under its terrace.
+- *Gallery.* The September captures in `docs/comparisons/` (3019.10) were not regenerated.
+- *Browsers.* No Firefox, Safari or native-window run was made.
+
 ## Citadel revision — 9 December 2026
 
 Geometry revision **3019.13** rebuilds the seventh level against the Citadel description supplied with the request; the [reference specification](REFERENCE-SPECIFICATION.md#the-citadel-seventh-level) maps each element to its evidence. A new [Citadel module](../assets/source/citadel.py) adds the carved entrance in the prow's south flank, a lamp-lit vaulted tunnel and open cutting up to an east-facing Seventh Gate, seven wall towers, a crenellated battlement and processional way along the prow, and rebuilt Merethrond and King's House, plus guard quarters, an armoury and vault stair-houses. The White Tower gains face lancets, corner ribs, flying buttresses, a gallery, an open lantern and silver crown bands. The fountain gains a tiered bowl and a water curtain. Before this revision the sixth-circle ramp ran into blank rock: the Citadel had no reachable entrance.

@@ -22,7 +22,7 @@ test('loads the city, landmarks, lighting, overhead view and keyboard controls',
   await expect(page.locator('#view-title')).toHaveText('The Great Gate');
   await page.waitForFunction(()=>!window.__MINAS__!.flight.transitioning);
   const exact=await page.evaluate(()=>window.__MINAS__!.camera.position.toArray());
-  expect(exact[0]).toBeCloseTo(476);expect(exact[1]).toBeCloseTo(16);
+  expect(exact[0]).toBeCloseTo(346);expect(exact[1]).toBeCloseTo(16);
   await page.keyboard.press('o');await page.waitForFunction(()=>!window.__MINAS__!.flight.transitioning);
   const overhead=await page.evaluate(()=>{
     const a=window.__MINAS__!;const d=a.camera.position.clone();a.camera.getWorldDirection(d);return d.toArray();
@@ -31,7 +31,7 @@ test('loads the city, landmarks, lighting, overhead view and keyboard controls',
   await page.locator('#light-toggle').click();await expect(page.locator('#light-label')).toHaveText('Evening');
   await page.locator('#light-toggle').click();await expect(page.locator('#light-label')).toHaveText('Daylight');
   await page.keyboard.press('r');await page.waitForFunction(()=>!window.__MINAS__!.flight.transitioning);
-  expect((await page.evaluate(()=>window.__MINAS__!.camera.position.toArray()))[0]).toBeCloseTo(1100);
+  expect((await page.evaluate(()=>window.__MINAS__!.camera.position.toArray()))[0]).toBeCloseTo(815);
   await page.getByRole('button',{name:'Navigation help',exact:true}).focus();await page.keyboard.press('Enter');
   await expect(page.locator('#help-dialog')).toBeVisible();await page.keyboard.press('Escape');
   await expect(page.locator('#help-dialog')).toBeHidden();
@@ -44,14 +44,15 @@ test('loads the city, landmarks, lighting, overhead view and keyboard controls',
 test('flies through the Great Gate, stops at walls, releases capture, and stops on focus loss',async({page})=>{
   await page.goto('/?view=gate');await ready(page);
   await page.evaluate(()=>{
-    const a=window.__MINAS__!;a.setReducedMotion(true);a.teleport([445,6,0],[380,6,0]);a.flight.setSpeed(30);
+    const a=window.__MINAS__!;a.setReducedMotion(true);a.teleport([305,6,0],[250,6,0]);a.flight.setSpeed(30);
   });
   await page.locator('#mode-drone').click();
   await page.waitForFunction(()=>!!document.pointerLockElement);
   await page.keyboard.down('w');await page.waitForTimeout(1800);await page.keyboard.up('w');
   await page.waitForTimeout(700);
   const entered=await page.evaluate(()=>window.__MINAS__!.camera.position.toArray());
-  expect(entered[0]).toBeLessThan(410);expect(entered[0]).toBeGreaterThan(373);
+  // Through the Great Gate (X=280) and stopped short of the prow's keel (X=247), revision 3019.14.
+  expect(entered[0]).toBeLessThan(280);expect(entered[0]).toBeGreaterThan(246);
   await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.pointerLockElement);
   expect(await page.evaluate(()=>window.__MINAS__!.flight.velocity.length())).toBe(0);
   await page.locator('#capture-button').click();await page.waitForFunction(()=>!!document.pointerLockElement);
@@ -61,10 +62,10 @@ test('flies through the Great Gate, stops at walls, releases capture, and stops 
   expect(await page.evaluate(()=>({keys:window.__MINAS__!.flight.keys.size,speed:window.__MINAS__!.flight.velocity.length()}))).toEqual({keys:0,speed:0});
   await page.keyboard.press('1');expect(await page.evaluate(()=>window.__MINAS__!.flight.mode)).toBe('helicopter');
   const contacts=await page.evaluate(()=>{
-    const a=window.__MINAS__!,p=a.camera.position.clone().set(446,7,30),delta=p.clone().set(-120,0,0),v=delta.clone();
+    const a=window.__MINAS__!,p=a.camera.position.clone().set(316,7,30),delta=p.clone().set(-120,0,0),v=delta.clone();
     const collided=a.collision.move(p,delta,v);return {collided,position:p.toArray(),contacts:a.collision.contacts};
   });
-  expect(contacts.collided).toBe(true);expect(contacts.position[0]).toBeGreaterThan(408);
+  expect(contacts.collided).toBe(true);expect(contacts.position[0]).toBeGreaterThan(278);
 });
 
 test('resizes correctly, preserves settings, and respects reduced motion',async({page})=>{

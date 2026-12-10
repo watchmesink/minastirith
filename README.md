@@ -10,6 +10,16 @@ The [mountain revision](docs/TERRAIN-REFERENCES.md) uses film imagery and Tolkie
 
 **The Citadel** (revision 3019.13) is now reached as Tolkien describes: the sixth-circle ramp enters a carved, lamp-lit tunnel in the rock prow that climbs to an east-facing Seventh Gate. Seven towers ring its wall, a battlement crowns the prow, and Merethrond, the King's House, guard quarters and an armoury stand around the Court of the Fountain. Open `?view=seventh-gate` or `?view=prow`, or [compare before and after](docs/comparisons/citadel/citadel-before-after.jpg). The [reference specification](docs/REFERENCE-SPECIFICATION.md#the-citadel-seventh-level) lists each element with its evidence.
 
+**Circles one to five** (revision 3019.14) are rebuilt for accuracy against the film arrival, the Wētā collectible and Tolkien's text:
+
+- The city is steeper: the first wall stands at 280 m instead of 410 m.
+- The gates alternate half south, then half north, as in Book V.1, and the rock prow no longer divides the first circle.
+- Ramps climb against the wall faces to twin-towered gatehouses, and paired stairs climb the tier walls.
+- Walls gain buttress turrets and corbel tables.
+- Terraced houses with flat roofs, lead hips and grey-green domes back onto the walls.
+
+Open `?view=approach` or `?view=paved-way`, or [compare before and after](docs/comparisons/circles/circles-before-after.jpg). The [reference specification](docs/REFERENCE-SPECIFICATION.md#circles-one-to-five) records the measurements and decisions.
+
 [See the palace correction](docs/comparisons/palace-mountain-comparison.jpg): the former 412.5 m rear shelf is replaced by a cliff meeting the hall. The exact contact is a reconstruction decision. Open `?view=palace` for the same close camera. The [earlier mountain and planting comparison](docs/comparisons/mountain-and-trees-comparison.jpg) records the preceding landscape update.
 
 ### Contents
@@ -30,12 +40,12 @@ The [mountain revision](docs/TERRAIN-REFERENCES.md) uses film imagery and Tolkie
 
 ### Features and scope
 
-- Seven distinct walled levels, alternating gateways, six connecting ramps and six open tunnels through the eastern rock prow.
+- Seven distinct walled levels, with gates turning half south and half north as in Book V.1. Ramps climb against the walls to twin-towered gatehouses, paired stairs and posterns cross the tier walls, and five open tunnels pierce the eastern rock prow, which leaves the first circle undivided.
 - Individually authored Great Gate, Tower of Ecthelion, Court of the Fountain, leafless White Tree, Healing precinct and Hallows exteriors.
-- 551 houses across 12 streamed districts, using 14 house kits with arched window panels, domes, lead/slate roofs, flat-roof terraces and carved street fronts.
+- 580 terraced houses across 12 streamed districts, built from modular kits: 2–6 storeys, arcaded or door fronts, balconies, loggias, and flat, lead-hipped, domed or turreted roofs, backing onto the walls along paved, kerbed streets.
 - A lived-in city: 494 low-polygon residents, stall traders and shoppers, wall sentries, gate and Citadel guards, soldiers, children, dogs, farmers, riders, horse-drawn carts, paddock horses, cattle, goats and birds on deterministic streets, ramps, wall walks, the east road and pasture. See the [White Tree guards](output/playwright/detail-tree-guards.png) and the [roadside stable](output/playwright/detail-stables.png).
 - The Citadel: a carved entrance in the prow's south flank, a 131 m lamp-lit tunnel and walled cutting up to the twin-towered Seventh Gate, seven wall towers, a crenellated prow battlement with a processional way, a ribbed and galleried White Tower, a buttressed Merethrond, the King's House with loggia and belvedere, guard quarters, an armoury and vault stair-houses. Close views: [entrance](docs/comparisons/citadel/portal-close.jpg), [tunnel](docs/comparisons/citadel/tunnel.jpg), [Seventh Gate](docs/comparisons/citadel/seventh-gate.jpg), [prow](docs/comparisons/citadel/prow-view.jpg), [court](docs/comparisons/citadel/court-axis.jpg).
-- Rebuilt Great Gate; a stepped-gable Tower Hall and a four-lawn Court of the Fountain; round wall towers; 29 free-standing towers among the houses; street lamps, nine market stalls and wall trebuchets; a roadside stable and paddock, seven beacon towers, two causeway forts, a Harlond quay and a broken Osgiliath bridge. Close views: [Tower Hall](output/playwright/detail-tower-hall.png), [prow and court](output/playwright/detail-prow.png), [Great Gate](output/playwright/detail-gate.png), [market](output/playwright/detail-market.png).
+- Rebuilt Great Gate; a stepped-gable Tower Hall and a four-lawn Court of the Fountain; buttressed tier walls with corbel tables, round and square wall towers; 19 slender square towers against the tier walls; street lamps, nine market stalls and wall trebuchets; a roadside stable and paddock, seven beacon towers, two causeway forts, a Harlond quay and a broken Osgiliath bridge. Close views: [Tower Hall](output/playwright/detail-tower-hall.png), [prow and court](output/playwright/detail-prow.png), [Great Gate](output/playwright/detail-gate.png), [market](output/playwright/detail-market.png).
 - Mindolluin and its foothills, multi-scale ridges and gullies, farmland, roads, Rammas Echor, the Anduin channel, and background Osgiliath and mountains.
 - A rising rock face directly against the palace's rear wall, continuing into Mindolluin, plus landscape trees in foothill groves, orchard rows, field boundaries and riverbank planting, with grazing and standing horses across the Pelennor.
 - Meshopt-compressed GLBs, original WebP PBR maps, complete distant geometry, nearby detail, instanced plants, farms and horses, and an offline collision index.
@@ -119,6 +129,7 @@ These IDs are declared in `public/scene-manifest.json` and can be used in the Pl
 | --- | --- | --- |
 | `arrival` | The White City | Panorama |
 | `mindolluin` | Mindolluin | Panorama |
+| `approach` | The Road from the East | Panorama |
 | `gate` | The Great Gate | Landmark |
 | `terraces` | The Seven Circles | Landmark |
 | `citadel` | The Court of the Fountain | Landmark |
@@ -134,6 +145,7 @@ These IDs are declared in `public/scene-manifest.json` and can be used in the Pl
 | `front` | The eastern elevation | Survey |
 | `alley` | Streets of the First Circle | Street |
 | `market` | The Market Street | Street |
+| `paved-way` | The Paved Way | Street |
 | `stables` | The Pelennor Stables | Landmark |
 
 Each viewpoint stores a camera position and target in metres, a field of view, display title and subtitle, category, and reference identifier.
@@ -271,6 +283,8 @@ node scripts/capture-views.mjs final arrival,front,overhead,gate,terraces,citade
 MINAS_LIGHT=evening node scripts/capture-views.mjs final arrival,citadel,palace
 python3 scripts/build-gallery.py
 ```
+
+For the circles comparison (revision 3019.14), `node scripts/capture-circles.mjs <output-folder> [camera,...]` captures the film and Wētā bearings and close cameras on gates, ramps, stairs and streets. `MINAS_OUT=<folder>` redirects `capture-views.mjs` away from `docs/comparisons/`.
 
 For the Citadel close-ups used in the 3019.13 comparison, hidden interface and fixed cameras (including the tunnel interior), run `node scripts/capture-citadel.mjs <output-folder> [camera,...]`; `MINAS_LIGHT=evening` selects the evening light.
 

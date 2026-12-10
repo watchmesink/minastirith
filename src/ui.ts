@@ -161,7 +161,7 @@ export class Interface {
 
   private places():void {
     const list=$('places-list');
-    const descriptions:Record<string,string>={arrival:'Across the Pelennor',gate:'First circle',terraces:'The terraced city',citadel:'Seventh circle',tree:'Court of the Fountain',healing:'Sixth circle · reconstructed',hallows:'The Silent Street · reconstructed',pelennor:'Beyond the outer wall',anduin:'Toward Osgiliath',alley:'A reconstructed street'};
+    const descriptions:Record<string,string>={arrival:'Across the Pelennor',gate:'First circle',terraces:'The terraced city',citadel:'Seventh circle',tree:'Court of the Fountain',healing:'Sixth circle · reconstructed',hallows:'The Silent Street · reconstructed',pelennor:'Beyond the outer wall',anduin:'Toward Osgiliath',alley:'A reconstructed street',approach:'Across the Pelennor','paved-way':'Second circle'};
     const views=this.app.manifest.viewpoints.filter(v=>v.category!=='survey');
     for(const [index,view] of views.entries()) {
       const button=document.createElement('button');button.className='place-button';button.dataset.view=view.id;
@@ -196,7 +196,7 @@ export class Interface {
     $('view-title').textContent=view.title;
     if(view.id==='arrival')$('view-description').innerHTML='At the foot of Mindolluin,<br>a city carved from mountain and memory.';
     else $('view-description').textContent=view.subtitle;
-    const regions:Record<string,string>={citadel:'SEVENTH CIRCLE · THE CITADEL',tree:'SEVENTH CIRCLE · THE WHITE TREE',gate:'FIRST CIRCLE · THE GREAT GATE',healing:'SIXTH CIRCLE · SOUTHERN GARDENS',hallows:'THE HALLOWS · RATH DÍNEN',pelennor:'GONDOR · THE PELENNOR',anduin:'GONDOR · THE VALES OF ANDUIN',alley:'FIRST CIRCLE · RECONSTRUCTED STREET',market:'THIRD CIRCLE · MARKET STREET',stables:'GONDOR · PELENNOR STABLES'};
+    const regions:Record<string,string>={citadel:'SEVENTH CIRCLE · THE CITADEL',tree:'SEVENTH CIRCLE · THE WHITE TREE',gate:'FIRST CIRCLE · THE GREAT GATE',healing:'SIXTH CIRCLE · SOUTHERN GARDENS',hallows:'THE HALLOWS · RATH DÍNEN',pelennor:'GONDOR · THE PELENNOR',anduin:'GONDOR · THE VALES OF ANDUIN',alley:'FIRST CIRCLE · RECONSTRUCTED STREET',market:'THIRD CIRCLE · MARKET SQUARE','paved-way':'SECOND CIRCLE · THE PAVED WAY',approach:'GONDOR · THE ROAD FROM THE EAST',stables:'GONDOR · PELENNOR STABLES'};
     $('view-region').textContent=regions[view.id]||'GONDOR · THIRD AGE 3019';
     const button=$('explore-button');
     button.firstChild!.textContent=view.id==='arrival'?'Explore the seven circles ':'Discover another place ';

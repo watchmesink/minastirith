@@ -19,11 +19,15 @@ def out_and_back(points):
 
 
 def build_population(surface_height, heights, radii, gates, ramp_path, horses, farm_layout,
-                     *, wall_clear=None, pasture_clear=None, market=(), stable=None):
+                     *, wall_clear=None, pasture_clear=None, market=(), stable=None,
+                     street_radius=None, grand=None):
     rng = random.Random(301912)
     paths = []
     agents = []
     arc = 2.28
+    if street_radius is None:
+        street_radius = lambda level: (radii[level]+radii[level+1])/2
+    gate_x = radii[0]
     if wall_clear is None:
         wall_clear = lambda level, angle: abs(angle-gates[level])*radii[level] > 27
     if pasture_clear is None:
@@ -56,37 +60,38 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
     # Each ring follows its paved annular street, clear of the houses.
     street_ids = []
     for level in range(6):
-        radius = (radii[level]+radii[level+1])/2
+        radius = street_radius(level)
         angles = [-arc+2*arc*i/72 for i in range(73)]
         street_ids.append(save_path(f'street-{level+1}', out_and_back(
             [[radius*math.cos(a), heights[level]+STREET, radius*math.sin(a)] for a in angles])))
 
     # The principal way climbs from the Great Gate to the sixth circle. From each
     # gateway it first crosses straight to the street centre, clear of the houses.
-    grand = [[410, -.1, 0], [400, STREET, 0]]
-    for level in range(5):
+    # A caller may supply the route up to the sixth gate (revision 3019.14).
+    grand = [list(p) for p in grand] if grand is not None else [[gate_x, -.1, 0], [gate_x-10, STREET, 0]]
+    for level in range(5 if len(grand) <= 2 else 0):
         ramp_start = ramp_path(level+1, 0)
-        street_radius = (radii[level]+radii[level+1])/2
+        ring = street_radius(level)
         last = grand[-1]
         start_angle = 0 if level == 0 else math.atan2(last[2], last[0])
         target_angle = math.atan2(ramp_start[2], ramp_start[0])
         delta = (target_angle-start_angle+math.pi) % (2*math.pi)-math.pi
         for j in range(19):
             a = start_angle+delta*j/18
-            grand.append([street_radius*math.cos(a), heights[level]+STREET, street_radius*math.sin(a)])
+            grand.append([ring*math.cos(a), heights[level]+STREET, ring*math.sin(a)])
         for j in range(49):
             point = list(ramp_path(level+1, j/48))
             point[1] += STREET
             grand.append(point)
     # Beyond the sixth circle the route climbs to the Citadel entrance, follows the
     # lamp-lit slope through the prow and passes the Seventh Gate into the court.
-    street_radius = (radii[5]+radii[6])/2
+    sixth = street_radius(5)
     start_angle = math.atan2(grand[-1][2], grand[-1][0])
     first = ramp_path(6, 0)
     target_angle = math.atan2(first[2], first[0])
     for j in range(19):
         a = start_angle+(target_angle-start_angle)*j/18
-        grand.append([street_radius*math.cos(a), heights[5]+STREET, street_radius*math.sin(a)])
+        grand.append([sixth*math.cos(a), heights[5]+STREET, sixth*math.sin(a)])
     portal = CITADEL_PORTAL_T
     stations = [portal*j/30 for j in range(30)]+[portal+(1-portal)*j/60 for j in range(61)]
     for t in stations:
@@ -121,11 +126,11 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
 
     # The east road from the Great Gate across the Pelennor.
     road = []
-    x = 414.0
+    x = gate_x+4.0
     while x <= 1500:
         z = -max(0, x-900)*.34
         y = surface_height(x, z)+.18
-        road.append([x, max(y, GATE_COURT) if x < 463 else y, z])
+        road.append([x, max(y, GATE_COURT) if x < gate_x+53 else y, z])
         x += 18
     save_path('east-road', out_and_back(road))
 
@@ -159,7 +164,7 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
     # Sentries flank the Great Gate; four Guards of the Citadel face outward
     # around the White Tree, clear of its plinth, the fountain and the benches.
     for j, z in enumerate((-16.5, -9.5, 9.5, 16.5)):
-        stand('guard', f'gate-sentry-{j}', [423, GATE_COURT, z], math.pi/2, scale=1.06)
+        stand('guard', f'gate-sentry-{j}', [gate_x+13, GATE_COURT, z], math.pi/2, scale=1.06)
     for j in range(4):
         a = math.pi/4+j*math.pi/2
         stand('guard', f'tree-guard-{j}', [36+5*math.cos(a), heights[6]+COURT, 5*math.sin(a)],

@@ -22,7 +22,7 @@ describe('exported city collision',()=>{
       expect(p.distanceTo(desired),`gate ${level.id}: ${p.toArray()}`).toBeLessThan(.25);
     }
   });
-  it('permits flight through all six tunnels across the rock prow',()=>{
+  it('permits flight through the five tunnels across the rock prow',()=>{
     for(const tunnel of manifest.tunnels){
       const p=new Vector3(...tunnel.centre);p.z=tunnel.exitHalfWidth;
       world.move(p,new Vector3(0,0,-tunnel.exitHalfWidth*2));

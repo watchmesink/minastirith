@@ -79,12 +79,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 8915,
+                  "duration": 6854,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T17:19:02.306Z",
+                  "startTime": "2026-12-10T12:44:12.244Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -94,7 +94,7 @@
           ],
           "id": "b9b4b397a1d4a5f1d1d3-8f618d48b8cd4400af89",
           "file": "exploration.spec.ts",
-          "line": 14,
+          "line": 9,
           "column": 1
         },
         {
@@ -113,12 +113,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 10667,
+                  "duration": 6204,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T17:19:11.875Z",
+                  "startTime": "2026-12-10T12:44:19.626Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -128,7 +128,7 @@
           ],
           "id": "b9b4b397a1d4a5f1d1d3-0ac8ad213e725a450bf3",
           "file": "exploration.spec.ts",
-          "line": 79,
+          "line": 44,
           "column": 1
         },
         {
@@ -147,7 +147,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 7278,
+                  "duration": 5035,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -155,14 +155,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toEqual\"",
-                      "duration": 33
+                      "duration": 113
                     },
                     {
                       "title": "Expect \"poll toEqual\"",
-                      "duration": 61
+                      "duration": 3
                     }
                   ],
-                  "startTime": "2026-12-09T17:19:22.560Z",
+                  "startTime": "2026-12-10T12:44:25.836Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -172,7 +172,7 @@
           ],
           "id": "b9b4b397a1d4a5f1d1d3-96df654959ac6ac03f2f",
           "file": "exploration.spec.ts",
-          "line": 133,
+          "line": 71,
           "column": 1
         },
         {
@@ -191,12 +191,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 5087,
+                  "duration": 3243,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T17:19:29.888Z",
+                  "startTime": "2026-12-10T12:44:30.877Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -206,7 +206,7 @@
           ],
           "id": "b9b4b397a1d4a5f1d1d3-df3fc6be51c112637359",
           "file": "exploration.spec.ts",
-          "line": 169,
+          "line": 87,
           "column": 1
         },
         {
@@ -225,12 +225,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 8920,
+                  "duration": 3638,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T17:19:35.005Z",
+                  "startTime": "2026-12-10T12:44:34.126Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -240,7 +240,7 @@
           ],
           "id": "b9b4b397a1d4a5f1d1d3-af0f5b96ee40abc28353",
           "file": "exploration.spec.ts",
-          "line": 185,
+          "line": 95,
           "column": 1
         },
         {
@@ -259,12 +259,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6220,
+                  "duration": 3416,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T17:19:43.966Z",
+                  "startTime": "2026-12-10T12:44:37.774Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -274,7 +274,7 @@
           ],
           "id": "b9b4b397a1d4a5f1d1d3-8f2ff1cd91aaaced46dd",
           "file": "exploration.spec.ts",
-          "line": 213,
+          "line": 110,
           "column": 1
         },
         {
@@ -293,12 +293,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 7682,
+                  "duration": 3829,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T17:19:50.251Z",
+                  "startTime": "2026-12-10T12:44:41.196Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -308,7 +308,7 @@
           ],
           "id": "b9b4b397a1d4a5f1d1d3-6d70d9e4d33157e7d4e4",
           "file": "exploration.spec.ts",
-          "line": 239,
+          "line": 126,
           "column": 1
         },
         {
@@ -327,12 +327,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 10749,
+                  "duration": 6908,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T17:19:57.985Z",
+                  "startTime": "2026-12-10T12:44:45.030Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -342,7 +342,7 @@
           ],
           "id": "b9b4b397a1d4a5f1d1d3-db5daf34ac1f49147c62",
           "file": "exploration.spec.ts",
-          "line": 264,
+          "line": 144,
           "column": 1
         },
         {
@@ -361,12 +361,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2147,
+                  "duration": 1496,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T17:20:08.761Z",
+                  "startTime": "2026-12-10T12:44:51.945Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -376,7 +376,7 @@
           ],
           "id": "b9b4b397a1d4a5f1d1d3-40f038bbffb8272e0070",
           "file": "exploration.spec.ts",
-          "line": 315,
+          "line": 171,
           "column": 1
         }
       ]
@@ -384,8 +384,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-09T17:19:01.917Z",
-    "duration": 74285.253,
+    "startTime": "2026-12-10T12:44:11.776Z",
+    "duration": 47120.041999999994,
     "expected": 9,
     "skipped": 0,
     "unexpected": 0,

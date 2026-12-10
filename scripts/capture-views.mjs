@@ -7,7 +7,7 @@ const stage=process.argv[2]||'final';
 const views=(process.argv[3]||'arrival,front,overhead,gate,citadel,alley,healing').split(',');
 const light=process.env.MINAS_LIGHT||'daylight';
 const prefix=light==='daylight'?stage:`${stage}-${light}`;
-const folder=path.resolve('docs/comparisons');await mkdir(folder,{recursive:true});
+const folder=path.resolve(process.env.MINAS_OUT||'docs/comparisons');await mkdir(folder,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']});
 const page=await browser.newPage({viewport:{width:1680,height:1050},deviceScaleFactor:1});
 const errors=[];

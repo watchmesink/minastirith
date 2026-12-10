@@ -7,11 +7,11 @@ const colors: Record<string, number> = {
   paving: 0xc5bdab, terrain: 0xffffff, water: 0x426c72, leaves: 0x687d50,
   bark: 0x625c4f, white_bark: 0xeeeae0, garden: 0x758357, banner: 0x253b43, mountain: 0xc8cecc, hide: 0xffffff,
   gold:0xb88c39, cloth:0xc2b89e, white_banner:0xe9e5d7, glow:0xffbf70, lamp:0xe7ad53,
-  flame:0xffc77a, silver:0xe4e8ea,
+  flame:0xffc77a, silver:0xe4e8ea, patina:0x7f978c,
 };
 const surfaces: Record<string, string> = {
   stone: 'limestone', trim: 'limestone', rock: 'rock', roof: 'slate',
-  roof_warm: 'slate', paving: 'paving', terrain: 'ground', mountain: 'rock',
+  roof_warm: 'slate', paving: 'paving', terrain: 'ground', mountain: 'rock', patina: 'slate',
 };
 
 export class Materials {
@@ -78,6 +78,8 @@ export class Materials {
       if (key === 'mountain') mat.color.set(0xbec9d1);
       if (key === 'roof') mat.color.set(0xc3cbd2);
       if (key === 'roof_warm') mat.color.set(0xd8b9a6);
+      // Weathered copper domes on towers and houses (Weta collectible); revision 3019.14.
+      if (key === 'patina') mat.color.set(0x9cc4b2);
     }
     if (key === 'terrain' || key === 'mountain') this.landscape(mat, key === 'mountain');
     if (key === 'bark') {

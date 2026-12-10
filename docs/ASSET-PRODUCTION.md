@@ -7,7 +7,8 @@ The authoritative assets are the Python recipes, JSON viewpoints and PNG surface
 | Source | What to edit |
 | --- | --- |
 | `assets/source/city.py` | Terrace dimensions, staggered gates, architecture kits, individual landmarks, rock, terrain and landscape |
-| `assets/source/architecture.py` | Reusable house, Great Gate, Tower Hall and White Tower, court, market, farmstead and regional structure kits |
+| `assets/source/circles.py` | Circles one to five (revision 3019.14): radii, gate angles, prow sections, terrace cross-section, ramps, paired stairs and wall-walk flights, walls with buttresses and towers, gatehouses, streets, modular terraced house kits and square wall towers, and the reservations they share |
+| `assets/source/architecture.py` | Great Gate, Tower Hall and White Tower, court, market stall, farmstead and regional structure kits; the 3019.12 house kits remain for reference |
 | `assets/source/citadel.py` | Seventh level: the approach path and lamp-lit tunnel, carved entrance, Seventh Gate, seven wall towers, prow battlement, Merethrond, the King's House, guard quarters, armoury and vault stair-houses |
 | `assets/source/population.py` | Deterministic resident, patrol, traveler, livestock and bird paths exported as JSON |
 | `assets/source/landforms.py` | Connected White Mountains and Ephel Duath crest paths, asymmetric buttresses, gullies and terrain deformation |
@@ -53,7 +54,7 @@ The recipe still evaluates the whole model to preserve deterministic layout and 
 
 ## Rendering and streaming
 
-Revision 3019.13's initial GLBs total 13,599,252 bytes (12,954,448 in 3019.12) and provide the complete distant city, structural shell, landmarks and regional landscape. The 18 local WebP maps total about 2.60 MB and load in parallel; the 211,071-byte population JSON adds 494 animated actors after the final scene is available. Nearby terrain and instanced farms/orchards refine afterwards. Collision loading is independent; free-flight capture waits for it while orbit remains usable. The complete delivery includes optional district LODs and fallback collision geometry; these are not all downloaded at startup.
+Revision 3019.14's initial GLBs total 12,786,356 bytes (13,599,252 in 3019.13) and provide the complete distant city, structural shell, landmarks and regional landscape. The 18 local WebP maps total about 2.60 MB and load in parallel; the 198,610-byte population JSON adds 494 animated actors after the final scene is available. Nearby terrain and instanced farms/orchards refine afterwards. Collision loading is independent; free-flight capture waits for it while orbit remains usable. The complete delivery includes optional district LODs and fallback collision geometry; these are not all downloaded at startup.
 
 Ordinary architecture is divided into north/south sectors on the first six levels. The seventh level is part of the individually authored citadel. Distance is measured to an annular district, including altitude and angular extent. Balanced mode refines nearby districts within approximately 210 m, High within 360 m. A hysteresis band and roughly 600 ms complementary dither transition reduce abrupt changes. A missing replacement leaves the distant geometry visible. Unused sectors can be unloaded and fetched again.
 
@@ -61,9 +62,9 @@ The combined distant city contains the same massing as the separate `-mid.glb` f
 
 ## Collision
 
-The flight controller sweeps a sphere of radius 1.15 m in steps shorter than its radius, resolves the deepest triangle contact and slides along surfaces. The collision asset includes city walls with their round towers, roofs, ramps, gate/tunnel surfaces, landmark exteriors, the White Tree, terrain, field walls, Rammas Echor, landscape tree trunks, farm buildings and background ruin geometry. Ordinary window and trim details use building massing colliders, each free-standing tower uses a plain tapered shaft, and the roadside stable uses two plain boxes. Population actors, street lamps, benches, market stalls and props, paddock rails, wall trebuchets and the distant beacons/quays/forts/bridge are visual-only and do not enter collision.
+The flight controller sweeps a sphere of radius 1.15 m in steps shorter than its radius, resolves the deepest triangle contact and slides along surfaces. The collision asset includes city walls with their round towers, roofs, ramps, gate/tunnel surfaces, landmark exteriors, the White Tree, terrain, field walls, Rammas Echor, landscape tree trunks, farm buildings and background ruin geometry. Ordinary window and trim details use building massing colliders; walls, gatehouses, stairs and ramps contribute plain massing (faces, parapets, buttresses, towers, sloped flight and ramp surfaces) rather than their ornament; each square wall tower uses a plain box shaft; and the roadside stable uses two plain boxes. Population actors, street lamps, benches, market stalls and props, paddock rails, wall trebuchets and the distant beacons/quays/forts/bridge are visual-only and do not enter collision.
 
-The index is independent of visible LODs. Rapid travel never waits for a streamed building before its wall can block the camera. Revision 3019.13 contains 841,030 collision triangles and 131,071 BVH nodes; the gzip index is 8,229,399 bytes. The Citadel approach, the Seventh Gate, the seven towers, the prow parapets and the new halls are collidable through the landmark mesh; their lanterns, lamp standards, banners and pennants are geometry inside that mesh but small enough not to obstruct the tested routes. A glTF/Octree fallback exists for environments without `DecompressionStream`; current validated browsers use the offline index.
+The index is independent of visible LODs. Rapid travel never waits for a streamed building before its wall can block the camera. Revision 3019.14 contains 555,562 collision triangles and 128,083 BVH nodes; the gzip index is 5,669,379 bytes (3019.13: 841,030 triangles, 8,229,399 bytes). The Citadel approach, the Seventh Gate, the seven towers, the prow parapets and the new halls are collidable through the landmark mesh; their lanterns, lamp standards, banners and pennants are geometry inside that mesh but small enough not to obstruct the tested routes. A glTF/Octree fallback exists for environments without `DecompressionStream`; current validated browsers use the offline index.
 
 ## Reconstruction decisions
 
@@ -73,7 +74,7 @@ The population recipe takes its sites from the tested layouts. `market_layout()`
 
 The [reference specification](REFERENCE-SPECIFICATION.md) establishes evidence and authority. Published dimensions constrain the high court and tower. All geometry is an original interpretation, including landmarks linked to a source; those links do not imply that their complete elevations or plans are documented. The 820 m first-circle diameter, equal 35.56 m rises, exact gate angles, ordinary streets, building footprints, tombs, gardens and regional distances are interpretations. The film's pale outer wall and the book's cultivated fields are combined deliberately.
 
-The rock shell is a tapered east-facing prow with six open vaulted crossings, the Citadel entrance in its south flank and, since 3019.13, a battlement round its flat top. That top ends at the citadel; a separately authored rising cliff connects the palace rear to Mindolluin. Fractured limestone maps and irregular surface geometry distinguish it from masonry. Rath Dínen occupies a reconstructed cut shelf on the rear northern shoulder; its exterior approach leads toward the sixth circle. The old White Tree is leafless, built from continuous curved tapered limbs and original bark relief.
+The rock shell is a tapered east-facing prow with five open vaulted crossings (since 3019.14 its keel ends at the second wall), the Citadel entrance in its south flank and, since 3019.13, a battlement round its flat top. That top ends at the citadel; a separately authored rising cliff connects the palace rear to Mindolluin. Fractured limestone maps and irregular surface geometry distinguish it from masonry. Rath Dínen occupies a reconstructed cut shelf on the rear northern shoulder; its exterior approach leads toward the sixth circle. The old White Tree is leafless, built from continuous curved tapered limbs and original bark relief.
 
 Mindolluin, foothills and eastern mountains are deterministic terrain meshes. The Anduin follows a north/south channel east of the city, with a recessed coarse channel and separate graded banks joining the regional terrain. Its modeled water surface is Y=−4.7 m and approximately 382 m wide; these are reconstruction parameters. The Rammas Echor follows the western side and leaves openings for the modeled east, north and south roads. Osgiliath uses broken walls, arches and column stumps on both banks to the northeast. Farm and ruin placement samples the actual terrain grid. No unavailable production mesh, photogrammetry, downloaded environment kit or unlicensed surface image is part of the application.
 
@@ -100,6 +101,31 @@ The source geometry checks cover the palace contact, rising profile, buried west
 `make_spur()` opens the south flank only behind the 18 m frontispiece and cuts the deck along the cutting. `ramps()` builds the open part of the seventh ramp; `citadel.approach_tunnel()` builds the floor, walls, vault, ribs, kerbs and lanterns inside. The generic gateway piers and wall towers are omitted on the seventh wall, where the authored gatehouse and the seven towers stand. The High Court paving is a polygon clipped to the wall's inner face and to X=−60. The former rectangular slab projected past the wall at its corners. The rails at Z=±49 that crossed the wall have been removed.
 
 Two runtime materials were added. `flame` is emissive by day and brighter by night, because the tunnel lamps burn in the rock; `glow` and `lamp` remain night-only. `silver` is metallic for the tower's crown. The population recipe adds the four Citadel guards after every other agent, so earlier agents keep their seeded tints and offsets, and extends the main route through the approach to the fountain.
+
+### Circles one to five, revision 3019.14
+
+`circles.py` is the source of truth for `RADII`, `HEIGHTS`, `GATES`, `ARC` and `SPUR_SECTIONS`; `city.py` imports them.
+
+**Terrace cross-section.** Each terrace k (0–4) has, from the outside in:
+
+- the 4 m parapet of wall k;
+- a house row backing onto it, `D_OUT` = 9, 8, 7, 6, 5 m deep;
+- a street with kerbs and a central gutter;
+- a row backing onto the face of wall k+1, `D_IN` = 12, 10, 9, 9, 9 m deep.
+
+**Ramps.** Ramp i is 8 m wide, with its inner edge on wall i's face (`ramp_radius(i) = RADII[i]+4.05`). It runs from its foot at ±2.14 rad to a 16 m landing centred on gate i. The three ramps steeper than 12% are cordonata with 0.16 m risers. `ramp_path(i, t)` for i ≤ 5 follows the ramp centreline; the sixth-circle climb and the Citadel approach are unchanged.
+
+**Reservations.** `spans_for(k, row)` gives each row's reserved angles: the ramp and its foot, the stair pair, round towers, the gate square, the postern, wall-walk flights and the market. `blocked()` adds the prow. Every reservation is tested.
+
+**Houses.** Kits are keyed by (width, depth, storeys, style, back). `city.house_kit()` caches them, and the high and distant LODs share each key. The collision mesh uses the distant massing.
+
+**Collision batch.** Walls, gatehouses, stairs, ramps and towers come with a lean collision batch, so ornament stays out of the BVH.
+
+**Route.** `city.grand_route()` builds the main way up to the sixth gate for `population.py`.
+
+**Terrain.** `terrain_height` scales the city clearing, the gate apron and the hill behind the circles from `RADII[0]`. It blends to the 3019.13 slope further round and raises a knoll under Rath Dínen.
+
+**Citadel.** `citadel.PROW_END` and `PROW_TIP` follow the shortened prow.
 
 ## Visual comparison
 
