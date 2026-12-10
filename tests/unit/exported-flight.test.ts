@@ -42,13 +42,18 @@ describe('exported city collision',()=>{
     expect(world.move(p,new Vector3(-8,0,0))).toBe(true);
     expect(p.x).toBeGreaterThan(36.8);
   });
-  it('blocks rapid flight into the cliff directly behind the palace roof',()=>{
+  it('turns rapid flight above the palace roof up the rock behind it',()=>{
+    // The face leans back above the roof ridge, so the camera rides up it in
+    // short steps and never passes into the rock.
     const p=new Vector3(-40,265,-5);
     expect(world.intersects(p)).toBe(false);
-    expect(world.move(p,new Vector3(-100,0,0))).toBe(true);
-    expect(p.x).toBeGreaterThan(-68);
-    expect(p.x).toBeLessThan(-60);
-    expect(world.intersects(p)).toBe(false);
+    let contact=false;
+    for(let i=0;i<20;i++){
+      contact=world.move(p,new Vector3(-5,0,0))||contact;
+      expect(world.intersects(p),`step ${i}: ${p.toArray()}`).toBe(false);
+    }
+    expect(contact).toBe(true);
+    expect(p.y).toBeGreaterThan(270);
   });
   it('protects the rising ridge where the flat rear shelf used to be',()=>{
     const p=new Vector3(-165,330,-5);

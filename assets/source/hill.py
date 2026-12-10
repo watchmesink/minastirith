@@ -204,7 +204,8 @@ def hill_relief(x, z, h, fade=1.0):
     original = h
     if x < 0 and angle >= ARC:
         h = max(h, cone_height(radius))
-    hill = smoothstep(12, 55, h)*(1-smoothstep(RELIEF_TOP-90, RELIEF_TOP, h))
+    # No relief right behind the Citadel: its rear corners stay at court level.
+    hill = smoothstep(12, 55, h)*(1-smoothstep(RELIEF_TOP-90, RELIEF_TOP, h))*smoothstep(95, 135, radius)
     if hill > 0:
         # Irregular cliff bands: steep risers and narrow ledges that wander
         # across the slope rather than following its contours.

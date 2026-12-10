@@ -3,9 +3,9 @@
   "version": 1,
   "nodes": 131071,
   "triangles": 939665,
-  "bytes": 9024889,
+  "bytes": 9019919,
   "decodedBytes": 39070796,
-  "buildSeconds": 3.63,
+  "buildSeconds": 3.75,
   "leafSize": 16,
   "source": "assets/source/exports/collision.glb"
 }

@@ -2,7 +2,7 @@
   {
     "file": "structure.glb",
     "originalBytes": 24746872,
-    "bytes": 5140360,
+    "bytes": 5155964,
     "saving": 0.792
   },
   {
@@ -26,13 +26,13 @@
   {
     "file": "collision.glb",
     "originalBytes": 84866996,
-    "bytes": 5330696,
+    "bytes": 5329880,
     "saving": 0.937
   },
   {
     "file": "landscape-near.glb",
     "originalBytes": 18842144,
-    "bytes": 1737864,
+    "bytes": 1726500,
     "saving": 0.908
   },
   {

@@ -16,6 +16,7 @@
 - **A four-arched bridge from Fen Hollen.** It replaces the flat walkway over a narrow ravine and follows the established approach line from the sixth-circle wall end. The ravine descends north-west between the spur and the city's flank, and the deepest arch opens about 55 m above its floor.
 - **New tombs.** Eight domed tombs with verdigris domes and the porticoed House of the Stewards line the Silent Street.
 - **A fractured palace buttress.** Its flanks are cut inward by irregular columns, warped vertical clefts and short ledges, and its crest is notched. The cuts only remove rock, so the hall contact and the clearance beside the Hallows are unchanged.
+- **A ridge nose that stays off the hall.** The ridge's nose now matches the Tower Hall and stays behind it ([comparison](comparisons/palace-nose-comparison.jpg)). The front crest is lowered from 279 m to 271 m and leans back above the roof, starting about 16 m behind the rear wall. Beside the hall the rock steps down below the eaves to a low bench, set back from the rear wall. The rock remains flush with the rear wall across the hall's width and below its roof.
 - **Paler rock near the city.** Rock near the city shades paler, like the stone the city is built from, and fades into the darker range uphill. Moss holds on ledges and on the tops of blocks.
 - **Updated Rath Dínen view.** **Places → Rath Dínen** (`?view=hallows`) now frames the bridge and the Silent Street.
 

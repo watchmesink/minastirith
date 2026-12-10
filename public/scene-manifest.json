@@ -1270,7 +1270,7 @@
       "source": "assets/source/city.py:palace_cliff",
       "rearWallX": -62.5,
       "contactX": -62.25,
-      "frontCrest": 279,
+      "frontCrest": 271,
       "flatSpurWestX": -70,
       "reference": "reconstruction"
     },
@@ -1317,12 +1317,12 @@
     "reconstruction": "Original reconstruction; not directly shown by primary sources"
   },
   "assetBytes": {
-    "assets/structure.glb": 5140360,
+    "assets/structure.glb": 5155964,
     "assets/landmarks.glb": 2718944,
     "assets/landscape-low.glb": 1664396,
     "assets/city-distant.glb": 4594900,
-    "assets/collision.glb": 5330696,
-    "assets/landscape-near.glb": 1737864,
+    "assets/collision.glb": 5329880,
+    "assets/landscape-near.glb": 1726500,
     "assets/farms-and-orchards.glb": 354772,
     "assets/level-1-north-high.glb": 9959164,
     "assets/level-1-north-mid.glb": 671584,

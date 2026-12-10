@@ -22,6 +22,9 @@ const CAMERAS = {
   mindolluin: { position: [3100, 1350, 3350], target: [-1450, 660, -550], fov: 52 },
   // Close behind the palace, where the cliff meets the hall.
   palace: { position: [120, 310, 170], target: [-60, 238, -5], fov: 52 },
+  // The ridge's south flank and its nose over the Tower Hall.
+  'ridge-south': { position: [-40, 360, 430], target: [-110, 245, -10], fov: 45 },
+  'ridge-east': { position: [40, 268, 40], target: [-62, 250, -5], fov: 55 },
   // Where the 4 m hill terrain meets the 24 m terrain to the south and north.
   'patch-south': { position: [160, 240, 780], target: [-470, 150, 410], fov: 48 },
   'patch-north': { position: [220, 260, -820], target: [-460, 150, -420], fov: 48 },

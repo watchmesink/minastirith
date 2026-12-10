@@ -31,6 +31,8 @@ GATES=[0,-.68,.78,-.86,.96,-1.05,0]
 ARC=2.28
 PALACE_REAR_X=-62.5
 CLIFF_FRONT_X=PALACE_REAR_X+.25
+PALACE_ROOF_Y=252.4      # Tower Hall roof ridge; the rock is flush with the hall below it
+PALACE_HALF_WIDTH=21.5   # the hall spans Z -26.5..16.5 about the ridge axis Z=-5
 SPUR_SECTIONS=[(-70,43.92),(30,37),(145,29),(245,21),(325,12),(382,.7)]
 # X, crest elevation, north/south foot widths, north/south upper widths.
 # The first section is buried in Mindolluin; the final face meets the great hall.
@@ -41,7 +43,7 @@ PALACE_RIDGE=[
     (-540,535,170,250,96,135),
     (-410,470,140,210,82,115),(-320,395,72,174,66,96),
     (-220,348,70,137,59,80),(-130,314,70,108,54,67),
-    (-88,293,69,83,50,58),(CLIFF_FRONT_X,279,65,59,47,43),
+    (-88,289,62,66,47,50),(CLIFF_FRONT_X,271,56,56,44,44),
 ]
 PALETTE = {
     'stone': (.72, .70, .64), 'trim': (.83, .81, .74),
@@ -1191,8 +1193,18 @@ def palace_ridge_point(x,u,v):
     base_width=nbase if u<0 else sbase
     top_width*=1+.025*terrain_noise(x/36,2 if u<0 else 11)
     inland=max(0,min(1,(-x-160)/600))
-    top=crest-(12+crest*.18)*abs(u)**(1.6-.48*inland)
-    top+=(1-abs(u))*(terrain_noise(x/28,u*3)*7+terrain_noise(x/9,u*9)*2)
+    # Behind the hall the nose is a blunt bluff; inland the crest rounds off.
+    bluff=.55+.45*hill.smoothstep(-70,-190,x)
+    top=crest-(12+crest*.18)*bluff*abs(u)**(1.6-.48*inland)
+    top+=(1-abs(u))*(terrain_noise(x/28,u*3)*7+terrain_noise(x/9,u*9)*2)*bluff
+    # Near the hall the rock rises only behind it. Toward its side walls the
+    # nose drops below the eaves to a low bench in the Citadel's rear corners,
+    # so the hall's corners and eaves stand clear of the mountain.
+    front=hill.smoothstep(-150,CLIFF_FRONT_X,x)
+    if front>0:
+        shoulder=hill.smoothstep(.38,.58,abs(u))
+        bench=HEIGHTS[6]+6-4*hill.smoothstep(.58,1,abs(u))+1.2*terrain_noise(x/11,u*6)
+        top+=(min(top,bench)-top)*shoulder*front
     y=-12+(top+12)*v
     z=-5+u*(base_width+(top_width-base_width)*v**.7)
     z+=abs(u)**1.6*math.sin(PI*v)*(terrain_noise(x/26,v*9)*2.8+terrain_noise(x/8,v*21)*1.2)*(1+inland*1.7)
@@ -1218,13 +1230,19 @@ def palace_ridge_point(x,u,v):
         y-=notch*crest_cut*(1-.55*abs(u)**4)
     # Cut the hidden contact flush to the rear wall; exposed rock retreats west
     # into shallow crags. Never project east through the palace or its roof.
-    contact_distance=max(0,abs(z+5)-24,y-257)
+    beyond=abs(z+5)-PALACE_HALF_WIDTH
+    contact_distance=max(0,beyond,y-257)
     relief_blend=min(1,contact_distance/11)
     relief_blend=relief_blend**2*(3-2*relief_blend)
     relief=3.4+terrain_noise(z/17+y*.006,y/24)*2+terrain_noise(z/5,y/8)*.65
     tip_blend=max(0,min(1,(x+130)/(CLIFF_FRONT_X+130)))
     tip_blend=tip_blend**2*(3-2*tip_blend)
-    return (x-tip_blend*relief_blend*relief,y,z)
+    # Above the roof ridge the face leans back, so the crest starts behind the
+    # hall instead of hanging over its rear wall; beside the hall the rock
+    # stands back from the rear wall, so the hall's rear corners are free.
+    setback=.8*max(0,y-PALACE_ROOF_Y)
+    side_clear=hill.smoothstep(0,5,beyond)*(4.5+1.5*terrain_noise(y/9,z/7))
+    return (x-tip_blend*(relief_blend*relief+setback+side_clear),y,z)
 
 
 def palace_cliff():
@@ -1505,7 +1523,7 @@ def build():
                    'ridgeSource':'assets/source/landforms.py','whiteMountainsSpine':[list(p[:3]) for p in WHITE_MOUNTAINS_SPINE],
                    'placement':'White Mountains extend west-northwest from Mindolluin; Ephel Duath lies east of Anduin and runs north-south',
                    'reference':'film-arrival-amc; tolkien-1948; exact crest positions and elevations reconstructed',
-                   'palaceCliff':{'source':'assets/source/city.py:palace_cliff','rearWallX':PALACE_REAR_X,'contactX':CLIFF_FRONT_X,'frontCrest':279,'flatSpurWestX':SPUR_SECTIONS[0][0],'reference':'reconstruction'},
+                   'palaceCliff':{'source':'assets/source/city.py:palace_cliff','rearWallX':PALACE_REAR_X,'contactX':CLIFF_FRONT_X,'frontCrest':PALACE_RIDGE[-1][1],'flatSpurWestX':SPUR_SECTIONS[0][0],'reference':'reconstruction'},
                    'hillPatch':{'source':'assets/source/hill.py:hill_relief','bounds':[round(v,3) for v in HILL_BOUNDS],'step':[round(v,3) for v in HILL_STEP],'reference':'reconstruction; Weta environment and film arrival'},
                    'rathDinen':{'source':'assets/source/hill.py:rath_dinen','bridgeStart':list(hill.BRIDGE_START),'bridgeEnd':list(hill.BRIDGE_END),'arches':len(hill.bridge_arches()),'deck':hill.SIXTH_Y,'tombs':len(hill.tomb_footprints()),'reference':'reconstruction; ROTK V.7; Weta environment'}},
         'sources':{'film-arrival':'https://en.wikipedia.org/wiki/Minas_Tirith#Film','film-arrival-amc':'https://www.amctheatres.com/movies/lord-of-the-rings-return-of-the-king-2024-76432','weta-003':'https://www.wetanz.com/us/minas-tirith','tolkien-1948':'https://www.tolkienestate.com/painting/maps/','tolkien-city-sketch':'https://tolkiengateway.net/wiki/File:J.R.R._Tolkien_-_Minas_Tirith.jpg','ROTK-V.1':'The Return of the King, Book V, chapter 1','ROTK-V.7':'The Return of the King, Book V, chapter 7','ROTK-V.8':'The Return of the King, Book V, chapter 8','ROTK-VI.5':'The Return of the King, Book VI, chapter 5','reconstruction':'Original reconstruction; not directly shown by primary sources'},
