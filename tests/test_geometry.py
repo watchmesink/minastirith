@@ -7,7 +7,9 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'assets/source'))
 from city import Batch,HEIGHTS,RADII,GATES,roof,white_tree,house_layout,house,terrain_height,near_height,coarse_near_height,tower_and_court,rammas_segments,osgiliath_layout,river_centre,riverbank_height,coarse_regional_height,surface_height,vegetation_layout,clear_of_roads,horse,horse_layout,farm_layout,field_boundaries,ramp_path,HOUSE_KIT_COUNT
 from city import SPUR_SECTIONS,PALACE_REAR_X,CLIFF_FRONT_X,PALACE_RIDGE,palace_ridge_point,palace_cliff
 from city import spire_layout,near_ramp,spur_width,city_walls,population_layout,stable_site,market_layout,FORT_SITES
+from city import APPROACH,spur_portal,SPUR_PORTAL_RADIUS,citadel_works
 from architecture import HOUSE_KITS
+import citadel
 
 def inside(quad,x,z):
     """Point-in-convex-polygon test on the horizontal plane."""
@@ -70,7 +72,9 @@ class GeometryChecks(unittest.TestCase):
         # The herd is modeled in the vegetation asset; only paddock horses are animated.
         self.assertEqual(data['counts']['horse'],3)
         standing=[(a['kind'],paths[a['path']][0]) for a in data['agents'] if a['speed']==0]
-        self.assertEqual(len(standing),52+9*3+8)
+        # Livestock, stall traders and shoppers, gate sentries and tree guards,
+        # and the four Guards of the Citadel at its entrance and Seventh Gate.
+        self.assertEqual(len(standing),52+9*3+8+4)
         self.assertTrue(all('yaw' in a for a in data['agents'] if a['speed']==0))
         for kind,(x,y,z) in standing:
             for horse in horses:
@@ -145,6 +149,51 @@ class GeometryChecks(unittest.TestCase):
         self.assertTrue(all(GATES[i]*GATES[i+1]<0 for i in range(1,5)))
         b=tower_and_court();tip=max(b.v[i][1] for f,m in zip(b.f,b.m) if m=='trim' for i in f)
         self.assertAlmostEqual(tip,304.8)
+    def test_seventh_ramp_climbs_through_a_covered_slope_to_the_gate(self):
+        ts=np.linspace(0,1,4001);points=np.array([ramp_path(6,t) for t in ts])
+        self.assertTrue(np.all(np.diff(points[:,1])>=-1e-9))
+        self.assertLess(np.max(np.linalg.norm(np.diff(points,axis=0),axis=1)),.2)
+        np.testing.assert_allclose(ramp_path(6,1),citadel.GATE_END,atol=1e-9)
+        np.testing.assert_allclose(ramp_path(6,citadel.PORTAL_T),APPROACH.point(0),atol=1e-9)
+        sixth_tunnel_crown=HEIGHTS[5]-.4+6.5+6.3
+        for s in np.linspace(citadel.FRONT_DEPTH,APPROACH.covered,240):
+            x,z,phi=APPROACH.plan(s);y=APPROACH.height(s)
+            # The vault stays beneath the battlement deck, both walls stay inside
+            # the prow, and the floor clears the sixth-circle street tunnel.
+            self.assertLessEqual(APPROACH.spring(s)+citadel.HALF,citadel.VAULT_TOP+1e-9)
+            for u in (-citadel.HALF,citadel.HALF):
+                wx,wz=x-u*math.sin(phi),z+u*math.cos(phi)
+                self.assertLess(abs(wz)+.75,spur_width(wx,y))
+            self.assertGreater(y-1.0,sixth_tunnel_crown)
+        for s in np.linspace(APPROACH.covered,APPROACH.length,60):
+            x,y,z=APPROACH.point(s)
+            self.assertAlmostEqual(z,0);self.assertLessEqual(y,HEIGHTS[6]+1e-9)
+            self.assertLessEqual(x,citadel.HAIRPIN_X+1e-9)
+        # The rock is opened only behind the carved frontispiece.
+        px,_,_=spur_portal();_,record=citadel_works()
+        self.assertLess(record['portalX'][0],px-SPUR_PORTAL_RADIUS)
+        self.assertGreater(record['portalX'][1],px+SPUR_PORTAL_RADIUS)
+    def test_seven_towers_ring_the_citadel_wall_clear_of_neighbours(self):
+        _,record=citadel_works();towers=record['towers']
+        self.assertEqual(len(towers),7)
+        spires=[s for s in spire_layout() if s['level']==5]
+        ramp=[ramp_path(6,t) for t in np.linspace(0,citadel.PORTAL_T,200)]
+        for tower in towers:
+            x,y,z=tower['position'];reach=tower['radius']+.7
+            radius=math.hypot(x,z)
+            # The sentry walk at r-3.6 passes inside every tower.
+            self.assertGreaterEqual(radius-tower['radius'],RADII[6]-3.2-1e-3)  # mm-rounded record
+            self.assertGreater(abs(z),spur_width(x,HEIGHTS[6])+reach)
+            for site in spires:  # free-standing tower radii are at most 3.2 m
+                self.assertGreater(math.dist((x,z),(site['position'][0],site['position'][2])),reach+3.2+2)
+            for px,_,pz in ramp:self.assertGreater(math.hypot(px-x,pz-z),reach+4.8+1.5)
+            # Clear of the Houses of Healing on the sixth circle.
+            self.assertTrue(x>1+reach+5 or z<78.5-reach-5)
+    def test_court_paving_stays_inside_the_citadel_wall(self):
+        b=tower_and_court();h=HEIGHTS[6]
+        court=[b.v[i] for f,m in zip(b.f,b.m) if m=='paving' for i in f if abs(b.v[i][1]-(h+.25))<1e-6]
+        self.assertGreater(len(court),90)
+        self.assertLess(max(math.hypot(x,z) for x,_,z in court),RADII[6]-4+1e-6)
     def test_roof_slopes_face_outward(self):
         for hip in [False,True]:
             b=Batch();roof(b,10,14,16,5,hip)

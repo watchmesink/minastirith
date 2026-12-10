@@ -67,16 +67,8 @@
     "id": "citadel",
     "title": "The Court of the Fountain",
     "subtitle": "Beneath the Tower of Ecthelion",
-    "position": [
-      76,
-      226,
-      36
-    ],
-    "target": [
-      -18,
-      246,
-      -4
-    ],
+    "position": [74, 226, 4],
+    "target": [-16, 246, -10],
     "fov": 56,
     "reference": "ROTK-V.1",
     "category": "landmark"
@@ -115,6 +107,26 @@
     ],
     "fov": 52,
     "reference": "ROTK-VI.5",
+    "category": "landmark"
+  },
+  {
+    "id": "seventh-gate",
+    "title": "The Seventh Gate",
+    "subtitle": "Up the long lamp-lit slope through the rock",
+    "position": [152, 226, 24],
+    "target": [92, 219, 0],
+    "fov": 52,
+    "reference": "ROTK-V.1",
+    "category": "landmark"
+  },
+  {
+    "id": "prow",
+    "title": "The Prow of the Citadel",
+    "subtitle": "A battlement seven hundred feet above the Gate",
+    "position": [440, 258, 30],
+    "target": [170, 208, 0],
+    "fov": 50,
+    "reference": "ROTK-V.1",
     "category": "landmark"
   },
   {

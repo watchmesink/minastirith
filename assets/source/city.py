@@ -13,6 +13,8 @@ from architecture import (HOUSE_KIT_COUNT, HOUSE_KITS, beacon, build_great_gate,
                           broken_bridge, build_house, build_tower_and_court,
                           causeway_fort, farmstead, harlond_quays, stable_yard, street_props)
 from population import build_population
+import citadel
+from citadel import ApproachPath, PORTAL_T, PORTAL_FLOOR, HALF as APPROACH_HALF, WALL as APPROACH_WALL
 from landforms import (MINDOLLUIN_PEAK, WHITE_MOUNTAINS_SPINE, terrain_noise,
                        white_mountains_height, eastern_mountains_height)
 ROOT=Path(__file__).resolve().parents[2]
@@ -51,6 +53,7 @@ PALETTE = {
     'garden': (.35, .43, .22), 'banner': (.10, .17, .19), 'mountain': (.54,.57,.55),
     'hide': (1, 1, 1), 'gold': (.72, .55, .22), 'cloth': (.72, .69, .57),
     'white_banner': (.91, .90, .82), 'glow': (1, .69, .28), 'lamp': (.82, .64, .35),
+    'flame': (1, .74, .40), 'silver': (.86, .88, .90),
 }
 
 def collection(name):
@@ -332,7 +335,7 @@ def city_walls(detail=True):
                     by=bottom+(h+wall_h-bottom)/2
                     b.box(radial(r+.5,mid,by),(1.7,h+wall_h-bottom,3.8),'stone',PI/2-mid,.9)
                     b.box(radial(r+.5,mid,h+wall_h+.5),(2.2,1,4.4),'trim',PI/2-mid)
-                if j%29==12 and abs(mid-gate)>gap*5:
+                if j%29==12 and abs(mid-gate)>gap*5 and i<6:
                     # Round wall towers rise from the terrace below, past the
                     # parapet, under a dome, a battlement or a tapered cap.
                     th=h+wall_h+4.0-bottom;tx,_,tz=radial(r+.8,mid,bottom);top=bottom+th
@@ -359,8 +362,9 @@ def city_walls(detail=True):
                         for offset in [-.7,0,.7]:
                             b.box((tx+rr*math.cos(mid+offset),bottom+yy,tz+rr*math.sin(mid+offset)),
                                   (.3,2.4,.5),'dark',-mid-offset)
-        # Gateway piers and true opening; first circle is the Great Gate.
-        if i:
+        # Gateway piers and true opening; the Great Gate and the Seventh Gate
+        # are separately authored landmarks.
+        if 0<i<6:
             origin=radial(r-1,gate,h)
             yaw=PI/2-gate
             for side in [-1,1]:
@@ -469,21 +473,42 @@ def spire_layout():
     return sites
 
 
-def ramp_path(i,t):
+def ramp_plan(i,t):
+    """Plan position of ramp i on the circle below it, before any tunnel."""
     sign=1 if GATES[i]>=0 else -1
     start=GATES[i]+sign*(1.03 if i<6 else 1.35)
     angle=start+(GATES[i]-start)*t
     r0=(RADII[i-1]+RADII[i])/2
     r=r0+(RADII[i]-2-r0)*(t*t)
-    h=HEIGHTS[i-1]+(HEIGHTS[i]-HEIGHTS[i-1])*t
-    return radial(r,angle,h)
+    return r*math.cos(angle),r*math.sin(angle)
+
+
+def _seventh_approach():
+    """The sixth-circle ramp's continuation inside the prow (see citadel.py)."""
+    a,c=ramp_plan(6,PORTAL_T-1e-5),ramp_plan(6,PORTAL_T+1e-5)
+    return ApproachPath(ramp_plan(6,PORTAL_T),math.atan2(c[1]-a[1],c[0]-a[0]))
+
+
+APPROACH=_seventh_approach()
+
+
+def ramp_path(i,t):
+    if i==6:
+        # Climb the sixth circle to the portal, then follow the lamp-lit slope.
+        if t>PORTAL_T:return APPROACH.point((t-PORTAL_T)/(1-PORTAL_T)*APPROACH.length)
+        x,z=ramp_plan(6,t)
+        return (x,HEIGHTS[5]+(PORTAL_FLOOR-HEIGHTS[5])*t/PORTAL_T,z)
+    x,z=ramp_plan(i,t)
+    return (x,HEIGHTS[i-1]+(HEIGHTS[i]-HEIGHTS[i-1])*t,z)
 
 
 def ramps():
+    """Open ramps; the seventh stops at its portal, where citadel.py takes over."""
     b=Batch()
     for i in range(1,7):
-        for j in range(58):
-            p=Vector(ramp_path(i,j/58));q=Vector(ramp_path(i,(j+1)/58))
+        stations=[j/58 for j in range(59)] if i<6 else [PORTAL_T*j/44 for j in range(45)]
+        for t0,t1 in zip(stations,stations[1:]):
+            p=Vector(ramp_path(i,t0));q=Vector(ramp_path(i,t1))
             tangent=(q-p).normalized();side=Vector((-tangent.z,0,tangent.x)).normalized()
             p1,p2=p-side*4.8,p+side*4.8;q1,q2=q-side*4.8,q+side*4.8
             # Top, closed retaining walls, and a low protective parapet.
@@ -611,6 +636,17 @@ def great_gate():
 def tower_and_court():
     return build_tower_and_court(Batch,facade=facade,rail=rail,roof=roof,
                                  transform=transform,PI=PI,TAU=TAU)
+
+
+def citadel_kit():
+    from types import SimpleNamespace
+    return SimpleNamespace(Batch=Batch,transform=transform,facade=facade,roof=roof,rail=rail,
+                           spur_width=spur_width,lamp=street_props(Batch)['lamp'])
+
+
+def citadel_works():
+    """Seventh Gate approach, gatehouse, seven wall towers, prow battlement and halls."""
+    return citadel.citadel_works(citadel_kit(),APPROACH,HEIGHTS[6])
 
 
 def white_tree():
@@ -1146,16 +1182,31 @@ def palace_cliff():
     return b
 
 
+SPUR_PORTAL_RADIUS=6.6
+SPUR_SLOT=(citadel.GATE_END[0],citadel.HAIRPIN_X)
+
+
+def spur_portal():
+    """Rock opening behind the Citadel entrance: centre x, floor and springing."""
+    x,_,_=APPROACH.plan(3.4)
+    return x,PORTAL_FLOOR-.3,PORTAL_FLOOR+3.6
+
+
 def make_spur(coll):
-    """A closed rock shell, with six geometrically open road tunnels."""
+    """A closed rock shell, with six open road tunnels, the Citadel entrance in its
+    south flank and the open cutting that leads to the Seventh Gate."""
     b=Batch()
     sections=SPUR_SECTIONS
     tunnels=[((RADII[i]+RADII[i+1])/2,HEIGHTS[i]-.4,6.3,6.5) for i in range(6)]
-    xs=set(x for x,w in sections)|set(np.arange(sections[0][0],sections[-1][0],4))
+    xs=set(x for x,w in sections)|set(np.arange(sections[0][0],sections[-1][0],4))|set(SPUR_SLOT)
     for cx,base,r,spring in tunnels:
         for j in range(19):
             x=cx-r*math.cos(PI*j/18)
             if sections[0][0]<x<sections[-1][0]:xs.add(x)
+    px,pfloor,pspring=spur_portal();pr=SPUR_PORTAL_RADIUS
+    for j in range(25):xs.add(px-pr*math.cos(PI*j/24))
+    portal_arch=lambda p:pspring+math.sqrt(max(0,pr*pr-(p-px)**2))
+    slot=APPROACH_HALF+APPROACH_WALL
     xs=sorted(xs)
     width=spur_width
     def panel(x,xx,y0,yy0,y1,yy1,sign):
@@ -1177,8 +1228,16 @@ def make_spur(coll):
                 y,yy=arch(x),arch(xx)
                 panel(x,xx,-3,-3,base,base,sign)
                 panel(x,xx,y,yy,213.36,213.36,sign)
+            elif sign>0 and abs(mid-px)<pr:
+                # Behind the carved frontispiece the rock is opened for the entrance.
+                panel(x,xx,-3,-3,pfloor,pfloor,sign)
+                panel(x,xx,portal_arch(x),portal_arch(xx),213.36,213.36,sign)
             else:panel(x,xx,-3,-3,213.36,213.36,sign)
-        b.quad((x,213.36,-width(x,213.36)),(x,213.36,width(x,213.36)),(xx,213.36,width(xx,213.36)),(xx,213.36,-width(xx,213.36)),'rock',1.12)
+        if SPUR_SLOT[0]<=mid<=SPUR_SLOT[1]:
+            # The deck is cut open above the walled approach to the Seventh Gate.
+            b.quad((x,213.36,-width(x,213.36)),(x,213.36,-slot),(xx,213.36,-slot),(xx,213.36,-width(xx,213.36)),'rock',1.12)
+            b.quad((x,213.36,slot),(x,213.36,width(x,213.36)),(xx,213.36,width(xx,213.36)),(xx,213.36,slot),'rock',1.12)
+        else:b.quad((x,213.36,-width(x,213.36)),(x,213.36,width(x,213.36)),(xx,213.36,width(xx,213.36)),(xx,213.36,-width(xx,213.36)),'rock',1.12)
         if tunnel:
             cx,base,r,spring=tunnel
             y=base+spring+math.sqrt(max(0,r*r-(x-cx)**2));yy=base+spring+math.sqrt(max(0,r*r-(xx-cx)**2))
@@ -1196,7 +1255,7 @@ def make_spur(coll):
         lo=-3 if tunnel is None else tunnel[1]+tunnel[3]+math.sqrt(max(0,tunnel[2]**2-(x-tunnel[0])**2))
         pts=[(x,lo,-width(x,lo)),(x,lo,width(x,lo)),(x,y,width(x,y)),(x,y,-width(x,y))]
         b.face(pts if x==sections[0][0] else list(reversed(pts)),'rock')
-    obj=b.object('Eastern rock prow and six open arched tunnels',coll,True)
+    obj=b.object('Eastern rock prow, six open arched tunnels and the Citadel entrance',coll,True)
     obj['reference']='ROTK V.1; film arrival; Weta 003 / 006'
     return obj
 
@@ -1217,8 +1276,12 @@ def build():
     export(structures,'structure.glb')
 
     landmarks=collection('Individually authored landmarks')
-    landmark_batches=[great_gate(),tower_and_court(),white_tree(),healing_gardens(),hallows()]
-    for name,batch in zip(['Great Gate','Tower of Ecthelion and Court of the Fountain','Old White Tree','Houses of Healing and gardens','Rath Dinen exterior'],landmark_batches):
+    works,citadel_record=citadel_works()
+    landmark_batches=[great_gate(),tower_and_court(),works,white_tree(),healing_gardens(),hallows()]
+    names=['Great Gate','Tower of Ecthelion and Court of the Fountain',
+           'Citadel approach, Seventh Gate, seven towers, prow battlement and halls',
+           'Old White Tree','Houses of Healing and gardens','Rath Dinen exterior']
+    for name,batch in zip(names,landmark_batches):
         batch.object(name,landmarks,name=='Old White Tree')
     export(landmarks,'landmarks.glb')
 
@@ -1342,7 +1405,7 @@ def build():
 
     views=json.loads((ROOT/'assets/source/viewpoints.json').read_text())
     manifest={
-        'version':1,'revision':'3019.12','units':'metres','orientation':{'east':'+X','up':'+Y','north':'-Z'},
+        'version':1,'revision':'3019.13','units':'metres','orientation':{'east':'+X','up':'+Y','north':'-Z'},
         'initialAssets':['assets/landscape-low.glb','assets/structure.glb','assets/landmarks.glb','assets/city-distant.glb'],
         'landscapeDetail':'assets/landscape-near.glb','vegetation':'assets/farms-and-orchards.glb',
         'population':{'path':'population.json','counts':population['counts']},
@@ -1350,7 +1413,11 @@ def build():
         'levels':[{'id':i+1,'radius':r,'height':h,'gateAngle':g,'gatePosition':list(radial(r,g,h))} for i,(r,h,g) in enumerate(zip(RADII,HEIGHTS,GATES))],
         'tunnels':[{'level':i+1,'centre':[(RADII[i]+RADII[i+1])/2,HEIGHTS[i]+4,0],'exitHalfWidth':spur_width((RADII[i]+RADII[i+1])/2,HEIGHTS[i]+4)+4,'clearWidth':12.6} for i in range(6)],
         'sectors':sectors,'viewpoints':views,
-        'landmarks':[{'id':v['id'],'name':v['title'],'position':v['target'],'viewpoint':v['id'],'reference':v['reference'],'reconstruction':v['id'] in ['healing','hallows','alley','market','stables']} for v in views if v['category'] in ['landmark','street']],
+        'landmarks':[{'id':v['id'],'name':v['title'],'position':v['target'],'viewpoint':v['id'],'reference':v['reference'],'reconstruction':v['id'] in ['healing','hallows','alley','market','stables','seventh-gate','prow']} for v in views if v['category'] in ['landmark','street']],
+        'citadel':{'source':'assets/source/citadel.py','reference':'ROTK-V.1; reconstruction',
+                   'portal':[round(v,3) for v in APPROACH.point(0)],'gate':list(citadel.GATE_END),
+                   'approachLength':round(APPROACH.length,2),'coveredLength':round(APPROACH.covered,2),
+                   'towers':citadel_record['towers']},
         'counts':{'houses':len(layout),'houseKits':HOUSE_KIT_COUNT,'terraces':7,'districts':len(sectors),
                   'authoredSurfaceSets':5,'landscapeTrees':len(planting),'horses':len(horses),
                   'population':len(population['agents'])},
@@ -1367,6 +1434,7 @@ def build():
     (ROOT/'assets/source/horse-layout.json').write_text(json.dumps(horses,indent=2))
     (ROOT/'assets/source/spire-layout.json').write_text(json.dumps(spire_records,indent=2))
     (ROOT/'assets/source/model.json').write_text(json.dumps({'generator':'city.py','seed':3019,'units':'metres','up':'+Y','radii':RADII,'heights':HEIGHTS,'gateAngles':GATES,'materials':PALETTE,'views':'viewpoints.json','layout':'house-layout.json','reference':'../../docs/REFERENCE-SPECIFICATION.md'},indent=2))
+    (ROOT/'assets/source/citadel-layout.json').write_text(json.dumps(citadel_record,indent=2))
     print(f'COMPLETE: {len(layout)} houses; {len(sectors)} independent districts; no DCC dependency.',flush=True)
 
 

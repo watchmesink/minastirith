@@ -1,0 +1,171 @@
+{
+ "capturedAt": "2026-12-09",
+ "revision": "3019.13",
+ "browser": "Google Chrome, headless, Metal (Playwright)",
+ "source": "development server after the 3019.13 asset rebuild; interface hidden with H",
+ "viewport": [
+  1440,
+  900
+ ],
+ "script": "scripts/capture-citadel.mjs",
+ "pageOrConsoleErrors": [],
+ "sheet": {
+  "file": "citadel-before-after.jpg",
+  "before": "revision 3019.12 assets (pre-change backup)",
+  "after": "revision 3019.13",
+  "cameras": [
+   "portal",
+   "approach",
+   "crown",
+   "prow-tip",
+   "court",
+   "tower"
+  ]
+ },
+ "captures": [
+  {
+   "file": "court-axis.jpg",
+   "light": "daylight",
+   "camera": "court-axis",
+   "position": [
+    74,
+    226,
+    4
+   ],
+   "target": [
+    -16,
+    246,
+    -10
+   ],
+   "fov": 56.0
+  },
+  {
+   "file": "seventh-gate.jpg",
+   "light": "daylight",
+   "camera": "seventh-gate",
+   "position": [
+    152,
+    226,
+    24
+   ],
+   "target": [
+    92,
+    219,
+    0
+   ],
+   "fov": 52.0
+  },
+  {
+   "file": "prow-view.jpg",
+   "light": "daylight",
+   "camera": "prow-view",
+   "position": [
+    440,
+    258,
+    30
+   ],
+   "target": [
+    170,
+    208,
+    0
+   ],
+   "fov": 50.0
+  },
+  {
+   "file": "portal-close.jpg",
+   "light": "daylight",
+   "camera": "portal-close",
+   "position": [
+    86.4,
+    206,
+    66
+   ],
+   "target": [
+    89.8,
+    205,
+    36
+   ],
+   "fov": 55.0
+  },
+  {
+   "file": "tunnel.jpg",
+   "light": "daylight",
+   "camera": "tunnel",
+   "position": [
+    94,
+    203.5,
+    22
+   ],
+   "target": [
+    104,
+    204.5,
+    18
+   ],
+   "fov": 70.0
+  },
+  {
+   "file": "mouth.jpg",
+   "light": "daylight",
+   "camera": "mouth",
+   "position": [
+    104,
+    214.5,
+    0
+   ],
+   "target": [
+    132,
+    208.5,
+    0
+   ],
+   "fov": 62.0
+  },
+  {
+   "file": "crown.jpg",
+   "light": "daylight",
+   "camera": "crown",
+   "position": [
+    262,
+    300,
+    -232
+   ],
+   "target": [
+    0,
+    226,
+    0
+   ],
+   "fov": 42.0
+  },
+  {
+   "file": "evening-portal-close.jpg",
+   "light": "evening",
+   "camera": "portal-close",
+   "position": [
+    86.4,
+    206,
+    66
+   ],
+   "target": [
+    89.8,
+    205,
+    36
+   ],
+   "fov": 55.0
+  },
+  {
+   "file": "evening-tunnel.jpg",
+   "light": "evening",
+   "camera": "tunnel",
+   "position": [
+    94,
+    203.5,
+    22
+   ],
+   "target": [
+    104,
+    204.5,
+    18
+   ],
+   "fov": 70.0
+  }
+ ]
+}

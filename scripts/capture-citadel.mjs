@@ -18,6 +18,11 @@ const CAMERAS = {
   tower: { position: [62, 236, -66], target: [-14, 268, -29], fov: 58 },
   'prow-tip': { position: [420, 236, -40], target: [330, 213, 0], fov: 55 },
   tunnel: { position: [94, 203.5, 22], target: [104, 204.5, 18], fov: 70 },
+  'court-axis': { position: [74, 226, 4], target: [-16, 246, -10], fov: 56 },
+  'seventh-gate': { position: [152, 226, 24], target: [92, 219, 0], fov: 52 },
+  'prow-view': { position: [440, 258, 30], target: [170, 208, 0], fov: 50 },
+  'portal-close': { position: [86.4, 206, 66], target: [89.8, 205, 36], fov: 55 },
+  mouth: { position: [104, 214.5, 0], target: [132, 208.5, 0], fov: 62 },
 };
 
 const base = process.env.MINAS_URL || 'http://127.0.0.1:5173/';

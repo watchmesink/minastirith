@@ -8,6 +8,8 @@ This is an interpreted, procedural reconstruction, not a photogrammetric model o
 
 The [mountain revision](docs/TERRAIN-REFERENCES.md) uses film imagery and Tolkien's map to place Mindolluin at the eastern end of a continuous range, with broken ridges, descending buttresses and open approaches. Open **Places → Mindolluin** or `?view=mindolluin` for the wider landscape. [Compare the terrain before and after](output/playwright/terrain-comparison.jpg).
 
+**The Citadel** (revision 3019.13) is now reached as Tolkien describes: the sixth-circle ramp enters a carved, lamp-lit tunnel in the rock prow that climbs to an east-facing Seventh Gate. Seven towers ring its wall, a battlement crowns the prow, and Merethrond, the King's House, guard quarters and an armoury stand around the Court of the Fountain. Open `?view=seventh-gate` or `?view=prow`, or [compare before and after](docs/comparisons/citadel/citadel-before-after.jpg). The [reference specification](docs/REFERENCE-SPECIFICATION.md#the-citadel-seventh-level) lists each element with its evidence.
+
 [See the palace correction](docs/comparisons/palace-mountain-comparison.jpg): the former 412.5 m rear shelf is replaced by a cliff meeting the hall. The exact contact is a reconstruction decision. Open `?view=palace` for the same close camera. The [earlier mountain and planting comparison](docs/comparisons/mountain-and-trees-comparison.jpg) records the preceding landscape update.
 
 ### Contents
@@ -31,8 +33,9 @@ The [mountain revision](docs/TERRAIN-REFERENCES.md) uses film imagery and Tolkie
 - Seven distinct walled levels, alternating gateways, six connecting ramps and six open tunnels through the eastern rock prow.
 - Individually authored Great Gate, Tower of Ecthelion, Court of the Fountain, leafless White Tree, Healing precinct and Hallows exteriors.
 - 551 houses across 12 streamed districts, using 14 house kits with arched window panels, domes, lead/slate roofs, flat-roof terraces and carved street fronts.
-- A lived-in city: 490 low-polygon residents, stall traders and shoppers, wall sentries, gate and Citadel guards, soldiers, children, dogs, farmers, riders, horse-drawn carts, paddock horses, cattle, goats and birds on deterministic streets, ramps, wall walks, the east road and pasture. See the [White Tree guards](output/playwright/detail-tree-guards.png) and the [roadside stable](output/playwright/detail-stables.png).
-- Rebuilt Great Gate and Citadel with a stepped-gable Tower Hall and a four-lawn Court of the Fountain; round wall towers; 29 free-standing towers among the houses; street lamps, nine market stalls and wall trebuchets; a roadside stable and paddock, seven beacon towers, two causeway forts, a Harlond quay and a broken Osgiliath bridge. Close views: [Tower Hall](output/playwright/detail-tower-hall.png), [prow and court](output/playwright/detail-prow.png), [Great Gate](output/playwright/detail-gate.png), [market](output/playwright/detail-market.png).
+- A lived-in city: 494 low-polygon residents, stall traders and shoppers, wall sentries, gate and Citadel guards, soldiers, children, dogs, farmers, riders, horse-drawn carts, paddock horses, cattle, goats and birds on deterministic streets, ramps, wall walks, the east road and pasture. See the [White Tree guards](output/playwright/detail-tree-guards.png) and the [roadside stable](output/playwright/detail-stables.png).
+- The Citadel: a carved entrance in the prow's south flank, a 131 m lamp-lit tunnel and walled cutting up to the twin-towered Seventh Gate, seven wall towers, a crenellated prow battlement with a processional way, a ribbed and galleried White Tower, a buttressed Merethrond, the King's House with loggia and belvedere, guard quarters, an armoury and vault stair-houses. Close views: [entrance](docs/comparisons/citadel/portal-close.jpg), [tunnel](docs/comparisons/citadel/tunnel.jpg), [Seventh Gate](docs/comparisons/citadel/seventh-gate.jpg), [prow](docs/comparisons/citadel/prow-view.jpg), [court](docs/comparisons/citadel/court-axis.jpg).
+- Rebuilt Great Gate; a stepped-gable Tower Hall and a four-lawn Court of the Fountain; round wall towers; 29 free-standing towers among the houses; street lamps, nine market stalls and wall trebuchets; a roadside stable and paddock, seven beacon towers, two causeway forts, a Harlond quay and a broken Osgiliath bridge. Close views: [Tower Hall](output/playwright/detail-tower-hall.png), [prow and court](output/playwright/detail-prow.png), [Great Gate](output/playwright/detail-gate.png), [market](output/playwright/detail-market.png).
 - Mindolluin and its foothills, multi-scale ridges and gullies, farmland, roads, Rammas Echor, the Anduin channel, and background Osgiliath and mountains.
 - A rising rock face directly against the palace's rear wall, continuing into Mindolluin, plus landscape trees in foothill groves, orchard rows, field boundaries and riverbank planting, with grazing and standing horses across the Pelennor.
 - Meshopt-compressed GLBs, original WebP PBR maps, complete distant geometry, nearby detail, instanced plants, farms and horses, and an offline collision index.
@@ -121,6 +124,8 @@ These IDs are declared in `public/scene-manifest.json` and can be used in the Pl
 | `citadel` | The Court of the Fountain | Landmark |
 | `palace` | The Citadel and Mindolluin | Panorama |
 | `tree` | The White Tree | Landmark |
+| `seventh-gate` | The Seventh Gate | Landmark |
+| `prow` | The Prow of the Citadel | Landmark |
 | `healing` | The Houses of Healing | Landmark |
 | `hallows` | Rath Dínen | Landmark |
 | `pelennor` | The Pelennor Fields | Landscape |
@@ -254,7 +259,7 @@ The Python geometry checks need the dependencies in `requirements.txt`. Browser 
 | Environment variable | Used by | Meaning |
 | --- | --- | --- |
 | `MINAS_URL` | Browser tests, captures, benchmarks, Firefox and memory profiling | Base URL of the local viewer; defaults to `http://127.0.0.1:5173/`. Use it to point checks at another local server or a production build. |
-| `MINAS_LIGHT` | `scripts/capture-views.mjs` | Capture lighting preset, `daylight` or `evening`; defaults to `daylight`. |
+| `MINAS_LIGHT` | `scripts/capture-views.mjs`, `scripts/capture-citadel.mjs` | Capture lighting preset, `daylight` or `evening`; defaults to `daylight`. |
 | `MINAS_FIREFOX_BINARY` | `scripts/check-firefox.py` | Firefox executable path; defaults to `/Applications/Firefox.app/Contents/MacOS/firefox`. |
 
 Capture reproducible views at a selected stage. The optional second argument is a comma-separated list of view IDs; captures and metadata are written under `docs/comparisons/`.
@@ -265,6 +270,12 @@ node scripts/capture-views.mjs landmarks gate,citadel,palace,tree,healing,hallow
 node scripts/capture-views.mjs final arrival,front,overhead,gate,terraces,citadel,palace,tree,alley,healing,hallows,pelennor,anduin
 MINAS_LIGHT=evening node scripts/capture-views.mjs final arrival,citadel,palace
 python3 scripts/build-gallery.py
+```
+
+For the Citadel close-ups used in the 3019.13 comparison, hidden interface and fixed cameras (including the tunnel interior), run `node scripts/capture-citadel.mjs <output-folder> [camera,...]`; `MINAS_LIGHT=evening` selects the evening light.
+
+```sh
+node scripts/capture-citadel.mjs output/citadel portal-close,tunnel,seventh-gate,prow-view,court-axis
 ```
 
 The benchmark runs a fixed 45-second route at 2560 × 1440 and 100% rendering scale, including district streaming during travel. Run sequentially, close other GPU-heavy scene tabs, and keep the browser tab visible and at a fixed size. The default uses headless Chrome with Metal; `--headed` measures a normal Chrome window. Interrupted or resized recordings are discarded. Raw frame intervals and browser/GPU metadata are written to `docs/validation/`.

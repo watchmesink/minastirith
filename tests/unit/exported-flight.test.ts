@@ -88,8 +88,8 @@ describe('exported city collision',()=>{
   it('stands sentries, shoppers and street walkers on solid ground in open space',()=>{
     const population=JSON.parse(readFileSync('public/population.json','utf8'));
     const paths=new Map<string,number[][]>(population.paths.map((path:{id:string;points:number[][]})=>[path.id,path.points]));
-    const standing=[...paths.keys()].filter(id=>/^(gate-sentry|tree-guard|stall-\d+-shopper)/.test(id));
-    expect(standing).toHaveLength(4+4+18);
+    const standing=[...paths.keys()].filter(id=>/^(gate-sentry|tree-guard|citadel-guard|stall-\d+-shopper)/.test(id));
+    expect(standing).toHaveLength(4+4+4+18);
     const spots=standing.map(id=>[id,paths.get(id)![0]] as const);
     for(let level=1;level<=6;level++)spots.push([`street-${level}`,paths.get(`street-${level}`)![20]]);
     for(const [id,[x,y,z]] of spots){
@@ -100,6 +100,38 @@ describe('exported city collision',()=>{
       expect(p.y-y,id).toBeGreaterThan(1.05);
       expect(p.y-y,id).toBeLessThan(1.3);
     }
+  });
+  it('climbs from the Citadel entrance through the lamp-lit tunnel and the Seventh Gate',()=>{
+    const population=JSON.parse(readFileSync('public/population.json','utf8'));
+    const route:number[][]=population.paths.find((path:{id:string})=>path.id==='grand-route').points;
+    // The ascent ends by the fountain; the route then returns the same way.
+    const top=route.findIndex(([x,y])=>x<51&&y>213.5);
+    const start=route.findIndex(point=>point[1]>195);
+    const {portal,gate}=manifest.citadel;
+    expect(top).toBeGreaterThan(start);
+    expect(Math.hypot(...[0,1,2].map(i=>route[top][i]-[50.5,213.61,0][i]))).toBeLessThan(.01);
+    expect(route.slice(start,top).some(([x,y,z])=>Math.hypot(x-portal[0],y-portal[1],z-portal[2])<.5)).toBe(true);
+    expect(route.slice(start,top).some(([x,y,z])=>Math.hypot(x-gate[0],y-gate[1],z-gate[2])<.5)).toBe(true);
+    const p=new Vector3(),next=new Vector3();let worst=0,at=-1;
+    p.set(route[start][0],route[start][1]+1.6,route[start][2]);
+    expect(world.intersects(p)).toBe(false);
+    for(let i=start+1;i<=top;i++){
+      next.set(route[i][0],route[i][1]+1.6,route[i][2]);
+      world.move(p,next.clone().sub(p));
+      const error=p.distanceTo(next);if(error>worst){worst=error;at=i;}
+      p.copy(next);
+    }
+    expect(worst,`approach obstruction at ${route[at]}`).toBeLessThan(.12);
+  });
+  it('protects the Seventh Gate towers and the cutting walls',()=>{
+    const p=new Vector3(112,222,10);
+    expect(world.intersects(p)).toBe(false);
+    expect(world.move(p,new Vector3(-24,0,0))).toBe(true);
+    expect(p.x).toBeGreaterThan(99);
+    const q=new Vector3(116,210,0);
+    expect(world.intersects(q)).toBe(false);
+    expect(world.move(q,new Vector3(0,0,12))).toBe(true);
+    expect(q.z).toBeLessThan(5.2);
   });
   it('blocks flight through the roadside stable',()=>{
     const stable=manifest.landmarks.find((landmark:{id:string})=>landmark.id==='stables');

@@ -6,6 +6,7 @@ horses modeled in farms-and-orchards.glb are not repeated here.
 """
 import math
 import random
+from citadel import PORTAL_T as CITADEL_PORTAL_T
 
 STREET = -.045     # paving surface relative to a terrace's nominal height
 WALL_WALK = .78    # top of the wall's string course above its nominal height
@@ -77,6 +78,23 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
             point = list(ramp_path(level+1, j/48))
             point[1] += STREET
             grand.append(point)
+    # Beyond the sixth circle the route climbs to the Citadel entrance, follows the
+    # lamp-lit slope through the prow and passes the Seventh Gate into the court.
+    street_radius = (radii[5]+radii[6])/2
+    start_angle = math.atan2(grand[-1][2], grand[-1][0])
+    first = ramp_path(6, 0)
+    target_angle = math.atan2(first[2], first[0])
+    for j in range(19):
+        a = start_angle+(target_angle-start_angle)*j/18
+        grand.append([street_radius*math.cos(a), heights[5]+STREET, street_radius*math.sin(a)])
+    portal = CITADEL_PORTAL_T
+    stations = [portal*j/30 for j in range(30)]+[portal+(1-portal)*j/60 for j in range(61)]
+    for t in stations:
+        point = list(ramp_path(6, t))
+        point[1] += STREET
+        grand.append(point)
+    for x in (78.0, 64.0, 50.5):
+        grand.append([x, heights[6]+COURT, 0.0])
     save_path('grand-route', out_and_back(grand))
 
     # Sentries walk each wall top between the gates, the wall ends and the prow.
@@ -224,6 +242,20 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
         for bird in range(5):
             add('bird', path, speed=rng.uniform(4, 7), scale=rng.uniform(.8, 1.2),
                 variant=bird, offset=bird/5)
+
+    # Guards of the Citadel keep the entrance in the rock and the Seventh Gate.
+    # Added last so the earlier agents keep their seeded tints and offsets.
+    t = CITADEL_PORTAL_T-.026
+    p, q = ramp_path(6, t-.002), ramp_path(6, t+.002)
+    tx, tz = q[0]-p[0], q[2]-p[2]
+    length = math.hypot(tx, tz)
+    tx, tz = tx/length, tz/length
+    x, y, z = ramp_path(6, t)
+    for j, side in enumerate((-1, 1)):
+        stand('guard', f'citadel-guard-{j}', [x-tz*side*2.8, y+STREET, z+tx*side*2.8],
+              math.atan2(-tx, -tz), scale=1.08)
+    for j, z in enumerate((-7.0, 7.0)):
+        stand('guard', f'citadel-guard-{j+2}', [79.0, heights[6]+COURT, z], -math.pi/2, scale=1.08)
 
     counts = {}
     for agent in agents:

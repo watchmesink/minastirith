@@ -7,6 +7,7 @@ const colors: Record<string, number> = {
   paving: 0xc5bdab, terrain: 0xffffff, water: 0x426c72, leaves: 0x687d50,
   bark: 0x625c4f, white_bark: 0xeeeae0, garden: 0x758357, banner: 0x253b43, mountain: 0xc8cecc, hide: 0xffffff,
   gold:0xb88c39, cloth:0xc2b89e, white_banner:0xe9e5d7, glow:0xffbf70, lamp:0xe7ad53,
+  flame:0xffc77a, silver:0xe4e8ea,
 };
 const surfaces: Record<string, string> = {
   stone: 'limestone', trim: 'limestone', rock: 'rock', roof: 'slate',
@@ -50,13 +51,15 @@ export class Materials {
     if (existing) return existing;
     const mat = new THREE.MeshStandardMaterial({
       name: `MT_${key}`, color: colors[key] ?? 0xc5c1b3,
-      roughness: key === 'water' ? .27 : .88,
-      metalness: key === 'water' ? .25 : key === 'metal' ? .65 : 0,
+      roughness: key === 'water' ? .27 : key === 'silver' ? .28 : .88,
+      metalness: key === 'water' ? .25 : key === 'metal' ? .65 : key === 'silver' ? .9 : 0,
       vertexColors: true,
     });
     mat.userData.runtimeShared=true;
     if(key==='glow')mat.emissive.set(0xffa43e);
     if(key==='lamp')mat.emissive.set(0xd88631);
+    // The Citadel's tunnel lamps burn by day as well as by night.
+    if(key==='flame'){mat.emissive.set(0xffa040);mat.emissiveIntensity=1.3;}
     if (surfaces[key]) {
       const surface = surfaces[key];
       mat.map = this.texture(`${surface}-color`, true);
@@ -216,6 +219,7 @@ export class Materials {
         const material=value as THREE.MeshStandardMaterial;
         if(material.name==='MT_glow')material.emissiveIntensity=night?1.8:0;
         else if(material.name==='MT_lamp')material.emissiveIntensity=night ? .9 : 0;
+        else if(material.name==='MT_flame')material.emissiveIntensity=night ? 2.4 : 1.3;
       }
     });
   }

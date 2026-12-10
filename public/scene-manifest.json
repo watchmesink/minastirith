@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "3019.12",
+  "revision": "3019.13",
   "units": "metres",
   "orientation": {
     "east": "+X",
@@ -21,7 +21,7 @@
       "citizen": 170,
       "merchant": 21,
       "customer": 38,
-      "guard": 62,
+      "guard": 66,
       "soldier": 32,
       "child": 20,
       "dog": 14,
@@ -701,14 +701,14 @@
       "title": "The Court of the Fountain",
       "subtitle": "Beneath the Tower of Ecthelion",
       "position": [
-        76,
+        74,
         226,
-        36
+        4
       ],
       "target": [
-        -18,
+        -16,
         246,
-        -4
+        -10
       ],
       "fov": 56,
       "reference": "ROTK-V.1",
@@ -748,6 +748,42 @@
       ],
       "fov": 52,
       "reference": "ROTK-VI.5",
+      "category": "landmark"
+    },
+    {
+      "id": "seventh-gate",
+      "title": "The Seventh Gate",
+      "subtitle": "Up the long lamp-lit slope through the rock",
+      "position": [
+        152,
+        226,
+        24
+      ],
+      "target": [
+        92,
+        219,
+        0
+      ],
+      "fov": 52,
+      "reference": "ROTK-V.1",
+      "category": "landmark"
+    },
+    {
+      "id": "prow",
+      "title": "The Prow of the Citadel",
+      "subtitle": "A battlement seven hundred feet above the Gate",
+      "position": [
+        440,
+        258,
+        30
+      ],
+      "target": [
+        170,
+        208,
+        0
+      ],
+      "fov": 50,
+      "reference": "ROTK-V.1",
       "category": "landmark"
     },
     {
@@ -942,9 +978,9 @@
       "id": "citadel",
       "name": "The Court of the Fountain",
       "position": [
-        -18,
+        -16,
         246,
-        -4
+        -10
       ],
       "viewpoint": "citadel",
       "reference": "ROTK-V.1",
@@ -961,6 +997,30 @@
       "viewpoint": "tree",
       "reference": "ROTK-VI.5",
       "reconstruction": false
+    },
+    {
+      "id": "seventh-gate",
+      "name": "The Seventh Gate",
+      "position": [
+        92,
+        219,
+        0
+      ],
+      "viewpoint": "seventh-gate",
+      "reference": "ROTK-V.1",
+      "reconstruction": true
+    },
+    {
+      "id": "prow",
+      "name": "The Prow of the Citadel",
+      "position": [
+        170,
+        208,
+        0
+      ],
+      "viewpoint": "prow",
+      "reference": "ROTK-V.1",
+      "reconstruction": true
     },
     {
       "id": "healing",
@@ -1023,6 +1083,94 @@
       "reconstruction": true
     }
   ],
+  "citadel": {
+    "source": "assets/source/citadel.py",
+    "reference": "ROTK-V.1; reconstruction",
+    "portal": [
+      89.638,
+      200,
+      36.297
+    ],
+    "gate": [
+      84,
+      213.36,
+      0
+    ],
+    "approachLength": 131.41,
+    "coveredLength": 83.41,
+    "towers": [
+      {
+        "angle": -2.12,
+        "position": [
+          -45.624,
+          177.5,
+          -74.547
+        ],
+        "radius": 4.6,
+        "top": 240.5
+      },
+      {
+        "angle": -1.7,
+        "position": [
+          -11.261,
+          177.5,
+          -86.672
+        ],
+        "radius": 4.6,
+        "top": 243.3
+      },
+      {
+        "angle": -1.18,
+        "position": [
+          33.293,
+          177.5,
+          -80.811
+        ],
+        "radius": 4.6,
+        "top": 240.5
+      },
+      {
+        "angle": -0.62,
+        "position": [
+          71.133,
+          177.5,
+          -50.782
+        ],
+        "radius": 4.6,
+        "top": 241.7
+      },
+      {
+        "angle": 0.62,
+        "position": [
+          71.133,
+          177.5,
+          50.782
+        ],
+        "radius": 4.6,
+        "top": 242.1
+      },
+      {
+        "angle": 1.03,
+        "position": [
+          44.995,
+          177.5,
+          74.928
+        ],
+        "radius": 4.6,
+        "top": 241.7
+      },
+      {
+        "angle": 1.42,
+        "position": [
+          13.13,
+          177.5,
+          86.408
+        ],
+        "radius": 4.6,
+        "top": 240.5
+      }
+    ]
+  },
   "counts": {
     "houses": 551,
     "houseKits": 14,
@@ -1031,7 +1179,7 @@
     "authoredSurfaceSets": 5,
     "landscapeTrees": 2102,
     "horses": 64,
-    "population": 490
+    "population": 494
   },
   "terrain": {
     "source": "assets/source/city.py:terrain_height",
@@ -1140,11 +1288,11 @@
     "reconstruction": "Original reconstruction; not directly shown by primary sources"
   },
   "assetBytes": {
-    "assets/structure.glb": 4723076,
-    "assets/landmarks.glb": 1972076,
+    "assets/structure.glb": 4689064,
+    "assets/landmarks.glb": 2650892,
     "assets/landscape-low.glb": 1664396,
     "assets/city-distant.glb": 4594900,
-    "assets/collision.glb": 4760304,
+    "assets/collision.glb": 4903544,
     "assets/landscape-near.glb": 978804,
     "assets/farms-and-orchards.glb": 354796,
     "assets/level-1-north-high.glb": 9959164,

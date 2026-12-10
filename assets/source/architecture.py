@@ -219,20 +219,15 @@ def build_great_gate(Batch, *, transform, PI):
 def build_tower_and_court(Batch, *, facade, rail, roof, transform, PI, TAU):
     b = Batch()
     h = 213.36
-    b.box((10, h+.10, 0), (140, .3, 106), 'paving')
-    for z in [-49, 49]:
-        rail(b, (-58, h, z), (70, h, z), 1.5)
-    rail(b, (70, h, -49), (91, h, -29), 1.5)
-    rail(b, (70, h, 49), (91, h, 29), 1.5)
-    for j in range(7):
-        x1 = 82+j*44
-        x2 = min(379, x1+44)
-        w1 = min(35, max(.6, (382-x1)*.165))
-        w2 = min(35, max(.6, (382-x2)*.165))
-        for sign in [-1, 1]:
-            rail(b, (x1, h, sign*w1), (x2, h, sign*w2), 1.2)
-        b.quad((x1, h+.07, -w1), (x1, h+.07, w1),
-              (x2, h+.07, w2), (x2, h+.07, -w2), 'paving')
+    # High Court paving: clipped to the inside of the citadel wall (inner face
+    # r=82) and to the cliff behind the hall, so no slab projects past the wall.
+    # The prow deck and its battlement are built in citadel.py.
+    court_r, rear_x = 81.8, -60.0
+    limit = math.acos(rear_x/court_r)
+    rim = [(court_r*math.cos(-limit+2*limit*k/96), court_r*math.sin(-limit+2*limit*k/96)) for k in range(97)]
+    b.face([(x, h+.25, z) for x, z in reversed(rim)], 'paving')
+    for (xa, za), (xc, zc) in zip(rim+rim[:1], rim[1:]+rim[:1]):
+        b.quad((xa, h+.25, za), (xc, h+.25, zc), (xc, h-.1, zc), (xa, h-.1, za), 'trim')
 
     # Tower Hall: a tiered, arcaded front with a central gable and twin towers.
     hall = Batch()
@@ -339,36 +334,63 @@ def build_tower_and_court(Batch, *, facade, rail, roof, transform, PI, TAU):
     parts = [(0, 13, 7.8, 7.8), (13, 37, 5.1, 4.8), (37, 51, 4.9, 4.3),
              (51, 65, 3.75, 3.3), (65, 76, 2.8, 2.3), (76, 84.5, 1.85, 1.4),
              (84.5, 91.44, 1.5, 0)]
-    for lo, hi, r1, r2 in parts:
-        b.tube((cx, h+lo, cz), (cx, h+hi, cz), r1, r2, 'trim', 8)
+    for index, (lo, hi, r1, r2) in enumerate(parts):
+        if index == 5:
+            # An open lantern of eight colonnettes round a dark core carries the spire.
+            b.tube((cx, h+lo, cz), (cx, h+hi, cz), 1.15, 1.0, 'dark', 8)
+            for k in range(8):
+                a = k*TAU/8
+                b.tube((cx+1.72*math.cos(a), h+lo, cz+1.72*math.sin(a)),
+                       (cx+1.45*math.cos(a), h+hi-.5, cz+1.45*math.sin(a)), .17, .14, 'trim', 6)
+            b.tube((cx, h+hi-.55, cz), (cx, h+hi, cz), 2.0, 1.75, 'trim', 8)
+        else:
+            b.tube((cx, h+lo, cz), (cx, h+hi, cz), r1, r2, 'trim', 8)
         if hi < 85:
             b.tube((cx, h+hi-.5, cz), (cx, h+hi+.1, cz), r2+.65, r2+.65, 'stone', 8)
+        if 0 < index < 5:
+            # Corner ribs give each tier the fluted, white-pearl shaft of the film.
+            for k in range(8):
+                a = k*TAU/8
+                p, q = (cx+math.cos(a)*(r1+.05), h+lo+.6, cz+math.sin(a)*(r1+.05)), \
+                       (cx+math.cos(a)*(r2+.05), h+hi-.6, cz+math.sin(a)*(r2+.05))
+                b.tube(p, q, .26, .2, 'trim', 4)
+    # Lancets sit in the octagon faces (between the ribs), each under an arched head.
+    for side in range(8):
+        a = side*TAU/8+TAU/16
+        for lo, hi, r1, r2 in [(16, 34, 5.1, 4.8), (40, 49, 4.9, 4.3), (54, 62, 3.75, 3.3), (67, 74, 2.8, 2.3)]:
+            tier = [p for p in parts if p[0] <= lo < p[1]][0]
+            mid = (lo+hi)/2
+            radius = (tier[2]+(tier[3]-tier[2])*(mid-tier[0])/(tier[1]-tier[0]))*math.cos(PI/8)
+            x, z = cx+math.cos(a)*(radius+.03), cz+math.sin(a)*(radius+.03)
+            width = min(1.0, radius*.26)
+            b.box((x, h+mid, z), (width, hi-lo, .16), 'dark', PI/2-a)
+            b.arch((x, h+hi-.2, z), width+.08, 0, .22, .24, PI/2-a, 'trim', 8)
+            b.box((cx+math.cos(a)*(radius+.12), h+lo-.15, cz+math.sin(a)*(radius+.12)), (width+.5, .26, .3), 'trim', PI/2-a)
     for side in range(8):
         a = side*TAU/8
-        for lo, hi, radius in [(16, 34, 5.0), (40, 49, 4.75), (54, 62, 3.7), (67, 74, 2.75)]:
-            x, z = cx+math.cos(a)*radius, cz+math.sin(a)*radius
-            b.box((x, h+(lo+hi)/2, z), (.85, hi-lo, .14), 'dark', PI/2-a)
-            b.arch((x, h+hi-.2, z), .9, 0, .24, .25, PI/2-a, 'trim', 8)
         if side % 2 == 0:
             x, z = cx+math.cos(a)*6.8, cz+math.sin(a)*6.8
             b.tube((x, h+1, z), (x, h+37, z), .8, .54, 'stone', 6)
             b.tube((x, h+37, z), (x, h+42, z), .75, 0, 'trim', 6)
+            b.tube((x, h+41.2, z), (x, h+42.6, z), .14, .05, 'silver', 6)
+            # A flying buttress from each pinnacle to the shaft.
+            b.tube((x, h+33.2, z), (cx+math.cos(a)*4.95, h+36.4, cz+math.sin(a)*4.95), .34, .28, 'trim', 4)
+    # Corbelled gallery round the top of the shaft, beneath the lantern.
+    for k in range(8):
+        a = k*TAU/8+TAU/16
+        b.box((cx+math.cos(a)*2.55, h+75.1, cz+math.sin(a)*2.55), (.5, .9, .9), 'trim', PI/2-a)
+    b.tube((cx, h+75.6, cz), (cx, h+76.15, cz), 3.75, 3.75, 'trim', 8)
+    ring = [(cx+3.45*math.cos(k*TAU/8), h+76.15, cz+3.45*math.sin(k*TAU/8)) for k in range(9)]
+    for p, q in zip(ring, ring[1:]):
+        rail(b, p, q, 1.05)
+    # "Its pinnacle glittered as if it were wrought of crystals": silver bands.
+    for y, r in [(h+86.2, 1.18), (h+88.4, .74)]:
+        b.tube((cx, y, cz), (cx, y+.32, cz), r, r*.95, 'silver', 8)
     b.tube((cx, h+86, cz), (cx, h+94, cz), .09, .06, 'metal', 6)
     b.face([(cx, h+93.7, cz), (cx+5, h+92.9, cz+.5),
             (cx+4, h+90.8, cz+.9), (cx, h+91, cz)], 'white_banner')
 
-    # Merethrond and the King's House give the high court a lived-in civic edge.
-    # Both stand clear of the citadel wall-walk (inner edge at radius 81.6).
-    for x, z, width, depth, height in [(12, -36, 34, 15, 13), (55, 34, 24, 18, 15)]:
-        wing = Batch()
-        for wall_width, origin, yaw in [(width, (0, 0, depth/2), 0),
-                                        (width, (0, 0, -depth/2), PI),
-                                        (depth, (width/2, 0, 0), PI/2),
-                                        (depth, (-width/2, 0, 0), -PI/2)]:
-            facade(wing, wall_width, height, origin, yaw, True, origin[2] > 0)
-        wing.box((0, .2, 0), (width+.4, .4, depth+.4), 'trim')
-        roof(wing, width, depth, height, 4.5, True)
-        b.append(wing, (x, h, z))
+    # Merethrond and the King's House are authored in citadel.py.
 
     # Court of the Fountain: four raised quadrant lawns divided by cross paths
     # around a paved circle, with the old tree on its plinth beside the basin.
@@ -411,7 +433,20 @@ def build_tower_and_court(Batch, *, facade, rail, roof, transform, PI, TAU):
         b.quad(p(3.3, a, h+.85), p(3.3, c, h+.85), p(3.3, c, h+.2), p(3.3, a, h+.2), 'stone')
         b.quad(p(2.7, a, h+.85), p(2.7, a, h+.6), p(2.7, c, h+.6), p(2.7, c, h+.85), 'stone')
         b.face([(fx, h+.62, fz), p(2.7, c, h+.62), p(2.7, a, h+.62)], 'water')
-    b.tube((fx, h+.6, fz), (fx, h+1.3, fz), .34, .22, 'trim', 8)
+    # "A sweet fountain played": pedestal, upper bowl and a falling water curtain.
+    b.tube((fx, h+.6, fz), (fx, h+.8, fz), .62, .52, 'trim', 12)
+    b.tube((fx, h+.8, fz), (fx, h+2.05, fz), .36, .28, 'trim', 12)
+    b.tube((fx, h+2.0, fz), (fx, h+2.34, fz), .42, 1.36, 'trim', 16)
+    b.tube((fx, h+2.34, fz), (fx, h+2.46, fz), 1.42, 1.42, 'trim', 16)
+    b.tube((fx, h+2.40, fz), (fx, h+2.43, fz), 1.27, 1.27, 'water', 16)
+    b.tube((fx, h+2.43, fz), (fx, h+2.9, fz), .2, .13, 'trim', 8)
+    b.tube((fx, h+2.9, fz), (fx, h+3.35, fz), .13, .03, 'water', 8)
+    curtain = [(1.46, h+2.38), (1.6, h+1.9), (1.78, h+1.2), (1.92, h+.64)]
+    for i in range(24):
+        a, c = i*TAU/24, (i+1)*TAU/24
+        for (r0, y0), (r1, y1) in zip(curtain, curtain[1:]):
+            b.quad((fx+r0*math.cos(a), y0, fz+r0*math.sin(a)), (fx+r0*math.cos(c), y0, fz+r0*math.sin(c)),
+                   (fx+r1*math.cos(c), y1, fz+r1*math.sin(c)), (fx+r1*math.cos(a), y1, fz+r1*math.sin(a)), 'water')
     return b
 
 
