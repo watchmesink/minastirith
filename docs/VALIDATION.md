@@ -1,5 +1,30 @@
 # Validation and measured performance
 
+## Merged revision — 11 December 2026
+
+Geometry revision **3019.16** merges two lines of work. One is the circles rebuild, revision 3019.14 below. The other is the mountain work developed in parallel on the `mountains-behind-city` branch: the Hill of Guard, Rath Dínen and its bridge (numbered 3019.14 on that branch), and the shoulder behind the city (3019.15). Both branches share the 3019.13 Citadel.
+
+The mountain work was laid out around the 410 m city. Three changes fit it to the 280 m first wall:
+
+- **Rear slope.** Beside the level ends, the hill module's envelope now follows circles one to six, as the 3019.14 terrain did (`hill.cone_height`). Further round it returns to the 410 m profile. The apron flattening, the slope beside the outer wall and the shoulder's fade now use the new wall radius (`CLEARING`, 322 m) instead of 411–452 m.
+- **Front apron.** In front of the outer wall the plain stays open. The hill's relief and the Hallows spur now fall to it within about 45–60 m of the line of the level ends. Without this, the spur's lower cliffs spread up to 80 m along the outside of the north-west first wall.
+- **Spur beside the level ends.** Below its level top, the spur's cliffs and scree now meet the level ends at the circles' slope and climb from there at about 1.8 : 1. Without this, they stood 30–100 m above the first three circles and ended in flat vertical faces along the line of the level ends. The Silent Street, the tomb plinths, the bridge and the spur's top are unchanged.
+
+The terrain knoll that 3019.14 added under the old Hallows terrace is removed; the mountain branch's spur replaces it. Both copper materials are kept: `patina` on the circles' domes and `verdigris` on the tombs.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| TypeScript and production build | Passed | `npm run build` |
+| Geometry constraints | 39 passed: the 32 circles checks and the 7 mountain checks. The first-circle terrain check now also requires an open apron beside the outer wall, except within 60 m of the level ends | `python3 tests/test_geometry.py` |
+| Unit and exported-flight checks | 38 passed in five files, against the rebuilt collision index | `npm test` |
+| Chrome scenarios | 9 passed against the development server | `npm run test:browser` |
+| Production build served from `dist/` | Passed at `/` and `/exhibits/minas-tirith/`: scene and collision index ready, flight available, WebGL fallback shown, no external requests or page errors | `node scripts/check-production.mjs` |
+| Chrome visual inspection | Mountain cameras `weta-north`, `weta-south`, `bridge`, `hallows`, `rear` and `pelennor`, and circles cameras `film`, `weta` and `oblique`. Three close cameras show where the spur meets the north-west level ends, before and after the last terrain change. No page or console errors | [Merged views](comparisons/merge/merged-views.jpg), [spur junction](comparisons/merge/spur-junction-before-after.jpg) |
+| Delivery | Initial GLBs 13,339,828 bytes, against 12,786,356 for the 3019.14 circles and 14,151,552 for the mountain branch's 3019.15. Nearby terrain 1,765,216 bytes. Collision index 6,488,253 bytes, with 654,277 triangles and 131,071 BVH nodes. 580 houses, 19 square towers, 2,106 landscape trees and 494 actors. `dist/` is 51,195,179 bytes in 61 files | [Asset sizes](validation/asset-sizes.json), [collision index](validation/collision-index.json) |
+| Performance | Not re-measured. The 4 m hill terrain adds terrain triangles to the circles build | — |
+
+Limits: the spur, ravine and bridge keep their positions from the mountain branch; only the ground below the spur's top was reshaped. With the smaller circles, the spur's north-eastern cliffs stand about 45 m from the end of the first wall, where the 410 m city had its lower circles. The slope between them is smoother than the rest of the hill. The rock prow's flat flank, visible from the east, is unchanged from 3019.14.
+
 ## Circles one to five — 10 December 2026
 
 Geometry revision **3019.14** rebuilds the first five circles, their walls, gates, ramps, stairs, streets and houses. It also rebuilds the sixth wall and its gate, which the fifth-circle ramp reaches. The [reference specification](REFERENCE-SPECIFICATION.md#circles-one-to-five) maps each change to its evidence. The new [circles module](../assets/source/circles.py) holds the layout and geometry.
@@ -54,6 +79,37 @@ Geometry revision **3019.14** rebuilds the first five circles, their walls, gate
 - *Rath Dínen.* It was hidden behind the larger city and is now visible from the east, so a terrain knoll was added under its terrace.
 - *Gallery.* The September captures in `docs/comparisons/` (3019.10) were not regenerated.
 - *Browsers.* No Firefox, Safari or native-window run was made.
+
+## Shoulder behind the city (mountain branch 3019.15) — 10 December 2026
+
+Geometry revision **3019.15** turns the palace ridge into the crest of a broad shoulder on its south side. The shoulder rises to its own summit with a saddle behind it. The two nearest buttresses now end differently, crests break into knolls, and rock follows the steep faces. The hall contact, the ridge nose, Rath Dínen and the bridge are unchanged. The [terrain notes](TERRAIN-REFERENCES.md#revision-301915-the-shoulder-behind-the-city) describe the changes, and the [comparison sheet](comparisons/shoulder-comparison.jpg) uses fixed cameras from `scripts/capture-mountain.mjs`.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| TypeScript and production build | Passed | `npm run build` |
+| Geometry constraints | 35 passed. The backdrop check now expects the ground to rise west to the shoulder's summit, dip at least 60 m to a saddle (about 100 m as built) and climb to Mindolluin. New checks: (1) south of the ridge the ground stays within 75 m of its edge, while the Hallows cliff on the north still drops more than 110 m; (2) the inland crest is broken, while the crest behind the hall and the ground east of X=−170 are unchanged; (3) the nearest spur runs low to the plain south of the city, and the next ends in a high nose | `python3 tests/test_geometry.py` |
+| Unit and exported-flight checks | 38 passed in five files, unchanged | `npm test` |
+| Chrome scenarios | 9 passed against the development server | `npm run test:browser` |
+| Production build served from `dist/` | Passed at `/` and `/exhibits/minas-tirith/`: scene and collision index ready, flight available, WebGL fallback shown, no external requests or page errors | `node scripts/check-production.mjs` |
+| Chrome visual inspection | Before and after: Pelennor, arrival, Mindolluin, clay arrival and Mindolluin, south patch edge, Wētā south. Checked, unchanged except for the new shoulder rock: palace, Hallows, bridge, south and rear ridge views. In the 145 m terrain shown before the 24 m terrain arrives, the buried part of the palace ridge no longer shows through. No page or console errors | [Comparison sheet](comparisons/shoulder-comparison.jpg), [captures and cameras](comparisons/shoulder/captures.json) |
+| Delivery | Initial GLBs 14,151,552 bytes (14,134,204 in 3019.14). Nearby terrain 1,761,712 bytes (+35,212). Collision index 9,018,435 bytes, 939,745 triangles (939,665 before). The landscape trees follow the new ground: 2,106 instead of 2,102 | [Asset sizes](validation/asset-sizes.json), [collision index](validation/collision-index.json) |
+| Performance | Not re-measured. Terrain triangle counts are unchanged, since both grids keep their spacing. The terrain shader gains a few noise lookups per fragment | — |
+
+Limits: behind the hall the nose still shows a face of about 80–100 m above the hill, as designed in 3019.14. The 145 m terrain on screen for the first second after loading is coarser than the 24 m terrain, so the skyline still changes slightly when the detailed terrain arrives. The summit, saddle and buttress ends are reconstruction, not a survey.
+
+## Hill of Guard and Rath Dínen (mountain branch 3019.14) — 10 December 2026
+
+Geometry revision **3019.14** adds a 4 m terrain patch behind the city, Rath Dínen on a rock spur with a four-arched bridge from Fen Hollen, and a fractured palace buttress; it keeps the 3019.13 Citadel. The [terrain notes](TERRAIN-REFERENCES.md) describe the changes, and the [comparison sheet](comparisons/rath-dinen-comparison.jpg) uses fixed cameras from `scripts/capture-mountain.mjs`.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| TypeScript and production build | Passed | `npm run build` |
+| Geometry constraints | 32 passed. New: the 4 m patch meets the 24 m terrain exactly on all four edges; the bridge deck clears the ground from Fen Hollen to the knoll, every arch is open and one stands more than 50 m above the ravine; the Silent Street and every tomb plinth are level; the spur falls more than 80 m to the plain on the north | `python3 tests/test_geometry.py` |
+| Unit and exported-flight checks | 38 passed in five files. New: a flight sphere passes beneath an arch of the bridge 60 m above the ravine floor and is stopped at the adjacent pier. The palace-roof check now expects flight above the roof to be turned up the leaning rock, never entering it, instead of stopping at the rear wall | `npm test` |
+| Chrome scenarios | 9 passed against the development server. In the first full run the unchanged Great Gate flight scenario failed once; it passed on its own and in a second full run | `npm run test:browser` |
+| Production build served from `dist/` | Passed: scene and collision index ready, flight available, WebGL fallback shown, no external requests or page errors | `node scripts/check-production.mjs` |
+| Delivery | Initial GLBs 14,134,204 bytes (13,599,252 in 3019.13). Collision index 9,019,919 bytes, 939,665 triangles. Nearby terrain 1.66 MiB | [Asset sizes](validation/asset-sizes.json), [collision index](validation/collision-index.json) |
+| Performance | Not re-measured. The machine was under load from other work, as for 3019.13 | — |
 
 ## Citadel revision — 9 December 2026
 

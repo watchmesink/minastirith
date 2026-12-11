@@ -42,13 +42,18 @@ describe('exported city collision',()=>{
     expect(world.move(p,new Vector3(-8,0,0))).toBe(true);
     expect(p.x).toBeGreaterThan(36.8);
   });
-  it('blocks rapid flight into the cliff directly behind the palace roof',()=>{
+  it('turns rapid flight above the palace roof up the rock behind it',()=>{
+    // The face leans back above the roof ridge, so the camera rides up it in
+    // short steps and never passes into the rock.
     const p=new Vector3(-40,265,-5);
     expect(world.intersects(p)).toBe(false);
-    expect(world.move(p,new Vector3(-100,0,0))).toBe(true);
-    expect(p.x).toBeGreaterThan(-68);
-    expect(p.x).toBeLessThan(-60);
-    expect(world.intersects(p)).toBe(false);
+    let contact=false;
+    for(let i=0;i<20;i++){
+      contact=world.move(p,new Vector3(-5,0,0))||contact;
+      expect(world.intersects(p),`step ${i}: ${p.toArray()}`).toBe(false);
+    }
+    expect(contact).toBe(true);
+    expect(p.y).toBeGreaterThan(270);
   });
   it('protects the rising ridge where the flat rear shelf used to be',()=>{
     const p=new Vector3(-165,330,-5);
@@ -59,12 +64,24 @@ describe('exported city collision',()=>{
     expect(world.intersects(p)).toBe(false);
   });
   it('keeps the Rath Dinen approach open beside the new cliff',()=>{
-    // Begin on the exterior approach, beyond the sixth-circle wall end.
+    // Begin on the bridge deck beyond Fen Hollen and cross to the Hallows gate.
     const p=new Vector3(-99,182,-106),delta=new Vector3(-61,0,-20);
     const desired=p.clone().add(delta);
     expect(world.intersects(p)).toBe(false);
     world.move(p,delta);
     expect(p.distanceTo(desired)).toBeLessThan(.25);
+  });
+  it('passes beneath a tall arch of the Rath Dinen bridge but not through its pier',()=>{
+    // 60 m above the ravine floor, crossing the bridge line at right angles.
+    const delta=new Vector3(5.625,0,-17.099);
+    const arch=new Vector3(-124.98,150,-105),desired=arch.clone().add(delta);
+    expect(world.intersects(arch)).toBe(false);
+    world.move(arch,delta);
+    expect(arch.distanceTo(desired)).toBeLessThan(.25);
+    const pier=new Vector3(-118.16,150,-102.76),start=pier.clone();
+    expect(world.intersects(pier)).toBe(false);
+    expect(world.move(pier,delta)).toBe(true);
+    expect(pier.distanceTo(start)).toBeLessThan(4.6);
   });
   it('protects orchard trunks without blocking the nearby approach',()=>{
     const planting=JSON.parse(readFileSync('assets/source/planting-layout.json','utf8'));

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "3019.14",
+  "revision": "3019.16",
   "units": "metres",
   "orientation": {
     "east": "+X",
@@ -932,18 +932,18 @@
     {
       "id": "hallows",
       "title": "Rath Dínen",
-      "subtitle": "The Silent Street beyond the city",
+      "subtitle": "The bridge to the Silent Street",
       "position": [
-        -120,
-        201,
-        -188
+        -20,
+        250,
+        -330
       ],
       "target": [
-        -220,
-        185,
-        -126
+        -170,
+        190,
+        -95
       ],
-      "fov": 53,
+      "fov": 50,
       "reference": "ROTK-V.7",
       "category": "landmark"
     },
@@ -1181,9 +1181,9 @@
       "id": "hallows",
       "name": "Rath Dínen",
       "position": [
-        -220,
-        185,
-        -126
+        -170,
+        190,
+        -95
       ],
       "viewpoint": "hallows",
       "reference": "ROTK-V.7",
@@ -1333,7 +1333,7 @@
     "terraces": 7,
     "districts": 12,
     "authoredSurfaceSets": 5,
-    "landscapeTrees": 2102,
+    "landscapeTrees": 2106,
     "horses": 64,
     "population": 494
   },
@@ -1405,9 +1405,14 @@
         1130
       ],
       [
-        -860,
-        -35,
-        890
+        -1000,
+        -60,
+        700
+      ],
+      [
+        -770,
+        -30,
+        810
       ],
       [
         -490,
@@ -1426,9 +1431,52 @@
       "source": "assets/source/city.py:palace_cliff",
       "rearWallX": -62.5,
       "contactX": -62.25,
-      "frontCrest": 279,
+      "frontCrest": 271,
       "flatSpurWestX": -70,
       "reference": "reconstruction"
+    },
+    "citadelShoulder": {
+      "source": "assets/source/city.py:citadel_shoulder",
+      "westX": -1060,
+      "eastX": -170,
+      "summit": [
+        -770,
+        -30
+      ],
+      "saddle": [
+        -1000,
+        -60
+      ],
+      "reference": "reconstruction; film-arrival-amc"
+    },
+    "hillPatch": {
+      "source": "assets/source/hill.py:hill_relief",
+      "bounds": [
+        -574.074,
+        -20.37,
+        -420.601,
+        420.601
+      ],
+      "step": [
+        4.012,
+        4.006
+      ],
+      "reference": "reconstruction; Weta environment and film arrival"
+    },
+    "rathDinen": {
+      "source": "assets/source/hill.py:rath_dinen",
+      "bridgeStart": [
+        -84,
+        -101
+      ],
+      "bridgeEnd": [
+        -160,
+        -126
+      ],
+      "arches": 4,
+      "deck": 177.8,
+      "tombs": 9,
+      "reference": "reconstruction; ROTK V.7; Weta environment"
     }
   },
   "sources": {
@@ -1444,13 +1492,13 @@
     "reconstruction": "Original reconstruction; not directly shown by primary sources"
   },
   "assetBytes": {
-    "assets/structure.glb": 7037412,
-    "assets/landmarks.glb": 2528656,
-    "assets/landscape-low.glb": 1664100,
+    "assets/structure.glb": 7511636,
+    "assets/landmarks.glb": 2597628,
+    "assets/landscape-low.glb": 1674376,
     "assets/city-distant.glb": 1556188,
-    "assets/collision.glb": 2740440,
-    "assets/landscape-near.glb": 979292,
-    "assets/farms-and-orchards.glb": 354796,
+    "assets/collision.glb": 3169044,
+    "assets/landscape-near.glb": 1765216,
+    "assets/farms-and-orchards.glb": 355076,
     "assets/level-1-north-high.glb": 3566188,
     "assets/level-1-north-mid.glb": 238996,
     "assets/level-1-south-high.glb": 2765716,

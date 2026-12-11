@@ -57,6 +57,8 @@ export interface SceneManifest {
     ridgeSource?: string; whiteMountainsSpine?: [east: number, south: number, crestElevation: number][];
     placement?: string; reference?: string;
     palaceCliff?: { source: string; rearWallX: number; contactX: number; frontCrest: number; flatSpurWestX: number; reference: string };
+    hillPatch?: { source: string; bounds: [west: number, east: number, north: number, south: number]; step: [east: number, south: number]; reference: string };
+    rathDinen?: { source: string; bridgeStart: [east: number, south: number]; bridgeEnd: [east: number, south: number]; arches: number; deck: number; tombs: number; reference: string };
   };
   sources: Record<string, string>;
   assetBytes?: Record<string, number>;
