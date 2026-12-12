@@ -9,11 +9,11 @@
       705
     ],
     "target": [
-      -30,
-      100,
+      15,
+      132,
       0
     ],
-    "fov": 44,
+    "fov": 29,
     "reference": "film-arrival",
     "category": "panorama"
   },
@@ -94,14 +94,14 @@
     "title": "The Court of the Fountain",
     "subtitle": "Beneath the Tower of Ecthelion",
     "position": [
-      74,
-      226,
-      4
+      73,
+      225,
+      10
     ],
     "target": [
-      -16,
-      246,
-      -10
+      -12,
+      244,
+      0
     ],
     "fov": 56,
     "reference": "ROTK-V.1",
@@ -117,13 +117,67 @@
       170
     ],
     "target": [
-      -60,
-      238,
-      -5
+      -21,
+      243,
+      -2
     ],
-    "fov": 52,
+    "fov": 41,
     "reference": "reconstruction",
     "category": "panorama"
+  },
+  {
+    "id": "high-court",
+    "title": "The Hall of the Kings",
+    "subtitle": "The great stair and the doors of the Tower",
+    "position": [
+      31,
+      216.25,
+      -8.6
+    ],
+    "target": [
+      1.5,
+      226,
+      0
+    ],
+    "fov": 64,
+    "reference": "ROTK-V.1",
+    "category": "landmark"
+  },
+  {
+    "id": "throne",
+    "title": "The Tower Hall",
+    "subtitle": "The empty throne and the seat of the Steward",
+    "position": [
+      -9.55,
+      216.12,
+      0
+    ],
+    "target": [
+      -36,
+      221.3,
+      0
+    ],
+    "fov": 69,
+    "reference": "ROTK-V.1",
+    "category": "landmark"
+  },
+  {
+    "id": "kings-house",
+    "title": "The King’s House",
+    "subtitle": "The royal residence west of the White Tower",
+    "position": [
+      -42,
+      234,
+      37
+    ],
+    "target": [
+      -61,
+      223,
+      0
+    ],
+    "fov": 56,
+    "reference": "reconstruction",
+    "category": "landmark"
   },
   {
     "id": "tree",
@@ -199,7 +253,7 @@
   },
   {
     "id": "hallows",
-    "title": "Rath D\u00ednen",
+    "title": "Rath Dínen",
     "subtitle": "The Silent Street beneath the precipice",
     "position": [
       -262,
@@ -249,6 +303,42 @@
     ],
     "fov": 44,
     "reference": "ROTK-V.1",
+    "category": "panorama"
+  },
+  {
+    "id": "west-walls",
+    "title": "The Western Walls",
+    "subtitle": "The north flank of the Hill of Guard",
+    "position": [
+      -513,
+      269,
+      -430
+    ],
+    "target": [
+      -171,
+      91,
+      -106
+    ],
+    "fov": 43,
+    "reference": "reconstruction",
+    "category": "panorama"
+  },
+  {
+    "id": "south-walls",
+    "title": "The Southern Ramparts",
+    "subtitle": "Where the terraces meet the ridge",
+    "position": [
+      -436,
+      236,
+      401
+    ],
+    "target": [
+      -162,
+      82,
+      114
+    ],
+    "fov": 47,
+    "reference": "reconstruction",
     "category": "panorama"
   },
   {
@@ -356,6 +446,42 @@
       88.3
     ],
     "fov": 62,
+    "reference": "reconstruction",
+    "category": "street"
+  },
+  {
+    "id": "potters",
+    "title": "The Potters’ Row",
+    "subtitle": "At the stalls of the third circle",
+    "position": [
+      191.827,
+      72.83,
+      55.161
+    ],
+    "target": [
+      195.606,
+      72.62,
+      62.011
+    ],
+    "fov": 62,
+    "reference": "reconstruction",
+    "category": "street"
+  },
+  {
+    "id": "fountain",
+    "title": "The Fountain Square",
+    "subtitle": "Just within the Great Gate",
+    "position": [
+      290,
+      1.8,
+      1.8
+    ],
+    "target": [
+      281,
+      1.49,
+      -4.9
+    ],
+    "fov": 58,
     "reference": "reconstruction",
     "category": "street"
   },

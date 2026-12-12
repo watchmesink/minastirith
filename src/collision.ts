@@ -2,12 +2,70 @@ import { Object3D, Sphere, Triangle, Vector3 } from 'three';
 import { Octree } from 'three/addons/math/Octree.js';
 import type { Bounds } from './types';
 
+function indexLength(buffer:ArrayBuffer):number {
+  const header=new DataView(buffer);
+  if(buffer.byteLength<16||header.getUint32(0,true)!==0x3143544d||header.getUint32(4,true)!==1)throw new Error('The collision index is invalid.');
+  const nodes=header.getUint32(8,true),triangles=header.getUint32(12,true);
+  const bytes=16+nodes*40+triangles*36;
+  if(!nodes||!triangles||bytes>256*1048576)throw new Error('Invalid collision index dimensions.');
+  return bytes;
+}
+
+/** Some servers already decode the gzip response. Sniff two bytes without
+ * cloning the response, then write each decoded chunk to its final offset. */
+export async function readCollisionIndex(body:ReadableStream<Uint8Array>):Promise<ArrayBuffer> {
+  const input=body.getReader();
+  const head:number[]=[];
+  let tail:Uint8Array|undefined;
+  while(head.length<2){
+    const chunk=await input.read();
+    if(chunk.done)throw new Error('The collision index is missing.');
+    const n=Math.min(2-head.length,chunk.value.length);
+    head.push(...chunk.value.subarray(0,n));
+    tail=chunk.value.subarray(n);
+  }
+  const bytes=new ReadableStream<Uint8Array<ArrayBuffer>>({
+    start(controller){
+      controller.enqueue(new Uint8Array(head));
+      if(tail?.length)controller.enqueue(tail as Uint8Array<ArrayBuffer>);
+      tail=undefined;
+    },
+    async pull(controller){
+      const chunk=await input.read();
+      if(chunk.done)controller.close();
+      else controller.enqueue(chunk.value as Uint8Array<ArrayBuffer>);
+    },
+    cancel:reason=>input.cancel(reason)
+  });
+  const raw=head[0]===0x1f&&head[1]===0x8b?bytes.pipeThrough(new DecompressionStream('gzip')):bytes;
+  let dest=new Uint8Array(16),used=0;
+  await raw.pipeTo(new WritableStream<Uint8Array>({
+    write(chunk){
+      if(used<16){
+        const n=Math.min(16-used,chunk.length);
+        dest.set(chunk.subarray(0,n),used);
+        used+=n;
+        if(used<16)return;
+        const header=dest;
+        dest=new Uint8Array(indexLength(header.buffer));
+        dest.set(header);
+        chunk=chunk.subarray(n);
+      }
+      if(used+chunk.length>dest.length)throw new Error('The collision index is too long.');
+      dest.set(chunk,used);
+      used+=chunk.length;
+    }
+  }));
+  if(used!==dest.length||used<16)throw new Error('The collision index is incomplete.');
+  return dest.buffer;
+}
+
 /** A swept sphere, substepped to less than its radius, prevents thin-wall tunnelling. */
 export class CollisionWorld {
   ready = false;
-  readonly radius = 1.15;
+
   private octree = new Octree();
-  private sphere = new Sphere(new Vector3(), this.radius);
+  private sphere: Sphere;
   private step = new Vector3();
   private triangles: Triangle[] = [];
   private closest = new Vector3();
@@ -19,7 +77,9 @@ export class CollisionWorld {
   private triangle=new Triangle();
   contacts = 0;
 
-  constructor(private bounds: Bounds) {}
+  constructor(private bounds: Bounds, readonly radius=1.15) {
+    this.sphere=new Sphere(new Vector3(),radius);
+  }
 
   build(root: Object3D): void {
     this.hierarchy=undefined;
@@ -29,11 +89,9 @@ export class CollisionWorld {
   }
 
   loadIndex(buffer:ArrayBuffer):void {
+    if(buffer.byteLength!==indexLength(buffer))throw new Error('The collision index is incomplete.');
     const header=new DataView(buffer);
-    if(buffer.byteLength<16||header.getUint32(0,true)!==0x3143544d||header.getUint32(4,true)!==1)throw new Error('The collision index is invalid.');
     const nodeCount=header.getUint32(8,true),triangleCount=header.getUint32(12,true);
-    const expected=16+nodeCount*40+triangleCount*36;
-    if(!nodeCount||!triangleCount||buffer.byteLength!==expected)throw new Error('The collision index is incomplete.');
     this.hierarchy={boxes:new Float32Array(buffer,16,nodeCount*6),nodes:new Int32Array(buffer,16+nodeCount*24,nodeCount*4),positions:new Float32Array(buffer,16+nodeCount*40,triangleCount*9)};
     this.ready=true;
   }

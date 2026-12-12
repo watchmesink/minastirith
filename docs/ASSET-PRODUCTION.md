@@ -8,14 +8,15 @@ The authoritative assets are the Python recipes, JSON viewpoints and PNG surface
 | --- | --- |
 | `assets/source/city.py` | Terrace dimensions, staggered gates, architecture kits, individual landmarks, rock, terrain and landscape |
 | `assets/source/circles.py` | Circles one to five (revision 3019.14): radii, gate angles, prow sections, terrace cross-section, ramps, paired stairs and wall-walk flights, walls with buttresses and towers, gatehouses, streets, modular terraced house kits and square wall towers, and the reservations they share |
-| `assets/source/architecture.py` | Great Gate, Tower Hall and White Tower, court, market stall, farmstead and regional structure kits; the 3019.12 house kits remain for reference |
+| `assets/source/architecture.py` | Great Gate, Tower Hall and White Tower, court, farmstead and regional structure kits; the 3019.12 house kits remain for reference |
 | `assets/source/citadel.py` | Seventh level: the approach path and lamp-lit tunnel, carved entrance, Seventh Gate, seven wall towers, prow battlement, Merethrond, the King's House, guard quarters, armoury and vault stair-houses |
+| `assets/source/street.py` | Shopfronts, joinery, stock, awnings, pottery, counters, fountain and covered walk |
 | `assets/source/population.py` | Deterministic resident, patrol, traveler, livestock and bird paths exported as JSON |
 | `assets/source/landforms.py` | Connected White Mountains and Ephel Duath crest paths, asymmetric buttresses, gullies and terrain deformation |
 | `assets/source/mesh.py` | Geometry containers, normals, metre-scale UVs and standards-based GLB export |
 | `assets/source/viewpoints.json` | Camera position, look target, field of view, source reference and display name |
 | `public/population.json` | Generated actor counts and route coordinates; edit the population recipe instead |
-| `scripts/textures.py` | Original limestone, paving, slate, fractured rock and ground PBR surfaces |
+| `scripts/textures.py` | Original limestone, paving, slate, fractured rock, oak and ground PBR surfaces |
 | `scripts/build-collision.py` | Offline triangle BVH and gzip delivery |
 | `scripts/optimize-assets.mjs` | Mesh welding, deduplication, instancing and Meshopt compression |
 
@@ -28,7 +29,7 @@ The authoritative assets are the Python recipes, JSON viewpoints and PNG surface
 - Court elevation: 213.36 m. Tower pinnacle: 304.8 m, with the pennant staff extending above it.
 - All levels, gates, camera locations and world bounds are recorded in the scene manifest.
 - Limestone and paving repeat over 4 m; slate over 2 m. The same maps are used across ordinary buildings and landmarks. UVs are retained during optimization even though the application assigns textures at runtime.
-- Window reveals and door recesses are geometry. Opaque backs define the exterior-only boundary. Roofs, gate arches, parapets, stairs and buttresses are modeled geometry; stone courses and slate tiles use PBR maps.
+- Window reveals and door recesses are geometry. Ordinary buildings have opaque backs. The Tower Hall has two open thresholds and a navigable interior. Roofs, gate arches, parapets, stairs and buttresses are modeled geometry; stone courses and slate tiles use PBR maps.
 
 ## Pipeline
 
@@ -54,11 +55,13 @@ The recipe still evaluates the whole model to preserve deterministic layout and 
 
 ## Rendering and streaming
 
-Revision 3019.16's initial GLBs total 13,339,828 bytes (12,786,356 for the circles in 3019.14, 14,151,552 on the mountain branch's 3019.15 and 13,599,252 in 3019.13) and provide the complete distant city, structural shell, landmarks and regional landscape. The 18 local WebP maps total about 2.60 MB and load in parallel; the 198,610-byte population JSON adds 494 animated actors after the final scene is available. Nearby terrain and instanced farms/orchards refine afterwards. Collision loading is independent; free-flight capture waits for it while orbit remains usable. The complete delivery includes optional district LODs and fallback collision geometry; these are not all downloaded at startup.
+Revision 3019.19 loads four initial GLBs sequentially (16,150,632 bytes total). The first view needs the regional landscape, structure, exterior landmarks and distant city. The near terrain replaces the coarse mesh, followed by vegetation and the 230,849-byte population file with 614 actors. The collision stream writes the 29,963,264-byte index directly into its final typed-array buffer. The world becomes navigable in free flight when that hierarchy is ready.
 
-Ordinary architecture is divided into north/south sectors on the first six levels. The seventh level is part of the individually authored citadel. Distance is measured to an annular district, including altitude and angular extent. Balanced mode refines nearby districts within approximately 210 m, High within 360 m. A hysteresis band and roughly 600 ms complementary dither transition reduce abrupt changes. A missing replacement leaves the distant geometry visible. Unused sectors can be unloaded and fetched again.
+The first circle has eight angular sectors, the second has four and circles three to six have two each. Distances include sector angles and altitude. One detail file decodes at a time. Balanced selects up to five sectors within 155 m and 24 MiB decoded. High allows eight within 300 m and 42 MiB. A 12 m retention margin, a 120 ms delay outside the immediate 24 m area and complementary 480 ms dithering limit churn. The manifest records compressed file lengths and the sum of decoded GLB buffer views per file. District figures exclude base meshes, temporary copies, textures and GPU resources.
 
-The combined distant city contains the same massing as the separate `-mid.glb` files. These separate files are delivered as reusable sector LODs; the runtime uses the combined version to provide the whole city promptly. Performance mode uses the distant city without high district details or SSAO. Balanced/High use half-resolution SSAO and 2048/4096 directional shadows, respectively. Rendering resolution is independent of device pixel ratio so a Retina display does not silently quadruple the default workload.
+The tower shell stays in landmarks. The furnishings in `tower-hall.glb` load independently within 155 m, release beyond 210 m and remain available on Low. A direct link inside waits for the furnishings. The collision hierarchy includes the entire hall even while the detail mesh is absent. See [the reconstruction notes](CITADEL-3019.19.md).
+
+The combined distant city contains the same massing as the separate `-mid.glb` files. These separate files are delivered as reusable sector LODs; the runtime uses the combined version to provide the whole city promptly. Low uses the distant city without high district details or SSAO. Balanced and High use 10 and 16 samples respectively for half-resolution SSAO, with 2048 and 4096 pixel shadow maps. They reuse the depth from the colour pass and composite during tone mapping. Rendering resolution is independent of device pixel ratio so a Retina display does not silently quadruple the default workload.
 
 ## Collision
 

@@ -11,7 +11,7 @@ const colors: Record<string, number> = {
   verdigris:0x7fa596,
 };
 const surfaces: Record<string, string> = {
-  stone: 'limestone', trim: 'limestone', rock: 'rock', roof: 'slate',
+  wood: 'oak', stone: 'limestone', trim: 'limestone', rock: 'rock', roof: 'slate',
   roof_warm: 'slate', paving: 'paving', terrain: 'ground', mountain: 'rock', patina: 'slate',
 };
 
@@ -20,6 +20,8 @@ export class Materials {
   private textures = new Map<string, THREE.Texture>();
   private pending: Promise<unknown>[] = [];
   private night = false;
+  private time = {value:0};
+  private reflection = {value:new THREE.Color(0xb9d4ef)};
 
   constructor(private maxAnisotropy: number, private onError: (path: string, retry: () => Promise<void>) => void) {}
 
@@ -66,12 +68,13 @@ export class Materials {
       mat.map = this.texture(`${surface}-color`, true);
       mat.normalMap = this.texture(`${surface}-normal`);
       mat.roughnessMap = this.texture(`${surface}-roughness`);
-      mat.normalScale.setScalar(key === 'rock' ? .8 : key === 'mountain' ? .24 : key === 'terrain' ? .08 : .35);
+      mat.normalScale.setScalar(key === 'rock' ? .8 : key === 'mountain' ? .24 : key === 'terrain' ? .13 : key === 'paving' ? .64 : .43);
       if (key === 'stone' || key === 'trim' || key === 'paving' || key === 'rock') {
         mat.aoMap = this.texture(`${surface}-ao`);
         mat.aoMapIntensity = .6;
       }
       // Albedo is in the authored texture; colour only provides restrained tint.
+      if (key === 'wood') mat.color.set(0xebe0cb);
       if (key === 'stone') mat.color.set(0xfffdf6);
       if (key === 'trim') mat.color.set(0xffffff);
       if (key === 'paving') mat.color.set(0xf0ede4);
@@ -97,8 +100,83 @@ export class Materials {
       mat.normalMap = this.texture('ground-normal'); mat.normalScale.set(.1, .1);
       mat.color.set(0x466d73);
     }
+    if (key === 'gold'||key === 'metal'||key === 'patina') {
+      mat.roughness=key==='patina' ? .58 : .39;
+      mat.metalness=key==='patina' ? .36 : .67;
+    }
+    this.finish(mat,key);
     this.cache.set(key, mat);
     return mat;
+  }
+
+  update(time:number):void { this.time.value=time; }
+
+  /** Rain tracks, mineral staining, vegetation and grazing-angle sky reflections.
+   * Reuse the rock map for multi-scale variation instead of more texture sets. */
+  private finish(mat:THREE.MeshStandardMaterial, key:string):void {
+    const stone=key==='stone'||key==='trim';
+    const water=key==='water';
+    const paving=key==='paving';
+    const metal=['metal','gold','silver','patina','verdigris'].includes(key);
+    if(!(stone||water||paving||metal||key==='rock'||key==='leaves'||key==='dark'))return;
+    const weather=this.texture('rock-color',true);
+    mat.onBeforeCompile=shader=>{
+      shader.uniforms.weatherMap={value:weather};
+      shader.uniforms.flowTime=this.time;
+      shader.uniforms.skyTint=this.reflection;
+      if(water||(!metal&&key!=='dark'))shader.vertexShader=shader.vertexShader
+        .replace('#include <common>','#include <common>\nvarying vec3 worldPoint;')
+        .replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
+          vec4 surfacePoint=vec4(transformed,1.);
+          #ifdef USE_INSTANCING
+            surfacePoint=instanceMatrix*surfacePoint;
+          #endif
+          worldPoint=(modelMatrix*surfacePoint).xyz;`);
+      shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+        ${water||(!metal&&key!=='dark')?'varying vec3 worldPoint;':''}
+        uniform sampler2D weatherMap;
+        uniform float flowTime;
+        uniform vec3 skyTint;`);
+      if (stone||paving||key==='rock'||key==='leaves') {
+        const surface=stone ? `
+          float runoff=texture2D(weatherMap,vec2(worldPoint.x-.77*worldPoint.z,worldPoint.y*.14)*.23).g;
+          float age = 1.-smoothstep(.24,.47,min(patchTone,runoff+.035));
+          float floorHeight=clamp(floor((worldPoint.y+.1)/35.56),0.,6.)*35.56;
+          float damp=(1.-smoothstep(.02,1.85,worldPoint.y-floorHeight))*(1.-smoothstep(215.,220.,worldPoint.y));
+          diffuseColor.rgb*=mix(vec3(1.025,1.02,1.),vec3(.74,.725,.68),age*.63+damp*.42);
+        ` : paving ? `
+          float wear=smoothstep(.25,.49,patchTone);
+          diffuseColor.rgb*=mix(vec3(.72,.67,.59),vec3(1.1,1.095,1.08),wear);
+        ` : key==='leaves' ? `
+          diffuseColor.rgb*=mix(vec3(.38,.47,.35),vec3(1.18,1.1,.81),smoothstep(.27,.5,patchTone));
+        ` : `
+          vec2 beddingUV=vec2(worldPoint.x+worldPoint.z*.62,worldPoint.y+worldPoint.x*.24);
+          float cleft=texture2D(weatherMap,beddingUV*vec2(.079,.026)).g;
+          diffuseColor.rgb*=mix(vec3(.49,.54,.57),vec3(.97,.935,.86),smoothstep(.21,.54,cleft+patchTone*.45-.15));
+        `;
+        shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+          vec2 weatherUV=worldPoint.xz+worldPoint.y*vec2(.53,-.79);
+          float patchTone=texture2D(weatherMap,weatherUV*${key==='leaves'?'.36':'.052'}).g;
+          ${surface}`);
+      }
+      if(water){
+        shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
+          vec2 rippleUV=worldPoint.xz+vec2(.31,1.)*worldPoint.y;
+          vec2 swell=texture2D(normalMap,rippleUV*.22+vec2(.021,-.08)*flowTime).xy
+                    +texture2D(normalMap,rippleUV.yx*.37+vec2(.051,.031)*flowTime).xy-1.;
+          normal=normalize(normal+mat3(viewMatrix)*vec3(swell.x,0.,swell.y)*.21);`);
+      }
+      if(water||metal||key==='dark'){
+        shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+          vec3 envView=normalize(vViewPosition);
+          vec3 envDir=inverseTransformDirection(reflect(-envView,normal),viewMatrix);
+          float fresnel=pow(1.-clamp(dot(envView,normal),0.,1.),4.);
+          vec3 skyLight=mix(vec3(.1,.085,.067),skyTint,smoothstep(-.17,.54,envDir.y));
+          outgoingLight+=skyLight*${water?'(.12+.76*fresnel)':metal?'(.17+.37*fresnel)*diffuseColor.rgb':'(.026+.12*fresnel)'};
+          #include <opaque_fragment>`);
+      }
+    };
+    mat.customProgramCacheKey=()=>stone?'weather-stone':metal?'weather-metal':`weather-${key}`;
   }
 
   /** Shared world-space geology keeps rock meshes continuous with the terrain. */
@@ -112,7 +190,11 @@ export class Materials {
         varying vec3 vLandPosition;
         varying vec3 vLandNormal;
         uniform sampler2D rockAlbedo;
-        float fieldHash(vec2 p) { return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+        float fieldHash(vec2 p) {
+          vec3 v=fract(p.xyx*vec3(.1031,.1030,.0973));
+          v+=dot(v,v.yzx+33.33);
+          return fract((v.x+v.y)*v.z);
+        }
         float landNoise(vec2 p) {
           vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
           return mix(mix(fieldHash(i),fieldHash(i+vec2(1.,0.)),f.x),mix(fieldHash(i+vec2(0.,1.)),fieldHash(i+1.),f.x),f.y);
@@ -138,7 +220,7 @@ export class Materials {
         float border = min(min(within.x,1.-within.x), min(within.y,1.-within.y));
         float field = smoothstep(.012,.027,border);
         float region = smoothstep(560.,690.,length(ground))*smoothstep(430.,640.,ground.x);
-        region *= 1.-smoothstep(.86,1.,pow((ground.x-2300.)/3550.,2.)+pow(ground.y/5750.,2.));
+        region *= 1.-smoothstep(.86,1.,dot((ground-vec2(2300.,0.))/vec2(3550.,5750.),(ground-vec2(2300.,0.))/vec2(3550.,5750.)));
         region *= 1.-smoothstep(5120.,5270.,ground.x);
         region *= 1.-smoothstep(18.,70.,vLandPosition.y);
         vec3 crop = mix(vec3(.72,.74,.40),vec3(1.10,.88,.47),seed);
@@ -147,7 +229,11 @@ export class Materials {
         float furrow = sin(furrowCoord)*.035*(1.-smoothstep(.4,2.,fwidth(furrowCoord)));
         crop *= 1.+furrow;
         vec3 farmland = mix(vec3(.51,.56,.34),crop,field);
-        diffuseColor.rgb *= mix(vec3(.91,1.00,.89),farmland,region);
+        float pasture=landNoise(ground/105.)*.54+landNoise(ground/29.)*.31+landNoise(ground/8.)*.15;
+        vec3 meadow=mix(vec3(.44,.55,.42),vec3(1.43,1.23,.76),smoothstep(.22,.79,pasture));
+        float cityEdge=1.-smoothstep(318.,365.,length(ground)+pasture*19.);
+        meadow=mix(meadow,vec3(1.18,1.,.83)*(.52+pasture),cityEdge);
+        diffuseColor.rgb *= mix(meadow,farmland*(.76+pasture*.42),region);
         vec3 landNormal=normalize(vLandNormal);
         vec3 rockWeight=pow(abs(landNormal),vec3(4.));
         rockWeight/=dot(rockWeight,vec3(1.));
@@ -174,11 +260,15 @@ export class Materials {
         float seams=smoothstep(.57,.78,bedding)*.20;
         float ravine=landNoise(vec2((ground.x+ground.y*.28)/26.,vLandPosition.y/83.)
           +landNoise(ground/180.)*3.);
-        float macro=.64+landNoise((ground+vLandPosition.y*.37)/190.)*.25+landNoise(ground/53.)*.17;
+        float macro=.55+landNoise((ground+vLandPosition.y*.37)/190.)*.25+landNoise(ground/53.)*.17;
         macro*=mix(.76,1.05,smoothstep(.20,.67,ravine));
-        vec3 strata=mix(vec3(.22,.26,.30),vec3(.36,.37,.36),seams);
+        vec3 strata=mix(vec3(.30,.34,.39),vec3(.44,.46,.48),seams);
         strata=mix(strata,vec3(.43,.42,.39)*(.92+seams*1.4),hillZone*.8);
         diffuseColor.rgb*=.90+landNoise(ground/85.)*.17;
+        // Thin dipping strata stay legible in the shade of the back walls.
+        float beds=landNoise(vec2((ground.x-ground.y)*.105,fold*.68));
+        float closeRock=hillZone*(1.-smoothstep(450.,1150.,length(vViewPosition)));
+        strata*=mix(1.,.98+.78*beds,closeRock);
         diffuseColor.rgb=mix(diffuseColor.rgb,crag*strata*macro,geology);
         ${rockOnly ? '' : `vec3 screeColor=vec3(.31,.30,.27)*(.86+.28*landNoise(ground/5.3))*(.75+.35*macro);
         diffuseColor.rgb=mix(diffuseColor.rgb,screeColor,scree*.7);`}
@@ -189,6 +279,10 @@ export class Materials {
         float snow=smoothstep(snowline,snowline+350.,vLandPosition.y);
         snow*=(1.-smoothstep(.22,.63,slope))*(.54+.46*smoothstep(-.3,.35,-landNormal.z));
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.77,.81),snow);
+        float cloudCover=landNoise(ground/665.)*.71+landNoise(ground/225.)*.29;
+        diffuseColor.rgb*=mix(.60,1.03,smoothstep(.21,.64,cloudCover));
+        float valley=(1.-smoothstep(180.,850.,vLandPosition.y))*smoothstep(450.,2400.,length(vViewPosition));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.43,.51,.58),valley*.14);
       `);
       // Analytic world-space relief avoids UV seams and unstable screen
       // derivatives on the thin, steep ridge silhouettes.
@@ -200,7 +294,7 @@ export class Materials {
         vec3 gradient=vec3(0.,reliefX.y,reliefX.x)*rockWeight.x
           +vec3(reliefY.x,0.,reliefY.y)*rockWeight.y
           +vec3(reliefZ.x,reliefZ.y,0.)*rockWeight.z;
-        gradient*=.19*(1.-snow)*(1.-smoothstep(1600.,4500.,length(vViewPosition)));
+        gradient*=.34*(1.-snow)*(1.-smoothstep(1600.,4500.,length(vViewPosition)));
         gradient-=landNormal*dot(gradient,landNormal);
         vec3 rockNormal=normalize(mat3(viewMatrix)*(landNormal-gradient));
         normal=normalize(mix(normal,rockNormal,geology));
@@ -236,6 +330,7 @@ export class Materials {
 
   setNight(root:THREE.Object3D,night:boolean):void {
     this.night=night;
+    this.reflection.value.set(night?0xf9b082:0xb9d4ef);
     root.traverse(object=>{
       if(!(object instanceof THREE.Mesh))return;
       for(const value of Array.isArray(object.material)?object.material:[object.material]){

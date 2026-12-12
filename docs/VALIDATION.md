@@ -1,5 +1,35 @@
 # Validation and measured performance
 
+## Western walls, the Tower Hall and streamed districts — 12 December 2026
+
+Revision **3019.19** passed 39 Python geometry checks and 50 Vitest checks. All ten rear wall ends meet the sampled terrain across their full width. Collision checks cover the western curtains, both thresholds of the Tower Hall, the seats, the two additional door guards and all 29 saved starts. Tests exercise stale responses, failed retries, proximity changes, quality switches and streams split into single bytes with or without gzip.
+
+[The 29-view comparison](validation/streaming-3019.19.json) used the same camera coordinates for both revisions, a fresh sector selector per view, immediate stand-in groups and 24 steps spaced 600 ms apart. It adds the decoded buffer-view lengths for the selected detailed district files. At the Great Gate, Balanced changed from 75.12 to 18.79 MiB. At Market Street it changed from 75.12 to 23.32 MiB. The four initial compressed GLBs grew from 14,450,224 to 16,150,632 bytes with the new architecture. The separate hall interior adds 330,168 bytes to transfer only when nearby.
+
+A browser check of the built viewer at 1280 × 720, Balanced, showed four sectors and 18.8 MiB at the Great Gate, five and 23.3 MiB on Market Street, zero and 0.0 MiB at the Southern Ramparts, then two and 3.9 MiB at the Citadel panorama. Returning to the Tower Hall restored the throne, statues, columns and vault ribs. Short HUD samples ranged from 22 to 27 fps on this run. They are individual observations on the test browser, without a matched frame-rate baseline.
+
+These comparisons measure the allocation policy for residential mesh data. Total browser memory, graphics driver allocations and frame rate require separate profiling. The historical workload and frame-rate captures below refer to earlier revisions.
+
+## Street life and rendering — 12 December 2026
+
+Revision **3019.18** passed 37 Python geometry checks and 41 Vitest checks. These include the seven gateways, five tunnels, all saved viewpoints, the benchmark flight, counter clearances, actor detail changes, per-instance vegetation culling and half-resolution ambient occlusion. Type-checking and the production and standalone builds passed. The 43 embedded runtime files in the HTML, the font and the icon were compared byte for byte with their sources.
+
+The four initial GLBs fell from 14,981,384 to 14,450,224 bytes. WebP textures fell from 2,600,320 to 1,870,834 bytes. These figures apply to the streaming deployment. The standalone HTML packages every district up front for offline use.
+
+### Geometry workload
+
+For both revisions, the comparison loads the exported GLBs with Three.js, selects Balanced at 16∶9, places the camera at the 3019.18 viewpoint and allows sector transitions to finish. For each visible mesh passing Three.js frustum tests, the estimate counts indexed triangles multiplied by visible instances. It includes the previous normal pass, which redrew the geometry for ambient occlusion. It excludes the sky, screen quads and cached shadow maps. A shadow refresh, movement across districts and transparent or double-sided materials can add work.
+
+- Arrival fell from 4.21 million triangles to 1.12 million.
+- Market Street fell from 5.73 million to 2.14 million.
+- The Great Gate fell from 6.15 million to 2.26 million.
+- The first-circle street fell from 5.07 million to 1.62 million.
+- The Citadel fell from 4.95 million to 1.42 million.
+
+These are estimates of geometry submitted per settled frame. Browser frame times depend on the GPU, shader cost, screen resolution and streaming. Live browser performance and pointer capture could not be verified in this environment. The earlier Chrome measurements below belong to their respective revisions.
+
+The [panorama](comparisons/street-life/arrival.png), [potters](comparisons/street-life/potters.png) and [fountain](comparisons/street-life/fountain.png) show the scene and materials rendered offscreen in software through an OpenGL adapter without the interface or browser multisampling. The reconstruction remains procedural. Residents use scheduled paths and gestures. Their interactions, contact shadows and material reflections are approximations, and nearby people can overlap.
+
 ## Rath Dínen on the ridge — 11 December 2026
 
 Geometry revision **3019.17** rebuilds everything behind the Citadel against Book V, then follows later requests in the same revision:

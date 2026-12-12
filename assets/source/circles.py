@@ -8,6 +8,7 @@ module has no exporter dependency. Evidence and the reconstruction decisions are
 recorded in docs/REFERENCE-SPECIFICATION.md.
 """
 import math
+from street import frontage
 import random
 from functools import lru_cache
 from landforms import terrain_noise
@@ -361,16 +362,15 @@ def kit_total_height(floors, style, w, d):
 
 def house_facade(b, width, height, origin, yaw, openings, transform):
     """A wall cut by recessed openings: thin sills, hood moulds and arched heads."""
-    xs = sorted(set([-width/2, width/2]+[o[t] for o in openings for t in (0, 1)]))
     ys = sorted(set([0, height]+[o[t] for o in openings for t in (2, 3)]))
     q = lambda pts, mat='stone', shade=1: b.face([transform(p, origin, yaw) for p in pts], mat, shade)
-    for j in range(len(xs)-1):
-        for k in range(len(ys)-1):
-            x1, x2, y1, y2 = xs[j], xs[j+1], ys[k], ys[k+1]
-            xm, ym = (x1+x2)/2, (y1+y2)/2
-            if any(o[0] < xm < o[1] and o[2] < ym < o[3] for o in openings):
-                continue
-            q([(x1, y1, 0), (x2, y1, 0), (x2, y2, 0), (x1, y2, 0)])
+    for y1, y2 in zip(ys, ys[1:]):
+        left = -width/2
+        gaps = sorted((a,c) for a,c,lo,hi,_ in openings if lo <= y1 and hi >= y2)
+        for right, end in gaps+[(width/2, width/2)]:
+            if right > left:
+                q([(left,y1,0),(right,y1,0),(right,y2,0),(left,y2,0)])
+            left = end
     for x1, x2, y1, y2, mat in openings:
         depth = .38 if mat in ('dark', 'glow') else .25
         q([(x1, y1, -depth), (x2, y1, -depth), (x2, y2, -depth), (x1, y2, -depth)], mat, .8)
@@ -384,8 +384,8 @@ def house_facade(b, width, height, origin, yaw, openings, transform):
             b.box(transform(((x1+x2)/2, y2+.07, .05), origin, yaw), (x2-x1+.24, .13, .1), 'trim', yaw)
             mid = (x1+x2)/2
             shoulder = y2-(x2-x1)*.5
-            q([(x1, shoulder, -depth+.01), (x1, y2, -depth+.01), (mid-(x2-x1)*.18, y2, -depth+.01)], 'stone')
-            q([(mid+(x2-x1)*.18, y2, -depth+.01), (x2, y2, -depth+.01), (x2, shoulder, -depth+.01)], 'stone')
+            q([(x1, shoulder, -depth+.01), (mid-(x2-x1)*.18, y2, -depth+.01), (x1, y2, -depth+.01)], 'stone')
+            q([(mid+(x2-x1)*.18, y2, -depth+.01), (x2, shoulder, -depth+.01), (x2, y2, -depth+.01)], 'stone')
             if x2-x1 > 1.0:
                 b.box(transform((mid, (y1+shoulder)/2, -depth+.08), origin, yaw), (.09, shoulder-y1, .1), 'trim', yaw)
 
@@ -451,7 +451,12 @@ def house_kit(Batch, w, d, floors, style, back, detail, *, facade, transform, ro
                 pts = [(sx*w/2, 0, d/2), (sx*w/2, 0, -d/2), (sx*w/2, h, -d/2), (sx*w/2, h, d/2)]
                 b.face(pts if sx > 0 else list(reversed(pts)), 'stone')
         # Plinth, string courses at each floor and a corbelled cornice.
-        b.box((0, .3, d/2+.08), (w+.12, .6, .3), 'trim')
+        frontage(b, w, d, h, style, front, rng)
+        left = -w/2
+        for right,end in sorted((a,c) for a,c,y,_,_ in front if y == 0)+[(w/2,w/2)]:
+            if right > left:
+                b.box(((left+right)/2,.23,d/2+.07),(right-left,.5,.18),'trim',shade=.77)
+            left = end
         for k in range(1, floors):
             y = GROUND+STOREY*(k-1)-.06
             b.box((0, y, d/2+.1), (w+.08, .22, .26), 'trim')
@@ -468,7 +473,13 @@ def house_kit(Batch, w, d, floors, style, back, detail, *, facade, transform, ro
             y = GROUND-.05
             bw = min(w-1.0, max(2.4, w*.6))
             b.box((0, y, d/2+.5), (bw, .24, 1.0), 'trim')
-            b.box((0, y+.55, d/2+.95), (bw, .86, .12), 'stone')
+            b.box((0, y+.21, d/2+.95), (bw, .19, .16), 'stone')
+            count = round(bw/.32)
+            for j in range(count+1):
+                x = (j/count-.5)*bw
+                b.box((x,y+.63,d/2+.95),(.084,.72,.084),'metal')
+            for side in (-1,1):
+                b.box((side*bw/2,y+1.02,d/2+.5),(.12,.12,.98),'trim')
             b.box((0, y+1.02, d/2+.95), (bw+.1, .1, .2), 'trim')
             for x in (-bw/2+.2, bw/2-.2):
                 b.box((x, y-.35, d/2+.3), (.25, .5, .5), 'trim')
@@ -685,7 +696,12 @@ def ring_floor(b, r, inner, y, bottom, mat='paving', segments=176, a0=-ARC, a1=A
     for j in range(segments):
         a = a0+(a1-a0)*j/segments
         c = a0+(a1-a0)*(j+1)/segments
-        b.quad(radial(inner, a, y), radial(inner, c, y), radial(r, c, y), radial(r, a, y), mat)
+        # Split the outer street strips from the long fan at the centre.
+        # Keep every sidewalk triangle local to its row even at eye height.
+        bands = [inner]+[r-d for d in (66,46,26,12) if r-d > inner]+[r]
+        for lo,hi in zip(bands,bands[1:]):
+            pts = [radial(lo,a,y), radial(lo,c,y), radial(hi,c,y), radial(hi,a,y)]
+            b.face(pts[1:] if lo == 0 else pts,mat)
         b.quad(radial(r, a, bottom), radial(r, a, y), radial(r, c, y), radial(r, c, bottom), 'stone', .91)
     if a1-a0 >= TAU-1e-9:
         return  # a closed ring has no ends
@@ -775,6 +791,9 @@ def build_walls(Batch, transform):
             # Wall walk and cornice lip, then a corbel table under a crenellated parapet.
             vis.box(radial(r-1.8, mid, top+.38), (length+.08, .8, 5.2), 'trim', yaw)
             vis.box(radial(r+.15, mid, h-.28), (length+.06, .5, .34), 'trim', yaw)
+            # A continuous breastwork between the merlons with a projecting drip course.
+            arc_box(vis,r-.34,r+.58,a,c,top+.74,top+1.54,'stone',.91,faces='oit')
+            arc_box(vis,r-.4,r+.63,a,c,top+1.54,top+1.7,'trim',faces='oit')
             if j % 2 == 0:
                 vis.box(radial(r+.35, mid, top+1.75), (min(1.7, length*.56), 1.95, .7), 'stone', yaw)
             vis.box(radial(r+.32, mid, top-.62), (length*.42, .5, .72), 'trim', yaw)
@@ -1142,7 +1161,31 @@ def build_streets(Batch):
         if k in MID_ROWS:
             # The paved avenue from the Great Gate across the first circle.
             r0, r1, half = inner_front(k), outer_front(k), AVENUE_HALF-1.5
-            road.quad((r0, h+.03, -half), (r0, h+.03, half), (r1, h+.03, half), (r1, h+.03, -half), 'paving', 1.12)
+            for i in range(12):
+                left,right = r0+(r1-r0)*i/12, r0+(r1-r0)*(i+1)/12
+                for a,c in zip((-half,-2.5,2.5),(-2.5,2.5,half)):
+                    road.quad((left,h+.03,a),(left,h+.03,c),(right,h+.03,c),(right,h+.03,a),'paving',1.12)
+    # A stone apron for the market. The back wall is articulated by shallow
+    # blind arches, buttresses and iron tie bars above the awnings.
+    k,lo,hi = MARKET
+    h,r = HEIGHTS[k],RADII[k]-WALL_T
+    for i in range(48):
+        a,c = lo+(hi-lo)*i/48,lo+(hi-lo)*(i+1)/48
+        arc_box(road,outer_front(k)-.18,r+.1,a,c,h-.08,h-.016,'paving',1.08,faces='t')
+        arc_box(kerbs,r-.17,r+.06,a,c,h-.02,h+7.86,'stone',.93,faces='i')
+        arc_box(kerbs,r-.32,r+.04,a,c,h+3.68,h+3.89,'trim',faces='oitb')
+        arc_box(kerbs,r-.28,r+.13,a,c,h+7.79,h+8.08,'trim',faces='oitb')
+    for j in range(9):
+        a=lo+.035+(hi-lo-.11)*j/8
+        yaw=PI/2-a+PI
+        kerbs.arch(radial(r-.28,a,h),6.4,4.14,.33,.32,yaw,'trim',12)
+        for side in (-1,1):
+            t=a+side*3.36/r
+            kerbs.box(radial(r-.24,t,h+2.09),(.36,4.2,.46),'trim',PI/2-t)
+            kerbs.box(radial(r-.28,t,h+4.08),(.57,.32,.6),'trim',PI/2-t)
+        kerbs.box(radial(r-.25,a,h+5.52),(.76,1.96,.14),'dark',yaw)
+        kerbs.arch(radial(r-.32,a,h),.81,6.42,.19,.23,yaw,'trim',8)
+        kerbs.box(radial(r-.36,a,h+4.5),(1.13,.14,.4),'trim',yaw)
     return road, kerbs
 
 

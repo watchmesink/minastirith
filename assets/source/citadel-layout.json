@@ -71,6 +71,34 @@
       "top": 240.5
     }
   ],
+  "royalPrecinct": {
+    "hall": [
+      -20.0,
+      0.0
+    ],
+    "tower": [
+      -11.0,
+      0.0
+    ],
+    "residence": [
+      -63.0,
+      0.0
+    ],
+    "feastHall": [
+      -15.0,
+      -39.0
+    ],
+    "whiteTree": [
+      36.0,
+      0.0
+    ],
+    "fountain": [
+      42.0,
+      0.0
+    ],
+    "towerHeight": 91.44,
+    "source": "ROTK V.1, VI.5-6; HoME IX, Many Partings; reconstruction"
+  },
   "portalX": [
     80.69,
     99.165

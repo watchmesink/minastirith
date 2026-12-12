@@ -19,6 +19,8 @@ export interface Sector {
   id: string;
   name: string;
   level: number;
+  angles?: [number,number];
+  houses?: number;
   bounds: Bounds;
   lods: { url: string; distance: number; kind: 'medium' | 'high' }[];
   collision: string;
@@ -40,6 +42,7 @@ export interface SceneManifest {
   orientation: { east: '+X'; up: '+Y'; north: '-Z' };
   initialAssets: string[];
   landscapeDetail: string;
+  interior?: {url:string; centre:Vec3; enter:number; leave:number};
   vegetation: string;
   population?: { path: string; counts: Record<string, number> };
   collisionGeometry: string;
@@ -52,6 +55,7 @@ export interface SceneManifest {
   landmarks: Landmark[];
   counts: { houses: number; terraces: number; districts: number; authoredSurfaceSets: number; houseKits?: number; landscapeTrees?: number; horses?: number; population?: number };
   terrain?: {
+    westernWalls?: {level:number; side:"north"|"south"; angle:number; length:number; cover:number}[];
     source: string; nearStep: number; distantStep: number; shoulder?: string;
     mindolluinPeak?: [east: number, south: number, crestElevation: number];
     ridgeSource?: string; whiteMountainsSpine?: [east: number, south: number, crestElevation: number][];
@@ -66,6 +70,7 @@ export interface SceneManifest {
   };
   sources: Record<string, string>;
   assetBytes?: Record<string, number>;
+  decodedBytes?: Record<string, number>;
 }
 export interface FrameStats {
   fps: number;
@@ -88,14 +93,19 @@ export function validateManifest(value: unknown): SceneManifest {
   if(m.population!==undefined&&(!m.population||m.population.path!=='population.json'||!m.population.counts||
     Object.values(m.population.counts).some(count=>!Number.isInteger(count)||count<0)))return fail();
   if(m.orientation?.east!=='+X'||m.orientation.up!=='+Y'||m.orientation.north!=='-Z')return fail();
+  if(m.interior&&(!asset(m.interior.url)||!vector(m.interior.centre)||
+    !Number.isFinite(m.interior.enter)||!Number.isFinite(m.interior.leave)||
+    m.interior.enter<=0||m.interior.enter>=m.interior.leave))return fail();
   if(!m.initialAssets.length||!m.initialAssets.every(asset)||![m.collisionGeometry,m.landscapeDetail,m.vegetation].every(asset))return fail();
   for(const [i,l] of m.levels.entries()){
     if(l.id!==i+1||!vector(l.gatePosition)||![l.radius,l.height,l.gateAngle].every(Number.isFinite)||l.radius<=0)return fail();
     if(i>0&&(l.radius>=m.levels[i-1].radius||l.height<=m.levels[i-1].height))return fail();
   }
   for(const s of m.sectors){
+    if(s.angles&&(!Array.isArray(s.angles)||s.angles.length!==2||!s.angles.every(Number.isFinite)||s.angles[0]>=s.angles[1]))return fail();
     if(!s.id||!bounds(s.bounds)||!Number.isInteger(s.level)||s.level<1||s.level>7||!Array.isArray(s.lods)||!s.lods.some(l=>l.kind==='high')||!s.lods.every(l=>asset(l.url)&&l.distance>0)||!asset(s.collision))return fail();
   }
+  if(m.decodedBytes&&Object.values(m.decodedBytes).some(v=>!Number.isSafeInteger(v)||v<=0))return fail();
   for (const v of m.viewpoints) {
     if (!v.id || !vector(v.position) || !vector(v.target) || !Number.isFinite(v.fov)||v.fov<15||v.fov>100) throw new Error('A saved viewpoint has invalid coordinates.');
   }
@@ -104,4 +114,7 @@ export function validateManifest(value: unknown): SceneManifest {
   return m;
 }
 
-export const assetURL = (path: string) => `${import.meta.env.BASE_URL}${path}`;
+declare global {
+  interface Window { minasLocalAsset?: (path:string) => string|undefined }
+}
+export const assetURL = (path: string) => globalThis.window?.minasLocalAsset?.(path) ?? `${import.meta.env.BASE_URL}${path}`;

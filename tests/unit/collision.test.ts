@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
-import { CollisionWorld } from '../../src/collision';
+import { gzipSync } from 'node:zlib';
+import { CollisionWorld, readCollisionIndex } from '../../src/collision';
 
 function fixture(){
   const root=new Group();
@@ -40,5 +41,29 @@ describe('swept flight collision',()=>{
   it('holds position until the collision index is ready',()=>{
     const w=new CollisionWorld({min:[-100,-20,-100],max:[100,100,100]}),p=new Vector3(0,5,0);
     expect(w.move(p,new Vector3(1,2,3))).toBe(false);expect(p.toArray()).toEqual([0,5,0]);
+  });
+});
+
+describe('streaming a collision index',()=>{
+  const bytes=new Uint8Array(16+40+36);
+  new Uint32Array(bytes.buffer,0,4).set([0x3143544d,1,1,1]);
+  bytes[bytes.length-1]=91;
+  const stream=(data:Uint8Array)=>new ReadableStream<Uint8Array>({
+    start(controller){
+      for(const byte of data)controller.enqueue(Uint8Array.of(byte));
+      controller.close();
+    }
+  });
+  it('handles a fragmented header with or without transport decompression',async()=>{
+    for(const input of [bytes,gzipSync(bytes)]){
+      const result=await readCollisionIndex(stream(input));
+      expect(new Uint8Array(result)).toEqual(bytes);
+    }
+  });
+  it('rejects short responses and excessive lengths before loading the hierarchy',async()=>{
+    for(const input of [bytes.slice(0,1),bytes.slice(0,10),bytes.slice(0,40),
+                        new Uint8Array([...bytes,1]),bytes.slice().fill(255,8,12)]){
+      await expect(readCollisionIndex(stream(input))).rejects.toThrow();
+    }
   });
 });

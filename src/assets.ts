@@ -1,4 +1,4 @@
-import { Box3, Group, Mesh, MeshStandardMaterial, Object3D, Vector3 } from 'three';
+import { Box3, Group, InstancedMesh, Mesh, MeshStandardMaterial, Object3D, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Materials } from './materials';
@@ -39,7 +39,7 @@ export class AssetLibrary {
       if (reader) {
         // Accumulate chunks in a resizable buffer to avoid intermediate array.
         let bytes = 0;
-        let capacity = 65536;
+        let capacity = total>0 && total<=64*1024*1024 ? total : 65536;
         let temp = new Uint8Array(capacity);
         for (;;) {
           const chunk = await reader.read();
@@ -55,7 +55,7 @@ export class AssetLibrary {
           bytes += chunk.value.byteLength;
           progress?.(bytes, total || bytes * 1.2);
         }
-        buffer = temp.buffer.slice(0, bytes);
+        buffer = bytes===capacity ? temp.buffer : temp.buffer.slice(0, bytes);
       } else buffer = await response.arrayBuffer();
       const gltf = await this.loader.parseAsync(buffer, assetURL('assets/'));
       const group = gltf.scene;
@@ -89,6 +89,7 @@ export class AssetLibrary {
     const textures = new Set<import('three').Texture>();
     root.traverse(o => {
       if (!(o instanceof Mesh)) return;
+      if (o instanceof InstancedMesh) o.dispose();
       geometries.add(o.geometry);
       for (const material of Array.isArray(o.material) ? o.material : [o.material]) {
         const owned = material;
@@ -119,7 +120,8 @@ interface SectorState {
   loading: boolean;
   requestId: number;
   failed: boolean;
-  lastUsed: number;
+  since: number;
+  bytes: number;
   inner: number;
   outer: number;
   fade: { value: number };
@@ -127,10 +129,10 @@ interface SectorState {
 }
 
 /** Distance to a city's annular district, including its finite angular extent. */
-export function districtDistance(position: Vector3, inner: number, outer: number, north: boolean, minY: number, maxY: number): number {
+export function districtDistance(position: Vector3, inner: number, outer: number, north: boolean, minY: number, maxY: number, angles?: [number,number]): number {
   const angle = Math.atan2(position.z, position.x);
   const dy=Math.max(minY-position.y,0,position.y-maxY);
-  const lo=north?-2.28:0, hi=north?0:2.28;
+  const lo=angles?.[0]??(north?-2.28:0), hi=angles?.[1]??(north?0:2.28);
   const candidates=angle>=lo&&angle<=hi?[angle]:[lo,hi];
   return Math.min(...candidates.map(a=>{
     const radius = Math.max(inner, Math.min(outer, position.x*Math.cos(a)+position.z*Math.sin(a)));
@@ -142,10 +144,11 @@ export function districtDistance(position: Vector3, inner: number, outer: number
 export class SectorStreamer {
   private sectors: SectorState[];
   private active = 0;
+  private task?:Promise<void>;
   private loadedCountValue = 0;
-  private enabled = true;
-  private threshold = 210;
-  private maxLoaded = 8;
+  private budget = 24*1048576;
+  private threshold = 155;
+  private maxLoaded = 5;
   private lastUpdate = 0;
   private lastPosition = new Vector3();
   private lowMaterials = new Set<MeshStandardMaterial>();
@@ -160,87 +163,91 @@ export class SectorStreamer {
     this.sectors = manifest.sectors.map(definition => {
       const low: Object3D[] = [];
       distant.traverse(o => { if (o.userData.sector === definition.id) low.push(o); });
-      const state:SectorState={ definition, low, bounds: new Box3(new Vector3().fromArray(definition.bounds.min),new Vector3().fromArray(definition.bounds.max)), loading: false, requestId: 0, failed: false, lastUsed: 0,
+      const url=definition.lods.find(l=>l.kind==='high')!.url;
+      const bytes=manifest.decodedBytes?.[url]??(manifest.assetBytes?.[url]??1048576)*4;
+      const state:SectorState={ definition, low, bounds: new Box3(new Vector3().fromArray(definition.bounds.min),new Vector3().fromArray(definition.bounds.max)), loading: false, requestId: 0, failed: false, since: 0, bytes,
         inner:manifest.levels[definition.level]?.radius ?? 0, outer:manifest.levels[definition.level-1].radius, fade:{value:0} };
       const clones = new Map<MeshStandardMaterial,MeshStandardMaterial>();
       low.forEach(object=>this.dissolve(object,state,false,clones));
       clones.forEach(material=>this.lowMaterials.add(material));
+      this.distanceEntries.push({s:state,distance:Infinity});
       return state;
     });
   }
 
   get loadedCount(): number { return this.loadedCountValue; }
   get loadingCount(): number { return this.active; }
+  get geometryBytes(): number {
+    let n=0;
+    for(const s of this.sectors)if(s.high)n+=s.bytes;
+    return n;
+  }
+  get limitBytes(): number { return this.budget; }
+
   setQuality(quality: string): void {
-    this.enabled = quality !== 'low';
-    this.threshold = quality === 'high' ? 360 : 210;
-    this.maxLoaded = quality === 'low' ? 0 : quality === 'high' ? 10 : 8;
-    if (this.lastUpdate) this.update(this.lastPosition);
+    this.threshold=quality==='high'?300:155;
+    this.maxLoaded=quality==='low'?0:quality==='high'?8:5;
+    this.budget=(quality==='low'?0:quality==='high'?42:24)*1048576;
+    if(this.lastUpdate)this.update(this.lastPosition);
   }
 
   update(position: Vector3): void {
-    if (this.disposed) return;
-    this.lastPosition.copy(position);
-    const time = performance.now();
-    const delta = this.lastUpdate ? Math.min(1,(time-this.lastUpdate)/600) : 1;
+    if(this.disposed)return;
+    const time=performance.now();
+    const delta=this.lastUpdate?Math.min(1,(time-this.lastUpdate)/480):1;
     this.lastUpdate=time;
-    // Reuse distance entries array to avoid per-frame allocations.
-    const entries = this.distanceEntries;
-    entries.length = 0;
-    for (let i = 0; i < this.sectors.length; i++) {
-      const s = this.sectors[i];
-      entries.push({s, distance: districtDistance(position,s.inner,s.outer,s.definition.id.endsWith('north'),s.bounds.min.y,s.bounds.max.y)});
+    this.lastPosition.copy(position);
+    const entries=this.distanceEntries;
+    for(const entry of entries){
+      const s=entry.s;
+      const d=districtDistance(position,s.inner,s.outer,s.definition.id.includes('-north'),
+        s.bounds.min.y,s.bounds.max.y,s.definition.angles);
+      // A small margin keeps a boundary from repeatedly evicting its neighbours.
+      entry.distance=Math.max(0,d-(s.high||s.loading?12:0));
     }
     entries.sort((a,b)=>a.distance-b.distance);
-    // Reuse desired set.
-    this.desiredSet.clear();
-    if (this.enabled) {
-      let count = 0;
-      for (const {s, distance} of entries) {
-        if (distance >= this.threshold * (s.high && s.fade.value>0 ? 1.14 : 1.15)) break;
-        if (count >= this.maxLoaded) break;
-        this.desiredSet.add(s);
-        count++;
-      }
+    const desired=this.desiredSet;
+    desired.clear();
+    let remaining=this.budget;
+    for(const {s,distance} of entries){
+      if(desired.size>=this.maxLoaded||distance>this.threshold)break;
+      if(s.bytes>remaining)continue;
+      desired.add(s);
+      remaining-=s.bytes;
     }
-    const desired = this.desiredSet;
-    for (const s of this.sectors) if (s.loading && !desired.has(s)) this.cancelLoad(s);
-    for (const {s,distance} of entries) {
-      const show = desired.has(s) && distance < this.threshold * (s.fade.value>0 ? 1.14 : 1);
-      if (!s.high) continue;
-      const wasHighVisible = s.fade.value>0;
-      const wasLowVisible = s.fade.value<1;
-      s.fade.value = Math.max(0,Math.min(1,s.fade.value+(show?delta:-delta)));
-      s.high.visible = s.fade.value>0;
-      s.low.forEach(o=>o.visible=s.fade.value<1);
-      if (show) s.lastUsed = time;
-      // The dissolve uniform changes only the color pass. Shadow casters
-      // change when either mesh crosses a visibility boundary.
-      if (wasHighVisible !== s.high.visible || wasLowVisible !== (s.fade.value<1)) this.onChange();
-      if (!desired.has(s) && s.fade.value===0) this.releaseSector(s);
+    for(const {s,distance} of entries){
+      const show=desired.has(s);
+      if(!show){
+        s.since=0;
+        if(s.loading)this.cancelLoad(s);
+      }else if(!s.since)s.since=time;
+      if(!s.high)continue;
+      const prev=s.fade.value;
+      // Keep the cheaper complete city resident throughout. Switching to Low
+      // or crossing the map can discard expensive geometry immediately.
+      s.fade.value=!this.maxLoaded||distance>this.threshold*1.6 ? 0
+        : Math.max(0,Math.min(1,prev+(show?delta:-delta)));
+      const hi=s.fade.value>0,lo=s.fade.value<1;
+      s.high.visible=hi;
+      for(const obj of s.low)obj.visible=lo;
+      if(!hi&&!show)this.releaseSector(s);
+      else if((prev>0)!==hi||(prev<1)!==lo)this.onChange();
     }
-    const evict = () => {
-      // Build candidates inline to avoid filter().
-      let best: {s: SectorState; distance: number} | null = null;
-      for (const entry of entries) {
-        const es = entry.s;
-        if (!es.high || desired.has(es)) continue;
-        if (!best) { best = entry; continue; }
-        const cmp = Number(es.high!.visible) - Number(best.s.high!.visible);
-        if (cmp !== 0) { if (cmp < 0) best = entry; continue; }
-        const cmp2 = es.lastUsed - best.s.lastUsed;
-        if (cmp2 !== 0) { if (cmp2 < 0) best = entry; continue; }
-        if (entry.distance > best.distance) best = entry;
-      }
-      if (!best) return false;
-      this.releaseSector(best.s);
-      return true;
-    };
-    while (this.loadedCount+this.active>this.maxLoaded && evict()) { /* Honour the budget after a quality change. */ }
-    for (const {s} of entries) {
-      if (!desired.has(s) || s.high || s.loading || s.failed || this.active>=2) continue;
-      while (this.loadedCount+this.active>=this.maxLoaded && evict()) { /* Make room before loading. */ }
-      if (this.loadedCount+this.active<this.maxLoaded) void this.refine(s);
+    for(let i=entries.length-1;i>=0&&
+        (this.geometryBytes>this.budget||this.loadedCount>this.maxLoaded);i--){
+      const s=entries[i].s;
+      if(s.high&&!desired.has(s))this.releaseSector(s);
+    }
+    // Reserve room for the whole decoded mesh, even while the old mesh
+    // dissolves. Never overlap two district decodes or load on a fly-by.
+    if(this.active)return;
+    const used=this.geometryBytes;
+    for(const {s,distance} of entries){
+      if(!desired.has(s)||s.high||s.loading||s.failed)continue;
+      if(used+s.bytes>this.budget||this.loadedCount>=this.maxLoaded)return;
+      if(distance>24&&time-s.since<120)return;
+      this.task=this.refine(s);
+      return;
     }
   }
 
@@ -252,7 +259,8 @@ export class SectorStreamer {
         const existing=clones.get(source);
         if(existing)return existing;
         const material=(source as MeshStandardMaterial).clone();clones.set(source,material);
-        material.onBeforeCompile=shader=>{
+        material.onBeforeCompile=(shader,renderer)=>{
+          source.onBeforeCompile(shader,renderer);
           shader.uniforms.uDetail=state.fade;
           shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float uDetail;');
           shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
@@ -260,7 +268,7 @@ export class SectorStreamer {
             if (${high?'lodNoise >= uDetail':'lodNoise < uDetail'}) discard;
           `);
         };
-        material.customProgramCacheKey=()=>high?'detail-dissolve-high':'detail-dissolve-low';
+        material.customProgramCacheKey=()=>source.customProgramCacheKey()+(high?'-detail-high':'-detail-low');
         return material;
       });
       object.material=Array.isArray(object.material)?materials:materials[0];
@@ -289,34 +297,8 @@ export class SectorStreamer {
   }
 
   private async refine(s: SectorState,propagate=false): Promise<void> {
-    if (this.disposed || !this.enabled || s.loading || s.high) return;
-    // Use a local array to avoid concurrent modification with update()'s shared distanceEntries.
-    const entries: {s: SectorState; distance: number}[] = [];
-    for (let i = 0; i < this.sectors.length; i++) {
-      const state = this.sectors[i];
-      entries.push({s: state, distance: districtDistance(this.lastPosition,state.inner,state.outer,state.definition.id.endsWith('north'),state.bounds.min.y,state.bounds.max.y)});
-    }
-    entries.sort((a,b)=>a.distance-b.distance);
-    // Build ranked set inline.
-    const ranked = new Set<SectorState>();
-    let count = 0;
-    for (const {s: state, distance} of entries) {
-      if (distance >= this.threshold * (state.high && state.fade.value>0 ? 1.14 : 1.15)) break;
-      if (count >= this.maxLoaded) break;
-      ranked.add(state);
-      count++;
-    }
-    if (!ranked.has(s)) return;
-    while (this.loadedCount+this.active>=this.maxLoaded) {
-      // Find victim inline to avoid filter().
-      let victim: SectorState | null = null;
-      for (const other of this.sectors) {
-        if (!other.high || ranked.has(other)) continue;
-        if (!victim || other.lastUsed < victim.lastUsed) victim = other;
-      }
-      if (!victim) return;
-      this.releaseSector(victim);
-    }
+    if(this.disposed||s.loading||s.high||!this.maxLoaded)return;
+    if(this.active||!this.desiredSet.has(s)||this.geometryBytes+s.bytes>this.budget)return;
     const requestId=++s.requestId;
     s.loading=true; this.active++;
     try {
@@ -325,14 +307,23 @@ export class SectorStreamer {
       this.materials.apply(scene);
       s.highMaterials=[...this.dissolve(scene,s,true).values()];
       // Do not hide the complete distant mesh before the replacement exists.
-      s.high=scene; s.failed=false; s.lastUsed=performance.now();
+      s.high=scene; s.failed=false;
       scene.visible=false;
       this.root.add(scene); this.loadedCountValue++; this.onChange();
     } catch(error) {
       if (this.disposed || requestId!==s.requestId || (error instanceof DOMException && error.name==='AbortError')) return;
+      this.assets.release(this.highUrl(s));
       s.failed=true;
       if(propagate)throw error;
-      this.onError(`${s.definition.name} could not be refined. Its distant view is still available.`, async()=>{s.failed=false;await this.refine(s,true);});
+      this.onError(`${s.definition.name} could not be refined. Its distant view is still available.`, async()=>{
+        // Hold the slot while a retry waits for the current decode. This
+        // keeps the distant mesh visible and the notice actionable on error.
+        while(this.active&&this.task)await this.task;
+        s.failed=false;
+        if(!this.desiredSet.has(s))return;
+        this.task=this.refine(s,true);
+        await this.task;
+      });
     } finally {
       if (!this.disposed) {
         this.active--;
@@ -350,4 +341,59 @@ export class SectorStreamer {
     this.lowMaterials.clear();
     this.onChange=()=>{};
   }
+}
+
+/** Independently stream a landmark interior, including on Low. The exterior
+ * stays complete and collisions always use the same offline hierarchy. */
+export class NearbyInterior {
+  private centre:Vector3;
+  private generation=0;
+  private state:'away'|'loading'|'ready'|'failed'='away';
+  private disposed=false;
+
+  constructor(private definition:NonNullable<SceneManifest['interior']>,
+    private assets:AssetLibrary,private attach:(scene:Group)=>void,
+    private changed:()=>void,private onError:(message:string,retry:()=>Promise<void>)=>void){
+    this.centre=new Vector3().fromArray(definition.centre);
+  }
+
+  get loading():boolean{return this.state==='loading';}
+
+  update(position:Vector3):Promise<void>|undefined {
+    if(this.disposed)return;
+    const distance=this.centre.distanceTo(position);
+    if(distance>this.definition.leave){
+      if(this.state!=='away')this.release();
+    }else if(distance<=this.definition.enter&&this.state==='away')return this.request();
+  }
+
+  private async request(propagate=false):Promise<void>{
+    const generation=++this.generation;
+    this.state='loading';
+    try {
+      const scene=await this.assets.load(this.definition.url);
+      if(generation!==this.generation)return;
+      this.attach(scene);
+      this.state='ready';
+      this.changed();
+    } catch(e) {
+      if(generation!==this.generation)return;
+      this.assets.release(this.definition.url);
+      this.state='failed';
+      if(propagate)throw e;
+      this.onError('The Tower Hall furnishings could not be loaded.',async()=>{
+        if(this.state==='failed')await this.request(true);
+      });
+    }
+  }
+
+  private release():void {
+    this.generation++;
+    const attached=this.state==='ready';
+    this.state='away';
+    this.assets.release(this.definition.url);
+    if(attached)this.changed();
+  }
+
+  dispose():void {this.disposed=true;this.release();}
 }

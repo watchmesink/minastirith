@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
+    "standalone": "node scripts/standalone.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "assets": "python3 scripts/build-assets.py",
     "assets:optimize": "node scripts/optimize-assets.mjs",

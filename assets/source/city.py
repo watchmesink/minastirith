@@ -14,6 +14,7 @@ from architecture import (HOUSE_KIT_COUNT, HOUSE_KITS, beacon, build_great_gate,
                           causeway_fort, farmstead, harlond_quays, stable_yard, street_props)
 from population import build_population
 import citadel
+from street import market_stall, drinking_fountain, fountain_court, SQUARE
 import circles
 from circles import (RADII, HEIGHTS, GATES, ARC, SPUR_SECTIONS, WALL_H, spur_width, street_radius,
                      ramp_angles, ramp_radius, side, MARKET, outer_back, inner_front, round_towers)
@@ -21,6 +22,7 @@ from citadel import ApproachPath, PORTAL_T, PORTAL_FLOOR, HALF as APPROACH_HALF,
 from landforms import (MINDOLLUIN_PEAK, WHITE_MOUNTAINS_SPINE, terrain_noise,
                        white_mountains_height, eastern_mountains_height)
 import hill
+import rear
 ROOT=Path(__file__).resolve().parents[2]
 RAW=ROOT/'assets/source/exports'
 RAW.mkdir(parents=True,exist_ok=True)
@@ -359,6 +361,8 @@ def terrain_height(x,z):
             h=-2+(max(h,-2)+2)*hill.smoothstep(RADII[0]+6,CLEARING,radius)
         else:
             h=-2.0
+    if fade>.99 and angle>ARC:
+        h=rear.footing(radius,angle,h)
     if RADII[0]-5<x<RADII[0]+68 and abs(z)<36:
         h=-1.0
     return h
@@ -549,6 +553,7 @@ def city_walls(detail=True):
     Circles one to six are built by circles.py (revision 3019.14); the seventh wall
     keeps its 3019.13 form."""
     b,solid=circles.build_walls(Batch,transform)
+    rear.build(b,solid,transform,surface_height)
     citadel_wall(b,solid)
     for i in range(1,6):
         gv,gs=circles.gatehouse(Batch,transform,i,lamp=True);b.append(gv);solid.append(gs)
@@ -734,6 +739,7 @@ def facade(b,width,height,origin,yaw,windows,door=False):
                 continue
             quad([(x1,y1,0),(x2,y1,0),(x2,y2,0),(x1,y2,0)])
     for x1,x2,y1,y2,mat in openings:
+        if mat=='open':continue
         depth=.35 if mat=='dark' else .22
         quad([(x1,y1,-depth),(x2,y1,-depth),(x2,y2,-depth),(x1,y2,-depth)],mat,.8)
         quad([(x1,y1,0),(x1,y1,-depth),(x1,y2,-depth),(x1,y2,0)],'trim')
@@ -808,15 +814,15 @@ def great_gate():
     return build_great_gate(Batch,transform=transform,PI=PI,x0=RADII[0])
 
 
-def tower_and_court():
-    return build_tower_and_court(Batch,facade=facade,rail=rail,roof=roof,
+def tower_and_court(furnishings=None):
+    return build_tower_and_court(Batch,furnishings=furnishings,facade=facade,rail=rail,roof=roof,
                                  transform=transform,PI=PI,TAU=TAU)
 
 
 def citadel_kit():
     from types import SimpleNamespace
     return SimpleNamespace(Batch=Batch,transform=transform,facade=facade,roof=roof,rail=rail,
-                           spur_width=spur_width,lamp=street_props(Batch)['lamp'])
+                           spur_width=spur_width,lamp=street_props(Batch)['lamp'],tree=tree)
 
 
 def citadel_works():
@@ -1239,7 +1245,7 @@ def pasture_checker(planting,farms,walls,horses,stable):
 def grand_route():
     """The principal way from the Great Gate to inside the sixth gate (Book V.1):
     along each street, back up the ramp against the next wall, through the gate."""
-    street=-.045;pts=[[RADII[0]+.5,-.1,0],[RADII[0]-10,street,0]]
+    street=.025;pts=[[RADII[0]+.5,-.1,0],[RADII[0]-10,street,0]]
     for level in range(5):
         i=level+1;rs=street_radius(level);h=HEIGHTS[level]
         start=0 if level==0 else GATES[level]
@@ -1260,11 +1266,25 @@ def population_layout():
     """Actors and routes for the runtime life layer, from the tested layouts."""
     horses=horse_layout();farms=farm_layout();stable=stable_site()
     clear=pasture_checker(vegetation_layout(),farms,field_boundaries(),horses,stable)
-    return build_population(surface_height,HEIGHTS,RADII,GATES,ramp_path,horses,farms,
+    population=build_population(surface_height,HEIGHTS,RADII,GATES,ramp_path,horses,farms,
                             wall_clear=wall_walk_clear,pasture_clear=clear,
                             market=market_layout(),stable=stable,
                             street_radius=street_radius,grand=grand_route(),
                             extra_streets=[(f'street-1-outer-{j+1}',0,r) for j,(r,_) in enumerate(circles.outer_streets(0))])
+
+    # Seed fires independently so changes to the housing stock never change traffic.
+    fires=[]
+    rng=random.Random(301918)
+    for house in house_layout():
+        w,d,floors,style,_=house['kit']
+        if style % 8 not in (0,1,5,6) or rng.random()>.13:
+            continue
+        mouth=(-w*.29+.18,circles.kit_height(floors)+2.66,-d*.21)
+        origin=transform(mouth,house['position'],house['yaw'])
+        if all(math.dist(other,origin)>19 for other in fires):
+            fires.append([round(v,3) for v in origin])
+    population['chimneys']=fires
+    return population
 
 
 def regional_landmarks():
@@ -1433,13 +1453,17 @@ def build():
 
     landmarks=collection('Individually authored landmarks')
     works,citadel_record=citadel_works()
-    landmark_batches=[great_gate(),tower_and_court(),works,white_tree(),healing_gardens(),hallows()]
+    furnishings=Batch()
+    landmark_batches=[great_gate(),tower_and_court(furnishings),works,white_tree(),healing_gardens(),hallows()]
     names=['Great Gate','Tower of Ecthelion and Court of the Fountain',
            'Citadel approach, Seventh Gate, seven towers, prow battlement and halls',
            'Old White Tree','Houses of Healing and gardens','Fen Hollen, the winding road and Rath Dinen']
     for name,batch in zip(names,landmark_batches):
         batch.object(name,landmarks,name=='Old White Tree')
     export(landmarks,'landmarks.glb')
+    interior=collection('Tower Hall interior')
+    furnishings.object('Kings, columns, throne and gilded vault ribs',interior)
+    export(interior,'tower-hall.glb')
 
     landscape=collection('Regional landscape')
     outer=outer_terrain();outer.object('Regional terrain outside the near sector',landscape,True)
@@ -1459,24 +1483,44 @@ def build():
     sectors=[];distant=collection('Complete distant city')
     colliders=Batch();colliders.append(wall_solids);colliders.append(ramp_solids);colliders.append(spire_solids)
     for batch in landmark_batches:colliders.append(batch)
+    colliders.append(furnishings)
     colliders.append(regional_details)
     site=stable_site();colliders.append(stable_yard(Batch)[1],tuple(site['position']),site['yaw'])
     market=market_layout()
     for level in range(6):
-        for half in ['north','south']:
-            key=f'level-{level+1}-{half}'
+        # The wide first circle has four rows of homes. Stream each side
+        # in quarters, the second in halves, and the lighter upper sides whole.
+        parts = (4,2,1,1,1,1)[level]
+        span = circles.level_arc(level)[1]/parts
+        for half,index in ((side,n) for side in ('north','south') for n in range(parts)):
+            key=f'level-{level+1}-{half}'+(f'-{index+1}' if index else '')
+            start,stop=index*span,(index+1)*span
+            def belongs(x,z):
+                return (z<0)==(half=='north') and min(parts-1,int(abs(math.atan2(z,x))/span))==index
             high=Batch();medium=Batch()
-            chosen=[a for a in layout if a['level']==level and (a['position'][2]<0)==(half=='north')]
+            chosen=[a for a in layout if a['level']==level and belongs(a['position'][0],a['position'][2])]
             for a in chosen:
                 kit=tuple(a['kit'])
                 high.append(house_kit(kit,True),a['position'],a['yaw'],shade=a['shade'])
                 low=house_kit(kit,False)
                 medium.append(low,a['position'],a['yaw'],shade=a['shade'])
                 colliders.append(low,a['position'],a['yaw'])
+            if level==0 and half=='north' and not index:
+                court, seats=fountain_court(Batch,tree)
+                high.append(court)
+                medium.append(court)
+                colliders.append(seats)
+                fountain=drinking_fountain(Batch)
+                high.append(fountain,SQUARE)
+                medium.append(fountain,SQUARE)
+                colliders.tube(SQUARE,transform((0,.9,0),SQUARE),1.52,1.52,'stone',12)
+                colliders.tube(SQUARE,transform((0,2.4,0),SQUARE),.64,.64,'stone',10)
             if level==MARKET[0] and half=='south':
                 for j,stall in enumerate(market):
                     origin=tuple(stall['position']);yaw=stall['yaw']
-                    high.append(market_props['stall'],origin,yaw,shade=.96)
+                    high.append(market_stall(Batch,j),origin,yaw)
+                    medium.append(market_stall(Batch,j,False),origin,yaw)
+                    colliders.box(transform((0,.49,.69),origin,yaw),(4.85,1.02,1.14),'wood',yaw)
                     high.append(market_props['barrel' if j%2 else 'crate'],transform((3.4,0,-.4),origin,yaw),yaw,shade=.94)
                     if j%3==0:high.append(market_props['crate'],transform((-3.3,0,.5),origin,yaw),yaw+.4,shade=.9)
                 radius=outer_back(level)-5.0
@@ -1495,16 +1539,17 @@ def build():
                     medium.append(market_props['lamp'],(x,HEIGHTS[5],z),0,shade=1)
             if level<5:
                 for x,y,z in circles.street_lamps(level):
-                    if (z<0)==(half=='north'):high.append(market_props['lamp'],(x,y,z),0,shade=1)
+                    if belongs(x,z):high.append(market_props['lamp'],(x,y,z),0,shade=1)
                 g=GATES[level];rr=outer_back(level)-2.5
                 for off in (-13.5,13.5):
                     a=g+off/rr;x,z=rr*math.cos(a),rr*math.sin(a)
-                    if (z<0)==(half=='north') and level>0:tree(high,x,HEIGHTS[level],z,random.uniform(.55,.75))
+                    if level>0 and belongs(x,z):tree(high,x,HEIGHTS[level],z,random.uniform(.55,.75))
             hc=collection(key+' detailed');high.object(key,hc);export(hc,key+'-high.glb')
             mc=collection(key+' distant');mo=medium.object(key+' massing',mc);mo['sector']=key
             export(mc,key+'-mid.glb');distant.objects.append(mo.copy())
             r=RADII[level]
             sectors.append({'id':key,'name':f'Circle {level+1} · {half}','level':level+1,
+                'angles':[-stop,-start] if half=='north' else [start,stop], 'houses':len(chosen),
                 'bounds':{'min':[-r,HEIGHTS[level],-r if half=='north' else 0],'max':[r,HEIGHTS[level]+36,0 if half=='north' else r]},
                 'lods':[{'url':f'assets/{key}-mid.glb','distance':1800,'kind':'medium'},{'url':f'assets/{key}-high.glb','distance':210,'kind':'high'}],
                 'collision':'assets/collision.glb','reconstruction':True,'references':['film-arrival','weta-003','ROTK-V.1']})
@@ -1556,8 +1601,9 @@ def build():
 
     views=json.loads((ROOT/'assets/source/viewpoints.json').read_text())
     manifest={
-        'version':1,'revision':'3019.17','units':'metres','orientation':{'east':'+X','up':'+Y','north':'-Z'},
+        'version':1,'revision':'3019.19','units':'metres','orientation':{'east':'+X','up':'+Y','north':'-Z'},
         'initialAssets':['assets/landscape-low.glb','assets/structure.glb','assets/landmarks.glb','assets/city-distant.glb'],
+        'interior':{'url':'assets/tower-hall.glb','centre':[-20,224,0],'enter':155,'leave':210},
         'landscapeDetail':'assets/landscape-near.glb','vegetation':'assets/farms-and-orchards.glb',
         'population':{'path':'population.json','counts':population['counts']},
         'collisionGeometry':'assets/collision.glb','collisionIndex':'assets/collision-index.bin.gz','bounds':{'min':[-10400,-20,-13000],'max':[17000,4800,13000]},
@@ -1566,15 +1612,15 @@ def build():
         'routes':{'reference':'ROTK-V.1; reconstruction','ramps':[{'gate':i+1,'level':i,'foot':[round(v,3) for v in ramp_path(i,0)],'landing':[round(v,3) for v in ramp_path(i,1)],'length':round(circles.ramp_length(i),2),'grade':round(circles.ramp_grade(i),4),'stepped':circles.ramp_grade(i)>circles.STEP_GRADE} for i in range(1,6)],
                   'stairs':[{'level':k+1,'centre':round(circles.stair_angles(k)[0],4),'posternLevel':k+2} for k in range(5)]},
         'sectors':sectors,'viewpoints':views,
-        'landmarks':[{'id':v['id'],'name':v['title'],'position':v['target'],'viewpoint':v['id'],'reference':v['reference'],'reconstruction':v['id'] in ['healing','hallows','fen-hollen','alley','market','stables','seventh-gate','prow','paved-way']} for v in views if v['category'] in ['landmark','street']],
+        'landmarks':[{'id':v['id'],'name':v['title'],'position':v['target'],'viewpoint':v['id'],'reference':v['reference'],'reconstruction':v['id'] in ['healing','hallows','fen-hollen','alley','market','potters','fountain','stables','seventh-gate','prow','paved-way','throne','kings-house','high-court']} for v in views if v['category'] in ['landmark','street']],
         'citadel':{'source':'assets/source/citadel.py','reference':'ROTK-V.1; reconstruction',
                    'portal':[round(v,3) for v in APPROACH.point(0)],'gate':list(citadel.GATE_END),
                    'approachLength':round(APPROACH.length,2),'coveredLength':round(APPROACH.covered,2),
-                   'towers':citadel_record['towers']},
+                   'royalPrecinct':citadel_record['royalPrecinct'],'towers':citadel_record['towers']},
         'counts':{'houses':len(layout),'houseKits':len({tuple(a['kit']) for a in layout}),'towers':len(spire_records),'terraces':7,'districts':len(sectors),
-                  'authoredSurfaceSets':5,'landscapeTrees':len(planting),'horses':len(horses),
+                  'authoredSurfaceSets':6,'landscapeTrees':len(planting),'horses':len(horses),
                   'population':len(population['agents'])},
-        'terrain':{'source':'assets/source/city.py:terrain_height','nearStep':24,'distantStep':145,'mindolluinPeak':list(MINDOLLUIN_PEAK[:3]),'shoulder':'narrow shoulder at the height of the fifth wall from the Hill of Guard to the precipice of Mindolluin; the Citadel stands free',
+        'terrain':{'westernWalls':rear.contacts(surface_height),'source':'assets/source/city.py:terrain_height','nearStep':24,'distantStep':145,'mindolluinPeak':list(MINDOLLUIN_PEAK[:3]),'shoulder':'narrow shoulder at the height of the fifth wall from the Hill of Guard to the precipice of Mindolluin; the Citadel stands free',
                    'ridgeSource':'assets/source/landforms.py','whiteMountainsSpine':[list(p[:3]) for p in WHITE_MOUNTAINS_SPINE],
                    'placement':'White Mountains extend west-northwest from Mindolluin; Ephel Duath lies east of Anduin and runs north-south',
                    'reference':'film-arrival-amc; tolkien-1948; exact crest positions and elevations reconstructed',

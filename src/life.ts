@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { hearths } from './hearths';
+import { figure } from './figures';
 import type { Vec3 } from './types';
 
 interface PopulationPath { id: string; points: Vec3[]; closed: boolean }
@@ -6,198 +8,161 @@ interface PopulationAgent {
   kind: string; path: string; offset: number; speed: number; scale: number;
   tint: [number, number, number]; variant?: string | number; yaw?: number; lane?: number;
 }
-interface PopulationData { version: number; paths: PopulationPath[]; agents: PopulationAgent[] }
+interface PopulationData { version: number; paths: PopulationPath[]; agents: PopulationAgent[]; chimneys?:Vec3[] }
 interface PreparedPath { points: THREE.Vector3[]; lengths: number[]; total: number; closed: boolean }
-type RGB = [number, number, number];
-
-const rgb=(hex:number):RGB=>{const c=new THREE.Color(hex);return [c.r,c.g,c.b];};
-const shade=(c:RGB,f:number):RGB=>[c[0]*f,c[1]*f,c[2]*f];
-const SKIN=rgb(0xc79a78),HAIR=rgb(0x3b2d22),STEEL=rgb(0xb4b8bb),SABLE=rgb(0x1d1e24),
-  WOOD=rgb(0x6d5137),DARK_WOOD=rgb(0x3d2e20),SACK=rgb(0xb7a57c),STRAW=rgb(0xc9b06a),PALE=rgb(0xd8d1bf);
-const cloth:Record<string,RGB>={
-  citizen:rgb(0x9b805f),merchant:rgb(0xa8763f),customer:rgb(0x7f8f76),farmer:rgb(0x7d6e4c),
-  child:rgb(0xb49770),guard:SABLE,soldier:rgb(0x5d7480),rider:rgb(0x4f5a4c),
-};
-const coat:Record<string,RGB>={
-  horse:rgb(0x6b4a32),cow:rgb(0x7a583b),goat:rgb(0xb3a68d),dog:rgb(0x806447),bird:rgb(0x33383a),
-};
-// Contact-shadow half-extents (across, along) in metres at unit scale.
+const dyes=[0xd4bbb1,0xc69075,0x8097ae,0x928762,0x5f8e98,0xb6776b,0xb6aea7,0x667469]
+  .map(c=>new THREE.Color(c).multiplyScalar(1.65));
+const walking:[number,number]=[.34,.4];
 const footprint:Record<string,[number,number]>={
   rider:[.55,1.3],horse:[.55,1.3],cow:[.6,1.25],goat:[.3,.6],dog:[.28,.55],cart:[1.05,3.0],
 };
 
-function kitGeometry(kind: string): THREE.BufferGeometry {
-  const positions: number[] = [], pivots: number[] = [], swings: number[] = [];
-  const flaps: number[] = [], colors: number[] = [];
-  const faces = [[4,5,6,4,6,7],[0,3,2,0,2,1],[1,2,6,1,6,5],
-    [0,4,7,0,7,3],[3,7,6,3,6,2],[0,1,5,0,5,4]];
-  // `swing` pitches a limb about its pivot; `flap` rolls a wing about it.
-  const addBox=(x:number,y:number,z:number,w:number,h:number,d:number,color:RGB,
-                pivot:[number,number,number]=[x,y,z],swing=0,flap=0)=>{
-    const v=[[x-w/2,y-h/2,z-d/2],[x+w/2,y-h/2,z-d/2],
-      [x+w/2,y+h/2,z-d/2],[x-w/2,y+h/2,z-d/2],
-      [x-w/2,y-h/2,z+d/2],[x+w/2,y-h/2,z+d/2],
-      [x+w/2,y+h/2,z+d/2],[x-w/2,y+h/2,z+d/2]];
-    for(const face of faces)for(const index of face){
-      positions.push(...v[index]);pivots.push(...pivot);swings.push(swing);flaps.push(flap);colors.push(...color);
-    }
-  };
-  const diagonal=(x:number,z:number)=>(x<0)===(z<0)?1:-1;
-  // Every kit faces +Z and stands on Y=0.
-  const addHorse=(z0:number,body:RGB)=>{
-    const dark=shade(body,.45);
-    addBox(0,1.12,z0,.56,.56,1.7,body);
-    addBox(0,1.52,z0+.84,.3,.66,.42,body);
-    addBox(0,1.8,z0+1.14,.26,.3,.56,body);
-    addBox(0,1.66,z0+.63,.1,.52,.3,dark);
-    for(const x of [-.2,.2])for(const z of [-.66,.66])
-      addBox(x,.43,z0+z,.15,.86,.17,shade(body,.8),[x,.86,z0+z],diagonal(x,z));
-    addBox(0,1.02,z0-.93,.13,.62,.15,dark,[0,1.32,z0-.88],.3);
-  };
-  const addPerson=(s:number)=>{
-    const c=cloth[kind]??cloth.citizen,legs=shade(c,.6);
-    addBox(0,1.12*s,0,.4*s,.66*s,.25*s,c);
-    addBox(0,1.6*s,0,.25*s,.3*s,.26*s,SKIN);
-    addBox(0,.7*s,0,.42*s,.2*s,.27*s,legs);
-    for(const side of [-1,1]){
-      addBox(side*.115*s,.4*s,0,.14*s,.8*s,.17*s,legs,[side*.115*s,.8*s,0],side);
-      addBox(side*.275*s,1.14*s,0,.11*s,.56*s,.13*s,c,[side*.26*s,1.4*s,0],-side*.7);
-      addBox(side*.275*s,.82*s,0,.1*s,.1*s,.11*s,SKIN,[side*.26*s,1.4*s,0],-side*.7);
-    }
-    if(kind==='guard'||kind==='soldier'){
-      addBox(0,1.79*s,0,.3*s,.14*s,.31*s,STEEL);
-      addBox(.36*s,1.2*s,.06*s,.045,2.4*s,.045,WOOD);
-      addBox(.36*s,2.5*s,.06*s,.07,.22*s,.03,STEEL);
-      if(kind==='guard'){
-        addBox(0,1.93*s,0,.06*s,.16*s,.2*s,PALE);
-        addBox(0,1.02*s,-.16*s,.44*s,.9*s,.05*s,SABLE);
-        addBox(0,1.18*s,.13*s,.12*s,.2*s,.02,PALE);
-      }
-    }else if(kind==='merchant'){
-      addBox(0,.42*s,0,.44*s,.84*s,.3*s,c);
-      addBox(0,1.79*s,0,.34*s,.1*s,.34*s,rgb(0x6e2f2a));
-    }else if(kind==='farmer'){
-      addBox(0,1.77*s,0,.5*s,.04*s,.5*s,STRAW);
-      addBox(0,1.83*s,0,.26*s,.1*s,.26*s,STRAW);
-    }else{
-      addBox(0,1.77*s,-.01*s,.27*s,.07*s,.28*s,HAIR);
-    }
-  };
-
-  if(kind==='rider'){
-    const c=cloth.rider;
-    addHorse(0,coat.horse);
-    addBox(0,1.83,-.08,.4,.66,.25,c);
-    addBox(0,2.31,-.08,.25,.3,.26,SKIN);
-    addBox(0,2.48,-.09,.27,.07,.28,HAIR);
-    addBox(0,1.75,-.23,.44,.8,.05,shade(c,.7));
-    for(const side of [-1,1]){
-      addBox(side*.33,1.22,.04,.14,.62,.2,shade(c,.6));
-      addBox(side*.26,1.82,.1,.11,.44,.13,c);
-    }
-  }else if(kind in cloth){
-    addPerson(kind==='child'?.78:1);
-  }else if(kind==='horse'){
-    addHorse(0,coat.horse);
-  }else if(kind==='cow'){
-    const c=coat.cow;
-    addBox(0,.98,0,.7,.66,1.8,c);
-    addBox(0,1.2,-.15,.72,.24,.7,PALE);
-    addBox(0,1.08,1.08,.4,.42,.5,c);
-    addBox(0,.96,1.36,.3,.2,.14,PALE);
-    for(const side of [-1,1])addBox(side*.26,1.34,1.0,.07,.16,.07,PALE);
-    for(const x of [-.24,.24])for(const z of [-.66,.66])
-      addBox(x,.33,z,.17,.66,.18,shade(c,.8),[x,.66,z],diagonal(x,z));
-    addBox(0,.9,-.95,.07,.7,.07,shade(c,.5),[0,1.25,-.92],.3);
-  }else if(kind==='goat'){
-    const c=coat.goat;
-    addBox(0,.62,0,.32,.34,.9,c);
-    addBox(0,.84,.5,.2,.36,.2,c);
-    addBox(0,1.0,.62,.18,.2,.3,c);
-    for(const side of [-1,1])addBox(side*.06,1.16,.55,.04,.16,.04,HAIR);
-    for(const x of [-.1,.1])for(const z of [-.32,.32])
-      addBox(x,.23,z,.08,.46,.09,shade(c,.8),[x,.46,z],diagonal(x,z));
-  }else if(kind==='dog'){
-    const c=coat.dog;
-    addBox(0,.46,0,.3,.3,.8,c);
-    addBox(0,.62,.5,.24,.26,.32,c);
-    addBox(0,.56,.7,.14,.12,.16,shade(c,.6));
-    for(const x of [-.1,.1])for(const z of [-.28,.28])
-      addBox(x,.17,z,.09,.34,.1,shade(c,.8),[x,.34,z],diagonal(x,z));
-    addBox(0,.58,-.52,.07,.07,.34,c,[0,.58,-.38],.4);
-  }else if(kind==='bird'){
-    const c=coat.bird;
-    addBox(0,0,0,.14,.12,.48,c);
-    addBox(-.36,0,0,.6,.04,.34,c,[-.07,0,0],0,1);
-    addBox(.36,0,0,.6,.04,.34,c,[.07,0,0],0,-1);
-    addBox(0,0,-.32,.24,.04,.26,shade(c,.8));
-  }else if(kind==='cart'){
-    const cz=-1.5;
-    addHorse(1.6,rgb(0x5a4433));
-    addBox(0,.86,cz,1.5,.12,2.4,WOOD);
-    for(const side of [-1,1]){
-      addBox(side*.72,1.12,cz,.07,.44,2.4,WOOD);
-      addBox(side*.5,.95,.55,.07,.07,2.1,DARK_WOOD);
-      // Solid wheel: three overlapping slabs give a stepped octagonal disc.
-      for(const [high,wide] of [[.44,1.04],[.8,.8],[1.04,.44]])
-        addBox(side*.92,.52,cz,.08,high,wide,DARK_WOOD);
-      addBox(side*.98,.52,cz,.06,.2,.2,PALE);
-    }
-    addBox(0,1.12,cz-1.17,1.5,.44,.07,WOOD);
-    addBox(0,1.12,cz+1.17,1.5,.44,.07,WOOD);
-    addBox(0,.52,cz,1.9,.09,.09,DARK_WOOD);
-    addBox(-.2,1.2,cz-.3,.9,.5,1.3,SACK);
-    addBox(.35,1.12,cz+.55,.5,.36,.6,shade(SACK,.85));
-    addBox(0,1.62,cz+.95,.4,.6,.25,cloth.farmer);
-    addBox(0,2.06,cz+.95,.25,.28,.26,SKIN);
-    addBox(0,2.22,cz+.95,.46,.05,.46,STRAW);
-  }
-  const geometry=new THREE.BufferGeometry();
-  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
-  geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
-  geometry.setAttribute('lifePivot',new THREE.Float32BufferAttribute(pivots,3));
-  geometry.setAttribute('lifeSwing',new THREE.Float32BufferAttribute(swings,1));
-  geometry.setAttribute('lifeFlap',new THREE.Float32BufferAttribute(flaps,1));
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-function animatedMaterial(kind:string, time:THREE.IUniform):THREE.MeshStandardMaterial {
-  const material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.88,vertexColors:true});
-  material.name=`Life_${kind}`;
+function animatedMaterial(time:THREE.IUniform):THREE.MeshStandardMaterial {
+  const material=new THREE.MeshStandardMaterial({roughness:.79,vertexColors:true});
+  material.name='Life';
   material.onBeforeCompile=shader=>{
     shader.uniforms.lifeTime=time;
-    shader.vertexShader=shader.vertexShader.replace('#include <common>',
-      '#include <common>\nattribute vec3 lifePivot;\nattribute float lifeSwing;\nattribute float lifeFlap;\nattribute float lifePhase;\nattribute float lifeGait;\nuniform float lifeTime;');
-    // Standing figures (lifeGait 0) keep still; walkers swing limbs, birds flap.
-    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-      vec3 lifeOffset=transformed-lifePivot;
-      float lifeAngle=sin(lifeTime*7.0+lifePhase)*lifeSwing*.42*lifeGait;
-      lifeOffset=vec3(lifeOffset.x,lifeOffset.y*cos(lifeAngle)-lifeOffset.z*sin(lifeAngle),
-        lifeOffset.y*sin(lifeAngle)+lifeOffset.z*cos(lifeAngle));
-      float lifeRoll=sin(lifeTime*9.0+lifePhase)*lifeFlap*.6*lifeGait;
-      transformed=lifePivot+vec3(lifeOffset.x*cos(lifeRoll)-lifeOffset.y*sin(lifeRoll),
-        lifeOffset.x*sin(lifeRoll)+lifeOffset.y*cos(lifeRoll),lifeOffset.z);`);
+    shader.vertexShader=shader.vertexShader
+      .replace('#include <common>',`#include <common>
+        attribute vec4 joint;
+        attribute vec4 pigment;
+        attribute vec3 costume;
+        attribute vec4 gait;
+        uniform float lifeTime;
+        mat2 turn(float a) { return mat2(cos(a),sin(a),-sin(a),cos(a)); }`)
+      .replace('#include <color_vertex>',`
+        float variation=fract(gait.x*1.721);
+        vColor=pigment.rgb;
+        if(pigment.w==1.) vColor*=costume;
+        if(pigment.w==2.) vColor*=mix(vec3(.48,.35,.29),vec3(1.18,1.14,1.12),variation);
+        if(pigment.w==3.) vColor*=mix(vec3(.54,.51,.5),vec3(5.2,5.3,4.9),variation*variation*variation);
+      `)
+      .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
+        float part=abs(joint.w);
+        float side=sign(joint.w);
+        float phase=lifeTime*gait.y+gait.x;
+        float idle=lifeTime*1.72+gait.x;
+        float stride=sin(phase)*gait.z;
+        float pitch=0.;
+        float yaw=0.;
+        float roll=0.;
+        float knee=0.;
+        float bob=0.;
+        vec3 local=position-joint.xyz;
+        if(part==1. || part==6.) {
+          // Hip, then knee. The sole lifts on the recovery half of a step.
+          pitch=side*stride*(part==1.?.37:.32);
+          float lift=max(0.,-side*cos(phase))*gait.z;
+          knee=lift*(part==1.?.56:.4);
+          if(local.y < -joint.y*.48) {
+            local.y+=joint.y*.48;
+            local.yz=turn(knee)*local.yz;
+            local.y-=joint.y*.48;
+            objectNormal.yz=turn(knee)*objectNormal.yz;
+          }
+          pitch-=knee*.42;
+          bob=-.05*stride*stride;
+        }else if(part==2. || part==9. || part==10.) {
+          pitch=-side*stride*.265+.025*sin(idle);
+          float reach=smoothstep(.22,.96,sin(idle*.77+side+gait.x*.27));
+          float bend=-.13-.09*stride*side;
+          if(gait.z==0.) {
+            if(gait.w==2.) {
+              pitch=.087*sin(idle*1.29+side);
+              roll=.07*cos(idle*1.83+side);
+            } else if(gait.w==1.) {
+              pitch=-.16-.58*reach;
+              bend=-.38-.61*reach;
+              yaw=-side*.33*reach;
+            } else if(gait.w==3.) {
+              pitch=-.09-.25*reach;
+              bend=-.19-1.08*reach;
+              yaw=-side*.51*reach;
+            } else pitch=-.16*reach;
+          }
+          if(part==10.){
+            vec2 elbow=vec2(-.268,.062);
+            local.yz=elbow+turn(bend)*(local.yz-elbow);
+            objectNormal.yz=turn(bend)*objectNormal.yz;
+          }
+        }else if(part==3.) {
+          local.x*=.93+.18*fract(gait.x*1.721);
+          local.y*=.96+.08*fract(gait.x*.75);
+          yaw=sin(idle*.56)*.21;
+          pitch=.046*sin(idle*1.17)+(gait.w==2.?.22:0.);
+        }else if(part==4.) {
+          pitch=lifeTime*gait.w/.55;
+        }else if(part==5.) {
+          roll=side*.58*sin(lifeTime*8.6+gait.x);
+        }else if(part==8.) {
+          roll=sin(idle)*.19;
+        }
+        if(part==2. || part==3. || part==7. || part==9. || part==10.) bob=.006*sin(idle)-.039*stride*stride;
+        mat2 rx=turn(pitch), ry=turn(yaw), rz=turn(roll);
+        local.yz=rx*local.yz; local.xz=ry*local.xz; local.xy=rz*local.xy;
+        objectNormal.yz=rx*objectNormal.yz; objectNormal.xz=ry*objectNormal.xz; objectNormal.xy=rz*objectNormal.xy;`)
+      .replace('#include <begin_vertex>', 'vec3 transformed=joint.xyz+local+vec3(0.,bob,0.);');
   };
-  material.customProgramCacheKey=()=>'life-v2';
+  material.customProgramCacheKey=()=>'life-joints-v3';
   return material;
 }
 
-interface ActorGroup { kind:string; mesh:THREE.InstancedMesh; agents:PopulationAgent[]; paths:PreparedPath[] }
+interface Batch {
+  mesh:THREE.InstancedMesh;
+  costume:THREE.InstancedBufferAttribute;
+  gait:THREE.InstancedBufferAttribute;
+}
+interface ActorGroup {
+  kind:string; near:Batch; far?:Batch; agents:PopulationAgent[]; paths:PreparedPath[];
+  colors:THREE.Color[]; motions:Vec3[]; task:number[];
+}
+
+function batch(kind:string, detail:boolean, material:THREE.Material, capacity:number):Batch{
+  const geometry=figure(kind,detail);
+  const buffer=(n:number)=>new THREE.InstancedBufferAttribute(new Float32Array(capacity*n),n)
+    .setUsage(THREE.DynamicDrawUsage);
+  const costume=buffer(3), gait=buffer(4);
+  geometry.setAttribute('costume',costume);
+  geometry.setAttribute('gait',gait);
+  const mesh=new THREE.InstancedMesh(geometry,material,capacity);
+  mesh.name='Population_'+kind+(detail?'':'_distant');
+  mesh.receiveShadow=true;
+  mesh.frustumCulled=false;
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  return {mesh,costume,gait};
+}
+
+function commitBatch(batch:Batch):void{
+  const mesh=batch.mesh;
+  mesh.visible=mesh.count>0;
+  if(!mesh.visible)return;
+  for(const attr of [mesh.instanceMatrix,batch.gait,batch.costume]){
+    attr.clearUpdateRanges();
+    attr.addUpdateRange(0,mesh.count*attr.itemSize);
+    attr.needsUpdate=true;
+  }
+}
 
 export class LifeSystem {
   private readonly group=new THREE.Group();
   private readonly uniform={value:0};
   private readonly paths=new Map<string,PreparedPath>();
   private readonly actors:ActorGroup[]=[];
+  private readonly smoke?:ReturnType<typeof hearths>;
   private readonly shadow?:THREE.InstancedMesh;
   private readonly dummy=new THREE.Object3D();
   private readonly scratch=new THREE.Vector3();
   private readonly tangent=new THREE.Vector3();
+  private readonly material=animatedMaterial(this.uniform);
+  private readonly frustum=new THREE.Frustum();
+  private readonly matrix=new THREE.Matrix4();
+  private readonly bounds=new THREE.Sphere();
+  private nearLimitSq=0;
+  private farLimitSq=0;
   private density=1;
   private elapsed=0;
 
-  constructor(private readonly scene:THREE.Scene,data:PopulationData,quality:'low'|'balanced'|'high'){
+  constructor(private readonly scene:THREE.Scene,data:PopulationData,quality:'low'|'balanced'|'high',private camera?:THREE.PerspectiveCamera){
     if(data.version!==1||!Array.isArray(data.paths)||!Array.isArray(data.agents))
       throw new Error('The population layout is invalid.');
     for(const item of data.paths){
@@ -219,44 +184,55 @@ export class LifeSystem {
     }
     for(const [kind,agents] of groups){
       const paths=agents.map(agent=>this.paths.get(agent.path)!);
-      const geometry=kitGeometry(kind);
-      geometry.setAttribute('lifePhase',new THREE.InstancedBufferAttribute(
-        Float32Array.from(agents,(a,i)=>(a.offset+i*.618)*Math.PI*2),1));
-      geometry.setAttribute('lifeGait',new THREE.InstancedBufferAttribute(
-        Float32Array.from(agents,a=>a.speed>0?1:0),1));
-      const mesh=new THREE.InstancedMesh(geometry,animatedMaterial(kind,this.uniform),agents.length);
-      mesh.name=`Population_${kind}`;mesh.castShadow=false;mesh.receiveShadow=false;
-      // Instances range across the whole scene, far beyond the kit's own bounds.
-      mesh.frustumCulled=false;
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      for(let i=0;i<agents.length;i++){
-        const tint=agents[i].tint??[1,1,1];
-        mesh.setColorAt(i,new THREE.Color(tint[0],tint[1],tint[2]));
-      }
-      if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
-      this.group.add(mesh);this.actors.push({kind,mesh,agents,paths});
+      const near=batch(kind,true,this.material,agents.length);
+      const far=this.camera&&kind!=='bird'?batch(kind,false,this.material,agents.length):undefined;
+      const colors=agents.map((a,i)=>{
+        const tint=new THREE.Color(...(a.tint??[1,1,1]));
+        if(['citizen','child','customer','merchant','farmer','potter'].includes(kind))
+          tint.multiply(dyes[(i+Number(a.variant||0))%dyes.length]??dyes[0]);
+        return tint;
+      });
+      const motions=agents.map((a,i):Vec3=>[(a.offset+i*.618)*Math.PI*2,
+        (a.speed/a.scale)*4.46,Math.min(1,a.speed*1.8)]);
+      const task=agents.map(a=>kind==='cart'?a.speed:kind==='potter'?2:
+        a.path.startsWith('fountain-')?3:['customer','merchant'].includes(kind)?1:0);
+      this.group.add(near.mesh);
+      if(far)this.group.add(far.mesh);
+      this.actors.push({kind,near,far,agents,paths,colors,motions,task});
     }
     const groundActors=data.agents.filter(agent=>agent.kind!=='bird').length;
     if(groundActors){
       const geometry=new THREE.CircleGeometry(1,10);geometry.rotateX(-Math.PI/2);
-      const material=new THREE.MeshBasicMaterial({color:0x201c15,transparent:true,opacity:.19,depthWrite:false,side:THREE.DoubleSide});
+      const material=new THREE.ShaderMaterial({
+        transparent:true,depthWrite:false,
+        vertexShader:`varying vec2 p;
+          void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}`,
+        fragmentShader:`varying vec2 p;
+          void main(){gl_FragColor=vec4(.023,.016,.009,.52*pow(max(0.,1.-dot(p,p)),1.6));}`,
+      });
       this.shadow=new THREE.InstancedMesh(geometry,material,groundActors);
       this.shadow.name='Population_contact_shadows';this.shadow.renderOrder=1;this.shadow.frustumCulled=false;
       this.shadow.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.group.add(this.shadow);
     }
+    if(data.chimneys?.length){
+      this.smoke=hearths(data.chimneys,this.uniform);
+      this.group.add(this.smoke);
+    }
     this.scene.add(this.group);
     this.setQuality(quality);
-    this.update(0,0);
   }
 
   setQuality(quality:'low'|'balanced'|'high'):void {
+    if(this.smoke)this.smoke.visible=quality!=='low';
     this.density=quality==='low'?.5:1;
-    for(const actor of this.actors)actor.mesh.count=Math.ceil(actor.agents.length*this.density);
+    this.nearLimitSq=(quality==='low'?26:quality==='balanced'?62:105)**2;
+    this.farLimitSq=(quality==='low'?380:quality==='balanced'?850:1350)**2;
+    this.update(0,0);
   }
 
-  private sample(path:PreparedPath,distance:number):[THREE.Vector3,THREE.Vector3]{
+  private sample(path:PreparedPath,distance:number):void{
     const points=path.points;
-    if(points.length===1||path.total<1e-5)return [this.scratch.copy(points[0]),this.tangent.set(0,0,0)];
+    if(points.length===1||path.total<1e-5){ this.scratch.copy(points[0]); this.tangent.set(0,0,0); return; }
     if(path.closed)distance=((distance%path.total)+path.total)%path.total;
     else distance=THREE.MathUtils.clamp(distance,0,path.total);
     let index:number,start:number,end:number,next:THREE.Vector3;
@@ -269,41 +245,93 @@ export class LifeSystem {
       start=path.lengths[index];end=path.lengths[index+1];next=points[index+1];
     }
     const t=end>start?(distance-start)/(end-start):0;
-    const point=this.scratch.copy(points[index]).lerp(next,t);
-    return [point,this.tangent.subVectors(next,points[index]).normalize()];
+    this.scratch.copy(points[index]).lerp(next,t);
+    this.tangent.subVectors(next,points[index]).normalize();
   }
 
-  update(time:number,dt:number):void {
-    this.elapsed+=Math.min(.05,Math.max(0,dt));this.uniform.value=time;
+  update(_time:number,dt:number):void {
+    this.elapsed+=Math.min(.1,Math.max(0,dt));
+    this.uniform.value=this.elapsed;
+    if(this.camera){
+      this.camera.updateMatrixWorld();
+      this.frustum.setFromProjectionMatrix(this.matrix.multiplyMatrices(this.camera.projectionMatrix,this.camera.matrixWorldInverse));
+    }
     let shadowIndex=0;
     for(const actor of this.actors){
+      actor.near.mesh.count=0;
+      if(actor.far)actor.far.mesh.count=0;
       const ground=actor.kind!=='bird';
-      const [across,along]=footprint[actor.kind]??[.34,.34];
-      for(let i=0;i<actor.mesh.count;i++){
+      const [across,along]=footprint[actor.kind]??walking;
+      const count=Math.ceil(actor.agents.length*this.density);
+      for(let i=0;i<count;i++){
         const agent=actor.agents[i],path=actor.paths[i];
-        const [position,direction]=this.sample(path,agent.offset*path.total+this.elapsed*agent.speed);
+        const distance=agent.offset*path.total+this.elapsed*agent.speed;
+        this.sample(path,distance);
+        const position=this.scratch,direction=this.tangent;
         const flat=Math.hypot(direction.x,direction.z);
-        const yaw=flat>.001?Math.atan2(direction.x,direction.z):(agent.yaw??0);
+        let yaw=flat>.001?Math.atan2(direction.x,direction.z):(agent.yaw??0);
         if(agent.lane&&flat>.001){
-          // Keep to the right of the route, so opposing flows pass each other.
-          position.x-=direction.z/flat*agent.lane;position.z+=direction.x/flat*agent.lane;
+          // Round the ends of two-way routes instead of teleporting across lanes.
+          const phase=distance%path.total;
+          const turn=phase<path.total*.25||phase>path.total*.75 ? Math.min(phase,path.total-phase)
+            : Math.abs(phase-path.total*.5);
+          const fraction=Math.min(1,turn/Math.max(.7,agent.lane));
+          const lane=agent.lane*Math.sin(fraction*Math.PI*.5);
+          position.x-=direction.z/flat*lane;position.z+=direction.x/flat*lane;
+          yaw-=(phase%(.5*path.total)<path.total*.25 ? 1 : -1)*(1-fraction)*Math.PI*.5;
         }
-        this.dummy.position.copy(position);this.dummy.rotation.set(0,yaw,0);
-        this.dummy.scale.setScalar(agent.scale);this.dummy.updateMatrix();actor.mesh.setMatrixAt(i,this.dummy.matrix);
-        if(this.shadow&&ground){
-          this.dummy.position.y+=.035;this.dummy.scale.set(agent.scale*across,1,agent.scale*along);
+        const d2=this.camera?position.distanceToSquared(this.camera.position):0;
+        if(this.camera){
+          if(d2>this.farLimitSq)continue;
+          this.bounds.center.copy(position);
+          this.bounds.center.y+=ground?1:0;
+          this.bounds.radius=Math.max(1.4,along+.45)*agent.scale;
+          if(!this.frustum.intersectsSphere(this.bounds))continue;
+        }
+        const batch=actor.far&&d2>this.nearLimitSq?actor.far:actor.near;
+        const slot=batch.mesh.count++;
+        const tint=actor.colors[i],gait=actor.motions[i];
+        batch.costume.setXYZ(slot,tint.r,tint.g,tint.b);
+        batch.gait.setXYZW(slot,gait[0],gait[1],gait[2],actor.task[i]);
+        this.dummy.position.copy(position);
+        this.dummy.rotation.set(0,yaw,0);
+        this.dummy.scale.setScalar(agent.scale);
+        this.dummy.updateMatrix();
+        batch.mesh.setMatrixAt(slot,this.dummy.matrix);
+        if(this.shadow&&ground&&d2<160*160){
+          this.dummy.position.y+=.031;
+          this.dummy.scale.set(agent.scale*across,1,agent.scale*along);
           this.dummy.updateMatrix();this.shadow.setMatrixAt(shadowIndex++,this.dummy.matrix);
         }
       }
-      actor.mesh.instanceMatrix.needsUpdate=true;
+      commitBatch(actor.near);
+      if(actor.far)commitBatch(actor.far);
     }
-    if(this.shadow){this.shadow.count=shadowIndex;this.shadow.instanceMatrix.needsUpdate=true;}
+    if(this.shadow){
+      this.shadow.count=shadowIndex;
+      this.shadow.visible=shadowIndex>0;
+      if(shadowIndex){
+        this.shadow.instanceMatrix.clearUpdateRanges();
+        this.shadow.instanceMatrix.addUpdateRange(0,shadowIndex*16);
+        this.shadow.instanceMatrix.needsUpdate=true;
+      }
+    }
   }
 
   dispose():void {
     this.scene.remove(this.group);
-    for(const actor of this.actors){actor.mesh.geometry.dispose();(actor.mesh.material as THREE.Material).dispose();}
-    if(this.shadow){this.shadow.geometry.dispose();(this.shadow.material as THREE.Material).dispose();}
+    this.material.dispose();
+    if(this.smoke){
+      this.smoke.dispose();this.smoke.geometry.dispose();this.smoke.material.dispose();
+    }
+    for(const actor of this.actors)for(const batch of [actor.near,actor.far]){
+      if(!batch)continue;
+      batch.mesh.dispose();
+      batch.mesh.geometry.dispose();
+    }
+    if(this.shadow){
+      this.shadow.dispose();this.shadow.geometry.dispose();(this.shadow.material as THREE.Material).dispose();
+    }
     this.group.clear();this.paths.clear();this.actors.length=0;
   }
 }
