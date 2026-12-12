@@ -5,16 +5,16 @@
     "subtitle": "Minas Tirith, at the foot of Mindolluin",
     "position": [
       815,
-      390,
+      264,
       705
     ],
     "target": [
       15,
-      132,
+      108,
       0
     ],
-    "fov": 29,
-    "reference": "film-arrival",
+    "fov": 31,
+    "reference": "ROTK-V.1",
     "category": "panorama"
   },
   {
@@ -50,7 +50,7 @@
       0
     ],
     "fov": 26,
-    "reference": "film-arrival-amc",
+    "reference": "ROTK-V.1",
     "category": "panorama"
   },
   {
@@ -68,7 +68,7 @@
       0
     ],
     "fov": 54,
-    "reference": "film-arrival",
+    "reference": "ROTK-V.4",
     "category": "landmark"
   },
   {
@@ -86,7 +86,7 @@
       10
     ],
     "fov": 50,
-    "reference": "weta-003",
+    "reference": "ROTK-V.1",
     "category": "landmark"
   },
   {
@@ -194,31 +194,31 @@
       0
     ],
     "fov": 52,
-    "reference": "ROTK-VI.5",
+    "reference": "ROTK-V.1",
     "category": "landmark"
   },
   {
     "id": "seventh-gate",
     "title": "The Seventh Gate",
-    "subtitle": "Up the long lamp-lit slope through the rock",
+    "subtitle": "The crowned keystone at the head of the lamp-lit ascent",
     "position": [
-      152,
-      226,
-      24
+      126,
+      217.4,
+      -1.4
     ],
     "target": [
-      92,
-      219,
+      99,
+      222.3,
       0
     ],
-    "fov": 52,
+    "fov": 51,
     "reference": "ROTK-V.1",
     "category": "landmark"
   },
   {
     "id": "prow",
     "title": "The Prow of the Citadel",
-    "subtitle": "A battlement seven hundred feet above the Gate",
+    "subtitle": "The eastward battlement above the Great Gate",
     "position": [
       360,
       250,
@@ -238,14 +238,14 @@
     "title": "The Houses of Healing",
     "subtitle": "Quiet gardens of the sixth circle",
     "position": [
-      41,
-      199,
-      159
+      20,
+      204,
+      147
     ],
     "target": [
-      -31,
-      181,
-      103
+      -26,
+      184,
+      102
     ],
     "fov": 52,
     "reference": "ROTK-V.8",
@@ -266,7 +266,7 @@
       1.0
     ],
     "fov": 62,
-    "reference": "ROTK-V.1",
+    "reference": "ROTK-V.7",
     "category": "landmark"
   },
   {
@@ -410,7 +410,7 @@
       0
     ],
     "fov": 43,
-    "reference": "weta-003",
+    "reference": "ROTK-V.1",
     "category": "survey"
   },
   {
@@ -519,6 +519,42 @@
     ],
     "fov": 50,
     "reference": "reconstruction",
+    "category": "landmark"
+  },
+  {
+    "id": "guesthouse",
+    "title": "The Old Guesthouse",
+    "subtitle": "A pillared porch on Rath Celerdain, the Lampwrights’ Street",
+    "position": [
+      279.7,
+      3.45,
+      -2.1
+    ],
+    "target": [
+      279.8,
+      4.82,
+      16.3
+    ],
+    "fov": 66,
+    "reference": "ROTK-V.1",
+    "category": "street"
+  },
+  {
+    "id": "messengers",
+    "title": "The Errand-riders’ Stables",
+    "subtitle": "The riders’ lodgings below the Citadel, in the sixth circle",
+    "position": [
+      -40.42,
+      181.1,
+      -104.05
+    ],
+    "target": [
+      -30.7,
+      180.8,
+      -92.1
+    ],
+    "fov": 57,
+    "reference": "ROTK-V.1",
     "category": "landmark"
   }
 ]

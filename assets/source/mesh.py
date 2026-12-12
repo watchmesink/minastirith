@@ -60,6 +60,17 @@ class Collection:
         self.objects = []
 
 
+def face_normals(pts):
+    """Newell normals in each polygon's local frame.
+
+    Products of world coordinates lose the small differences between points
+    on a twig, moulding or carving far from the origin in float32.
+    """
+    local = pts - pts[:, :1, :]
+    normal = np.cross(local, np.roll(local, -1, axis=1)).sum(axis=1)
+    return normal / np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-12)
+
+
 def export_glb(collection, path, palette):
     """Export materials, vertex colours, UVs, normals and shared geometry as GLB 2.0."""
     data = bytearray()
@@ -78,7 +89,7 @@ def export_glb(collection, path, palette):
         doc['materials'].append({'name': 'MT_' + name, 'pbrMetallicRoughness': {
             'baseColorFactor': [*col, 1], 'metallicFactor': .7 if name == 'metal' else 0,
             'roughnessFactor': .22 if name == 'water' else .86,
-        }, 'doubleSided': name in ['banner', 'leaves']})
+        }, 'doubleSided': name in ['banner', 'white_banner', 'cloth', 'leaves']})
         return idx
 
     def accessor(array, kind, component=5126, normalized=False, bounds=False, target=34962):
@@ -113,8 +124,7 @@ def export_glb(collection, path, palette):
             selected=np.asarray([i for i,f in enumerate(b.f) if len(f)==count])
             ids=np.asarray([b.f[i] for i in selected],dtype=np.uint32)
             pts=vertices[ids]
-            normal=np.cross(pts,np.roll(pts,-1,axis=1)).sum(axis=1)
-            normal/=np.maximum(np.linalg.norm(normal,axis=1,keepdims=True),1e-12)
+            normal=face_normals(pts)
             normals[ids]=normal[:,None,:]
             color[ids]=face_colors[selected,None,:]
             corners=np.asarray([[0,i,i+1] for i in range(1,count-1)])

@@ -168,7 +168,9 @@ def _star(b, centre, normal, radius, mat='trim'):
         a = k*PI/8
         rr = radius if k % 2 == 0 else radius*.38
         points.append((centre[0]+ux*rr*math.cos(a), centre[1]+rr*math.sin(a), centre[2]+uz*rr*math.cos(a)))
-    facing(b, points, mat, (centre[0]+nx*5, centre[1], centre[2]+nz*5))
+    # A rim-anchored triangle fan crosses the notches of a concave star.
+    for a,c in zip(points,points[1:]+points[:1]):
+        facing(b, [centre,a,c], mat, (centre[0]+nx*5, centre[1], centre[2]+nz*5))
 
 
 def _white_tree(b, base, normal, height=2.8):
@@ -362,6 +364,33 @@ def portal_frontispiece(kit, path):
     return b
 
 
+def crowned_head(b, x):
+    """A carved head projects from the eastern keystone (V.1)."""
+    y = GATE_SPRING+HALF+.12
+    # Rings give the chin, cheekbones, brow and diadem a continuous profile.
+    rings = []
+    for h,rx,rz in ((0,.17,.13),(.23,.36,.33),(.7,.44,.47),
+                    (1.11,.48,.51),(1.4,.4,.45),(1.58,.22,.33)):
+        rings.append([(x+rx*math.cos(j*TAU/16),y+h,rz*math.sin(j*TAU/16)) for j in range(16)])
+    for lo,hi in zip(rings,rings[1:]):
+        for j in range(16):
+            b.quad(lo[j-1],hi[j-1],hi[j],lo[j],'trim')
+    b.face(rings[0],'trim')
+    b.face(rings[-1][::-1],'trim')
+    for s in (-1,1):
+        b.tube((x+.46,y+.95,s*.05),(x+.34,y+1.01,s*.38),.079,.054,'trim',7)
+        b.tube((x+.435,y+.84,s*.095),(x+.394,y+.86,s*.255),.028,.018,'stone',6,.48)
+        b.tube((x+.384,y+.44,s*.015),(x+.37,y+.42,s*.14),.036,.025,'stone',6,.62)
+        for k in range(3):
+            b.tube((x+.12-k*.06,y+1.29,s*.45),(x+.15-k*.03,y+.19,s*(.42+.075*k)),.1,.07,'stone',6)
+    b.tube((x+.43,y+.97,0),(x+.545,y+.61,0),.053,.102,'trim',6)
+    b.tube((x,y+1.19,0),(x,y+1.39,0),.55,.59,'trim',16)
+    for k in range(-3,4):
+        a=k*PI/6
+        xx,z=x+.51*math.cos(a),.51*math.sin(a)
+        b.tube((xx,y+1.36,z),(xx+.03,y+1.65+.21*math.cos(3*a),z),.118,.017,'trim',5)
+
+
 def gatehouse(kit):
     """The Seventh Gate: twin machicolated towers and an arched bridge over the passage."""
     b = kit.Batch()
@@ -394,19 +423,40 @@ def gatehouse(kit):
             b.box((xw+1.2+k*1.65, top+2.1, sign*(GATEHOUSE_HALF+.55)), (1.1, 1.1, .6), 'stone')
         # Dark banners and lanterns flank the gate.
         z0, z1 = sign*8.1, sign*11.6
-        facing(b, [(xe+.06, 225.4, z0), (xe+.06, 225.4, z1), (xe+.06, 218.0, z1),
-                   (xe+.06, 216.6, (z0+z1)/2), (xe+.06, 218.0, z0)], 'banner', (xe+20, 220, (z0+z1)/2))
-        b.tube((xe+.12, 225.55, z0-sign*.3), (xe+.12, 225.55, z1+sign*.3), .07, .07, 'metal', 6)
+        # Hang the fabric beyond the projecting string course. The seven
+        # stars pick out the Guard's livery, distinct from the white standard.
+        rod = xe+.52
+        for z in (z0,z1):
+            b.tube((xe,225.55,z),(rod,225.55,z),.086,.072,'metal',6)
+        b.tube((rod,225.55,z0-sign*.3),(rod,225.55,z1+sign*.3),.07,.07,'metal',6)
+        def drape(t,v):
+            x = rod+.065*math.sin(5*TAU*t)*(.32+.68*v)+.07*v
+            return (x,225.55-v*(7.58+1.35*(1-abs(2*t-1))),z0+(z1-z0)*t)
+        for j in range(40):
+            for lo,hi in ((0,.97),(.97,.982),(.982,1)):
+                b.quad(drape(j/40,lo),drape((j+1)/40,lo),drape((j+1)/40,hi),
+                       drape(j/40,hi),'silver' if lo==.97 or j in (1,38) else 'banner')
+        for k in range(7):
+            a=PI*(.03+.94*k/6)
+            _star(b,(rod+.12,222.92+math.sin(a)*1.25,sign*9.85+1.19*math.cos(a)),(1,0),.19,'silver')
+        _white_tree(b,(rod+.18,219.45,sign*9.85),(1,0),2.21)
         _lantern(b, (xe, 216.2, sign*6.25), (1, 0), .8)
         _lantern(b, (xw, 216.4, sign*6.25), (-1, 0), .8)
-    # Bridge over the passage, with the gate arch, archivolts and the Tree and Stars.
+    # Bridge over the passage, with the gate arch, archivolts and keystone.
     bridge_top = 228.8
     arched_wall(b, T, (xe, COURT_Y, 0), PI/2, 2*HALF, bridge_top-COURT_Y, xe-xw, 2*HALF,
-                GATE_SPRING-COURT_Y, 'stone', 0, 16)
+                GATE_SPRING-COURT_Y, 'stone', 0, 18)
     for x, yaw, out in [(xe+.3, PI/2, 1), (xw-.3, PI/2, -1)]:
         b.arch((x, COURT_Y, 0), 2*HALF, GATE_SPRING-COURT_Y, 1.1, .6, yaw, 'trim', 18)
         b.box((x+out*.15, GATE_SPRING+HALF+.85, 0), (.9, 1.6, 1.2), 'trim')
-    _white_tree(b, (xe+.12, 225.2, 0), (1, 0), 2.6)
+    # Rooted half-columns at the springing, with deep bases and capitals.
+    for sign in (-1,1):
+        for offset in (.48, 1.27):
+            z = sign*(HALF+offset)
+            for lo,hi,base,cap in ((212.7,213.72,.56,.52),(213.72,214.02,.52,.36),
+                                    (214.02,218.15,.36,.31),(218.15,GATE_SPRING,.34,.51)):
+                b.tube((xe+.28,lo,z),(xe+.28,hi,z),base,cap,'trim',12)
+    crowned_head(b,xe+.92)
     for k in range(7):
         a = PI*(.12+.76*k/6)
         _star(b, (xe+.1, 225.9+math.sin(a)*2.05, math.cos(a)*2.6), (1, 0), .34)
@@ -517,17 +567,25 @@ def prow_battlement(kit, portal_x):
             run(east, sign)
         else:
             run(points, sign)
-        run([(PROW_END, sign*(edge(PROW_END)-.35)), (PROW_TIP, 0)], sign)
+        run([(PROW_END, sign*(edge(PROW_END)-.35)), (PROW_TIP, sign*1.14)], sign)
     # Lamp standards along a pale processional way to the prow's peak.
     for x in range(150, int(PROW_END)-20, 30):
         for z in (-4.2, 4.2):
             b.append(kit.lamp, (x, COURT_Y+.07, z))
-    # A standard at the keel point, where the guard looks down upon the Great Gate.
-    kx = PROW_END-5
-    b.box((kx, COURT_Y+.35, 0), (3.2, .56, 3.2), 'trim')
-    b.tube((kx, COURT_Y+.6, 0), (kx, COURT_Y+17.5, 0), .16, .1, 'metal', 8)
-    facing(b, [(kx, COURT_Y+17.2, 0), (kx, COURT_Y+17.0, 4.8), (kx, COURT_Y+14.6, 4.2),
-               (kx, COURT_Y+14.2, 0)], 'banner', (kx+12, COURT_Y+15, 2))
+    # The central path runs continuously to the seat under an eastward
+    # embrasure. The sill stays below a seated visitor's eye line.
+    y = COURT_Y
+    for z0,z1,t0,t1,mat in ((-edge(PROW_END)+.65,-3,-1.05,-.8,'paving'),
+                            (-3,3,-.8,.8,'trim'), (3,edge(PROW_END)-.65,.8,1.05,'paving')):
+        floor = y+(.09 if mat=='trim' else .07)
+        b.quad((PROW_END,floor,z0),(PROW_END,floor,z1),(PROW_TIP,floor,t1),(PROW_TIP,floor,t0),mat)
+    b.box((PROW_TIP,y+.47,0),(.68,.94,2.78),'stone')
+    b.box((PROW_TIP,y+.97,0),(.81,.12,2.76),'trim')
+    for sign in (-1,1):
+        b.box((PROW_TIP,y+1.51,sign*1.14),(.76,1.19,.54),'stone')
+        b.box((PROW_TIP,y+2.14,sign*1.14),(.87,.15,.65),'trim')
+        b.box((PROW_TIP-.8,y+.29,sign*.67),(.52,.46,.29),'stone')
+    b.box((PROW_TIP-.8,y+.54,0),(.73,.15,1.93),'trim')
     return b
 
 

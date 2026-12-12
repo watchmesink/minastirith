@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "3019.19",
+  "revision": "3019.20",
   "units": "metres",
   "orientation": {
     "east": "+X",
@@ -344,9 +344,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     },
     {
@@ -385,9 +386,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     },
     {
@@ -426,9 +428,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     },
     {
@@ -467,9 +470,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     },
     {
@@ -480,7 +484,7 @@
         0,
         0.57
       ],
-      "houses": 54,
+      "houses": 50,
       "bounds": {
         "min": [
           -316,
@@ -508,9 +512,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     },
     {
@@ -549,9 +554,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     },
     {
@@ -590,9 +596,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     },
     {
@@ -631,9 +638,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     },
     {
@@ -672,9 +680,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     },
     {
@@ -713,9 +722,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     },
     {
@@ -754,9 +764,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     },
     {
@@ -795,9 +806,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     },
     {
@@ -836,9 +848,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     },
     {
@@ -877,9 +890,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     },
     {
@@ -918,9 +932,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     },
     {
@@ -959,9 +974,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     },
     {
@@ -1000,9 +1016,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     },
     {
@@ -1041,9 +1058,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     },
     {
@@ -1082,9 +1100,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     },
     {
@@ -1123,9 +1142,10 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
+        "ROTK-V.1",
+        "tolkien-city-sketch",
         "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "weta-003"
       ]
     }
   ],
@@ -1136,16 +1156,16 @@
       "subtitle": "Minas Tirith, at the foot of Mindolluin",
       "position": [
         815,
-        390,
+        264,
         705
       ],
       "target": [
         15,
-        132,
+        108,
         0
       ],
-      "fov": 29,
-      "reference": "film-arrival",
+      "fov": 31,
+      "reference": "ROTK-V.1",
       "category": "panorama"
     },
     {
@@ -1181,7 +1201,7 @@
         0
       ],
       "fov": 26,
-      "reference": "film-arrival-amc",
+      "reference": "ROTK-V.1",
       "category": "panorama"
     },
     {
@@ -1199,7 +1219,7 @@
         0
       ],
       "fov": 54,
-      "reference": "film-arrival",
+      "reference": "ROTK-V.4",
       "category": "landmark"
     },
     {
@@ -1217,7 +1237,7 @@
         10
       ],
       "fov": 50,
-      "reference": "weta-003",
+      "reference": "ROTK-V.1",
       "category": "landmark"
     },
     {
@@ -1325,31 +1345,31 @@
         0
       ],
       "fov": 52,
-      "reference": "ROTK-VI.5",
+      "reference": "ROTK-V.1",
       "category": "landmark"
     },
     {
       "id": "seventh-gate",
       "title": "The Seventh Gate",
-      "subtitle": "Up the long lamp-lit slope through the rock",
+      "subtitle": "The crowned keystone at the head of the lamp-lit ascent",
       "position": [
-        152,
-        226,
-        24
+        126,
+        217.4,
+        -1.4
       ],
       "target": [
-        92,
-        219,
+        99,
+        222.3,
         0
       ],
-      "fov": 52,
+      "fov": 51,
       "reference": "ROTK-V.1",
       "category": "landmark"
     },
     {
       "id": "prow",
       "title": "The Prow of the Citadel",
-      "subtitle": "A battlement seven hundred feet above the Gate",
+      "subtitle": "The eastward battlement above the Great Gate",
       "position": [
         360,
         250,
@@ -1369,14 +1389,14 @@
       "title": "The Houses of Healing",
       "subtitle": "Quiet gardens of the sixth circle",
       "position": [
-        41,
-        199,
-        159
+        20,
+        204,
+        147
       ],
       "target": [
-        -31,
-        181,
-        103
+        -26,
+        184,
+        102
       ],
       "fov": 52,
       "reference": "ROTK-V.8",
@@ -1397,7 +1417,7 @@
         1
       ],
       "fov": 62,
-      "reference": "ROTK-V.1",
+      "reference": "ROTK-V.7",
       "category": "landmark"
     },
     {
@@ -1541,7 +1561,7 @@
         0
       ],
       "fov": 43,
-      "reference": "weta-003",
+      "reference": "ROTK-V.1",
       "category": "survey"
     },
     {
@@ -1651,6 +1671,42 @@
       "fov": 50,
       "reference": "reconstruction",
       "category": "landmark"
+    },
+    {
+      "id": "guesthouse",
+      "title": "The Old Guesthouse",
+      "subtitle": "A pillared porch on Rath Celerdain, the Lampwrights’ Street",
+      "position": [
+        279.7,
+        3.45,
+        -2.1
+      ],
+      "target": [
+        279.8,
+        4.82,
+        16.3
+      ],
+      "fov": 66,
+      "reference": "ROTK-V.1",
+      "category": "street"
+    },
+    {
+      "id": "messengers",
+      "title": "The Errand-riders’ Stables",
+      "subtitle": "The riders’ lodgings below the Citadel, in the sixth circle",
+      "position": [
+        -40.42,
+        181.1,
+        -104.05
+      ],
+      "target": [
+        -30.7,
+        180.8,
+        -92.1
+      ],
+      "fov": 57,
+      "reference": "ROTK-V.1",
+      "category": "landmark"
     }
   ],
   "landmarks": [
@@ -1663,7 +1719,7 @@
         0
       ],
       "viewpoint": "gate",
-      "reference": "film-arrival",
+      "reference": "ROTK-V.4",
       "reconstruction": false
     },
     {
@@ -1675,7 +1731,7 @@
         10
       ],
       "viewpoint": "terraces",
-      "reference": "weta-003",
+      "reference": "ROTK-V.1",
       "reconstruction": false
     },
     {
@@ -1735,15 +1791,15 @@
         0
       ],
       "viewpoint": "tree",
-      "reference": "ROTK-VI.5",
+      "reference": "ROTK-V.1",
       "reconstruction": false
     },
     {
       "id": "seventh-gate",
       "name": "The Seventh Gate",
       "position": [
-        92,
-        219,
+        99,
+        222.3,
         0
       ],
       "viewpoint": "seventh-gate",
@@ -1766,9 +1822,9 @@
       "id": "healing",
       "name": "The Houses of Healing",
       "position": [
-        -31,
-        181,
-        103
+        -26,
+        184,
+        102
       ],
       "viewpoint": "healing",
       "reference": "ROTK-V.8",
@@ -1783,7 +1839,7 @@
         1
       ],
       "viewpoint": "hallows",
-      "reference": "ROTK-V.1",
+      "reference": "ROTK-V.7",
       "reconstruction": true
     },
     {
@@ -1868,6 +1924,30 @@
       ],
       "viewpoint": "stables",
       "reference": "reconstruction",
+      "reconstruction": true
+    },
+    {
+      "id": "guesthouse",
+      "name": "The Old Guesthouse",
+      "position": [
+        279.8,
+        4.82,
+        16.3
+      ],
+      "viewpoint": "guesthouse",
+      "reference": "ROTK-V.1",
+      "reconstruction": true
+    },
+    {
+      "id": "messengers",
+      "name": "The Errand-riders’ Stables",
+      "position": [
+        -30.7,
+        180.8,
+        -92.1
+      ],
+      "viewpoint": "messengers",
+      "reference": "ROTK-V.1",
       "reconstruction": true
     }
   ],
@@ -1988,8 +2068,8 @@
     ]
   },
   "counts": {
-    "houses": 815,
-    "houseKits": 747,
+    "houses": 811,
+    "houseKits": 745,
     "towers": 19,
     "terraces": 7,
     "districts": 20,
@@ -2466,103 +2546,103 @@
     "reconstruction": "Original reconstruction; not directly shown by primary sources"
   },
   "decodedBytes": {
-    "assets/structure.glb": 28349544,
-    "assets/landmarks.glb": 9341310,
-    "assets/landscape-low.glb": 4574520,
-    "assets/city-distant.glb": 5544942,
-    "assets/collision.glb": 10811712,
-    "assets/landscape-near.glb": 5135208,
+    "assets/structure.glb": 26578676,
+    "assets/landmarks.glb": 10324654,
+    "assets/landscape-low.glb": 4640864,
+    "assets/city-distant.glb": 5525782,
+    "assets/collision.glb": 11735088,
+    "assets/landscape-near.glb": 5150304,
     "assets/farms-and-orchards.glb": 450584,
-    "assets/level-1-north-2-high.glb": 6772582,
+    "assets/level-1-north-2-high.glb": 6771714,
     "assets/level-1-north-2-mid.glb": 337528,
-    "assets/level-1-north-3-high.glb": 4865074,
+    "assets/level-1-north-3-high.glb": 4864850,
     "assets/level-1-north-3-mid.glb": 243404,
-    "assets/level-1-north-4-high.glb": 5888478,
+    "assets/level-1-north-4-high.glb": 5887442,
     "assets/level-1-north-4-mid.glb": 319496,
-    "assets/level-1-north-high.glb": 5784134,
+    "assets/level-1-north-high.glb": 5783770,
     "assets/level-1-north-mid.glb": 629952,
-    "assets/level-1-south-2-high.glb": 5472504,
+    "assets/level-1-south-2-high.glb": 5472196,
     "assets/level-1-south-2-mid.glb": 272752,
-    "assets/level-1-south-3-high.glb": 4878214,
+    "assets/level-1-south-3-high.glb": 4877626,
     "assets/level-1-south-3-mid.glb": 243392,
-    "assets/level-1-south-4-high.glb": 4293602,
+    "assets/level-1-south-4-high.glb": 4293490,
     "assets/level-1-south-4-mid.glb": 214212,
-    "assets/level-1-south-high.glb": 5707038,
-    "assets/level-1-south-mid.glb": 343044,
-    "assets/level-2-north-2-high.glb": 2262396,
+    "assets/level-1-south-high.glb": 5392688,
+    "assets/level-1-south-mid.glb": 326620,
+    "assets/level-2-north-2-high.glb": 2262088,
     "assets/level-2-north-2-mid.glb": 150512,
-    "assets/level-2-north-high.glb": 3817456,
+    "assets/level-2-north-high.glb": 3817512,
     "assets/level-2-north-mid.glb": 235272,
-    "assets/level-2-south-2-high.glb": 3925270,
+    "assets/level-2-south-2-high.glb": 3925046,
     "assets/level-2-south-2-mid.glb": 237520,
     "assets/level-2-south-high.glb": 4390374,
     "assets/level-2-south-mid.glb": 303156,
-    "assets/level-3-north-high.glb": 5994508,
+    "assets/level-3-north-high.glb": 5994144,
     "assets/level-3-north-mid.glb": 377080,
-    "assets/level-3-south-high.glb": 5676634,
+    "assets/level-3-south-high.glb": 5679322,
     "assets/level-3-south-mid.glb": 334622,
-    "assets/level-4-north-high.glb": 3838454,
+    "assets/level-4-north-high.glb": 3838398,
     "assets/level-4-north-mid.glb": 224300,
-    "assets/level-4-south-high.glb": 4570584,
+    "assets/level-4-south-high.glb": 4570304,
     "assets/level-4-south-mid.glb": 291324,
-    "assets/level-5-north-high.glb": 3546154,
+    "assets/level-5-north-high.glb": 3545790,
     "assets/level-5-north-mid.glb": 256452,
-    "assets/level-5-south-high.glb": 2975866,
+    "assets/level-5-south-high.glb": 2975754,
     "assets/level-5-south-mid.glb": 197592,
-    "assets/level-6-north-high.glb": 2613204,
+    "assets/level-6-north-high.glb": 2612924,
     "assets/level-6-north-mid.glb": 262680,
-    "assets/level-6-south-high.glb": 1148280,
+    "assets/level-6-south-high.glb": 1148224,
     "assets/level-6-south-mid.glb": 104124,
-    "assets/tower-hall.glb": 887824
+    "assets/tower-hall.glb": 886928
   },
   "assetBytes": {
-    "assets/structure.glb": 8982604,
-    "assets/landmarks.glb": 3285664,
-    "assets/landscape-low.glb": 1674124,
-    "assets/city-distant.glb": 2208240,
-    "assets/collision.glb": 3459816,
-    "assets/landscape-near.glb": 1682284,
+    "assets/structure.glb": 8379092,
+    "assets/landmarks.glb": 3702536,
+    "assets/landscape-low.glb": 1694700,
+    "assets/city-distant.glb": 2192952,
+    "assets/collision.glb": 3570672,
+    "assets/landscape-near.glb": 1695440,
     "assets/farms-and-orchards.glb": 335648,
-    "assets/level-1-north-2-high.glb": 2164232,
-    "assets/level-1-north-2-mid.glb": 134208,
-    "assets/level-1-north-3-high.glb": 1541952,
-    "assets/level-1-north-3-mid.glb": 99236,
-    "assets/level-1-north-4-high.glb": 1889716,
-    "assets/level-1-north-4-mid.glb": 128180,
-    "assets/level-1-north-high.glb": 1858620,
-    "assets/level-1-north-mid.glb": 247272,
-    "assets/level-1-south-2-high.glb": 1761908,
-    "assets/level-1-south-2-mid.glb": 111300,
-    "assets/level-1-south-3-high.glb": 1539816,
-    "assets/level-1-south-3-mid.glb": 98868,
-    "assets/level-1-south-4-high.glb": 1390348,
-    "assets/level-1-south-4-mid.glb": 90224,
-    "assets/level-1-south-high.glb": 1826012,
-    "assets/level-1-south-mid.glb": 136144,
-    "assets/level-2-north-2-high.glb": 776496,
-    "assets/level-2-north-2-mid.glb": 65744,
-    "assets/level-2-north-high.glb": 1235024,
-    "assets/level-2-north-mid.glb": 97232,
-    "assets/level-2-south-2-high.glb": 1245260,
-    "assets/level-2-south-2-mid.glb": 96052,
-    "assets/level-2-south-high.glb": 1422236,
-    "assets/level-2-south-mid.glb": 121736,
-    "assets/level-3-north-high.glb": 1892388,
-    "assets/level-3-north-mid.glb": 144116,
-    "assets/level-3-south-high.glb": 1768344,
-    "assets/level-3-south-mid.glb": 133512,
-    "assets/level-4-north-high.glb": 1222932,
-    "assets/level-4-north-mid.glb": 91416,
-    "assets/level-4-south-high.glb": 1455752,
-    "assets/level-4-south-mid.glb": 114620,
-    "assets/level-5-north-high.glb": 1148376,
-    "assets/level-5-north-mid.glb": 103844,
-    "assets/level-5-south-high.glb": 1020252,
-    "assets/level-5-south-mid.glb": 82156,
-    "assets/level-6-north-high.glb": 893208,
-    "assets/level-6-north-mid.glb": 99520,
-    "assets/level-6-south-high.glb": 408008,
-    "assets/level-6-south-mid.glb": 49224,
-    "assets/tower-hall.glb": 330168
+    "assets/level-1-north-2-high.glb": 2146144,
+    "assets/level-1-north-2-mid.glb": 133732,
+    "assets/level-1-north-3-high.glb": 1530872,
+    "assets/level-1-north-3-mid.glb": 98964,
+    "assets/level-1-north-4-high.glb": 1873984,
+    "assets/level-1-north-4-mid.glb": 127740,
+    "assets/level-1-north-high.glb": 1843360,
+    "assets/level-1-north-mid.glb": 246544,
+    "assets/level-1-south-2-high.glb": 1745316,
+    "assets/level-1-south-2-mid.glb": 111080,
+    "assets/level-1-south-3-high.glb": 1528832,
+    "assets/level-1-south-3-mid.glb": 98684,
+    "assets/level-1-south-4-high.glb": 1379988,
+    "assets/level-1-south-4-mid.glb": 90064,
+    "assets/level-1-south-high.glb": 1718220,
+    "assets/level-1-south-mid.glb": 130044,
+    "assets/level-2-north-2-high.glb": 766660,
+    "assets/level-2-north-2-mid.glb": 65608,
+    "assets/level-2-north-high.glb": 1218992,
+    "assets/level-2-north-mid.glb": 96888,
+    "assets/level-2-south-2-high.glb": 1230032,
+    "assets/level-2-south-2-mid.glb": 95604,
+    "assets/level-2-south-high.glb": 1404100,
+    "assets/level-2-south-mid.glb": 121076,
+    "assets/level-3-north-high.glb": 1865776,
+    "assets/level-3-north-mid.glb": 143360,
+    "assets/level-3-south-high.glb": 1739172,
+    "assets/level-3-south-mid.glb": 132960,
+    "assets/level-4-north-high.glb": 1204308,
+    "assets/level-4-north-mid.glb": 91148,
+    "assets/level-4-south-high.glb": 1434072,
+    "assets/level-4-south-mid.glb": 113924,
+    "assets/level-5-north-high.glb": 1130604,
+    "assets/level-5-north-mid.glb": 103304,
+    "assets/level-5-south-high.glb": 1004608,
+    "assets/level-5-south-mid.glb": 81796,
+    "assets/level-6-north-high.glb": 878016,
+    "assets/level-6-north-mid.glb": 98468,
+    "assets/level-6-south-high.glb": 400472,
+    "assets/level-6-south-mid.glb": 48884,
+    "assets/tower-hall.glb": 327908
   }
 }

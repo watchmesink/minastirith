@@ -2,16 +2,16 @@ import * as THREE from 'three';
 import { assetURL } from './types';
 
 const colors: Record<string, number> = {
-  stone: 0xd8d3c2, trim: 0xe3dfcf, roof: 0x555f61, roof_warm: 0x867166,
+  wall_dark: 0x585f64, stone: 0xd8d3c2, trim: 0xe3dfcf, roof: 0x555f61, roof_warm: 0x867166,
   dark: 0x222c2e, wood: 0x645141, metal: 0x626966, rock: 0xa5a69e,
   paving: 0xc5bdab, terrain: 0xffffff, water: 0x426c72, leaves: 0x687d50,
   bark: 0x625c4f, white_bark: 0xeeeae0, garden: 0x758357, banner: 0x253b43, mountain: 0xc8cecc, hide: 0xffffff,
-  gold:0xb88c39, cloth:0xc2b89e, white_banner:0xe9e5d7, glow:0xffbf70, lamp:0xe7ad53,
+  gold:0xb88c39, cloth:0xc2b89e, white_banner:0xe9e5d7, glow:0x493d32, lamp:0xe7ad53,
   flame:0xffc77a, silver:0xe4e8ea, patina:0x7f978c,
   verdigris:0x7fa596,
 };
 const surfaces: Record<string, string> = {
-  wood: 'oak', stone: 'limestone', trim: 'limestone', rock: 'rock', roof: 'slate',
+  garden: 'ground', wall_dark: 'rock', wood: 'oak', stone: 'limestone', trim: 'limestone', rock: 'rock', roof: 'slate',
   roof_warm: 'slate', paving: 'paving', terrain: 'ground', mountain: 'rock', patina: 'slate',
 };
 
@@ -60,6 +60,7 @@ export class Materials {
     });
     mat.userData.runtimeShared=true;
     if(key==='glow')mat.emissive.set(0xffa43e);
+    if(key==='dark'||key==='glow')mat.roughness=.42;
     if(key==='lamp')mat.emissive.set(0xd88631);
     // The Citadel's tunnel lamps burn by day as well as by night.
     if(key==='flame'){mat.emissive.set(0xffa040);mat.emissiveIntensity=1.3;}
@@ -74,6 +75,15 @@ export class Materials {
         mat.aoMapIntensity = .6;
       }
       // Albedo is in the authored texture; colour only provides restrained tint.
+      if (key === 'garden') {
+        mat.color.set(0xc4d89a);
+        mat.normalScale.setScalar(.32);
+      }
+      if (key === 'wall_dark') {
+        // A polished exterior, with only a trace of relief (V.4).
+        mat.roughness=.53;
+        mat.normalScale.setScalar(.085);
+      }
       if (key === 'wood') mat.color.set(0xebe0cb);
       if (key === 'stone') mat.color.set(0xfffdf6);
       if (key === 'trim') mat.color.set(0xffffff);
@@ -115,16 +125,21 @@ export class Materials {
    * Reuse the rock map for multi-scale variation instead of more texture sets. */
   private finish(mat:THREE.MeshStandardMaterial, key:string):void {
     const stone=key==='stone'||key==='trim';
+    const outer=key==='wall_dark';
+    const recess=key==='dark'||key==='glow';
+    const slate=key==='roof'||key==='roof_warm';
+    const grass=key==='garden';
     const water=key==='water';
     const paving=key==='paving';
     const metal=['metal','gold','silver','patina','verdigris'].includes(key);
-    if(!(stone||water||paving||metal||key==='rock'||key==='leaves'||key==='dark'))return;
+    const mottled=stone||outer||slate||grass||paving||key==='rock'||key==='leaves';
+    if(!(mottled||water||metal||recess))return;
     const weather=this.texture('rock-color',true);
     mat.onBeforeCompile=shader=>{
       shader.uniforms.weatherMap={value:weather};
       shader.uniforms.flowTime=this.time;
       shader.uniforms.skyTint=this.reflection;
-      if(water||(!metal&&key!=='dark'))shader.vertexShader=shader.vertexShader
+      if(water||mottled)shader.vertexShader=shader.vertexShader
         .replace('#include <common>','#include <common>\nvarying vec3 worldPoint;')
         .replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
           vec4 surfacePoint=vec4(transformed,1.);
@@ -133,20 +148,42 @@ export class Materials {
           #endif
           worldPoint=(modelMatrix*surfacePoint).xyz;`);
       shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
-        ${water||(!metal&&key!=='dark')?'varying vec3 worldPoint;':''}
+        ${water||mottled?'varying vec3 worldPoint;':''}
         uniform sampler2D weatherMap;
         uniform float flowTime;
         uniform vec3 skyTint;`);
-      if (stone||paving||key==='rock'||key==='leaves') {
+      if (mottled) {
         const surface=stone ? `
           float runoff=texture2D(weatherMap,vec2(worldPoint.x-.77*worldPoint.z,worldPoint.y*.14)*.23).g;
           float age = 1.-smoothstep(.24,.47,min(patchTone,runoff+.035));
           float floorHeight=clamp(floor((worldPoint.y+.1)/35.56),0.,6.)*35.56;
-          float damp=(1.-smoothstep(.02,1.85,worldPoint.y-floorHeight))*(1.-smoothstep(215.,220.,worldPoint.y));
-          diffuseColor.rgb*=mix(vec3(1.025,1.02,1.),vec3(.74,.725,.68),age*.63+damp*.42);
+          float damp=(1.-smoothstep(.02,1.3+patchTone,worldPoint.y-floorHeight))*(1.-smoothstep(215.,220.,worldPoint.y));
+          float crust=smoothstep(.35,.52,runoff);
+          diffuseColor.rgb*=mix(vec3(1.035,1.027,1.01),vec3(.67,.66,.61),age*.71+damp*.51);
+          diffuseColor.rgb*=mix(vec3(.94,.917,.88),vec3(.99,1.,1.035),crust);
+        ` : outer ? `
+          // Mineral clouds span adjoining blocks. The basalt tone is an
+          // visual interpretation of the dark face described in V.4.
+          float veil=texture2D(weatherMap,vec2(worldPoint.x+.57*worldPoint.z,worldPoint.y*.32)*.087).g;
+          float wetFoot=1.-smoothstep(-.4,2.1+veil,worldPoint.y);
+          diffuseColor.rgb*=mix(vec3(.68,.75,.81),vec3(1.09,1.04,.98),smoothstep(.29,.55,veil));
+          diffuseColor.rgb*=1.-.41*wetFoot;
+        ` : slate ? `
+          float bloom=smoothstep(.32,.54,patchTone);
+          diffuseColor.rgb*=mix(vec3(.69,.77,.84),vec3(1.19,1.11,1.01),bloom);
+        ` : grass ? `
+          float turf=smoothstep(.24,.56,patchTone);
+          diffuseColor.rgb*=mix(vec3(.64,.74,.66),vec3(1.21,1.16,.83),turf);
         ` : paving ? `
           float wear=smoothstep(.25,.49,patchTone);
-          diffuseColor.rgb*=mix(vec3(.72,.67,.59),vec3(1.1,1.095,1.08),wear);
+          float radius=length(worldPoint.xz);
+          float highCourt=(1.-smoothstep(.025,.10,abs(worldPoint.y-213.61)))*(1.-smoothstep(81.,82.,radius));
+          vec3 wornWay=mix(vec3(.70,.66,.58),vec3(1.1,1.095,1.08),wear);
+          // The high court's worn white flags still show the same joints.
+          diffuseColor.rgb*=mix(wornWay,vec3(1.42,1.55,1.77)*(.92+.11*wear),highCourt);
+          // Polished wet margin immediately around the fountain.
+          float splash=highCourt*(1.-smoothstep(4.05,5.25,length(worldPoint.xz-vec2(42.,0.))));
+          diffuseColor.rgb*=1.-splash*.17;
         ` : key==='leaves' ? `
           diffuseColor.rgb*=mix(vec3(.38,.47,.35),vec3(1.18,1.1,.81),smoothstep(.27,.5,patchTone));
         ` : `
@@ -156,9 +193,12 @@ export class Materials {
         `;
         shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
           vec2 weatherUV=worldPoint.xz+worldPoint.y*vec2(.53,-.79);
-          float patchTone=texture2D(weatherMap,weatherUV*${key==='leaves'?'.36':'.052'}).g;
+          float patchTone=texture2D(weatherMap,weatherUV*${key==='leaves'||grass?'.36':slate?'.157':'.052'}).g;
           ${surface}`);
       }
+      if(paving||outer)shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
+        #include <roughnessmap_fragment>
+        ${paving?'roughnessFactor*=1.-.34*splash;':'roughnessFactor*=.82+.45*patchTone-.17*wetFoot;'}`);
       if(water){
         shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
           vec2 rippleUV=worldPoint.xz+vec2(.31,1.)*worldPoint.y;
@@ -166,13 +206,13 @@ export class Materials {
                     +texture2D(normalMap,rippleUV.yx*.37+vec2(.051,.031)*flowTime).xy-1.;
           normal=normalize(normal+mat3(viewMatrix)*vec3(swell.x,0.,swell.y)*.21);`);
       }
-      if(water||metal||key==='dark'){
+      if(water||outer||metal||recess){
         shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
           vec3 envView=normalize(vViewPosition);
           vec3 envDir=inverseTransformDirection(reflect(-envView,normal),viewMatrix);
           float fresnel=pow(1.-clamp(dot(envView,normal),0.,1.),4.);
           vec3 skyLight=mix(vec3(.1,.085,.067),skyTint,smoothstep(-.17,.54,envDir.y));
-          outgoingLight+=skyLight*${water?'(.12+.76*fresnel)':metal?'(.17+.37*fresnel)*diffuseColor.rgb':'(.026+.12*fresnel)'};
+          outgoingLight+=skyLight*${water?'(.12+.76*fresnel)':metal?'(.17+.37*fresnel)*diffuseColor.rgb':outer?'(.008+.11*fresnel)':'(.044+.18*fresnel)'};
           #include <opaque_fragment>`);
       }
     };
@@ -294,6 +334,10 @@ export class Materials {
         vec3 gradient=vec3(0.,reliefX.y,reliefX.x)*rockWeight.x
           +vec3(reliefY.x,0.,reliefY.y)*rockWeight.y
           +vec3(reliefZ.x,reliefZ.y,0.)*rockWeight.z;
+        // Short, wind-eroded ledges break up the large smoothed ridges.
+        vec2 groove=landNoiseGradient(vec2(fold*.38,(ground.x-ground.y)*.055));
+        float nearRelief=1.-smoothstep(600.,1800.,length(vViewPosition));
+        gradient+=vec3(.17*groove.x+.14*groove.y,groove.x,.09*groove.x-.14*groove.y)*nearRelief*.7;
         gradient*=.34*(1.-snow)*(1.-smoothstep(1600.,4500.,length(vViewPosition)));
         gradient-=landNormal*dot(gradient,landNormal);
         vec3 rockNormal=normalize(mat3(viewMatrix)*(landNormal-gradient));

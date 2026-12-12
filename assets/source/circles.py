@@ -713,10 +713,17 @@ def ring_floor(b, r, inner, y, bottom, mat='paving', segments=176, a0=-ARC, a1=A
 def arc_box(b, r0, r1, a0, a1, y0, y1, mat, shade=1, faces='all'):
     """A curved block between two radii and angles; outward-facing quads."""
     P = lambda r, a, y: radial(r, a, y)
+    # Keep horizontal courses continuous around bends. Dominant-axis
+    # projection used to switch between x and z at every 45-degree meridian.
+    def course(radius, start, end):
+        corners = [(start,y0), (start,y1), (end,y1), (end,y0)]
+        repeat = max(1, round(TAU*radius/4))
+        b.face([P(radius,t,y) for t,y in corners], mat, shade,
+               [(t*repeat/TAU,y/4) for t,y in corners])
     if 'o' in faces or faces == 'all':
-        b.quad(P(r1, a0, y0), P(r1, a0, y1), P(r1, a1, y1), P(r1, a1, y0), mat, shade)
+        course(r1, a0, a1)
     if 'i' in faces or faces == 'all':
-        b.quad(P(r0, a1, y0), P(r0, a1, y1), P(r0, a0, y1), P(r0, a0, y0), mat, shade)
+        course(r0, a1, a0)
     if 't' in faces or faces == 'all':
         b.quad(P(r0, a0, y1), P(r0, a1, y1), P(r1, a1, y1), P(r1, a0, y1), mat, shade)
     if 'b' in faces or faces == 'all':
@@ -756,6 +763,24 @@ def wall_zone(i, a):
     return None
 
 
+def wall_angles(i):
+    """Snap the last bay on both sides to a seat within the gate tower.
+
+    Selecting whole bays by midpoint used to leave slots up to a metre
+    wide beside the jambs. Keep every other division on its old bearing.
+    """
+    lo, hi = level_arc(i)
+    r = RADII[i]
+    n = max(8, round(r*(hi-lo)/3))
+    angles = [lo+(hi-lo)*j/n for j in range(n+1)]
+    for sign in (-1, 1):
+        # 0.6 m of bearing at the street, then a short return inside.
+        stop = GATES[i]+sign*math.asin((18.35 if i==0 else 11.0)/r)
+        j = round((stop-lo)*n/(hi-lo))
+        angles[j] = stop
+    return angles
+
+
 def build_walls(Batch, transform):
     """Visual and collision batches for walls 0-5 and their terraces."""
     vis, solid = Batch(), Batch()
@@ -766,11 +791,10 @@ def build_walls(Batch, transform):
         arc_lo, arc_hi = level_arc(i)
         ring_floor(vis, r, 0, h-.08, bottom, a0=arc_lo, a1=arc_hi)
         ring_floor(solid, r, 0, h-.08, bottom, a0=arc_lo, a1=arc_hi)
-        n = max(8, round(r*(arc_hi-arc_lo)/3.0))
+        angles = wall_angles(i)
+        skin = "wall_dark" if i == 0 else "stone"
         post = postern_angle(i) if i >= 1 else None
-        for j in range(n):
-            a = arc_lo+(arc_hi-arc_lo)*j/n
-            c = arc_lo+(arc_hi-arc_lo)*(j+1)/n
+        for j, (a,c) in enumerate(zip(angles, angles[1:])):
             mid = (a+c)/2
             if abs(mid-GATES[i]) < gate_half(i) or near_fen_hollen(i, mid, FEN_GAP):
                 continue
@@ -786,16 +810,17 @@ def build_walls(Batch, transform):
                         arc_box(vis, r-WALL_T, r, lo, hi, h-.1, y0, 'stone', faces='oie')
                         arc_box(solid, r-WALL_T, r, lo, hi, h-.1, y0, 'stone', faces='oie')
                 vis.arch(radial(r-2, post, h), 2.6, 2.3, .45, 4.3, PI/2-post, 'trim', 8)
-            arc_box(vis, r-WALL_T, r, a, c, y0, top, 'stone', faces='oitb' if y0 > h else 'oit')
+            arc_box(vis, r-WALL_T, r, a, c, y0, top, skin, faces='o')
+            arc_box(vis, r-WALL_T, r, a, c, y0, top, 'stone', faces='itb' if y0 > h else 'it')
             arc_box(solid, r-WALL_T, r, a, c, y0, top, 'stone', faces='oit')
             # Wall walk and cornice lip, then a corbel table under a crenellated parapet.
-            vis.box(radial(r-1.8, mid, top+.38), (length+.08, .8, 5.2), 'trim', yaw)
-            vis.box(radial(r+.15, mid, h-.28), (length+.06, .5, .34), 'trim', yaw)
+            arc_box(vis,r-4.4,r+.8,a,c,top-.02,top+.78,'trim',faces='oitb')
+            arc_box(vis,r-.12,r+.34,a,c,h-.53,h-.03,'trim' if i else skin,.83,faces='otb')
             # A continuous breastwork between the merlons with a projecting drip course.
-            arc_box(vis,r-.34,r+.58,a,c,top+.74,top+1.54,'stone',.91,faces='oit')
+            arc_box(vis,r-.34,r+.58,a,c,top+.78,top+1.54,skin,.91,faces='oit')
             arc_box(vis,r-.4,r+.63,a,c,top+1.54,top+1.7,'trim',faces='oit')
             if j % 2 == 0:
-                vis.box(radial(r+.35, mid, top+1.75), (min(1.7, length*.56), 1.95, .7), 'stone', yaw)
+                vis.box(radial(r+.35, mid, top+1.75), (min(1.7, length*.56), 1.95, .7), skin, yaw)
             vis.box(radial(r+.32, mid, top-.62), (length*.42, .5, .72), 'trim', yaw)
             vis.box(radial(r+.2, mid, top-1.12), (length*.28, .5, .48), 'trim', yaw)
             vis.box(radial(r+.1, mid, top-1.6), (length*.15, .46, .26), 'trim', yaw)
@@ -846,7 +871,7 @@ def build_walls(Batch, transform):
                 a = (s*16+8)/r
                 if abs(a) > ARC-.03 or wall_zone(0, a):
                     continue
-                vis.box(radial(r+.3, a, (bottom+top-1.9)/2), (1.1, top-1.9-bottom, .6), 'stone', PI/2-a, .95)
+                vis.box(radial(r+.3, a, (bottom+top-1.9)/2), (1.1, top-1.9-bottom, .6), skin, PI/2-a, .95)
     return vis, solid
 
 
@@ -880,12 +905,15 @@ def first_wall_tower(vis, solid, r, angle, transform):
     yaw = PI/2-angle
     o = radial(r+1.8, angle, 0)
     top = WALL_H[0]+6.0
-    vis.box(transform((0, (top-3)/2, 0), o, yaw), (9.0, top+3, 5.8), 'stone', yaw)
-    solid.box(transform((0, (top-3)/2, 0), o, yaw), (9.0, top+3, 5.8), 'stone', yaw)
+    vis.box(transform((0, (top-3)/2, 0), o, yaw), (9.0, top+3, 5.8), 'wall_dark', yaw)
+    # A spreading base and two recessed string courses break up the high face.
+    for y, w, d, h in ((.42,9.85,6.64,1.3),(1.23,9.46,6.23,.37),(9.25,9.19,6.03,.22)):
+        vis.box(transform((0,y,0),o,yaw),(w,h,d),'wall_dark',yaw,.82)
+    solid.box(transform((0, (top-3)/2, 0), o, yaw), (9.0, top+3, 5.8), 'wall_dark', yaw)
     vis.box(transform((0, top-.3, .2), o, yaw), (9.8, .6, 6.4), 'trim', yaw)
-    vis.box(transform((0, top+.55, .2), o, yaw), (10.2, 1.1, 6.8), 'stone', yaw)
+    vis.box(transform((0, top+.55, .2), o, yaw), (10.2, 1.1, 6.8), 'wall_dark', yaw)
     for k in range(4):
-        vis.box(transform((-3.6+k*2.4, top+1.65, 3.25), o, yaw), (1.2, 1.1, .7), 'stone', yaw)
+        vis.box(transform((-3.6+k*2.4, top+1.65, 3.25), o, yaw), (1.2, 1.1, .7), 'wall_dark', yaw)
     for k in range(3):
         vis.box(transform((-3.3+k*3.3, top-1.1, 3.05), o, yaw), (.6, .8, .7), 'trim', yaw)
     for y in (6.5, 13.0):

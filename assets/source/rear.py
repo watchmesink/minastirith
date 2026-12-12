@@ -36,6 +36,7 @@ def build(vis, solid, transform, surface):
         i = record['level']-1
         r,h = RADII[i],HEIGHTS[i]
         top = h+WALL_H[i]
+        skin = 'wall_dark' if i == 0 else 'stone'
         end,length = record['angle'], record['length']
         sign = -1 if end<0 else 1
         n = math.ceil(length/3)
@@ -61,19 +62,19 @@ def build(vis, solid, transform, surface):
             for model in (vis,solid):
                 # Full retaining face down to bedrock. The inner face only
                 # shows above the service terrace.
-                arc_box(model,r-WALL_T,r,lo,hi,base,top,'stone',.96,faces='ot')
+                arc_box(model,r-WALL_T,r,lo,hi,base,top,skin,.96,faces='ot')
                 arc_box(model,r-WALL_T,r,lo,hi,h-.08,top,'stone',.92,faces='i')
                 model.quad(*edges,radial(r-WALL_T,hi,h-.08),radial(r-WALL_T,lo,h-.08),'paving')
                 model.quad(edges[1],edges[0],radial(u,lo,base),radial(v,hi,base),'rock',.81)
                 arc_box(model,r-4.4,r+.8,lo,hi,top,top+.78,'trim',faces='oitb')
-                arc_box(model,r-.34,r+.58,lo,hi,top+.78,top+1.54,'stone',.91,faces='oit')
+                arc_box(model,r-.34,r+.58,lo,hi,top+.78,top+1.54,skin,.91,faces='oit')
                 if j==n-1:
                     model.quad(radial(r-WALL_T,end,base),radial(r,end,base),
                                radial(r,end,top),radial(r-WALL_T,end,top),'stone')
             arc_box(vis,r-.4,r+.63,lo,hi,top+1.54,top+1.7,'trim',faces='oit')
-            arc_box(vis,r-.1,r+.34,lo,hi,h-.53,h-.03,'trim',faces='otb')
+            arc_box(vis,r-.1,r+.34,lo,hi,h-.53,h-.03,'trim' if i else skin,faces='otb')
             if j%2==0:
-                vis.box(radial(r+.35,mid,top+2.21),(1.67,1.05,.7),'stone',yaw)
+                vis.box(radial(r+.35,mid,top+2.21),(1.67,1.05,.7),skin,yaw)
             for dy,w,d in ((.62,1.28,.72),(1.12,.84,.48),(1.62,.45,.26)):
                 vis.box(radial(r+d/2,mid,top-dy),(w,.5,d),'trim',yaw)
             # A battered stone plinth is cut into the graded ledge. Carry
@@ -83,7 +84,7 @@ def build(vis, solid, transform, surface):
                 start = max(base,foot-2.8)
                 sill = min(top-4,(HEIGHTS[i-1] if i else 0)+3.6+(1.12 if i else .24)*int(s/13))
                 if sill > start:
-                    arc_box(vis,r-.11,r+.83,lo,hi,start,sill,'stone',.79,faces='oet')
+                    arc_box(vis,r-.11,r+.83,lo,hi,start,sill,skin,.79,faces='oet')
                     arc_box(vis,r-.11,r+.92,lo,hi,sill,sill+.28,'trim',.83,faces='oet')
                     arc_box(solid,r-.11,r+.9,lo,hi,start,sill+.28,'stone',faces='oet')
             if any(abs(s-w)<6 for w in watches):
@@ -91,9 +92,9 @@ def build(vis, solid, transform, surface):
             if j%4==1:
                 floor = min(surface(q*math.cos(mid),q*math.sin(mid)) for q in (r,r+1.55))-4
                 if floor<top-4:
-                    vis.box(radial(r+.44,mid,(floor+top-2)/2),(1.54,top-2-floor,1.13),'stone',yaw,.92)
+                    vis.box(radial(r+.44,mid,(floor+top-2)/2),(1.54,top-2-floor,1.13),skin,yaw,.92)
                     vis.box(radial(r+.5,mid,top-2.1),(1.95,.49,1.55),'trim',yaw)
-                    vis.box(radial(r+.58,mid,floor+(top-floor)*.31),(2.07,(top-floor)*.62,1.63),'stone',yaw,.84)
+                    vis.box(radial(r+.58,mid,floor+(top-floor)*.31),(2.07,(top-floor)*.62,1.63),skin,yaw,.84)
                     solid.box(radial(r+.5,mid,(floor+top-2)/2),(1.55,top-2-floor,1.22),'stone',yaw)
             elif j%2 and s<length-15:
                 vis.box(radial(r+.045,mid,top-4.3),(.33,1.86,.13),'dark',yaw)

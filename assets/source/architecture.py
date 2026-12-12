@@ -5,6 +5,7 @@ module stays independent from the scene exporter and its coordinate constants.
 """
 import math
 import palace
+from citadel import arched_wall
 
 HOUSE_KITS = (
     (7.5, 11.0, 14.1, 'gable'), (8.5, 12.0, 18.8, 'gable'),
@@ -158,7 +159,7 @@ def build_great_gate(Batch, *, transform, PI, x0=410.0):
     for side in [-1, 1]:
         tz = side*13.2
         for y, w, d, hh in [(10.5, 11.5, 16, 21), (21.3, 12.5, 17, 1), (24.6, 10.6, 14.2, 5.6)]:
-            b.box(transform((tz, y, 0), origin, yaw), (w, hh, d), 'stone', yaw)
+            b.box(transform((tz, y, 0), origin, yaw), (w, hh, d), 'wall_dark' if y < 21 else 'stone', yaw)
         for y in [8, 15, 22.6]:
             b.box(transform((tz, y, 8.05), origin, yaw), (1.4, 3.4, .18), 'dark', yaw)
             b.arch(transform((tz, y+1.4, 8.2), origin, yaw), 1.5, .1, .4, .35, yaw)
@@ -209,7 +210,11 @@ def build_great_gate(Batch, *, transform, PI, x0=410.0):
             a = k*math.tau/7
             xx,zz = X(.67*math.cos(a)),statue_z+.67*math.sin(a)
             b.tube((xx,10.64,zz),(xx,11.22,zz),.16,.025,'trim',5)
-    b.arch(origin, 15, 9.5, 3.1, 13, yaw, 'trim', 24)
+    # Fill the two spandrels right up to the cross-gallery. The reveal and
+    # stone orders use the same angular samples, including both springers.
+    arched_wall(b, transform, (X(6.26),0,0), yaw, 15, 20.25, 12.52,
+                15, 9.5, 'wall_dark', steps=24)
+    b.arch(origin, 15.06, 9.5, 3.07, 13, yaw, 'trim', 24)
     # Nested archivolts, crowned voussoirs and recessed bronze stars.
     for r,thick,depth in [(7.52,.26,13.8),(8.08,.12,13.5),(9.83,.29,13.6)]:
         b.arch(origin,r*2,9.5,thick,depth,yaw,'trim',24)
@@ -229,15 +234,35 @@ def build_great_gate(Batch, *, transform, PI, x0=410.0):
     b.box((X(6.3), 23.9, 0), (1.4, 1.6, 12.5), 'stone')
     for k in range(5):
         b.box((X(6.4), 22.75, -5.0+k*2.5), (.7, .7, .6), 'trim')
-    # Bronze-banded open leaves are folded against the inner gatehouse walls.
-    for side in [-1, 1]:
-        x = X(-7.5)
-        z = side*8.15
-        b.box((x, 6.7, z), (13, 13.4, .68), 'wood')
-        for y in [1.7, 5.2, 8.7, 11.7]:
-            b.box((x, y, z+side*.37), (12.5, .24, .12), 'gold')
-        for dx in [-5.6, -2.8, 0, 2.8, 5.6]:
-            b.box((x+dx, 6.7, z+side*.38), (.18, 12.8, .14), 'metal')
+    # The pre-siege iron leaves stand open on the city side. Each is
+    # half the span, with a quarter-round head following the stone soffit.
+    for side in (-1, 1):
+        pivot = X(-8.1)
+        z = side*7.42
+        b.tube((pivot,0,z), (pivot,9.58,z), .36,.36,'metal',12)
+        for y in (.45,3.8,7.2,9.3):
+            b.tube((pivot,y-.1,z), (pivot,y+.1,z), .45,.45,'silver',12)
+        for j in range(12):
+            def top(k):
+                a = PI*k/24
+                return pivot-7.4*(1-math.cos(a)), 9.44+7.4*math.sin(a)
+            x0,y0 = top(j)
+            x1,y1 = top(j+1)
+            for sign in (-1,1):
+                face = z+sign*.16
+                pts = [(x1,.11,face),(x0,.11,face),(x0,y0,face),(x1,y1,face)]
+                b.face(pts if sign>0 else pts[::-1],'metal',.62 if j%2 else .72)
+            b.quad((x0,y0,z-.16),(x1,y1,z-.16),(x1,y1,z+.16),(x0,y0,z+.16),'metal')
+            b.tube((x0,y0,z),(x1,y1,z),.19,.19,'metal',6)
+        b.box((pivot-7.39,8.43,z),(.15,16.76,.46),'metal')
+        for y in (.62,3.8,7.2,9.3):
+            b.box((pivot-3.68,y,z-side*.185),(7.36,.21,.13),'metal')
+            for k in range(1,8):
+                x = pivot-.94*k
+                b.tube((x,y,z-side*.22),(x,y,z-side*.3),.084,.055,'silver',6)
+        for k in (1,5):
+            x = pivot-k-1.55
+            b.tube((x,.34,z-.23),(x,.34,z+.23),.37,.37,'metal',10)
     # The White Tree relief rises over the gate's keystone.
     b.tube((X(6.2), 19.3, 0), (X(6.2), 24, 0), .2, .13, 'trim', 6)
     for sign in [-1, 1]:
@@ -266,7 +291,10 @@ def build_tower_and_court(Batch, *, furnishings=None, facade, rail, roof, transf
     # behind the Tower Hall. The prow deck and its battlement are in citadel.py.
     court_r = 81.8
     rim = [(court_r*math.cos(PI-TAU*k/128), court_r*math.sin(PI-TAU*k/128)) for k in range(128)]
-    b.face([(x, h+.25, z) for x, z in reversed(rim)], 'paving')
+    # Clockwise in plan faces up in +Y. A small radial fan avoids the
+    # long, very thin triangles of a polygon triangulated from its rim.
+    for (x,z),(u,v) in zip(rim,rim[1:]+rim[:1]):
+        b.face([(0,h+.25,0),(x,h+.25,z),(u,h+.25,v)],'paving',1.23)
     for (xa, za), (xc, zc) in zip(rim, rim[1:]+rim[:1]):
         b.quad((xa, h+.25, za), (xc, h+.25, zc), (xc, h-.1, zc), (xa, h-.1, za), 'trim')
 
@@ -435,8 +463,20 @@ def build_tower_and_court(Batch, *, furnishings=None, facade, rail, roof, transf
     for y, r in [(h+86.2, 1.18), (h+88.4, .74)]:
         b.tube((cx, y, cz), (cx, y+.32, cz), r, r*.95, 'silver', 8)
     b.tube((cx, h+86, cz), (cx, h+94, cz), .09, .06, 'metal', 6)
-    b.face([(cx, h+93.7, cz), (cx+5, h+92.9, cz+.5),
-            (cx+4, h+90.8, cz+.9), (cx, h+91, cz)], 'white_banner')
+    # Faceted silver arrises follow the taper up to the crystal point.
+    for j in range(8):
+        a=j*TAU/8
+        b.tube((cx+1.49*math.cos(a),h+84.53,cz+1.49*math.sin(a)),
+               (cx,h+91.44,cz),.085,.012,'silver',5)
+    # Plain white of the Stewards. A slack lower hem hangs in folds.
+    def silk(t, v):
+        wave=math.sin(11*t-.6*v)*t
+        return (cx+(5.2-.34*v)*t, h+93.7-2.57*v-.58*t-.27*math.sin(t*PI)+.14*wave,
+                cz+.84*t+.51*wave)
+    for k in range(18):
+        for j in range(3):
+            b.quad(silk(k/18,j/3),silk(k/18,(j+1)/3),silk((k+1)/18,(j+1)/3),
+                   silk((k+1)/18,j/3),'white_banner')
 
     # Merethrond and the King's House are authored in citadel.py.
 
@@ -471,8 +511,10 @@ def build_tower_and_court(Batch, *, furnishings=None, facade, rail, roof, transf
                    .14, .14, 'trim', 4)
         bench = start+PI/4
         b.box(court(7.6, bench, h+.5), (.7, .5, 2.1), 'trim', -bench)
-    b.tube((36, h+.2, 0), (36, h+1.0, 0), 2.4, 2.4, 'stone', 20)
+    b.tube((36, h+.2, 0), (36, h+.88, 0), 2.4, 2.4, 'stone', 20)
     b.tube((36, h+.86, 0), (36, h+1.0, 0), 2.62, 2.62, 'trim', 20)
+    # Low turf between the roots and the pool, inside the procession paths.
+    b.tube((36,h+1.0,0),(36,h+1.035,0),2.21,2.21,'garden',24)
     fx, fz = 42.0, 0
     for i in range(32):
         a, c = i*TAU/32, (i+1)*TAU/32
@@ -481,20 +523,27 @@ def build_tower_and_court(Batch, *, furnishings=None, facade, rail, roof, transf
         b.quad(p(3.3, a, h+.85), p(3.3, c, h+.85), p(3.3, c, h+.2), p(3.3, a, h+.2), 'stone')
         b.quad(p(2.7, a, h+.85), p(2.7, a, h+.6), p(2.7, c, h+.6), p(2.7, c, h+.85), 'stone')
         b.face([(fx, h+.62, fz), p(2.7, c, h+.62), p(2.7, a, h+.62)], 'water')
+        b.quad(p(3.3,c,h+.34),p(4.08,c,h+.34),p(4.08,a,h+.34),p(3.3,a,h+.34),'garden')
+        b.quad(p(4.08,a,h+.34),p(4.08,c,h+.34),p(4.08,c,h+.21),p(4.08,a,h+.21),'trim')
     # "A sweet fountain played": pedestal, upper bowl and a falling water curtain.
     b.tube((fx, h+.6, fz), (fx, h+.8, fz), .62, .52, 'trim', 12)
     b.tube((fx, h+.8, fz), (fx, h+2.05, fz), .36, .28, 'trim', 12)
     b.tube((fx, h+2.0, fz), (fx, h+2.34, fz), .42, 1.36, 'trim', 16)
-    b.tube((fx, h+2.34, fz), (fx, h+2.46, fz), 1.42, 1.42, 'trim', 16)
-    b.tube((fx, h+2.40, fz), (fx, h+2.43, fz), 1.27, 1.27, 'water', 16)
-    b.tube((fx, h+2.43, fz), (fx, h+2.9, fz), .2, .13, 'trim', 8)
+    # Hollow lip, visible water and discrete parabolic jets meeting the
+    # lower pool. A capped stone cylinder used to hide the whole water disk.
+    for j in range(32):
+        a,c = TAU*j/32,TAU*(j+1)/32
+        b.quad(p(1.38,a,h+2.47),p(1.38,c,h+2.47),p(1.35,c,h+2.32),p(1.35,a,h+2.32),'trim')
+        b.quad(p(1.21,c,h+2.47),p(1.38,c,h+2.47),p(1.38,a,h+2.47),p(1.21,a,h+2.47),'trim')
+        b.quad(p(1.21,c,h+2.47),p(1.21,a,h+2.47),p(1.21,a,h+2.34),p(1.21,c,h+2.34),'trim')
+        b.face([(fx,h+2.44,fz),p(1.21,c,h+2.44),p(1.21,a,h+2.44)],'water')
+        if j%2: continue
+        def arc(t):
+            return p(1.15+t*(.81+.08*math.sin(3*a)),a,h+2.43+.75*t-2.58*t*t)
+        for k in range(8):
+            b.tube(arc(k/8),arc((k+1)/8),.065-.004*k,.061-.004*k,'water',5)
+    b.tube((fx, h+2.34, fz), (fx, h+2.9, fz), .2, .13, 'trim', 8)
     b.tube((fx, h+2.9, fz), (fx, h+3.35, fz), .13, .03, 'water', 8)
-    curtain = [(1.46, h+2.38), (1.6, h+1.9), (1.78, h+1.2), (1.92, h+.64)]
-    for i in range(24):
-        a, c = i*TAU/24, (i+1)*TAU/24
-        for (r0, y0), (r1, y1) in zip(curtain, curtain[1:]):
-            b.quad((fx+r0*math.cos(a), y0, fz+r0*math.sin(a)), (fx+r0*math.cos(c), y0, fz+r0*math.sin(c)),
-                   (fx+r1*math.cos(c), y1, fz+r1*math.sin(c)), (fx+r1*math.cos(a), y1, fz+r1*math.sin(a)), 'water')
     return b
 
 

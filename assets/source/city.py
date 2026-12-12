@@ -23,6 +23,7 @@ from landforms import (MINDOLLUIN_PEAK, WHITE_MOUNTAINS_SPINE, terrain_noise,
                        white_mountains_height, eastern_mountains_height)
 import hill
 import rear
+import lodgings
 ROOT=Path(__file__).resolve().parents[2]
 RAW=ROOT/'assets/source/exports'
 RAW.mkdir(parents=True,exist_ok=True)
@@ -56,7 +57,7 @@ PALETTE = {
     'hide': (1, 1, 1), 'gold': (.72, .55, .22), 'cloth': (.72, .69, .57),
     'white_banner': (.91, .90, .82), 'glow': (1, .69, .28), 'lamp': (.82, .64, .35),
     'flame': (1, .74, .40), 'silver': (.86, .88, .90), 'patina': (.50, .60, .55),
-    'verdigris': (.36, .52, .46),
+    'verdigris': (.36, .52, .46), 'wall_dark': (.065, .077, .085),
 }
 
 def collection(name):
@@ -372,8 +373,8 @@ NEAR_BOUNDS=(-3800,1400,-2800,2800)
 NEAR_CELLS=(int((NEAR_BOUNDS[1]-NEAR_BOUNDS[0])/24),int((NEAR_BOUNDS[3]-NEAR_BOUNDS[2])/24))
 NEAR_DX=(NEAR_BOUNDS[1]-NEAR_BOUNDS[0])/NEAR_CELLS[0]
 NEAR_DZ=(NEAR_BOUNDS[3]-NEAR_BOUNDS[2])/NEAR_CELLS[1]
-# The Hill of Guard is sampled at 4 m inside whole 24 m cells, so its edge
-# vertices lie on the coarse triangles' edges and the two meshes meet exactly.
+# The Hill of Guard is sampled at 4 m inside whole 24 m cells. The adjacent
+# cells are split at every patch edge vertex (see terrain_cuts below).
 HILL_CELLS=(134,157,99,134)
 HILL_SPLIT=6
 HILL_BOUNDS=(NEAR_BOUNDS[0]+HILL_CELLS[0]*NEAR_DX,NEAR_BOUNDS[0]+HILL_CELLS[1]*NEAR_DX,
@@ -427,9 +428,13 @@ def hill_patch_height(x,z):
     return h01*v+h10*u+h00*(1-u-v) if u+v<=1 else h11*(u+v-1)+h01*(1-u)+h10*(1-v)
 
 
+def hill_point(i,j):
+    return HILL_BOUNDS[0]+i*HILL_STEP[0],hill_vertex(i,j),HILL_BOUNDS[2]+j*HILL_STEP[1]
+
+
 def hill_patch_mesh(b):
     nx,nz=HILL_COUNT
-    P=lambda i,j:(HILL_BOUNDS[0]+i*HILL_STEP[0],hill_vertex(i,j),HILL_BOUNDS[2]+j*HILL_STEP[1])
+    P=hill_point
     c=(.89,.94,.88,1)
     for j in range(nz):
         for i in range(nx):
@@ -448,6 +453,20 @@ def sample_grid_height(x,z,extent,step=145,height_function=None):
     a,c=x0+xi*dx,z0+zi*dz;u=(x-a)/dx;v=(z-c)/dz
     sample=height_function or terrain_height
     h00,h01,h11,h10=sample(a,c),sample(a,c+dz),sample(a+dx,c+dz),sample(a+dx,c)
+    if step==24 and extent==NEAR_BOUNDS:
+        cuts=terrain_cuts(step,extent).get((xi,zi))
+        if cuts:
+            # At a regional grid corner the 24 m edge bends. Place trees and
+            # paving on the same triangles that are exported to the renderer.
+            pts=[(a,h00,c),(a,h01,c+dz),(a+dx,h11,c+dz),(a+dx,h10,c)]
+            for p,q,r in split_terrain_cell(pts,cuts):
+                ex,ez=q[0]-p[0],q[2]-p[2]
+                fx,fz=r[0]-p[0],r[2]-p[2]
+                det=ex*fz-ez*fx
+                wq=((x-p[0])*fz-(z-p[2])*fx)/det
+                wr=(ex*(z-p[2])-ez*(x-p[0]))/det
+                if min(wq,wr,1-wq-wr)>=-1e-8:
+                    return p[1]*(1-wq-wr)+q[1]*wq+r[1]*wr
     return h00*(1-v)+h01*(v-u)+h11*u if v>=u else h00*(1-u)+h11*v+h10*(u-v)
 
 
@@ -471,26 +490,94 @@ def near_height(x,z):
     return h
 
 
+@lru_cache(maxsize=None)
+def terrain_cuts(step,extent):
+    """Extra edge vertices per cell, shared across every terrain resolution.
+
+    The near grid has 216 × 233 cells and its distant replacement 35 × 38.
+    Neither evenly divides the other. Both meshes and the outside sectors
+    need the union of their edge points, even when a point is collinear.
+    Edge numbers run clockwise from the western edge in the XZ plane.
+    """
+    x0,x1,z0,z1=extent
+    nx,nz=int((x1-x0)/step),int((z1-z0)/step)
+    left,right,bottom,top=NEAR_BOUNDS
+    cuts={}
+    def add(i,j,side,p):
+        cuts.setdefault((i,j),{}).setdefault(side,[]).append(p)
+
+    # Integer arithmetic skips shared endpoints without rounding or slivers.
+    def knots(count,neighbour):
+        for k in range(1,neighbour):
+            index,rem=divmod(k*count,neighbour)
+            if rem:yield index,k/neighbour
+
+    fine=extent==NEAR_BOUNDS and step==24
+    other_x,other_z=(int((right-left)/145),int((top-bottom)/145)) if fine else NEAR_CELLS
+    # The coarse knots are actual regional vertices. Evaluate them directly
+    # to avoid tiny interpolation residuals where the plain is exactly zero.
+    knot_height=terrain_height if fine else coarse_near_height
+    if (z0,z1)==(bottom,top):
+        for x,i,side in [(x0,0,0),(x1,nx-1,2)]:
+            if x not in (left,right):continue
+            for j,t in knots(nz,other_z):
+                z=z0+t*(z1-z0)
+                add(i,j,side,(x,knot_height(x,z),z))
+    if (x0,x1)==(left,right):
+        for z,j,side in [(z0,0,3),(z1,nz-1,1)]:
+            if z not in (bottom,top):continue
+            for i,t in knots(nx,other_x):
+                x=x0+t*(x1-x0)
+                add(i,j,side,(x,knot_height(x,z),z))
+
+    if fine:
+        a,b,c,d=HILL_CELLS
+        for u,i,side in [(0,a-1,2),(HILL_COUNT[0],b,0)]:
+            for v in range(HILL_COUNT[1]):
+                if v%HILL_SPLIT:
+                    add(i,c+v//HILL_SPLIT,side,hill_point(u,v))
+        for v,j,side in [(0,c-1,1),(HILL_COUNT[1],d,3)]:
+            for u in range(HILL_COUNT[0]):
+                if u%HILL_SPLIT:
+                    add(a+u//HILL_SPLIT,j,side,hill_point(u,v))
+    return cuts
+
+
+def split_terrain_cell(pts,cuts):
+    """Keep the original diagonal. Split only triangles touching a seam."""
+    triangles=[(pts[0],pts[1],pts[2]),(pts[0],pts[2],pts[3])]
+    for side,extra in cuts.items():
+        a,b=pts[side],pts[(side+1)%4]
+        # At corners two edges of the same original triangle may be split.
+        triangle=next(t for t in triangles if a in t and b in t)
+        triangles.remove(triangle)
+        apex=triangle[(triangle.index(a)+2)%3]
+        edge=[a,*(reversed(extra) if side>=2 else extra),b]
+        triangles.extend((p,q,apex) for p,q in zip(edge,edge[1:]))
+    return triangles
+
+
 def terrain_mesh(step=145, extent=(-10500,17500,-13500,13500)):
     b=Batch();x0,x1,z0,z1=extent
     nx,nz=int((x1-x0)/step),int((z1-z0)/step)
     dx,dz=(x1-x0)/nx,(z1-z0)/nz
-    fine=extent==NEAR_BOUNDS and step<100
+    fine=extent==NEAR_BOUNDS and step==24
     if fine:hill_patch_mesh(b)
+    cuts=terrain_cuts(step,extent)
+    height=near_height if fine else terrain_height
+    # Reuse each row of samples along with the exact edge coordinates.
+    def row(j):
+        z=z0+j*dz
+        return [(x,height(x,z),z) for x in (x0+i*dx for i in range(nx+1))]
+    lower=row(0)
     for zi in range(nz):
+        upper=row(zi+1)
         for xi in range(nx):
             if fine and HILL_CELLS[0]<=xi<HILL_CELLS[1] and HILL_CELLS[2]<=zi<HILL_CELLS[3]:continue
-            pts=[]; shades=[]
-            for xx,zz in [(xi,zi),(xi,zi+1),(xi+1,zi+1),(xi+1,zi)]:
-                x,z=x0+xx*dx,z0+zz*dz;h=near_height(x,z) if extent==NEAR_BOUNDS and step<100 else terrain_height(x,z)
-                pts.append((x,h,z))
-            h=sum(p[1] for p in pts)/4
-            slope=(max(p[1] for p in pts)-min(p[1] for p in pts))/step
-            c=(.89,.94,.88,1)
-            mat='terrain'
-            # Rock/grass/scree blend continuously in the shared terrain shader.
-            b.face([pts[0],pts[1],pts[2]],mat,c)
-            b.face([pts[0],pts[2],pts[3]],mat,c)
+            pts=[lower[xi],upper[xi],upper[xi+1],lower[xi+1]]
+            for triangle in split_terrain_cell(pts,cuts.get((xi,zi),{})):
+                b.face(triangle,'terrain',(.89,.94,.88,1))
+        lower=upper
     return b
 
 
@@ -796,7 +883,7 @@ def sixth_circle_houses():
 def house_layout():
     """Terraced rows on circles one to five (circles.row_layout) and the sixth circle's row."""
     houses,_=circles.terrace_layout()
-    return [dict(a) for a in houses]+sixth_circle_houses()
+    return [dict(a) for a in houses if not lodgings.inn_plot(a)]+sixth_circle_houses()
 
 
 @lru_cache(maxsize=None)
@@ -859,6 +946,15 @@ def white_tree():
             nd=(d*.55+Vector((math.cos(angle)*r.uniform(.4,1),r.uniform(-.03,.64),math.sin(angle)*r.uniform(.4,1)))).normalized()
             branch(end-d*radius*.45,nd,length*r.uniform(.61,.80),radius*.44,depth-1)
     branch(root,Vector((-.1,1,.06)).normalized(),3.8,.61,5)
+    # Broken bough over the water (V.1). Start inside the trunk and
+    # taper every fork to a blunt broken end, keeping the tree leafless.
+    def bough(nodes):
+        limb([root+Vector(v[:3]) for v in nodes],[v[3] for v in nodes])
+    bough([(0,2.5,0,.4),(.85,3.45,.38,.34),(1.6,4.27,.52,.27),
+           (3.4,4.7,.35,.19),(4.34,4.65,.18,.16),(5.1,4.19,-.34,.1),(5.8,4.07,-.4,.065)])
+    bough([(3.36,4.7,.36,.15),(3.9,5.6,1.3,.1),(4.65,5.88,1.7,.07),(5.3,5.51,2.24,.03)])
+    bough([(4.33,4.65,.19,.1),(4.8,4.15,1.3,.07),(5.28,3.3,1.46,.052),(5.2,2.65,1.38,.025)])
+    bough([(5.04,4.23,-.28,.075),(5.51,3.64,-1.23,.047),(5.66,2.58,-1.74,.026)])
     for j in range(7):
         a=j*TAU/7
         foot=root+Vector((math.cos(a)*1.65,-.5,math.sin(a)*1.65))
@@ -958,31 +1054,8 @@ def horse(b,coat,pose):
 
 
 def healing_gardens():
-    b=Batch();h=HEIGHTS[5];origin=(-28,h,100)
-    # Two wings frame an east-facing, planted courtyard on the sixth level.
-    for pos,size in [((-23,7,0),(13,14,41)),((0,7,-16),(48,14,11))]:
-        wing=Batch();w,hh,d=size
-        for width,offset,yaw in [(w,(0,0,d/2),0),(w,(0,0,-d/2),PI),(d,(w/2,0,0),PI/2),(d,(-w/2,0,0),-PI/2)]:
-            facade(wing,width,hh,offset,yaw,True,True)
-        b.append(wing,transform((pos[0],0,pos[2]),origin))
-        rb=Batch();roof(rb,size[0],size[2],14,5.5,True)
-        b.append(rb,transform((pos[0],0,pos[2]),origin))
-    for z in [-8,1,10]:
-        b.arch(transform((-15,0,z),origin),7,5.8,.7,3.2,PI/2,'trim',12)
-        b.box(transform((-15,2.9,z+4.0),origin),(3.2,5.8,1.15),'stone')
-    for x in [-12,-3,6,15]:
-        b.arch(transform((x,0,-9),origin),7,5.8,.7,3,0,'trim',12)
-        b.box(transform((x+4,2.9,-9),origin),(1.15,5.8,3),'stone')
-    b.box(transform((5,.05,6),origin),(33,.12,27),'paving')
-    for x in [-5,14]:
-        for z in [1,15]:
-            b.box(transform((x,.2,z),origin),(11,.4,7),'garden')
-            for side in [-1,1]:b.box(transform((x+side*5.7,.5,z),origin),(.4,1,7.6),'trim')
-            tree(b,*transform((x,0,z),origin),.65,'cypress')
-    for z in [-4,7,20]:b.box(transform((26,.65,z),origin),(2.1,1.3,4),'trim')
-    rail(b,transform((-9,0,24),origin),transform((29,0,24),origin),1.4)
-    rail(b,transform((29,0,-8),origin),transform((29,0,24),origin),1.4)
-    return b
+    from healing import build
+    return build(Batch, facade, roof, tree)
 
 
 def hallows():
@@ -1454,10 +1527,12 @@ def build():
     landmarks=collection('Individually authored landmarks')
     works,citadel_record=citadel_works()
     furnishings=Batch()
-    landmark_batches=[great_gate(),tower_and_court(furnishings),works,white_tree(),healing_gardens(),hallows()]
+    landmark_batches=[great_gate(),tower_and_court(furnishings),works,white_tree(),healing_gardens(),hallows(),
+                      lodgings.guesthouse(Batch,facade,roof),lodgings.messengers(Batch,facade,roof)]
     names=['Great Gate','Tower of Ecthelion and Court of the Fountain',
            'Citadel approach, Seventh Gate, seven towers, prow battlement and halls',
-           'Old White Tree','Houses of Healing and gardens','Fen Hollen, the winding road and Rath Dinen']
+           'Old White Tree','Houses of Healing and gardens','Fen Hollen, the winding road and Rath Dinen',
+           'Old Guesthouse on Rath Celerdain','Stables and lodgings of the errand-riders']
     for name,batch in zip(names,landmark_batches):
         batch.object(name,landmarks,name=='Old White Tree')
     export(landmarks,'landmarks.glb')
@@ -1552,7 +1627,7 @@ def build():
                 'angles':[-stop,-start] if half=='north' else [start,stop], 'houses':len(chosen),
                 'bounds':{'min':[-r,HEIGHTS[level],-r if half=='north' else 0],'max':[r,HEIGHTS[level]+36,0 if half=='north' else r]},
                 'lods':[{'url':f'assets/{key}-mid.glb','distance':1800,'kind':'medium'},{'url':f'assets/{key}-high.glb','distance':210,'kind':'high'}],
-                'collision':'assets/collision.glb','reconstruction':True,'references':['film-arrival','weta-003','ROTK-V.1']})
+                'collision':'assets/collision.glb','reconstruction':True,'references':['ROTK-V.1','tolkien-city-sketch','film-arrival','weta-003']})
     export(distant,'city-distant.glb')
 
     vegetation=collection('Instanced foothill groves, orchards, farms and horses')
@@ -1601,7 +1676,7 @@ def build():
 
     views=json.loads((ROOT/'assets/source/viewpoints.json').read_text())
     manifest={
-        'version':1,'revision':'3019.19','units':'metres','orientation':{'east':'+X','up':'+Y','north':'-Z'},
+        'version':1,'revision':'3019.20','units':'metres','orientation':{'east':'+X','up':'+Y','north':'-Z'},
         'initialAssets':['assets/landscape-low.glb','assets/structure.glb','assets/landmarks.glb','assets/city-distant.glb'],
         'interior':{'url':'assets/tower-hall.glb','centre':[-20,224,0],'enter':155,'leave':210},
         'landscapeDetail':'assets/landscape-near.glb','vegetation':'assets/farms-and-orchards.glb',
@@ -1612,7 +1687,7 @@ def build():
         'routes':{'reference':'ROTK-V.1; reconstruction','ramps':[{'gate':i+1,'level':i,'foot':[round(v,3) for v in ramp_path(i,0)],'landing':[round(v,3) for v in ramp_path(i,1)],'length':round(circles.ramp_length(i),2),'grade':round(circles.ramp_grade(i),4),'stepped':circles.ramp_grade(i)>circles.STEP_GRADE} for i in range(1,6)],
                   'stairs':[{'level':k+1,'centre':round(circles.stair_angles(k)[0],4),'posternLevel':k+2} for k in range(5)]},
         'sectors':sectors,'viewpoints':views,
-        'landmarks':[{'id':v['id'],'name':v['title'],'position':v['target'],'viewpoint':v['id'],'reference':v['reference'],'reconstruction':v['id'] in ['healing','hallows','fen-hollen','alley','market','potters','fountain','stables','seventh-gate','prow','paved-way','throne','kings-house','high-court']} for v in views if v['category'] in ['landmark','street']],
+        'landmarks':[{'id':v['id'],'name':v['title'],'position':v['target'],'viewpoint':v['id'],'reference':v['reference'],'reconstruction':v['id'] in ['guesthouse','messengers','healing','hallows','fen-hollen','alley','market','potters','fountain','stables','seventh-gate','prow','paved-way','throne','kings-house','high-court']} for v in views if v['category'] in ['landmark','street']],
         'citadel':{'source':'assets/source/citadel.py','reference':'ROTK-V.1; reconstruction',
                    'portal':[round(v,3) for v in APPROACH.point(0)],'gate':list(citadel.GATE_END),
                    'approachLength':round(APPROACH.length,2),'coveredLength':round(APPROACH.covered,2),
