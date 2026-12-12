@@ -33,32 +33,87 @@ def save_surface(name, color, height, roughness, ao=None):
     for suffix, arr in [('color', color), ('normal', normal), ('roughness', np.uint8(np.clip(roughness, 0, 255)))]:
         im = Image.fromarray(arr)
         im.save(MASTER / f'{name}-{suffix}.png')
-        im.save(PUBLIC / f'{name}-{suffix}.webp', quality=88 if suffix == 'color' else 93, method=6)
+        # Smooth roughness varies more slowly than surface relief.
+        # Preserve full limestone resolution for fine masonry.
+        if (suffix == 'roughness' and name != 'limestone') or name == 'ground':
+            im = im.resize((512,512), Image.Resampling.LANCZOS)
+        im.save(PUBLIC / f'{name}-{suffix}.webp', quality=84 if suffix == 'color' else 86, method=6)
     if ao is not None:
         im = Image.fromarray(np.uint8(np.clip(ao, 0, 255)))
         im.save(MASTER / f'{name}-ao.png')
-        im.save(PUBLIC / f'{name}-ao.webp', quality=92, method=6)
+        im.save(PUBLIC / f'{name}-ao.webp', quality=84, method=6)
 
 
-def masonry(name, rows, cols, base, mortar=4):
-    height = Image.new('L', (N, N), 25)
-    shades = Image.new('RGB', (N, N), tuple(int(v * .6) for v in base))
-    hd, cd = ImageDraw.Draw(height), ImageDraw.Draw(shades)
-    rh, cw = N / rows, N / cols
-    for row in range(rows):
-        offset = (row % 2) * cw / 2
-        for col in range(-1, cols + 1):
-            x0, y0 = int(col * cw + offset), int(row * rh)
-            rect = (x0 + mortar, y0 + mortar, int(x0 + cw - mortar), int(y0 + rh - mortar))
-            tone = rng.uniform(-12, 11)
-            cd.rounded_rectangle(rect, radius=2, fill=tuple(int(np.clip(v + tone, 0, 255)) for v in base))
-            hd.rounded_rectangle(rect, radius=3, fill=int(rng.uniform(170, 210)))
-    h = np.array(height.filter(ImageFilter.GaussianBlur(1.2))).astype(float)
-    grain = noise(1024, 10) + noise(128, 7) + noise(16, 9)
-    c = np.array(shades).astype(float) + grain[..., None]
-    rough = np.full((N, N), 212.) + grain * .7
-    ao = 185 + h * .34
-    save_surface(name, c, h + grain, rough, ao)
+def field(cols, rows=None):
+    """Tileable smooth value noise, including across both texture seams."""
+    rows = rows or cols
+    data = rng.uniform(-1, 1, (rows, cols))
+    def axis(size):
+        u = np.arange(N)*size/N
+        i = u.astype(int)
+        f = u-i
+        return i, (i+1) % size, f*f*(3-2*f)
+    x, x1, u = axis(cols)
+    y, y1, v = axis(rows)
+    band = data[:, x]*(1-u)+data[:, x1]*u
+    return band[y]*(1-v[:, None])+band[y1]*v[:, None]
+
+
+def masonry(name, rows, cols, base, paving=False):
+    """Differently sized blocks with chipped arrises, lime joints and fine faults."""
+    y, x = np.mgrid[0:N, 0:N].astype(float)
+    broad, bloom, grit, pores = field(6), field(31), field(103), field(487)
+    dust = rng.normal(0, 1, (N, N))
+    wear = 1.65 if paving else 1.
+    x += (field(11)*1.8+field(49)*.84+field(203)*.73)*wear
+    y += (field(9)*1.35+field(46)*.84+field(173)*.62)*wear
+    heights = rng.uniform(.78, 1.22, rows)
+    cuts = np.r_[0, np.cumsum(heights)*N/heights.sum()]
+    edge = np.zeros_like(y)
+    tint = np.zeros_like(y)
+    warmth = np.zeros_like(y)
+    for i in range(rows):
+        sel = ((y % N) >= cuts[i]) & ((y % N) < cuts[i+1])
+        count = cols+rng.integers(-1, 2)
+        widths = rng.uniform(.63, 1.35, count)
+        joints = np.r_[0, np.cumsum(widths)*N/widths.sum()]
+        xp = (x[sel]+rng.uniform(0, N)) % N
+        j = np.searchsorted(joints, xp, side='right')-1
+        dx = np.minimum(xp-joints[j], joints[j+1]-xp)
+        dy = np.minimum(y[sel] % N-cuts[i], cuts[i+1]-y[sel] % N)
+        # Rounded corners on worn setts, small spalls at exposed edges.
+        r = (7 if paving else 3)+3*grit[sel]
+        edge[sel] = np.maximum(np.minimum(dx, dy)-r, 0)+r-np.hypot(np.maximum(r-dx, 0), np.maximum(r-dy, 0))
+        tint[sel] = rng.normal(0, 10 if paving else 6.7, count)[j]
+        warmth[sel] = rng.uniform(-1, 1, count)[j]
+    edge -= np.maximum(0, grit+pores*.48-.45)*wear*3
+    joint = np.clip((edge-.65)/(2.3 if paving else 1.85), 0, 1)
+    bevel = np.clip(edge/(8 if paving else 5), 0, 1)
+    fracture = np.exp(-np.abs(field(5)+bloom*.12+grit*.042+pores*.012)*88)
+    fracture *= np.clip((field(7)-.32)*3, 0, 1)
+    pits = np.maximum(0, pores+grit*.54+dust*.18-.73)
+    staining = 9*broad+6*bloom+4*grit+3*pores+dust*3-pits*30-fracture*62
+    tone = staining+tint*joint-(1-joint)*(48 if paving else 30)-(1-bevel)*13
+    color = np.stack([v+tone+warmth*k for v, k in zip(base, (4, 0, -6))], axis=2)
+    height = 50+joint*30+bevel*56+joint*tint+staining*.75
+    rough = 197+20*bloom+16*grit+9*pores+30*(1-joint)
+    save_surface(name, color, height, rough, 245-47*(1-joint)-30*(1-bevel)-36*fracture-pits*30)
+
+
+def timber():
+    """Quartered oak, plank seams, fine fibres and dark knot eyes."""
+    y, x = np.mgrid[0:N, 0:N].astype(float)/N
+    sweep = field(12, 3)*.008+field(53, 6)*.0019
+    knots = field(20, 9)
+    warp = x+sweep+np.maximum(0, knots-.51)*.032
+    grain = np.sin(np.pi*2*(warp*135+field(128, 9)*.58))
+    veins = field(369, 17)
+    seam = np.exp(-np.abs(np.sin((x+sweep*.035)*np.pi*18))*10)
+    plank = rng.uniform(-13, 13, 18)[(np.floor((x+sweep*.035)*18).astype(int)) % 18]
+    value = 12*grain+16*veins+9*field(114, 7)+14*field(7)+plank-53*seam-92*np.maximum(knots-.68, 0)
+    value += rng.normal(0, 4, (N, N))
+    color = np.stack([v+value*k for v, k in [(132, 1.), (94, .84), (62, .68)]], axis=2)
+    save_surface('oak', color, value*.54-seam*46, 187+veins*19+seam*35)
 
 
 def slate():
@@ -75,11 +130,14 @@ def slate():
             cd.line((x0 + 3, y0 + N / 12 - 2, x0 + N / 8 - 3, y0 + N / 12 - 2), fill=(69, 74, 73), width=3)
     n = noise(1024, 9) + noise(64, 12)
     h = np.array(height.filter(ImageFilter.GaussianBlur(.7))).astype(float)
-    save_surface('slate', np.array(color).astype(float) + n[..., None], h + n, 220 + n)
+    n += field(10)*10+field(130, 32)*9
+    overlap = ((np.arange(N)[:, None]*12/N) % 1)
+    save_surface('slate', np.array(color).astype(float) + (n+overlap*24-14)[..., None],
+                 h*.35+overlap*64+n, 180+n)
 
 
 def natural(name, base):
-    grain = noise(5, 8) + noise(20, 12) + noise(70, 13) + noise(300, 9) + noise(N, 7)
+    grain = field(5)*6+field(20)*9+field(70)*12+field(300)*13+field(N)*9
     c = np.stack([v + grain for v in base], axis=2)
     save_surface(name, c, grain * 2.5, 235 + grain * .25)
 
@@ -115,15 +173,17 @@ def fractured_rock():
     seam=np.exp(-np.maximum(0,np.sqrt(second)-np.sqrt(closest))*65)
     layers=np.exp(-bedding*19)
     relief=broad*18+medium*15+small*7+grain*2.3-layers*20-seam*29
-    variation=relief*.6+small*3-seam*12-layers*6
+    relief += periodic(97)*4+periodic(306)*3
+    variation=relief*.92+small*6-seam*18-layers*9
     color=np.stack([174+variation,171+variation*.98,160+variation*.93],axis=2)
     save_surface('rock',color,relief*1.6,222+small*10+seam*16,235-seam*42-layers*24)
 
 
 if __name__ == '__main__':
-    masonry('limestone', 10, 5, (212, 207, 191), 3)
-    masonry('paving', 7, 7, (184, 178, 158), 3)
+    masonry('limestone', 10, 5, (221, 216, 202))
+    masonry('paving', 17, 12, (166, 157, 141), paving=True)
+    timber()
     slate()
     fractured_rock()
     natural('ground', (133, 146, 111))
-    print('Authored 5 original PBR surfaces (PNG masters / WebP delivery).')
+    print('Authored 6 original PBR surfaces (PNG masters / WebP delivery).')

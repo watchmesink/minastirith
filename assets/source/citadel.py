@@ -585,12 +585,29 @@ def kings_house(kit):
     width, depth, height = 24.0, 18.0, 15.0
     xs = (-9.6, -4.8, 0, 4.8, 9.6)
     front = [(-1.4, 1.4, 0, 4.4, 'wood')] + [(x-.8, x+.8, 1.5, 4.6, 'dark') for x in xs if x]
-    front += [(x-.85, x+.85, 7.8, 11.2, 'glow' if x == 0 else 'dark') for x in xs]
+    front += [(x-.85, x+.85, 7.2 if x == 0 else 7.8, 11.2, 'wood' if x == 0 else 'dark') for x in xs]
     front += [(x-.55, x+.55, 12.2, 14.0, 'dark') for x in xs]
     kit.facade(b, width, height, (0, 0, depth/2), 0, front)
-    kit.facade(b, width, height, (0, 0, -depth/2), PI, True)
-    for sign in (-1, 1):
-        kit.facade(b, depth, height, (sign*width/2, 0, 0), sign*PI/2, True)
+    for w,pos,yaw in [(width,(0,0,-depth/2),PI), (depth,(-width/2,0,0),-PI/2),
+                     (depth,(width/2,0,0),PI/2)]:
+        lights=[]
+        for x in [-w*.36,-w*.12,w*.12,w*.36]:
+            for y,ht in [(1.8,3.8),(7.68,3.43),(12.48,1.52)]:
+                lights.append((x-.92,x+.92,y,y+ht,'glow' if y>7 and x<0 else 'dark'))
+                b.arch(kit.transform((x,y+ht-.88,.15),pos,yaw),1.85,0,.24,.28,yaw,'trim',9)
+            b.box(kit.transform((x,15.1,.2),pos,yaw),(1.54,.56,.64),'trim')
+        kit.facade(b,w,height,pos,yaw,lights)
+    for sign in (-1,1):
+        for end in (-1,1):
+            b.box((sign*11.82,7.44,end*8.83),(.97,14.88,.97),'trim')
+        for x in (sign*7.2,sign*2.4):
+            b.box((x,5.86,13.16),(.72,.49,.42),'trim')
+        b.append(kit.lamp,(sign*2.35,.27,13.63))
+    for k in range(3):
+        b.box((0,.337+.164*k,13.83-k*.39),(6.16-k*.3,.17,.48),'trim')
+    for x in (-9.6,-4.8,4.8,9.6):
+        b.arch((x,10.43,9.1),1.74,0,.25,.32,0,'trim',10)
+    b.box((0,14.33,0),(24.68,.22,18.64),'trim')
     b.box((0, .3, 0), (width+.5, .6, depth+.5), 'trim')
     for y in (6.7, 11.7):
         b.box((0, y, 0), (width+.3, .3, depth+.3), 'trim')
@@ -606,7 +623,7 @@ def kings_house(kit):
     for sign in (-1, 1):
         b.box((sign*(width/2-.5), 3.45, depth/2+1.55), (1.0, 6.9, 3.1), 'stone')
     b.box((0, 7.05, depth/2+2.05), (width, .3, 4.1), 'paving')
-    b.box((0, .15, depth/2+2.05), (width, .3, 4.1), 'paving')
+    b.box((0, .46, depth/2+2.05), (width, .47, 4.1), 'paving')
     kit.rail(b, (-width/2+.2, 7.2, depth/2+3.9), (width/2-.2, 7.2, depth/2+3.9), 1.05)
     for sign in (-1, 1):
         kit.rail(b, (sign*(width/2-.2), 7.2, depth/2+.2), (sign*(width/2-.2), 7.2, depth/2+3.9), 1.05)
@@ -727,12 +744,14 @@ def citadel_works(kit, path, h=COURT_Y):
                for x in (-9, 9) for z in (0, -FRONT_DEPTH)]
     portal_x = (min(c[0] for c in corners), max(c[0] for c in corners))
     b.append(prow_battlement(kit, portal_x))
-    b.append(feast_hall(kit), (12, h, -36), PI/2)
-    b.append(kings_house(kit), (55, h, 34), PI)
+    from palace import precinct, FEAST, HOUSE, gardens
+    gardens(b,kit,h)
+    b.append(feast_hall(kit), (FEAST[0],h,FEAST[1]), PI/2)
+    b.append(kings_house(kit), (HOUSE[0],h,HOUSE[1]), PI/2)
     (x, z), yaw = _inward(-.55, 72.0)
     b.append(guard_quarters(kit), (x, h, z), yaw)
     (x, z), yaw = _inward(-.98, 69.0)
     b.append(armoury(kit), (x, h, z), yaw)
-    for x, z in [(-34.0, 34.0), (-34.0, -46.0)]:
+    for x, z in [(-34.0, 34.0), (-49.0, -44.0)]:
         b.append(vault_stairs(kit), (x, h, z), yaw_facing(36-x, -z))
-    return b, {'towers': sites, 'portalX': [round(v, 3) for v in portal_x]}
+    return b, {'towers': sites, 'royalPrecinct': precinct(), 'portalX': [round(v, 3) for v in portal_x]}

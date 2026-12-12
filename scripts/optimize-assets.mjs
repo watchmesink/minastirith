@@ -14,6 +14,12 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
   'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder,
 });
 const sizes = [];
+const decodedBytes = {};
+function measure(file, bytes) {
+  // Include all decoded vertex and index views, independent of compression ratio.
+  const header = JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)));
+  decodedBytes['assets/'+file] = header.bufferViews.reduce((sum,v)=>sum+v.byteLength,0);
+}
 const priority=['structure.glb','landmarks.glb','landscape-low.glb','city-distant.glb','collision.glb','landscape-near.glb'];
 const files=(await readdir(source)).filter(f=>f.endsWith('.glb')).sort((a,b)=>{
   const ai=priority.indexOf(a),bi=priority.indexOf(b);
@@ -25,6 +31,7 @@ for (const file of files) {
     const previous=await stat(path.join(target,file));
     const header=await readFile(path.join(target,file));
     if(!process.argv.includes('--force')&&previous.mtimeMs>originalInfo.mtimeMs&&header.length>=12&&header.readUInt32LE(0)===0x46546c67&&header.readUInt32LE(8)===header.length) {
+      measure(file, header);
       sizes.push({file,originalBytes:originalInfo.size,bytes:previous.size,saving:+(1-previous.size/originalInfo.size).toFixed(3)});
       console.log(`${file}: up to date`);continue;
     }
@@ -34,6 +41,15 @@ for (const file of files) {
   if(file==='collision.glb')for(const mesh of doc.getRoot().listMeshes())for(const primitive of mesh.listPrimitives()){
     for(const semantic of primitive.listSemantics())if(semantic!=='POSITION')primitive.setAttribute(semantic,null);
     primitive.setMaterial(null);
+  }
+  // The GLB exporter uses repeating, metre-scale UVs outside [0,1].
+  // Snap them to half a texel before welding. Meshopt can then compress
+  // repeated small deltas without clamping UVs or changing the material.
+  if(!file.startsWith('landscape-')&&file!=='collision.glb'){
+    for(const mesh of doc.getRoot().listMeshes())for(const primitive of mesh.listPrimitives()){
+      const uv=primitive.getAttribute('TEXCOORD_0')?.getArray();
+      if(uv)for(let i=0;i<uv.length;i++)uv[i]=Math.round(uv[i]*2048)/2048;
+    }
   }
   // Materials are bound at runtime. Their metre-scale UVs must survive pruning.
   await doc.transform(dedup(), weld(), prune({keepAttributes:true,keepExtras:true}));
@@ -51,6 +67,7 @@ for (const file of files) {
     if(file!=='collision.glb'&&!primitive.getAttribute('TEXCOORD_0'))throw new Error(`${file}: the surface UVs were removed during optimization.`);
   }
   await io.write(path.join(target, file), doc);
+  measure(file, await readFile(path.join(target,file)));
   const original = (await stat(path.join(source, file))).size;
   const bytes = (await stat(path.join(target, file))).size;
   sizes.push({ file, originalBytes: original, bytes, saving: +(1 - bytes / original).toFixed(3) });
@@ -59,5 +76,6 @@ for (const file of files) {
 await writeFile(path.join(root, 'docs/validation/asset-sizes.json'), JSON.stringify(sizes, null, 2));
 const manifestPath = path.join(root, 'public/scene-manifest.json');
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+manifest.decodedBytes = decodedBytes;
 manifest.assetBytes = Object.fromEntries(sizes.map(a=>[`assets/${a.file}`, a.bytes]));
 await writeFile(manifestPath, JSON.stringify(manifest, null, 2));

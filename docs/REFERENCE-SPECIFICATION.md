@@ -4,6 +4,8 @@ Established before geometry, 25 September 2026. Units are metres. The scene depi
 
 The [5 October mountain revision](TERRAIN-REFERENCES.md) records the additional film still and Tolkien drawing inspected for revision 3019.11. Revision 3019.12 adds a higher-detail architectural vocabulary, living-city layout and regional landmarks; it continues to treat film, Wētā photographs, Tolkien's text and maps as distinct evidence with different limits. Revision 3019.13 rebuilds the seventh level. [The Citadel](#the-citadel-seventh-level) lists each element of the description supplied for it, with its evidence and the modeled form. Revision 3019.14 rebuilds circles one to five: proportions, gates, ramps, stairs, walls, streets and houses. [Circles one to five](#circles-one-to-five) records the measurements and decisions. Revision 3019.17 moves Rath Dínen onto the shoulder behind the Citadel and sets Mindolluin's precipice back from it, following Book V. [Rath Dínen, Fen Hollen and the shoulder](#rath-dínen-fen-hollen-and-the-shoulder) lists each element with its evidence.
 
+The [western walls and royal precinct update](CITADEL-3019.19.md) supersedes the older exterior-only description, palace placements and western wall endpoints. See the [housing analysis](HOUSING-3019.19.md) for floor area and scenario assumptions.
+
 ## Authority and evidence
 
 1. **Architectural appearance:** Peter Jackson, *The Lord of the Rings: The Return of the King* (2003), arrival at Minas Tirith. The reference frame reproduced on [Wikipedia](https://en.wikipedia.org/wiki/Minas_Tirith#Film) is saved as `references/film-arrival.jpg`. Use the pale, densely built terraces, dark narrow roofs, carved stone, tall citadel, and sheer prow. The frame does not resolve rear streets.
@@ -50,7 +52,7 @@ Buildings use 3–3.5 m storeys, 2.4–3 m ordinary door heads, and 4–8 m loca
 - Keep the book's cultivated Pelennor and the Rammas Echor. The film's predominantly open, empty plain is not used as the geographic specification.
 - Retain the stated 700 ft court and 300 ft tower. Film perspective and the collectible cannot independently establish absolute dimensions.
 - Keep the existing dead White Tree and pre-siege city. The wall trebuchets are static, uncrewed defensive emplacements; no active siege, invading army, battle damage, post-coronation sapling or modern settlement is depicted.
-- The city is an exterior reconstruction. Recessed windows and doors have opaque backs; buildings are not furnished interiors.
+- Buildings generally have opaque doors and window backs. Revision 3019.19 opens the Tower Hall and furnishes its interior.
 - Regional distances are inferred, not survey data. Use the scene manifest and landscape notes to identify the actual model positions; do not describe them as authoritative mileages.
 - The Rammas Echor stays on the western bank of the Anduin. Its exact line and road openings are reconstructed. Osgiliath is represented by background ruins on both banks to the northeast; no production plan or archaeological survey is implied.
 - Every authored landmark remains a reconstruction. A source-linked viewpoint identifies the comparison evidence, not a claim that the full modeled footprint, ornament or unseen elevations are documented.

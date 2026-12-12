@@ -1,15 +1,16 @@
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { SSAOPass } from 'three/addons/postprocessing/SSAOPass.js';
+import { StreetOcclusion } from './occlusion';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { AssetLibrary, SectorStreamer } from './assets';
+import { AssetLibrary, SectorStreamer, NearbyInterior } from './assets';
 import { Atmosphere } from './atmosphere';
 import { Materials } from './materials';
-import { CollisionWorld } from './collision';
+import { CollisionWorld, readCollisionIndex } from './collision';
 import { FlightController } from './flight';
 import { BenchmarkFlight, BENCHMARK_ROUTE, summarizeFrames } from './benchmark';
 import { LifeSystem } from './life';
+import { Groves } from './groves';
 import { assetURL } from './types';
 import type { BenchmarkResult } from './benchmark';
 import type { FrameStats, LightPreset, Quality, SceneManifest, Stage, Vec3, Viewpoint } from './types';
@@ -45,10 +46,12 @@ export class Explorer extends EventTarget {
   readonly flight:FlightController;
   readonly atmosphere:Atmosphere;
   readonly composer:EffectComposer;
-  readonly ao:SSAOPass;
+  readonly ao:StreetOcclusion;
   readonly options=preferences();
   streamer?:SectorStreamer;
+  private interior?:NearbyInterior;
   private life?:LifeSystem;
+  private groves?:Groves;
   ready=false;
   currentView:Viewpoint;
   stats:FrameStats={fps:0,frameMs:0,drawCalls:0,triangles:0,loadedSectors:0,resolution:'',speed:0};
@@ -71,9 +74,11 @@ export class Explorer extends EventTarget {
 
   constructor(readonly canvas:HTMLCanvasElement,readonly manifest:SceneManifest,readonly stage:Stage='final') {
     super();
-    const context=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'});
+    // Multisample the scene once, in the composer. The canvas only
+    // receives a full-screen colour pass with no depth or edge tests.
+    const context=canvas.getContext('webgl2',{alpha:false,depth:false,antialias:false,powerPreference:'high-performance'});
     if(!context)throw new Error('WEBGL_UNAVAILABLE');
-    this.renderer=new THREE.WebGLRenderer({canvas,context,antialias:true,powerPreference:'high-performance'});
+    this.renderer=new THREE.WebGLRenderer({canvas,context,antialias:false,powerPreference:'high-performance'});
     this.renderer.outputColorSpace=THREE.SRGBColorSpace;
     this.renderer.toneMapping=THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure=.87;
@@ -88,14 +93,20 @@ export class Explorer extends EventTarget {
     this.atmosphere=new Atmosphere(this.scene,this.renderer);
     const target=new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType});
     target.samples=2;
+    target.depthTexture=new THREE.DepthTexture(innerWidth,innerHeight);
     this.composer=new EffectComposer(this.renderer,target);
     this.composer.addPass(new RenderPass(this.scene,this.camera));
-    this.ao=new SSAOPass(this.scene,this.camera,innerWidth*.5,innerHeight*.5,16);
-    this.ao.kernelRadius=5;
-    this.ao.minDistance=.0004;
-    this.ao.maxDistance=.015;
+    const output=new OutputPass();
+    // AO samples the read buffer, OutputPass writes straight to the screen.
+    // Swapping here would allocate a second multisampled HDR + depth target.
+    output.needsSwap=false;
+    this.ao=new StreetOcclusion(this.camera,output);
     this.composer.addPass(this.ao);
-    this.composer.addPass(new OutputPass());
+    this.composer.addPass(output);
+    if(manifest.interior)this.interior=new NearbyInterior(manifest.interior,this.assets,scene=>{
+      this.materials.apply(scene);
+      this.content.add(scene);
+    },()=>this.atmosphere.shadowsChanged(),(message,retry)=>this.notice(message,retry));
     this.currentView=manifest.viewpoints[0];
     this.flight.visit(this.currentView,true);
     this.setQuality(this.options.quality,false);
@@ -144,7 +155,10 @@ export class Explorer extends EventTarget {
     });
     const amounts=new Map(initial.map(path=>[path,0]));
     const total=initial.reduce((sum,path)=>sum+(this.manifest.assetBytes?.[path]||1),0);
-    const results=await Promise.allSettled(initial.map(async(path)=>{
+    // Bound the startup peak. Only one GLB and its decoded copy are in
+    // flight at a time, and textures start as soon as their material appears.
+    for(const path of initial){
+      if(this.disposed)return;
       const object=await this.assets.load(path,(read,size)=>{
         amounts.set(path,Math.min(1,read/Math.max(1,size)));
         const fraction=initial.reduce((sum,p)=>sum+(amounts.get(p)||0)*(this.manifest.assetBytes?.[p]||1),0)/total;
@@ -158,11 +172,11 @@ export class Explorer extends EventTarget {
       }
       this.content.add(object);
       this.atmosphere.shadowsChanged();
-      return object;
-    }));
-    const failed=results.find(r=>r.status==='rejected');
-    if(failed?.status==='rejected')throw failed.reason;
+    }
     if(this.disposed)throw new DOMException('The viewer is closed.','AbortError');
+    // A direct link into the hall should open with the seats already present.
+    await this.interior?.update(this.camera.position);
+    if(this.disposed)return;
     this.emitProgress(.91,'Setting the light');
     await this.materials.ready();
     if(this.disposed)throw new DOMException('The viewer is closed.','AbortError');
@@ -177,9 +191,10 @@ export class Explorer extends EventTarget {
       this.streamer.onChange=()=>this.atmosphere.shadowsChanged();
       this.streamer.setQuality(this.options.quality);
     }
-    // Yield a painted distant view before assembling the collision index.
+    // Let the first panorama paint, then stagger background work. Keep
+    // collision readiness independent of optional texture/terrain failures.
     this.defer(()=>this.loadCollision(),120);
-    this.defer(()=>this.refineLandscape(),900);
+    this.defer(()=>this.refineLandscape(),360);
   }
 
   private async loadCollision(propagate=false):Promise<void> {
@@ -189,16 +204,9 @@ export class Explorer extends EventTarget {
         const abort=()=>controller.abort();
         this.lifetime.signal.addEventListener('abort',abort,{once:true});
         try{
-          const response=await fetch(`${import.meta.env.BASE_URL}${this.manifest.collisionIndex}`,{signal:controller.signal});
+          const response=await fetch(assetURL(this.manifest.collisionIndex),{signal:controller.signal});
           if(!response.ok||!response.body)throw new Error('Flight paths unavailable');
-          let buffer=await response.arrayBuffer();
-          const magic=new Uint8Array(buffer,0,Math.min(2,buffer.byteLength));
-          // Some static servers send Content-Encoding:gzip and the browser has
-          // already decoded the response; others serve the .gz file verbatim.
-          if(magic[0]===0x1f&&magic[1]===0x8b){
-            const decompressed=new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'));
-            buffer=await new Response(decompressed).arrayBuffer();
-          }
+          const buffer=await readCollisionIndex(response.body);
           if(this.disposed)return;
           this.collision.loadIndex(buffer);
         }finally{clearTimeout(timeout);this.lifetime.signal.removeEventListener('abort',abort);}
@@ -219,18 +227,29 @@ export class Explorer extends EventTarget {
       if(this.disposed)return;
       this.materials.apply(near,false);
       this.content.add(near);
-      this.assets.loaded.get('assets/landscape-low.glb')?.traverse(o=>{if(o.userData.nearTerrainLow)o.visible=false;});
+      const replaced:THREE.Object3D[]=[];
+      this.assets.loaded.get('assets/landscape-low.glb')?.traverse(o=>{
+        if(o.userData.nearTerrainLow)replaced.push(o);
+      });
+      for(const part of replaced){
+        part.removeFromParent();
+        part.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose();});
+      }
       this.atmosphere.shadowsChanged();
     } catch(error) { if(this.disposed)return;if(propagate)throw error;this.notice('The nearby landscape could not be refined. The distant terrain is still visible.',()=>this.refineLandscape(true)); }
-    if(this.stage!=='final')return;
+    if(!propagate&&this.stage==='final')this.defer(()=>this.loadPlants(),100);
+  }
+
+  private async loadPlants(propagate=false):Promise<void> {
     try {
       const plants=await this.assets.load(this.manifest.vegetation);
       if(this.disposed)return;
       this.materials.apply(plants);
       this.content.add(plants);
+      this.groves=new Groves(plants);
       this.atmosphere.shadowsChanged();
-    } catch(error) { if(this.disposed)return;if(propagate)throw error;this.notice('The farms and orchards could not be loaded.',()=>this.refineLandscape(true)); }
-    await this.loadLife();
+    } catch(error) { if(this.disposed)return;if(propagate)throw error;this.notice('The farms and orchards could not be loaded.',()=>this.loadPlants(true)); }
+    if(!propagate)this.defer(()=>this.loadLife(),80);
   }
 
   private async loadLife(propagate=false):Promise<void> {
@@ -242,7 +261,7 @@ export class Explorer extends EventTarget {
       const data=await response.json();
       if(this.disposed)return;
       this.life?.dispose();
-      this.life=new LifeSystem(this.scene,data,this.options.quality);
+      this.life=new LifeSystem(this.scene,data,this.options.quality,this.camera);
     } catch(error) {
       if(this.disposed)return;
       if(propagate)throw error;
@@ -256,6 +275,11 @@ export class Explorer extends EventTarget {
     this.cancelBenchmark?.('The performance flight was cancelled by a viewpoint change.');
     this.currentView=view;
     this.flight.visit(view,instant);
+    if(this.ready&&this.interior){
+      const target=new THREE.Vector3().fromArray(view.position);
+      if(target.distanceTo(new THREE.Vector3().fromArray(this.manifest.interior!.centre))<=this.manifest.interior!.enter)
+        void this.interior.update(target);
+    }
     this.dispatchEvent(new CustomEvent('viewchange',{detail:view}));
   }
   teleport(position:Vec3,target:Vec3):void {
@@ -276,7 +300,7 @@ export class Explorer extends EventTarget {
     this.cancelBenchmark?.('The performance flight was cancelled by a quality change.');
     this.options.quality=quality;
     this.life?.setQuality(quality);
-    this.ao.enabled=quality!=='low'&&this.stage==='final';
+    this.ao.configure(quality,this.stage==='final');
     this.streamer?.setQuality(quality);
     const size=quality==='high'?4096:quality==='low'?1024:2048;
     this.atmosphere.sun.shadow.mapSize.set(size,size);
@@ -300,7 +324,6 @@ export class Explorer extends EventTarget {
     this.camera.aspect=w/h;this.camera.updateProjectionMatrix();
     this.renderer.setPixelRatio(ratio);this.renderer.setSize(w,h,false);
     this.composer.setPixelRatio(ratio);this.composer.setSize(w,h);
-    this.ao.setSize(Math.ceil(w*ratio*.5),Math.ceil(h*ratio*.5));
     this.stats.resolution=`${Math.round(w*ratio)} × ${Math.round(h*ratio)}`;
   }
   private frame(time:number):void {
@@ -313,9 +336,19 @@ export class Explorer extends EventTarget {
       this.camera.lookAt(this.benchmarkTarget);
       if(complete)this.benchmark=undefined;
     } else this.flight.update(dt/1000);
-    if(this.ready&&time-this.lastStream>50){this.streamer?.update(this.camera.position);this.lastStream=time;}
-    this.life?.update(time/1000,Math.min(dt/1000,.05));
-    this.atmosphere.update(this.camera);
+    if(this.ready&&time-this.lastStream>50){
+      // Do not decode districts encountered for a few frames on a camera jump.
+      if(!this.flight.transitioning){
+        void this.interior?.update(this.camera.position);
+        if(!this.interior?.loading)this.streamer?.update(this.camera.position);
+      }
+      this.lastStream=time;
+    }
+    this.groves?.update(this.camera,this.atmosphere.sun.shadow.needsUpdate);
+    this.life?.update(time/1000,dt/1000);
+    this.atmosphere.update(this.camera,time/1000);
+    this.materials.update(time/1000);
+    if(!this.ready)return;
     this.renderer.info.reset();
     this.composer.render(Math.min(dt/1000,.05));
     this.stats.drawCalls=this.renderer.info.render.calls;
@@ -388,7 +421,8 @@ export class Explorer extends EventTarget {
     this.resizeObserver.disconnect();
     this.flight.orbit.removeEventListener('start',this.cancelOnOrbitStart);
     this.flight.dispose();
-    this.life?.dispose();this.life=undefined;
+    this.life?.dispose();this.life=undefined;this.groves=undefined;
+    this.interior?.dispose();
     this.streamer?.dispose();
     this.assets.dispose();
     this.atmosphere.dispose();

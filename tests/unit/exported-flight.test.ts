@@ -8,7 +8,8 @@ import { BenchmarkFlight } from '../../src/benchmark';
 const manifest=JSON.parse(readFileSync('public/scene-manifest.json','utf8'));
 const decoded=gunzipSync(readFileSync('public/assets/collision-index.bin.gz'));
 const world=new CollisionWorld(manifest.bounds);
-world.loadIndex(decoded.buffer.slice(decoded.byteOffset,decoded.byteOffset+decoded.byteLength));
+const index=decoded.buffer.slice(decoded.byteOffset,decoded.byteOffset+decoded.byteLength);
+world.loadIndex(index);
 describe('exported city collision',()=>{
   it('rejects truncated collision indexes',()=>{
     expect(()=>new CollisionWorld(manifest.bounds).loadIndex(new ArrayBuffer(4))).toThrow();
@@ -20,6 +21,18 @@ describe('exported city collision',()=>{
       const delta=new Vector3(-25*Math.cos(g),0,-25*Math.sin(g));
       const desired=p.clone().add(delta);world.move(p,delta);
       expect(p.distanceTo(desired),`gate ${level.id}: ${p.toArray()}`).toBeLessThan(.25);
+    }
+  });
+  it('blocks flight through all ten western wall returns',()=>{
+    expect(manifest.terrain.westernWalls).toHaveLength(10);
+    for(const wall of manifest.terrain.westernWalls){
+      const {height,radius:r}=manifest.levels[wall.level-1];
+      const a=Math.sign(wall.angle)*(2.28+12/r);
+      const dir=new Vector3(Math.cos(a),0,Math.sin(a));
+      const p=dir.clone().multiplyScalar(r+6); p.y=height+5;
+      expect(world.intersects(p),wall.side+wall.level).toBe(false);
+      expect(world.move(p,dir.multiplyScalar(-14)),wall.side+wall.level).toBe(true);
+      expect(Math.hypot(p.x,p.z)).toBeGreaterThan(r);
     }
   });
   it('permits flight through the five tunnels across the rock prow',()=>{
@@ -41,6 +54,17 @@ describe('exported city collision',()=>{
     const p=new Vector3(40,216,0);
     expect(world.move(p,new Vector3(-8,0,0))).toBe(true);
     expect(p.x).toBeGreaterThan(36.8);
+  });
+  it('opens the two thresholds of the Tower Hall and keeps the royal seats solid',()=>{
+    const p=new Vector3(12,216.2,0);
+    expect(world.move(p,new Vector3(-42,0,0))).toBe(false);
+    expect(p.x).toBeCloseTo(-30);
+    const seat=p.clone();
+    expect(world.move(seat,new Vector3(-4,0,0))).toBe(true);
+    expect(world.intersects(new Vector3(-32.95,214.95,0))).toBe(true);
+    expect(world.intersects(new Vector3(-38.2,218,0))).toBe(true);
+    expect(world.move(p,new Vector3(42,0,0))).toBe(false);
+    expect(p.x).toBeGreaterThan(10);
   });
   it('flies freely behind the Tower Hall, where the rock used to meet it',()=>{
     // Revision 3019.17: the Citadel stands free and the ground falls to the shoulder.
@@ -109,17 +133,32 @@ describe('exported city collision',()=>{
   it('stands sentries, shoppers and street walkers on solid ground in open space',()=>{
     const population=JSON.parse(readFileSync('public/population.json','utf8'));
     const paths=new Map<string,number[][]>(population.paths.map((path:{id:string;points:number[][]})=>[path.id,path.points]));
-    const standing=[...paths.keys()].filter(id=>/^(gate-sentry|tree-guard|citadel-guard|stall-\d+-shopper)/.test(id));
-    expect(standing).toHaveLength(4+4+4+18);
+    const standing=[...paths.keys()].filter(id=>/^(gate-sentry|tree-guard|citadel-guard|hall-guard|stall-\d+-shopper)/.test(id));
+    expect(standing).toHaveLength(4+4+4+2+18);
+    const shopper=new CollisionWorld(manifest.bounds,.22);
+    shopper.loadIndex(index);
     const spots=standing.map(id=>[id,paths.get(id)![0]] as const);
     for(let level=1;level<=6;level++)spots.push([`street-${level}`,paths.get(`street-${level}`)![20]]);
     for(const [id,[x,y,z]] of spots){
-      // The 1.15 m flight sphere fits where the figure stands and rests at its feet.
+      // A shopper now stands within arm's reach of a solid counter. Check
+      // their body clearance, then the original camera clearance in the aisle.
       const p=new Vector3(x,y+1.4,z);
+      if(id.startsWith('stall-')){
+        for(const h of [.3,.72,1.1,1.46])
+          expect(shopper.intersects(new Vector3(x,y+h,z)),id).toBe(false);
+        const radial=new Vector3(x,0,z).normalize();
+        p.addScaledVector(radial,-.82);
+        expect(world.intersects(p.clone().addScaledVector(radial,1.25)),id).toBe(true);
+      }
       expect(world.intersects(p),id).toBe(false);
       expect(world.move(p,new Vector3(0,-.8,0)),id).toBe(true);
-      expect(p.y-y,id).toBeGreaterThan(1.05);
-      expect(p.y-y,id).toBeLessThan(1.3);
+      if(id.startsWith('street-')){
+        // The street finish is at h + .025, above the structural deck at h - .08.
+        expect(p.y-y,id).toBeCloseTo(1.15-.105,2);
+      }else{
+        expect(p.y-y,id).toBeGreaterThan(1.05);
+        expect(p.y-y,id).toBeLessThan(1.3);
+      }
     }
   });
   it('climbs from the Citadel entrance through the lamp-lit tunnel and the Seventh Gate',()=>{

@@ -15,7 +15,7 @@ describe('scene specification',()=>{
   });
   it('points to complete local GLB files with valid declared lengths',()=>{
     const m=validateManifest(manifest);
-    const paths=new Set([...m.initialAssets,m.collisionGeometry,m.landscapeDetail,m.vegetation,...m.sectors.flatMap(s=>s.lods.map(l=>l.url))]);
+    const paths=new Set([...m.initialAssets,m.interior!.url,m.collisionGeometry,m.landscapeDetail,m.vegetation,...m.sectors.flatMap(s=>s.lods.map(l=>l.url))]);
     for(const path of paths){
       expect(existsSync(`public/${path}`),path).toBe(true);
       const data=readFileSync(`public/${path}`);
@@ -23,6 +23,8 @@ describe('scene specification',()=>{
       expect(data.readUInt32LE(8),path).toBe(data.length);
       expect(m.assetBytes[path],path).toBe(data.length);
       const gltf=JSON.parse(data.subarray(20,20+data.readUInt32LE(12)).toString());
+      const bytes=gltf.bufferViews.reduce((sum:number,v:{byteLength:number})=>sum+v.byteLength,0);
+      expect(m.decodedBytes?.[path],path).toBe(bytes);
       if(!path.includes('collision'))for(const mesh of gltf.meshes)for(const primitive of mesh.primitives)expect(primitive.attributes.TEXCOORD_0,`${path}: surface UVs`).toBeTypeOf('number');
     }
     if(m.population){

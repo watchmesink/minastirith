@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "3019.17",
+  "revision": "3019.19",
   "units": "metres",
   "orientation": {
     "east": "+X",
@@ -13,21 +13,32 @@
     "assets/landmarks.glb",
     "assets/city-distant.glb"
   ],
+  "interior": {
+    "url": "assets/tower-hall.glb",
+    "centre": [
+      -20,
+      224,
+      0
+    ],
+    "enter": 155,
+    "leave": 210
+  },
   "landscapeDetail": "assets/landscape-near.glb",
   "vegetation": "assets/farms-and-orchards.glb",
   "population": {
     "path": "population.json",
     "counts": {
-      "citizen": 201,
-      "merchant": 21,
-      "customer": 38,
-      "guard": 66,
+      "citizen": 263,
+      "merchant": 19,
+      "customer": 49,
+      "potter": 2,
+      "guard": 68,
       "soldier": 32,
-      "child": 20,
+      "child": 21,
       "dog": 14,
       "rider": 10,
       "cart": 6,
-      "farmer": 22,
+      "farmer": 35,
       "horse": 3,
       "goat": 13,
       "cow": 39,
@@ -301,6 +312,11 @@
       "id": "level-1-north",
       "name": "Circle 1 · north",
       "level": 1,
+      "angles": [
+        -0.57,
+        0
+      ],
+      "houses": 51,
       "bounds": {
         "min": [
           -316,
@@ -334,9 +350,137 @@
       ]
     },
     {
+      "id": "level-1-north-2",
+      "name": "Circle 1 · north",
+      "level": 1,
+      "angles": [
+        -1.14,
+        -0.57
+      ],
+      "houses": 60,
+      "bounds": {
+        "min": [
+          -316,
+          0,
+          -316
+        ],
+        "max": [
+          316,
+          36,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-1-north-2-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-1-north-2-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    },
+    {
+      "id": "level-1-north-3",
+      "name": "Circle 1 · north",
+      "level": 1,
+      "angles": [
+        -1.71,
+        -1.14
+      ],
+      "houses": 44,
+      "bounds": {
+        "min": [
+          -316,
+          0,
+          -316
+        ],
+        "max": [
+          316,
+          36,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-1-north-3-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-1-north-3-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    },
+    {
+      "id": "level-1-north-4",
+      "name": "Circle 1 · north",
+      "level": 1,
+      "angles": [
+        -2.28,
+        -1.71
+      ],
+      "houses": 51,
+      "bounds": {
+        "min": [
+          -316,
+          0,
+          -316
+        ],
+        "max": [
+          316,
+          36,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-1-north-4-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-1-north-4-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    },
+    {
       "id": "level-1-south",
       "name": "Circle 1 · south",
       "level": 1,
+      "angles": [
+        0,
+        0.57
+      ],
+      "houses": 54,
       "bounds": {
         "min": [
           -316,
@@ -370,9 +514,137 @@
       ]
     },
     {
+      "id": "level-1-south-2",
+      "name": "Circle 1 · south",
+      "level": 1,
+      "angles": [
+        0.57,
+        1.14
+      ],
+      "houses": 48,
+      "bounds": {
+        "min": [
+          -316,
+          0,
+          0
+        ],
+        "max": [
+          316,
+          36,
+          316
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-1-south-2-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-1-south-2-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    },
+    {
+      "id": "level-1-south-3",
+      "name": "Circle 1 · south",
+      "level": 1,
+      "angles": [
+        1.14,
+        1.71
+      ],
+      "houses": 44,
+      "bounds": {
+        "min": [
+          -316,
+          0,
+          0
+        ],
+        "max": [
+          316,
+          36,
+          316
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-1-south-3-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-1-south-3-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    },
+    {
+      "id": "level-1-south-4",
+      "name": "Circle 1 · south",
+      "level": 1,
+      "angles": [
+        1.71,
+        2.28
+      ],
+      "houses": 40,
+      "bounds": {
+        "min": [
+          -316,
+          0,
+          0
+        ],
+        "max": [
+          316,
+          36,
+          316
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-1-south-4-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-1-south-4-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    },
+    {
       "id": "level-2-north",
       "name": "Circle 2 · north",
       "level": 2,
+      "angles": [
+        -1.14,
+        0
+      ],
+      "houses": 37,
       "bounds": {
         "min": [
           -244,
@@ -406,9 +678,55 @@
       ]
     },
     {
+      "id": "level-2-north-2",
+      "name": "Circle 2 · north",
+      "level": 2,
+      "angles": [
+        -2.28,
+        -1.14
+      ],
+      "houses": 24,
+      "bounds": {
+        "min": [
+          -244,
+          35.56,
+          -244
+        ],
+        "max": [
+          244,
+          71.56,
+          0
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-2-north-2-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-2-north-2-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    },
+    {
       "id": "level-2-south",
       "name": "Circle 2 · south",
       "level": 2,
+      "angles": [
+        0,
+        1.14
+      ],
+      "houses": 45,
       "bounds": {
         "min": [
           -244,
@@ -442,9 +760,55 @@
       ]
     },
     {
+      "id": "level-2-south-2",
+      "name": "Circle 2 · south",
+      "level": 2,
+      "angles": [
+        1.14,
+        2.28
+      ],
+      "houses": 37,
+      "bounds": {
+        "min": [
+          -244,
+          35.56,
+          0
+        ],
+        "max": [
+          244,
+          71.56,
+          244
+        ]
+      },
+      "lods": [
+        {
+          "url": "assets/level-2-south-2-mid.glb",
+          "distance": 1800,
+          "kind": "medium"
+        },
+        {
+          "url": "assets/level-2-south-2-high.glb",
+          "distance": 210,
+          "kind": "high"
+        }
+      ],
+      "collision": "assets/collision.glb",
+      "reconstruction": true,
+      "references": [
+        "film-arrival",
+        "weta-003",
+        "ROTK-V.1"
+      ]
+    },
+    {
       "id": "level-3-north",
       "name": "Circle 3 · north",
       "level": 3,
+      "angles": [
+        -2.28,
+        0
+      ],
+      "houses": 62,
       "bounds": {
         "min": [
           -212,
@@ -481,6 +845,11 @@
       "id": "level-3-south",
       "name": "Circle 3 · south",
       "level": 3,
+      "angles": [
+        0,
+        2.28
+      ],
+      "houses": 39,
       "bounds": {
         "min": [
           -212,
@@ -517,6 +886,11 @@
       "id": "level-4-north",
       "name": "Circle 4 · north",
       "level": 4,
+      "angles": [
+        -2.28,
+        0
+      ],
+      "houses": 39,
       "bounds": {
         "min": [
           -184,
@@ -553,6 +927,11 @@
       "id": "level-4-south",
       "name": "Circle 4 · south",
       "level": 4,
+      "angles": [
+        0,
+        2.28
+      ],
+      "houses": 49,
       "bounds": {
         "min": [
           -184,
@@ -589,6 +968,11 @@
       "id": "level-5-north",
       "name": "Circle 5 · north",
       "level": 5,
+      "angles": [
+        -2.28,
+        0
+      ],
+      "houses": 36,
       "bounds": {
         "min": [
           -158,
@@ -625,6 +1009,11 @@
       "id": "level-5-south",
       "name": "Circle 5 · south",
       "level": 5,
+      "angles": [
+        0,
+        2.28
+      ],
+      "houses": 32,
       "bounds": {
         "min": [
           -158,
@@ -661,6 +1050,11 @@
       "id": "level-6-north",
       "name": "Circle 6 · north",
       "level": 6,
+      "angles": [
+        -3.141592653589793,
+        0
+      ],
+      "houses": 16,
       "bounds": {
         "min": [
           -134,
@@ -697,6 +1091,11 @@
       "id": "level-6-south",
       "name": "Circle 6 · south",
       "level": 6,
+      "angles": [
+        0,
+        3.141592653589793
+      ],
+      "houses": 7,
       "bounds": {
         "min": [
           -134,
@@ -741,11 +1140,11 @@
         705
       ],
       "target": [
-        -30,
-        100,
+        15,
+        132,
         0
       ],
-      "fov": 44,
+      "fov": 29,
       "reference": "film-arrival",
       "category": "panorama"
     },
@@ -826,14 +1225,14 @@
       "title": "The Court of the Fountain",
       "subtitle": "Beneath the Tower of Ecthelion",
       "position": [
-        74,
-        226,
-        4
+        73,
+        225,
+        10
       ],
       "target": [
-        -16,
-        246,
-        -10
+        -12,
+        244,
+        0
       ],
       "fov": 56,
       "reference": "ROTK-V.1",
@@ -849,13 +1248,67 @@
         170
       ],
       "target": [
-        -60,
-        238,
-        -5
+        -21,
+        243,
+        -2
       ],
-      "fov": 52,
+      "fov": 41,
       "reference": "reconstruction",
       "category": "panorama"
+    },
+    {
+      "id": "high-court",
+      "title": "The Hall of the Kings",
+      "subtitle": "The great stair and the doors of the Tower",
+      "position": [
+        31,
+        216.25,
+        -8.6
+      ],
+      "target": [
+        1.5,
+        226,
+        0
+      ],
+      "fov": 64,
+      "reference": "ROTK-V.1",
+      "category": "landmark"
+    },
+    {
+      "id": "throne",
+      "title": "The Tower Hall",
+      "subtitle": "The empty throne and the seat of the Steward",
+      "position": [
+        -9.55,
+        216.12,
+        0
+      ],
+      "target": [
+        -36,
+        221.3,
+        0
+      ],
+      "fov": 69,
+      "reference": "ROTK-V.1",
+      "category": "landmark"
+    },
+    {
+      "id": "kings-house",
+      "title": "The King’s House",
+      "subtitle": "The royal residence west of the White Tower",
+      "position": [
+        -42,
+        234,
+        37
+      ],
+      "target": [
+        -61,
+        223,
+        0
+      ],
+      "fov": 56,
+      "reference": "reconstruction",
+      "category": "landmark"
     },
     {
       "id": "tree",
@@ -984,6 +1437,42 @@
       "category": "panorama"
     },
     {
+      "id": "west-walls",
+      "title": "The Western Walls",
+      "subtitle": "The north flank of the Hill of Guard",
+      "position": [
+        -513,
+        269,
+        -430
+      ],
+      "target": [
+        -171,
+        91,
+        -106
+      ],
+      "fov": 43,
+      "reference": "reconstruction",
+      "category": "panorama"
+    },
+    {
+      "id": "south-walls",
+      "title": "The Southern Ramparts",
+      "subtitle": "Where the terraces meet the ridge",
+      "position": [
+        -436,
+        236,
+        401
+      ],
+      "target": [
+        -162,
+        82,
+        114
+      ],
+      "fov": 47,
+      "reference": "reconstruction",
+      "category": "panorama"
+    },
+    {
       "id": "pelennor",
       "title": "The Pelennor Fields",
       "subtitle": "Farmlands between the mountain and the river",
@@ -1092,6 +1581,42 @@
       "category": "street"
     },
     {
+      "id": "potters",
+      "title": "The Potters’ Row",
+      "subtitle": "At the stalls of the third circle",
+      "position": [
+        191.827,
+        72.83,
+        55.161
+      ],
+      "target": [
+        195.606,
+        72.62,
+        62.011
+      ],
+      "fov": 62,
+      "reference": "reconstruction",
+      "category": "street"
+    },
+    {
+      "id": "fountain",
+      "title": "The Fountain Square",
+      "subtitle": "Just within the Great Gate",
+      "position": [
+        290,
+        1.8,
+        1.8
+      ],
+      "target": [
+        281,
+        1.49,
+        -4.9
+      ],
+      "fov": 58,
+      "reference": "reconstruction",
+      "category": "street"
+    },
+    {
       "id": "paved-way",
       "title": "The Paved Way",
       "subtitle": "A ramp against the wall to the third gate",
@@ -1157,13 +1682,49 @@
       "id": "citadel",
       "name": "The Court of the Fountain",
       "position": [
-        -16,
-        246,
-        -10
+        -12,
+        244,
+        0
       ],
       "viewpoint": "citadel",
       "reference": "ROTK-V.1",
       "reconstruction": false
+    },
+    {
+      "id": "high-court",
+      "name": "The Hall of the Kings",
+      "position": [
+        1.5,
+        226,
+        0
+      ],
+      "viewpoint": "high-court",
+      "reference": "ROTK-V.1",
+      "reconstruction": true
+    },
+    {
+      "id": "throne",
+      "name": "The Tower Hall",
+      "position": [
+        -36,
+        221.3,
+        0
+      ],
+      "viewpoint": "throne",
+      "reference": "ROTK-V.1",
+      "reconstruction": true
+    },
+    {
+      "id": "kings-house",
+      "name": "The King’s House",
+      "position": [
+        -61,
+        223,
+        0
+      ],
+      "viewpoint": "kings-house",
+      "reference": "reconstruction",
+      "reconstruction": true
     },
     {
       "id": "tree",
@@ -1262,6 +1823,30 @@
       "reconstruction": true
     },
     {
+      "id": "potters",
+      "name": "The Potters’ Row",
+      "position": [
+        195.606,
+        72.62,
+        62.011
+      ],
+      "viewpoint": "potters",
+      "reference": "reconstruction",
+      "reconstruction": true
+    },
+    {
+      "id": "fountain",
+      "name": "The Fountain Square",
+      "position": [
+        281,
+        1.49,
+        -4.9
+      ],
+      "viewpoint": "fountain",
+      "reference": "reconstruction",
+      "reconstruction": true
+    },
+    {
       "id": "paved-way",
       "name": "The Paved Way",
       "position": [
@@ -1301,6 +1886,34 @@
     ],
     "approachLength": 131.41,
     "coveredLength": 83.41,
+    "royalPrecinct": {
+      "hall": [
+        -20,
+        0
+      ],
+      "tower": [
+        -11,
+        0
+      ],
+      "residence": [
+        -63,
+        0
+      ],
+      "feastHall": [
+        -15,
+        -39
+      ],
+      "whiteTree": [
+        36,
+        0
+      ],
+      "fountain": [
+        42,
+        0
+      ],
+      "towerHeight": 91.44,
+      "source": "ROTK V.1, VI.5-6; HoME IX, Many Partings; reconstruction"
+    },
     "towers": [
       {
         "angle": -2.28,
@@ -1379,13 +1992,85 @@
     "houseKits": 747,
     "towers": 19,
     "terraces": 7,
-    "districts": 12,
-    "authoredSurfaceSets": 5,
+    "districts": 20,
+    "authoredSurfaceSets": 6,
     "landscapeTrees": 2106,
     "horses": 64,
-    "population": 525
+    "population": 614
   },
   "terrain": {
+    "westernWalls": [
+      {
+        "level": 1,
+        "side": "north",
+        "length": 149,
+        "angle": -2.751518987341772,
+        "cover": 2.201
+      },
+      {
+        "level": 1,
+        "side": "south",
+        "length": 149,
+        "angle": 2.751518987341772,
+        "cover": 2.076
+      },
+      {
+        "level": 2,
+        "side": "north",
+        "length": 112,
+        "angle": -2.739016393442623,
+        "cover": 1.944
+      },
+      {
+        "level": 2,
+        "side": "south",
+        "length": 116,
+        "angle": 2.7554098360655734,
+        "cover": 1.881
+      },
+      {
+        "level": 3,
+        "side": "north",
+        "length": 120,
+        "angle": -2.8460377358490563,
+        "cover": 1.693
+      },
+      {
+        "level": 3,
+        "side": "south",
+        "length": 120,
+        "angle": 2.8460377358490563,
+        "cover": 2.181
+      },
+      {
+        "level": 4,
+        "side": "north",
+        "length": 124,
+        "angle": -2.9539130434782606,
+        "cover": 2.649
+      },
+      {
+        "level": 4,
+        "side": "south",
+        "length": 138,
+        "angle": 3.03,
+        "cover": 2.466
+      },
+      {
+        "level": 5,
+        "side": "north",
+        "length": 135,
+        "angle": -3.1344303797468354,
+        "cover": 2.477
+      },
+      {
+        "level": 5,
+        "side": "south",
+        "length": 116,
+        "angle": 3.014177215189873,
+        "cover": 6.386
+      }
+    ],
     "source": "assets/source/city.py:terrain_height",
     "nearStep": 24,
     "distantStep": 145,
@@ -1780,37 +2465,104 @@
     "ROTK-VI.5": "The Return of the King, Book VI, chapter 5",
     "reconstruction": "Original reconstruction; not directly shown by primary sources"
   },
+  "decodedBytes": {
+    "assets/structure.glb": 28349544,
+    "assets/landmarks.glb": 9341310,
+    "assets/landscape-low.glb": 4574520,
+    "assets/city-distant.glb": 5544942,
+    "assets/collision.glb": 10811712,
+    "assets/landscape-near.glb": 5135208,
+    "assets/farms-and-orchards.glb": 450584,
+    "assets/level-1-north-2-high.glb": 6772582,
+    "assets/level-1-north-2-mid.glb": 337528,
+    "assets/level-1-north-3-high.glb": 4865074,
+    "assets/level-1-north-3-mid.glb": 243404,
+    "assets/level-1-north-4-high.glb": 5888478,
+    "assets/level-1-north-4-mid.glb": 319496,
+    "assets/level-1-north-high.glb": 5784134,
+    "assets/level-1-north-mid.glb": 629952,
+    "assets/level-1-south-2-high.glb": 5472504,
+    "assets/level-1-south-2-mid.glb": 272752,
+    "assets/level-1-south-3-high.glb": 4878214,
+    "assets/level-1-south-3-mid.glb": 243392,
+    "assets/level-1-south-4-high.glb": 4293602,
+    "assets/level-1-south-4-mid.glb": 214212,
+    "assets/level-1-south-high.glb": 5707038,
+    "assets/level-1-south-mid.glb": 343044,
+    "assets/level-2-north-2-high.glb": 2262396,
+    "assets/level-2-north-2-mid.glb": 150512,
+    "assets/level-2-north-high.glb": 3817456,
+    "assets/level-2-north-mid.glb": 235272,
+    "assets/level-2-south-2-high.glb": 3925270,
+    "assets/level-2-south-2-mid.glb": 237520,
+    "assets/level-2-south-high.glb": 4390374,
+    "assets/level-2-south-mid.glb": 303156,
+    "assets/level-3-north-high.glb": 5994508,
+    "assets/level-3-north-mid.glb": 377080,
+    "assets/level-3-south-high.glb": 5676634,
+    "assets/level-3-south-mid.glb": 334622,
+    "assets/level-4-north-high.glb": 3838454,
+    "assets/level-4-north-mid.glb": 224300,
+    "assets/level-4-south-high.glb": 4570584,
+    "assets/level-4-south-mid.glb": 291324,
+    "assets/level-5-north-high.glb": 3546154,
+    "assets/level-5-north-mid.glb": 256452,
+    "assets/level-5-south-high.glb": 2975866,
+    "assets/level-5-south-mid.glb": 197592,
+    "assets/level-6-north-high.glb": 2613204,
+    "assets/level-6-north-mid.glb": 262680,
+    "assets/level-6-south-high.glb": 1148280,
+    "assets/level-6-south-mid.glb": 104124,
+    "assets/tower-hall.glb": 887824
+  },
   "assetBytes": {
-    "assets/structure.glb": 8209860,
-    "assets/landmarks.glb": 3019284,
+    "assets/structure.glb": 8982604,
+    "assets/landmarks.glb": 3285664,
     "assets/landscape-low.glb": 1674124,
-    "assets/city-distant.glb": 2078116,
-    "assets/collision.glb": 3090192,
-    "assets/landscape-near.glb": 1647932,
-    "assets/farms-and-orchards.glb": 355076,
-    "assets/level-1-north-high.glb": 6978640,
-    "assets/level-1-north-mid.glb": 475204,
-    "assets/level-1-south-high.glb": 6220584,
-    "assets/level-1-south-mid.glb": 419568,
-    "assets/level-2-north-high.glb": 2031468,
-    "assets/level-2-north-mid.glb": 161164,
-    "assets/level-2-south-high.glb": 2642880,
-    "assets/level-2-south-mid.glb": 223924,
-    "assets/level-3-north-high.glb": 1818460,
-    "assets/level-3-north-mid.glb": 160116,
-    "assets/level-3-south-high.glb": 1255316,
-    "assets/level-3-south-mid.glb": 97872,
-    "assets/level-4-north-high.glb": 1254104,
-    "assets/level-4-north-mid.glb": 100208,
-    "assets/level-4-south-high.glb": 1433900,
-    "assets/level-4-south-mid.glb": 127136,
-    "assets/level-5-north-high.glb": 1160800,
-    "assets/level-5-north-mid.glb": 115660,
-    "assets/level-5-south-high.glb": 1007160,
-    "assets/level-5-south-mid.glb": 90768,
-    "assets/level-6-north-high.glb": 1024036,
-    "assets/level-6-north-mid.glb": 80692,
-    "assets/level-6-south-high.glb": 460764,
-    "assets/level-6-south-mid.glb": 44480
+    "assets/city-distant.glb": 2208240,
+    "assets/collision.glb": 3459816,
+    "assets/landscape-near.glb": 1682284,
+    "assets/farms-and-orchards.glb": 335648,
+    "assets/level-1-north-2-high.glb": 2164232,
+    "assets/level-1-north-2-mid.glb": 134208,
+    "assets/level-1-north-3-high.glb": 1541952,
+    "assets/level-1-north-3-mid.glb": 99236,
+    "assets/level-1-north-4-high.glb": 1889716,
+    "assets/level-1-north-4-mid.glb": 128180,
+    "assets/level-1-north-high.glb": 1858620,
+    "assets/level-1-north-mid.glb": 247272,
+    "assets/level-1-south-2-high.glb": 1761908,
+    "assets/level-1-south-2-mid.glb": 111300,
+    "assets/level-1-south-3-high.glb": 1539816,
+    "assets/level-1-south-3-mid.glb": 98868,
+    "assets/level-1-south-4-high.glb": 1390348,
+    "assets/level-1-south-4-mid.glb": 90224,
+    "assets/level-1-south-high.glb": 1826012,
+    "assets/level-1-south-mid.glb": 136144,
+    "assets/level-2-north-2-high.glb": 776496,
+    "assets/level-2-north-2-mid.glb": 65744,
+    "assets/level-2-north-high.glb": 1235024,
+    "assets/level-2-north-mid.glb": 97232,
+    "assets/level-2-south-2-high.glb": 1245260,
+    "assets/level-2-south-2-mid.glb": 96052,
+    "assets/level-2-south-high.glb": 1422236,
+    "assets/level-2-south-mid.glb": 121736,
+    "assets/level-3-north-high.glb": 1892388,
+    "assets/level-3-north-mid.glb": 144116,
+    "assets/level-3-south-high.glb": 1768344,
+    "assets/level-3-south-mid.glb": 133512,
+    "assets/level-4-north-high.glb": 1222932,
+    "assets/level-4-north-mid.glb": 91416,
+    "assets/level-4-south-high.glb": 1455752,
+    "assets/level-4-south-mid.glb": 114620,
+    "assets/level-5-north-high.glb": 1148376,
+    "assets/level-5-north-mid.glb": 103844,
+    "assets/level-5-south-high.glb": 1020252,
+    "assets/level-5-south-mid.glb": 82156,
+    "assets/level-6-north-high.glb": 893208,
+    "assets/level-6-north-mid.glb": 99520,
+    "assets/level-6-south-high.glb": 408008,
+    "assets/level-6-south-mid.glb": 49224,
+    "assets/tower-hall.glb": 330168
   }
 }

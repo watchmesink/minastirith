@@ -1,8 +1,14 @@
 # Minas Tirith
 
-A desktop exterior exploration of the intact White City and the Pelennor, before the siege. The viewer is built with TypeScript, Vite, Three.js and WebGL 2. Editable geometry and surface recipes use Python, NumPy, Pillow and glTF Transform; **Blender is not a dependency**.
+A desktop exploration of the intact White City and the Pelennor, before the siege. The viewer is built with TypeScript, Vite, Three.js and WebGL 2. Editable geometry and surface recipes use Python, NumPy, Pillow and glTF Transform; **Blender is not a dependency**.
 
-![The White City](output/playwright/detail-arrival.png)
+![The White City](docs/comparisons/street-life/arrival.png)
+
+**The western walls and the royal precinct in 3019.19** — Visit the ten new wall connections with `?view=west-walls` and `?view=south-walls`. Fly through the doors from `?view=high-court` or start inside with `?view=throne`. The residence is west of the Tower Hall at `?view=kings-house`. [Reconstruction notes and references](docs/CITADEL-3019.19.md) · [Housing scenarios](docs/HOUSING-3019.19.md) · [Measured district budgets](docs/VALIDATION.md)
+
+**Street life in revision 3019.18** — Open **Places → The Potters’ Row** to see a potter at work under the market awnings or **The Fountain Square** to visit the arcaded walk just inside the Great Gate. A narrower arrival view frames all seven levels. Residents, riders and carts move along authored routes, and smoke rises from 42 hearths. See the [rendering checks and limitations](docs/VALIDATION.md#street-life-and-rendering--12-december-2026).
+
+![The first circle fountain](docs/comparisons/street-life/fountain.png)
 
 This is an interpreted, procedural reconstruction, not a photogrammetric model or a claim of film-miniature fidelity. Published dimensions and geography are distinguished from inferred footprints, terrain and regional distances in the [reference specification](docs/REFERENCE-SPECIFICATION.md). The model keeps more regular streets and simpler ornament than the film miniature; the [validation report](docs/VALIDATION.md) records those limits.
 
@@ -48,8 +54,8 @@ Earlier revisions put the Hallows on a spur with a bridge, after the Wētā envi
 
 - Seven distinct walled levels, with gates turning half south and half north as in Book V.1. Ramps climb against the walls to twin-towered gatehouses, paired stairs and posterns cross the tier walls, and five open tunnels pierce the eastern rock prow, which leaves the first circle undivided.
 - Individually authored Great Gate, Tower of Ecthelion, Court of the Fountain, leafless White Tree and Healing precinct. Also: Fen Hollen, shut, with its porter's house; a walled way along a narrow ridge, winding down to a shut gatehouse; and Rath Dínen, with six domed tombs on walled platforms, ten statues, the House of the Kings and the Stewards' House.
-- 815 terraced houses across 12 streamed districts, built from modular kits: 2–6 storeys, arcaded or door fronts, balconies, loggias, and flat, lead-hipped, domed or turreted roofs, backing onto the walls along paved, kerbed streets.
-- A lived-in city: 525 low-polygon residents, stall traders and shoppers, wall sentries, gate and Citadel guards, soldiers, children, dogs, farmers, riders, horse-drawn carts, paddock horses, cattle, goats and birds on deterministic streets, ramps, wall walks, the east road and pasture. See the [White Tree guards](output/playwright/detail-tree-guards.png) and the [roadside stable](output/playwright/detail-stables.png).
+- 815 terraced houses across 20 streamed districts, built from modular kits: 2–6 storeys, arcaded or door fronts, balconies, loggias, and flat, lead-hipped, domed or turreted roofs, backing onto the walls along paved, kerbed streets.
+- 614 animated people, vehicles and animals including residents, potters, stall traders and shoppers, wall sentries, gate and Citadel guards, soldiers, children, dogs, farmers, riders, horse-drawn carts, paddock horses, cattle, goats and birds on deterministic streets, ramps, wall walks, the east road and pasture. See the [White Tree guards](output/playwright/detail-tree-guards.png) and the [roadside stable](output/playwright/detail-stables.png).
 - The Citadel: a carved entrance in the prow's south flank, a 131 m lamp-lit tunnel and walled cutting up to the twin-towered Seventh Gate, seven wall towers, a crenellated prow battlement with a processional way, a ribbed and galleried White Tower, a buttressed Merethrond, the King's House with loggia and belvedere, guard quarters, an armoury and vault stair-houses. Close views: [entrance](docs/comparisons/citadel/portal-close.jpg), [tunnel](docs/comparisons/citadel/tunnel.jpg), [Seventh Gate](docs/comparisons/citadel/seventh-gate.jpg), [prow](docs/comparisons/citadel/prow-view.jpg), [court](docs/comparisons/citadel/court-axis.jpg).
 - Rebuilt Great Gate; a stepped-gable Tower Hall and a four-lawn Court of the Fountain; buttressed tier walls with corbel tables, round and square wall towers; 19 slender square towers against the tier walls; street lamps, nine market stalls and wall trebuchets; a roadside stable and paddock, seven beacon towers, two causeway forts, a Harlond quay and a broken Osgiliath bridge. Close views: [Tower Hall](output/playwright/detail-tower-hall.png), [prow and court](output/playwright/detail-prow.png), [Great Gate](output/playwright/detail-gate.png), [market](output/playwright/detail-market.png).
 - Mindolluin and its foothills, multi-scale ridges and gullies, farmland, roads, Rammas Echor, the Anduin channel, and background Osgiliath and mountains.
@@ -68,7 +74,9 @@ All runtime geometry, textures, fonts and decoder code are local. The applicatio
 | Rebuild geometry and textures | Python 3.11 or later, NumPy and Pillow from `requirements.txt`, plus the Node dependencies |
 | Run browser automation | Installed Google Chrome and the development server; Firefox checks additionally use GeckoDriver |
 
-Do not open `index.html` as a `file:` URL. Models and the scene manifest are fetched over HTTP. From the workspace containing the `minas-tirith/` application directory:
+For a **single offline file**, run `npm run standalone` after installing the dependencies, then open `dist/Minas-Tirith.html` in a desktop browser. It embeds the models and textures and decodes each on demand. A new Vite production build clears `dist/`, so generate the standalone file last.
+
+The standard streaming version loads only the resources needed as the camera moves. Serve its `index.html` over HTTP. From the workspace containing the `minas-tirith/` application directory, run
 
 ```sh
 cd minas-tirith
@@ -140,6 +148,9 @@ These IDs are declared in `public/scene-manifest.json` and can be used in the Pl
 | `terraces` | The Seven Circles | Landmark |
 | `citadel` | The Court of the Fountain | Landmark |
 | `palace` | The Citadel and Mindolluin | Panorama |
+| `high-court` | The Hall of the Kings | Landmark |
+| `throne` | The Tower Hall | Landmark |
+| `kings-house` | The King’s House | Landmark |
 | `tree` | The White Tree | Landmark |
 | `seventh-gate` | The Seventh Gate | Landmark |
 | `prow` | The Prow of the Citadel | Landmark |
@@ -147,12 +158,16 @@ These IDs are declared in `public/scene-manifest.json` and can be used in the Pl
 | `hallows` | Rath Dínen | Landmark |
 | `fen-hollen` | Fen Hollen | Landmark |
 | `shoulder` | The Hill of Guard | Panorama |
+| `west-walls` | The Western Walls | Panorama |
+| `south-walls` | The Southern Ramparts | Panorama |
 | `pelennor` | The Pelennor Fields | Landscape |
 | `anduin` | The Great River | Landscape |
 | `overhead` | Seven levels of stone | Survey |
 | `front` | The eastern elevation | Survey |
 | `alley` | Streets of the First Circle | Street |
 | `market` | The Market Street | Street |
+| `potters` | The Potters’ Row | Street |
+| `fountain` | The Fountain Square | Street |
 | `paved-way` | The Paved Way | Street |
 | `stables` | The Pelennor Stables | Landmark |
 
@@ -165,8 +180,12 @@ The settings panel controls quality, rendering resolution, daylight/evening ligh
 | Quality | Nearby district detail | Directional shadow map | Ambient occlusion |
 | --- | --- | ---: | --- |
 | Low | High-detail streamed districts disabled | 1024 × 1024 | Disabled |
-| Balanced | Refine within approximately 210 m; up to 8 detailed districts resident | 2048 × 2048 | Half-resolution in `final` stage |
-| High | Refine within approximately 360 m; up to 10 detailed districts resident | 4096 × 4096 | Half-resolution in `final` stage |
+| Balanced | 155 m radius, up to 5 districts within 24 MiB | 2048 × 2048 | Half-resolution in `final` stage |
+| High | 300 m radius, up to 8 districts within 42 MiB | 4096 × 4096 | Half-resolution in `final` stage |
+
+The detailed figures extend to 26 m on Low, 62 m on Balanced and 105 m on High. Beyond that range the renderer switches to simpler geometry. Low also halves the number of people and animals, and disables chimney smoke. Balanced is the default.
+
+The budgets measure decoded vertex and index data for residential detail alone. The performance display shows this separately from frame timing. The Tower Hall interior loads within 155 m even on Low and releases beyond 210 m. For the lowest startup footprint, use the HTTP viewer. The optional single-file HTML embeds all compressed assets.
 
 The complete distant city remains visible while district detail loads or if refinement fails. Quality changes detail budgets and rendering work; they do not change the underlying scene data. The distance thresholds and transition behavior are described in [Asset production](docs/ASSET-PRODUCTION.md).
 
@@ -180,7 +199,10 @@ The application is a static client-side viewer. `index.html` provides the page s
 | `src/engine.ts` | Owns the Three.js renderer, scene, camera, post-processing, preferences, settings, rendering loop, load orchestration and benchmark flight. |
 | `src/assets.ts` | Loads local GLBs with the Meshopt decoder and manages distance-based sector LOD loading, fades, cancellation and eviction. |
 | `src/materials.ts` | Applies runtime surface materials and loads the local maps. |
-| `src/life.ts` | Builds instanced low-poly actors, follows population paths and updates contact shadows. |
+| `src/life.ts`, `src/figures.ts` | Build and animate jointed actor meshes, follow population paths and update contact shadows. |
+| `src/hearths.ts` | Simulates rising smoke from chimney locations in a single instanced draw. |
+| `src/groves.ts` | Culls individual trees and other repeated landscape objects. |
+| `src/occlusion.ts` | Uses resolved scene depth for half-resolution ambient occlusion on Balanced and High. |
 | `src/atmosphere.ts` | Sets daylight/evening lighting, sky and directional shadows. |
 | `src/flight.ts` | Handles helicopter/orbit and free-flight controls, pointer capture, camera transitions and movement. |
 | `src/collision.ts` | Loads the offline collision hierarchy or builds a fallback from collision geometry, then resolves swept-sphere movement. |
@@ -216,6 +238,7 @@ Run the following from the application directory:
 | `npm ci` | Install the locked Node dependencies. |
 | `npm run dev` | Start the Vite development server at `http://127.0.0.1:5173/`. |
 | `npm run build` | Type-check with `tsc --noEmit`, then create the static production build in `dist/`. |
+| `npm run standalone` | Bundle a self-contained offline viewer as `dist/Minas-Tirith.html`. |
 | `npm run preview` | Preview the Vite build locally. |
 | `npm run assets` | Run the complete Python geometry/texture and asset build pipeline. |
 | `npm run assets:optimize` | Optimize delivery assets with glTF Transform/Meshopt. |

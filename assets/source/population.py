@@ -6,9 +6,10 @@ horses modeled in farms-and-orchards.glb are not repeated here.
 """
 import math
 import random
+from street import WORKSHOPS, SQUARE
 from citadel import PORTAL_T as CITADEL_PORTAL_T
 
-STREET = -.045     # paving surface relative to a terrace's nominal height
+STREET = .025      # paving surface relative to a terrace's nominal height
 WALL_WALK = .78    # top of the wall's string course above its nominal height
 COURT = .25        # Citadel court paving above the seventh level
 GATE_COURT = .035  # paving outside the Great Gate
@@ -156,12 +157,12 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
         c, s = math.cos(yaw), math.sin(yaw)
 
         def at(lx, lz):
-            return [sx+c*lx+s*lz, sy+STREET, sz-s*lx+c*lz]
+            return [sx+c*lx+s*lz, sy-.016, sz-s*lx+c*lz]
 
-        stand('merchant', f'stall-{j}-trader', at(.3, -1.85), yaw,
-              scale=rng.uniform(.95, 1.08), variant=j % 5)
-        for k, lx in enumerate((-1.2, 1.1)):
-            stand('customer', f'stall-{j}-shopper-{k}', at(lx, 2.4), yaw+math.pi,
+        stand('potter' if j in WORKSHOPS else 'merchant', f'stall-{j}-trader',
+              at(0, -.12), yaw, scale=rng.uniform(.99, 1.02), variant=j % 5)
+        for k, lx in enumerate((-.34, 1.16)):
+            stand('customer', f'stall-{j}-shopper-{k}', at(lx, 1.67+.27*k), yaw+math.pi+lx*.32,
                   scale=rng.uniform(.9, 1.08), variant=(j+k) % 6)
     for i in range(54):
         add('guard', patrols[i % len(patrols)], speed=rng.uniform(.45, .85),
@@ -244,10 +245,10 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
 
     # Birds circle above the city and lower slopes, independent of the ground.
     for flock in range(8):
-        cx, cz = (-220-flock*95, -80+flock*44)
+        cx, cz = (155+flock*38, -186+flock*52)
         radius = 30+flock*3
         path = save_path(f'birds-{flock}', [
-            [cx+radius*math.cos(i*math.tau/32), 38+flock*3+5*math.sin(i*math.tau/32),
+            [cx+radius*math.cos(i*math.tau/32), 225-flock*19+5*math.sin(i*math.tau/32),
              cz+radius*.64*math.sin(i*math.tau/32)] for i in range(33)])
         for bird in range(5):
             add('bird', path, speed=rng.uniform(4, 7), scale=rng.uniform(.8, 1.2),
@@ -279,6 +280,27 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
     stand('citizen', 'fen-hollen-porter', [-121.0, heights[5]+STREET, -5.2], math.atan2(-9.0, 5.2),
           scale=1.0, variant=2)
 
+    # Companions by the fountain, on the dry side of the rim, clear of the main way.
+    for j, (cx,cz) in enumerate(((3.1,.4),(-3.4,-.7))):
+        for k in range(3):
+            a = math.tau*k/3+.21*j
+            stand('citizen' if k != 2 or j else 'child', f'fountain-{j}-{k}',
+                  [SQUARE[0]+cx+.74*math.cos(a), .035, SQUARE[2]+cz+.74*math.sin(a)],
+                  -math.pi/2-a, scale=rng.uniform(.91,1.02), variant=j*3+k)
+    # A shorter errand circuit keeps the stalls busy even when the ring traffic is far away.
+    save_path('market-errands', [[(201.2+1.04*math.sin(math.tau*k/96))*math.cos(.399-.199*math.cos(math.tau*k/96)),
+                                  heights[2]-.016,
+                                  (201.2+1.04*math.sin(math.tau*k/96))*math.sin(.399-.199*math.cos(math.tau*k/96))]
+                                 for k in range(96)])
+    for i in range(17):
+        add('customer' if i%3 else 'citizen', 'market-errands', offset=i/17,
+            speed=.83, scale=rng.uniform(.94,1.06), variant=i%6)
+    for i in range(64):
+        add('citizen' if i%5 else 'farmer', street_ids[i%5], speed=rng.uniform(.71,1.32),
+            scale=rng.uniform(.91,1.07), variant=i%6, lane=rng.uniform(.31,1.7))
+    # Door-wardens on the landing under the front arcade (Book V.1).
+    for i,z in enumerate((-3.44,3.44)):
+        stand('guard', f'hall-guard-{i}', [4.55,heights[6]+.912*.8,z],math.pi/2,scale=1.07)
     counts = {}
     for agent in agents:
         counts[agent['kind']] = counts.get(agent['kind'], 0)+1

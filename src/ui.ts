@@ -177,10 +177,14 @@ export class Interface {
   private map():void {
     const group=document.getElementById('map-rings')!;
     for(const level of this.app.manifest.levels) {
-      const r=level.radius,x=r*Math.cos(2.28),z=r*Math.sin(2.28);
+      const r=level.radius;
+      const ends=this.app.manifest.terrain?.westernWalls?.filter(w=>w.level===level.id);
+      const north=ends?.find(w=>w.side==='north')?.angle??-2.28;
+      const south=ends?.find(w=>w.side==='south')?.angle??2.28;
+      const xy=(a:number)=>`${r*Math.cos(a)} ${r*Math.sin(a)}`;
       const path=document.createElementNS('http://www.w3.org/2000/svg','path');
       // The sixth circle and the Citadel close behind the Citadel (revision 3019.17).
-      path.setAttribute('d',level.id>=6?`M${r} 0 A${r} ${r} 0 1 1 ${-r} 0 A${r} ${r} 0 1 1 ${r} 0`:`M${x} ${-z} A${r} ${r} 0 1 1 ${x} ${z}`);path.setAttribute('class','map-level');group.append(path);this.generated.push(path);
+      path.setAttribute('d',level.id>=6?`M${r} 0 A${r} ${r} 0 1 1 ${-r} 0 A${r} ${r} 0 1 1 ${r} 0`:`M${xy(north)} A${r} ${r} 0 1 1 ${xy(south)}`);path.setAttribute('class','map-level');group.append(path);this.generated.push(path);
     }
   }
   private markers():void {
@@ -197,7 +201,7 @@ export class Interface {
     $('view-title').textContent=view.title;
     if(view.id==='arrival')$('view-description').innerHTML='At the foot of Mindolluin,<br>a city carved from mountain and memory.';
     else $('view-description').textContent=view.subtitle;
-    const regions:Record<string,string>={citadel:'SEVENTH CIRCLE · THE CITADEL',tree:'SEVENTH CIRCLE · THE WHITE TREE',gate:'FIRST CIRCLE · THE GREAT GATE',healing:'SIXTH CIRCLE · SOUTHERN GARDENS',hallows:'THE HALLOWS · RATH DÍNEN','fen-hollen':'SIXTH CIRCLE · FEN HOLLEN',shoulder:'THE HILL OF GUARD · RATH DÍNEN',pelennor:'GONDOR · THE PELENNOR',anduin:'GONDOR · THE VALES OF ANDUIN',alley:'FIRST CIRCLE · RECONSTRUCTED STREET',market:'THIRD CIRCLE · MARKET SQUARE','paved-way':'SECOND CIRCLE · THE PAVED WAY',approach:'GONDOR · THE ROAD FROM THE EAST',stables:'GONDOR · PELENNOR STABLES'};
+    const regions:Record<string,string>={throne:'SEVENTH CIRCLE · THE TOWER HALL','high-court':'SEVENTH CIRCLE · THE HIGH COURT','kings-house':'SEVENTH CIRCLE · ROYAL RESIDENCE',citadel:'SEVENTH CIRCLE · THE CITADEL',tree:'SEVENTH CIRCLE · THE WHITE TREE',gate:'FIRST CIRCLE · THE GREAT GATE',healing:'SIXTH CIRCLE · SOUTHERN GARDENS',hallows:'THE HALLOWS · RATH DÍNEN','fen-hollen':'SIXTH CIRCLE · FEN HOLLEN',shoulder:'THE HILL OF GUARD · RATH DÍNEN',pelennor:'GONDOR · THE PELENNOR',anduin:'GONDOR · THE VALES OF ANDUIN',alley:'FIRST CIRCLE · RECONSTRUCTED STREET','west-walls':'THE HILL OF GUARD · NORTH','south-walls':'THE HILL OF GUARD · SOUTH',market:'THIRD CIRCLE · MARKET SQUARE',potters:'THIRD CIRCLE · THE WORKSHOPS',fountain:'FIRST CIRCLE · THE GATE AVENUE','paved-way':'SECOND CIRCLE · THE PAVED WAY',approach:'GONDOR · THE ROAD FROM THE EAST',stables:'GONDOR · PELENNOR STABLES'};
     $('view-region').textContent=regions[view.id]||'GONDOR · THIRD AGE 3019';
     const button=$('explore-button');
     button.firstChild!.textContent=view.id==='arrival'?'Explore the seven circles ':'Discover another place ';
@@ -274,7 +278,7 @@ export class Interface {
       $('heading').textContent=`${compass[Math.round(heading/45)%8]} · ${Math.round(heading)}°`;
       $('altitude').innerHTML=`${Math.round(camera.position.y)} <small>m</small>`;
       $('travel-speed').textContent=flight.mode==='helicopter'?'Orbit':`${Math.round(stats.speed)} m/s`;
-      if(this.app.options.performance)$('performance').textContent=`${stats.fps.toFixed(0)} fps  ·  ${stats.frameMs.toFixed(1)} ms\n${stats.resolution}\n${stats.drawCalls} draws  ·  ${(stats.triangles/1000).toFixed(0)}k triangles\n${stats.loadedSectors} detailed districts`;
+      if(this.app.options.performance)$('performance').textContent=`${stats.fps.toFixed(0)} fps  ·  ${stats.frameMs.toFixed(1)} ms\n${stats.resolution}\n${stats.drawCalls} draws  ·  ${(stats.triangles/1000).toFixed(0)}k triangles\n${stats.loadedSectors} detailed sectors · ${((this.app.streamer?.geometryBytes??0)/1048576).toFixed(1)} MiB / ${(this.app.streamer?.limitBytes??0)/1048576} MiB geometry`;
       this.lastReadout=now;
     }
     const r=Math.hypot(camera.position.x,camera.position.z);

@@ -4,6 +4,7 @@ Builders receive the geometry class and small city-specific helpers so this
 module stays independent from the scene exporter and its coordinate constants.
 """
 import math
+import palace
 
 HOUSE_KITS = (
     (7.5, 11.0, 14.1, 'gable'), (8.5, 12.0, 18.8, 'gable'),
@@ -191,10 +192,37 @@ def build_great_gate(Batch, *, transform, PI, x0=410.0):
         statue_z = side*25.2
         b.box((X(0), 1.2, statue_z), (3.4, 2.4, 3.4), 'trim')
         b.tube((X(0), 2.6, statue_z), (X(0), 8.3, statue_z), 1.05, .72, 'stone', 8)
-        b.box((X(0), 10.1, statue_z), (1.5, 2.1, 1.35), 'trim')
-        b.tube((X(0), 8.0, statue_z), (X(0), 11.8, statue_z), .68, .22, 'stone', 8)
-        b.tube((X(0), 8.1, statue_z), (X(0), 12.2, statue_z), .12, .09, 'metal', 6)
+        b.box((X(0), 2.49, statue_z), (3.9,.26,3.9), 'trim')
+        b.tube((X(0), 6.7, statue_z), (X(0), 8.85, statue_z), .86, 1.14, 'trim', 12)
+        for k in range(13):
+            a = k*math.pi/6.5
+            b.tube((X(math.cos(a)),2.62,statue_z+math.sin(a)),
+                   (X(.73*math.cos(a)),7.1,statue_z+.73*math.sin(a)),.19,.07,'trim',5)
+        for hand in (-1,1):
+            b.tube((X(0),8.65,statue_z+hand*.91),(X(.32),7.37,statue_z+hand*1.03),.4,.29,'trim',8)
+            b.tube((X(.32),7.37,statue_z+hand*1.03),(X(1.11),7.6,statue_z+hand*.14),.29,.21,'trim',8)
+        b.tube((X(0),8.75,statue_z),(X(0),9.48,statue_z),.65,.43,'trim',9)
+        b.tube((X(.08),9.23,statue_z),(X(.03),10.51,statue_z),.48,.67,'stone',10)
+        b.tube((X(.05),10.38,statue_z),(X(.05),10.69,statue_z),.74,.81,'trim',10)
+        b.tube((X(.68),9.94,statue_z),(X(.83),9.65,statue_z),.11,.16,'trim',6)
+        for k in range(7):
+            a = k*math.tau/7
+            xx,zz = X(.67*math.cos(a)),statue_z+.67*math.sin(a)
+            b.tube((xx,10.64,zz),(xx,11.22,zz),.16,.025,'trim',5)
     b.arch(origin, 15, 9.5, 3.1, 13, yaw, 'trim', 24)
+    # Nested archivolts, crowned voussoirs and recessed bronze stars.
+    for r,thick,depth in [(7.52,.26,13.8),(8.08,.12,13.5),(9.83,.29,13.6)]:
+        b.arch(origin,r*2,9.5,thick,depth,yaw,'trim',24)
+    for j in range(23):
+        a = (j+.5)*math.pi/23
+        y, z = 9.5+9*math.sin(a),9*math.cos(a)
+        b.tube((X(6.51),y,z),(X(6.66),y,z),.34,.27,'gold' if j%3==2 else 'stone',8)
+    for side in (-1,1):
+        for k in range(3):
+            z = side*(8.07+k*.62)
+            b.tube((X(6.46),0,z),(X(6.46),9.45,z),.33,.27,'trim',10)
+            for y in (.16,1.02,9.21):
+                b.tube((X(6.46),y,z),(X(6.46),y+.23,z),.41,.4,'trim',10)
     b.box((X(0), 22.7, 0), (12, 5, 19), 'stone')
     for k in range(5):
         b.box((X(6.2), 25.85, -5.6+k*2.8), (.7, 1.3, 1.3), 'stone')
@@ -230,7 +258,7 @@ def build_great_gate(Batch, *, transform, PI, x0=410.0):
     return b
 
 
-def build_tower_and_court(Batch, *, facade, rail, roof, transform, PI, TAU):
+def build_tower_and_court(Batch, *, furnishings=None, facade, rail, roof, transform, PI, TAU):
     b = Batch()
     h = 213.36
     # High Court paving: clipped to the inside of the citadel wall (inner face
@@ -244,20 +272,17 @@ def build_tower_and_court(Batch, *, facade, rail, roof, transform, PI, TAU):
 
     # Tower Hall: a tiered, arcaded front with a central gable and twin towers.
     hall = Batch()
-    # Sides and, since the rock was taken away from it (revision 3019.17), the
-    # rear carry two tiers of arched windows; buttresses stand between the bays.
-    windows = [(x-1.8, x+1.8, y, y+8.0, 'dark') for x in [-16, -8, 0, 8, 16] for y in [8.5, 19.0]]
+    # The west wall backs the dais. Tall openings to north and south
+    # bring daylight into the side aisles.
+    windows = [(x-1.8, x+1.8, y, y+8, 'dark') for x in (-16,-8,0,8,16) for y in (8.5,19)]
     facade(hall, 43, 30, (0, 0, -22.5), PI, windows)
-    for bx in [-12, -4, 4, 12]:
+    for bx in (-20,-12,-4,4,12,20):
         hall.box((bx, 13.5, -23.4), (1.7, 27, 1.8), 'stone')
         hall.box((bx, 27.2, -23.5), (2.1, .5, 2.1), 'trim')
-    for bx in [-21.5, 21.5]:
-        for by, bh, bd in [(8, 16, 3.4), (18, 11, 2.4), (25.5, 7, 1.6)]:
-            hall.box((bx, by, -22.6+bd/2*-1), (2.3, bh, bd), 'stone')
-    for side in [-1, 1]:
-        facade(hall, 45, 30, (side*21.5, 0, 0), side*PI/2,
-               [(x-1.8, x+1.8, y, y+8.0, 'dark') for x in [-16, -8, 0, 8, 16]
-                for y in [8.5, 19.0]])
+    palace.hall_sides(hall,transform,Batch)
+    interior=Batch()
+    palace.gallery(hall,transform,interior)
+    palace.portico(hall)
     # Front: three entrances, two arcaded window tiers, pilasters and courses.
     def arched(batch, x, y0, y1, width, z, mat='dark', steps=8):
         """Flat panel facing +Z: a rectangle with a semicircular head."""
@@ -269,7 +294,7 @@ def build_tower_and_court(Batch, *, facade, rail, roof, transform, PI, TAU):
 
     # Lights are grouped in threes and pairs between the pilasters.
     bays = [-18.6, -16.2, -10.4, -7.6, -2.6, 0, 2.6, 7.6, 10.4, 16.2, 18.6]
-    ground = [(-3.6, 3.6, 0, 9.0, 'wood'), (-11.4, -6.6, 0, 8.5, 'wood'),
+    ground = [(-3.6, 3.6, 0, 9.0, 'open'), (-11.4, -6.6, 0, 8.5, 'wood'),
               (6.6, 11.4, 0, 8.5, 'wood')]
     ground += [(x-.7, x+.7, 3.0, 8.5, 'dark') for x in [-18.6, -16.2, 16.2, 18.6]]
     lower = [(x-.8, x+.8, 13.6, 20.0, 'dark') for x in bays]
@@ -278,7 +303,10 @@ def build_tower_and_court(Batch, *, facade, rail, roof, transform, PI, TAU):
     for px in [-21, -13.5, -4.5, 4.5, 13.5, 21]:
         hall.box((px, 15, 22.75), (1.35, 30, 1.1), 'trim')
     for yy in [12.9, 21.1, 29.6]:
-        hall.box((0, yy, 0), (43.8, .5, 45.8), 'trim')
+        for side in (-1,1):
+            hall.box((0,yy,22.64*side),(43.8,.5,.56),'trim')
+            if yy>18:
+                hall.box((21.6*side,yy,0),(.6,.5,45.8),'trim')
     hall.box((0, .25, 0), (43.6, .6, 45.6), 'trim')
     roof(hall, 43, 45, 30, 8, False, 'roof')
     # Stepped gable from tower to tower, with coped shoulders, statues on
@@ -342,17 +370,14 @@ def build_tower_and_court(Batch, *, facade, rail, roof, transform, PI, TAU):
     for sx in [-21.5, 21.5]:
         for by, bh, bd in [(8, 16, 3.4), (18, 11, 2.4), (25.5, 7, 1.6)]:
             hall.box((sx, by, 22.6-bd/2), (2.3, bh, bd), 'stone')
-    b.append(hall, (-40, h, -5), PI/2)
-    for j in range(4):
-        b.box((-11+j*.8, h+.2+j*.32, 0), (1.8, .4, 24), 'trim')
-    for z in [-17, -8, 8, 17]:
-        b.tube((-13, h, z), (-13, h+16, z), 1.15, .85, 'trim', 10)
-    for z in [-12.5, 12.5]:
-        b.arch((-13, h+11, z), 7, 0, .85, 2, PI/2, 'trim', 14)
+    palace.emblem(hall,38.04,23.24,.94)
+    hx,hz=palace.HALL
+    b.append(hall, (hx,h,hz), PI/2, scale=palace.HALL_SCALE)
 
-    # The White Tower rises exactly 91.44 m from the Tower Hall court.
-    cx, cz = -14, -29
-    parts = [(0, 13, 7.8, 7.8), (13, 37, 5.1, 4.8), (37, 51, 4.9, 4.3),
+    (furnishings if furnishings is not None else b).append(interior,(hx,h,hz),PI/2,scale=palace.HALL_SCALE)
+    # Rise through the roof over the nave. The base is enclosed by the hall.
+    cx,cz=palace.TOWER
+    parts = [(24, 31, 7.8, 7.8), (31, 37, 5.1, 4.8), (37, 51, 4.9, 4.3),
              (51, 65, 3.75, 3.3), (65, 76, 2.8, 2.3), (76, 84.5, 1.85, 1.4),
              (84.5, 91.44, 1.5, 0)]
     for index, (lo, hi, r1, r2) in enumerate(parts):
@@ -378,20 +403,22 @@ def build_tower_and_court(Batch, *, facade, rail, roof, transform, PI, TAU):
     # Lancets sit in the octagon faces (between the ribs), each under an arched head.
     for side in range(8):
         a = side*TAU/8+TAU/16
-        for lo, hi, r1, r2 in [(16, 34, 5.1, 4.8), (40, 49, 4.9, 4.3), (54, 62, 3.75, 3.3), (67, 74, 2.8, 2.3)]:
+        for lo, hi, r1, r2 in [(31.6, 35.6, 5.1, 4.8), (40, 49, 4.9, 4.3), (54, 62, 3.75, 3.3), (67, 74, 2.8, 2.3)]:
             tier = [p for p in parts if p[0] <= lo < p[1]][0]
-            mid = (lo+hi)/2
-            radius = (tier[2]+(tier[3]-tier[2])*(mid-tier[0])/(tier[1]-tier[0]))*math.cos(PI/8)
-            x, z = cx+math.cos(a)*(radius+.03), cz+math.sin(a)*(radius+.03)
-            width = min(1.0, radius*.26)
-            b.box((x, h+mid, z), (width, hi-lo, .16), 'dark', PI/2-a)
-            b.arch((x, h+hi-.2, z), width+.08, 0, .22, .24, PI/2-a, 'trim', 8)
-            b.box((cx+math.cos(a)*(radius+.12), h+lo-.15, cz+math.sin(a)*(radius+.12)), (width+.5, .26, .3), 'trim', PI/2-a)
+            def radius(y):
+                return (tier[2]+(tier[3]-tier[2])*(y-tier[0])/(tier[1]-tier[0]))*math.cos(PI/8)
+            def window(d,y,offset):
+                return transform((d,h+y,radius(y)+offset),(cx,0,cz),PI/2-a)
+            w = min(.77,radius(hi)*.205)
+            b.quad(window(-w,lo,.042),window(w,lo,.042),window(w,hi,.042),window(-w,hi,.042),'dark')
+            b.arch(window(0,hi-.1,.09),w*2+.06,0,.2,.3,PI/2-a,'trim',8)
+            b.box(window(0,lo-.11,.07),(w*2+.39,.26,.33),'trim',PI/2-a)
+            b.tube(window(0,lo,.09),window(0,hi,.09),.073,.056,'silver',5)
     for side in range(8):
         a = side*TAU/8
         if side % 2 == 0:
             x, z = cx+math.cos(a)*6.8, cz+math.sin(a)*6.8
-            b.tube((x, h+1, z), (x, h+37, z), .8, .54, 'stone', 6)
+            b.tube((x, h+25, z), (x, h+37, z), .8, .54, 'stone', 6)
             b.tube((x, h+37, z), (x, h+42, z), .75, 0, 'trim', 6)
             b.tube((x, h+41.2, z), (x, h+42.6, z), .14, .05, 'silver', 6)
             # A flying buttress from each pinnacle to the shaft.
@@ -471,19 +498,6 @@ def build_tower_and_court(Batch, *, facade, rail, roof, transform, PI, TAU):
     return b
 
 
-def market_stall(Batch, width=5.0, depth=3.0):
-    b = Batch()
-    b.box((0, 1.05, 0), (width, .22, depth), 'wood')
-    for x in [-width/2+.18, width/2-.18]:
-        for z in [-depth/2+.18, depth/2-.18]:
-            b.box((x, 1.75, z), (.16, 3.5, .16), 'wood')
-    b.box((0, 3.55, 0), (width+1, .18, depth+1), 'cloth')
-    for x in [-width*.34, 0, width*.34]:
-        b.box((x, 2.72, depth/2+.18), (width*.2, 1.15, .12), 'cloth')
-    b.box((0, 1.52, 0), (width-.4, .72, depth-.4), 'wood')
-    return b
-
-
 def cart(Batch):
     b = Batch()
     b.box((0, 1.0, 0), (2.2, .28, 3.3), 'wood')
@@ -511,11 +525,19 @@ def street_props(Batch):
     crate.box((0, .55, .52), (.85, .12, .06), 'trim')
     props['crate'] = crate
     lamp = Batch(); lamp.tube((0, 0, 0), (0, 3.6, 0), .11, .08, 'metal', 8)
-    lamp.box((0, 3.3, 0), (.7, .75, .7), 'gold')
+    lamp.tube((0,0,0),(0,.5,0),.24,.15,'trim',8)
+    lamp.tube((0,3.04,0),(0,3.18,0),.12,.34,'metal',6)
+    lamp.tube((0,3.18,0),(0,3.8,0),.25,.31,'lamp',6)
+    lamp.tube((0,3.8,0),(0,4.08,0),.4,.046,'metal',6)
+    for dx in (-.185,.185):
+        for dz in (-.185,.185):
+            lamp.box((dx,3.49,dz),(.034,.65,.034),'metal')
     props['lamp'] = lamp
     well = Batch(); well.tube((0, 0, 0), (0, 1.2, 0), 1.15, 1.15, 'stone', 16)
     well.tube((0, 1.2, 0), (0, 1.3, 0), 1.28, 1.28, 'trim', 16)
-    well.tube((0, 1.15, 0), (0, 1.18, 0), .84, .84, 'water', 16)
+    well.tube((0, 1.3, 0), (0, 1.313, 0), .93, .93, 'water', 16)
+    well.tube((0, 1.31, 0), (0, 3, 0), .03, .03, 'wood', 5)
+    well.tube((0, 1.36, 0), (0, 1.81, 0), .21, .26, 'wood', 8)
     for x in [-.95, .95]: well.box((x, 2.1, 0), (.18, 1.8, .18), 'wood')
     well.tube((-.95, 3.0, 0), (.95, 3.0, 0), .12, .12, 'wood', 8)
     props['well'] = well
@@ -527,7 +549,6 @@ def street_props(Batch):
     banner.face([(-.05, 7.8, 0), (2.7, 7.25, .02), (2.3, 5.6, .05), (-.05, 5.8, 0)], 'cloth')
     props['banner'] = banner
     props['cart'] = cart(Batch)
-    props['stall'] = market_stall(Batch)
     return props
 
 
