@@ -56,9 +56,13 @@ export interface SceneManifest {
     mindolluinPeak?: [east: number, south: number, crestElevation: number];
     ridgeSource?: string; whiteMountainsSpine?: [east: number, south: number, crestElevation: number][];
     placement?: string; reference?: string;
-    palaceCliff?: { source: string; rearWallX: number; contactX: number; frontCrest: number; flatSpurWestX: number; reference: string };
+    precipice?: { source: string; axisX: number; footX: number; gapFromCitadelWall: number; reference: string };
     hillPatch?: { source: string; bounds: [west: number, east: number, north: number, south: number]; step: [east: number, south: number]; reference: string };
-    rathDinen?: { source: string; bridgeStart: [east: number, south: number]; bridgeEnd: [east: number, south: number]; arches: number; deck: number; tombs: number; reference: string };
+    rathDinen?: {
+      source: string; fenHollen: [east: number, up: number, south: number]; hallowsGate: [east: number, up: number, south: number];
+      road: { bends: number; length: number; grade: number; from: number; to: number; halfWidth: number; line: [east: number, up: number, south: number][] };
+      street: { height: number; east: number; west: number; halfWidth: number; line: [east: number, south: number][] }; tombs: number; statues: number; reference: string;
+    };
   };
   sources: Record<string, string>;
   assetBytes?: Record<string, number>;

@@ -20,11 +20,13 @@ def out_and_back(points):
 
 def build_population(surface_height, heights, radii, gates, ramp_path, horses, farm_layout,
                      *, wall_clear=None, pasture_clear=None, market=(), stable=None,
-                     street_radius=None, grand=None):
+                     street_radius=None, grand=None, extra_streets=()):
     rng = random.Random(301912)
     paths = []
     agents = []
     arc = 2.28
+    # From the sixth circle up the rings are closed behind the Citadel (3019.17).
+    span = lambda level: (-math.pi, math.pi) if level >= 5 else (-arc, arc)
     if street_radius is None:
         street_radius = lambda level: (radii[level]+radii[level+1])/2
     gate_x = radii[0]
@@ -61,7 +63,9 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
     street_ids = []
     for level in range(6):
         radius = street_radius(level)
-        angles = [-arc+2*arc*i/72 for i in range(73)]
+        lo, hi = span(level)
+        steps = 108 if level >= 5 else 72
+        angles = [lo+(hi-lo)*i/steps for i in range(steps+1)]
         street_ids.append(save_path(f'street-{level+1}', out_and_back(
             [[radius*math.cos(a), heights[level]+STREET, radius*math.sin(a)] for a in angles])))
 
@@ -107,10 +111,11 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
     for level in range(7):
         radius = radii[level]-3.6
         y = heights[level]+(15.5 if level == 0 else 8.4)+WALL_WALK
-        steps = max(8, int(2*arc*radius/4))
+        lo, hi = span(level)
+        steps = max(8, int((hi-lo)*radius/4))
         runs, run = [], []
         for step in range(steps+1):
-            angle = -arc+2*arc*step/steps
+            angle = lo+(hi-lo)*step/steps
             if wall_clear(level, angle):
                 run.append(angle)
             elif run:
@@ -261,6 +266,18 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
               math.atan2(-tx, -tz), scale=1.08)
     for j, z in enumerate((-7.0, 7.0)):
         stand('guard', f'citadel-guard-{j+2}', [79.0, heights[6]+COURT, z], -math.pi/2, scale=1.08)
+    # The first circle's outer street (revision 3019.17), added last so earlier
+    # agents keep their seeded tints and offsets.
+    for identifier, level, radius in extra_streets:
+        angles = [-arc+2*arc*i/72 for i in range(73)]
+        save_path(identifier, out_and_back(
+            [[radius*math.cos(a), heights[level]+STREET, radius*math.sin(a)] for a in angles]))
+        for i in range(30):
+            add('citizen', identifier, speed=rng.uniform(.65, 1.2),
+                scale=rng.uniform(.9, 1.1), variant=i % 6, lane=rng.uniform(.3, 1.9))
+    # The porter of Fen Hollen stands by his little house beside the way (ROTK V.4).
+    stand('citizen', 'fen-hollen-porter', [-121.0, heights[5]+STREET, -5.2], math.atan2(-9.0, 5.2),
+          scale=1.0, variant=2)
 
     counts = {}
     for agent in agents:

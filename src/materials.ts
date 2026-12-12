@@ -101,7 +101,7 @@ export class Materials {
     return mat;
   }
 
-  /** Shared world-space geology keeps the palace cliff continuous with the terrain. */
+  /** Shared world-space geology keeps rock meshes continuous with the terrain. */
   private landscape(mat: THREE.MeshStandardMaterial, rockOnly = false): void {
     const rock=this.texture('rock-color',true);
     mat.onBeforeCompile = shader => {

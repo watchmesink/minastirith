@@ -29,21 +29,18 @@ random.seed(3019)
 PI=math.pi
 TAU=PI*2
 # RADII, HEIGHTS, GATES, ARC and SPUR_SECTIONS live in circles.py (revision 3019.14).
-PALACE_REAR_X=-62.5
-CLIFF_FRONT_X=PALACE_REAR_X+.25
-PALACE_ROOF_Y=252.4      # Tower Hall roof ridge; the rock is flush with the hall below it
-PALACE_HALF_WIDTH=21.5   # the hall spans Z -26.5..16.5 about the ridge axis Z=-5
 CLEARING=RADII[0]+42     # the flattened apron around the walled sector
+# Mindolluin's rock ridge, behind the precipice (revision 3019.17). Until 3019.16 it
+# ran on as a closed mesh to the Tower Hall's rear wall; it is now terrain and ends
+# in the precipice over the shoulder (hill.precipice_cap), so the Citadel stands free.
 # X, crest elevation, north/south foot widths, north/south upper widths.
-# The first section is buried in Mindolluin; the final face meets the great hall.
-# The narrow northern flank leaves the Hallows terrace and approach exposed.
-# Exact profile and palace contact are reconstruction, not surveyed film geometry.
-PALACE_RIDGE=[
-    (-1080,710,260,370,135,205),(-740,650,220,305,125,175),
-    (-540,535,170,250,96,135),
-    (-410,470,140,210,82,115),(-320,395,72,174,66,96),
-    (-220,348,70,137,59,80),(-130,314,70,108,54,67),
-    (-88,289,62,66,47,50),(CLIFF_FRONT_X,271,56,56,44,44),
+# The first section is buried in Mindolluin; the last lies beyond the precipice.
+# Exact profile is reconstruction, not surveyed film geometry.
+# The north feet are broad: the Hallows spur no longer stands against that flank.
+RIDGE=[
+    (-1080,710,260,370,135,205),(-740,650,330,305,125,175),
+    (-540,535,320,250,96,135),
+    (-410,470,290,210,82,115),(-320,395,230,174,66,96),
 ]
 PALETTE = {
     'stone': (.72, .70, .64), 'trim': (.83, .81, .74),
@@ -181,20 +178,19 @@ def surface_height(x,z):
     return coarse_regional_height(x,z)
 
 
-def palace_ridge_section(x):
-    """Crest elevation and north/south foot and upper widths of the palace ridge at X."""
-    for a,c in zip(PALACE_RIDGE,PALACE_RIDGE[1:]):
+def ridge_section(x):
+    """Crest elevation and north/south foot and upper widths of the ridge at X."""
+    for a,c in zip(RIDGE,RIDGE[1:]):
         if a[0]<=x<=c[0]:
             f=(x-a[0])/(c[0]-a[0])
             return [aa+(cc-aa)*f for aa,cc in zip(a[1:],c[1:])]
-    raise ValueError('Palace ridge point outside authored sections')
+    raise ValueError('Ridge point outside authored sections')
 
 
-def palace_crest_relief(x):
-    """Knolls and saddles that break the ridge's straight inland crest.
+def ridge_crest_relief(x):
+    """Knolls and saddles that break the ridge's straight crest.
 
-    Zero behind the hall, so the nose keeps its measured contact. West of the
-    shoulder's summit the buried ridge is lowered beneath the saddle.
+    West of the shoulder's summit the buried ridge is lowered beneath the saddle.
     """
     inland=hill.smoothstep(-210,-340,x)
     if inland<=0:return 0
@@ -203,6 +199,38 @@ def palace_crest_relief(x):
     knolls=46*max(0,k)**.8-24*max(0,-k)+15*terrain_noise(x/43+8,1.3)
     # West of the shoulder's summit the buried ridge dives under the saddle.
     return knolls*inland-150*hill.smoothstep(-830,-980,x)
+
+
+def ridge_point(x,u,v):
+    """A point on a cross-section of the ridge: u runs north/south, v foot to crest."""
+    crest,nbase,sbase,ntop,stop=ridge_section(x)
+    crest+=ridge_crest_relief(x)
+    top_width=(ntop if u<0 else stop)*(1+.025*terrain_noise(x/36,2 if u<0 else 11))
+    base_width=nbase if u<0 else sbase
+    inland=max(0,min(1,(-x-160)/600))
+    top=crest-(12+crest*.18)*abs(u)**(1.6-.48*inland)
+    top+=(1-abs(u))*(terrain_noise(x/28,u*3)*7+terrain_noise(x/9,u*9)*2)
+    y=-12+(top+12)*v
+    z=-5+u*(base_width+(top_width-base_width)*v**.7)
+    return (x,y,z)
+
+
+def ridge_height(x,z):
+    """The ridge as terrain: a rounded crest over steep, concave flanks."""
+    if not RIDGE[0][0]<=x<=RIDGE[-1][0]:return 0
+    crest,nbase,sbase,ntop,stop=ridge_section(x)
+    crest+=ridge_crest_relief(x)
+    north=z<-5
+    top_width=(ntop if north else stop)*(1+.025*terrain_noise(x/36,2 if north else 11))
+    base_width=nbase if north else sbase
+    q=abs(z+5)
+    inland=max(0,min(1,(-x-160)/600))
+    edge=crest-(12+crest*.18)
+    if q<=top_width:
+        u=q/top_width
+        return crest-(12+crest*.18)*u**(1.6-.48*inland)+(1-u)*(terrain_noise(x/28,u*3)*7+terrain_noise(x/9,u*9)*2)
+    if q>=base_width:return 0
+    return -12+(edge+12)*((base_width-q)/(base_width-top_width))**(1/.7)
 
 
 def city_clearance(x,z):
@@ -215,8 +243,8 @@ def city_clearance(x,z):
     return math.hypot(px-ex*t,pz-ez*t)
 
 
-CITADEL_SHOULDER_WEST=-1060   # buried in Mindolluin; the palace ridge starts at -1080
-CITADEL_SHOULDER_EAST=-170    # behind the hall the nose stands alone, as before 3019.15
+CITADEL_SHOULDER_WEST=-1060   # buried in Mindolluin; the ridge starts at -1080
+CITADEL_SHOULDER_EAST=-170    # the precipice (3019.17) cuts it well west of here
 
 
 def citadel_shoulder(x,z):
@@ -227,9 +255,9 @@ def citadel_shoulder(x,z):
     standing on the hillside. Inland its flank reaches farther south and runs
     into the first foothill. The north (Hallows) side is left unchanged.
     """
-    if not CITADEL_SHOULDER_WEST<x<CITADEL_SHOULDER_EAST or z<-80:return 0
-    crest,_,sbase,ntop,stop=palace_ridge_section(x)
-    crest+=palace_crest_relief(x)
+    if not CITADEL_SHOULDER_WEST<x<CITADEL_SHOULDER_EAST or z<-80 or x>RIDGE[-1][0]:return 0
+    crest,_,sbase,ntop,stop=ridge_section(x)
+    crest+=ridge_crest_relief(x)
     edge=crest-(12+crest*.18)       # the ridge's south top edge, inland
     # The exposed rock band below that edge varies from about 10 m to 65 m.
     # Where the ridge leaves the summit's flank the band is narrow, so the
@@ -246,7 +274,7 @@ def citadel_shoulder(x,z):
         if cover>0:
             # Before the ridge emerges the summit's flank covers its rounded top.
             u=max(-1,min(1,(z+5)/(stop if z>-5 else ntop)))
-            h=max(h,palace_ridge_point(x,u,1)[1]+10-60*(1-cover))
+            h=max(h,ridge_point(x,u,1)[1]+10-60*(1-cover))
     else:
         # The flank's reach grows inland, so its foot swings south-west into the
         # first foothill; near the city it is short and steep.
@@ -293,10 +321,15 @@ def mountain_shoulder(x,z):
 @lru_cache(maxsize=196608)
 def terrain_height(x,z):
     base = -3 + 2.8*math.sin(x/370)*math.cos(z/530) + 1.7*math.sin((x+z)/110)
-    h=max(base,white_mountains_height(x,z),mountain_shoulder(x,z),citadel_shoulder(x,z))
+    # Mindolluin's mass behind the city ends in the precipice over the shoulder
+    # (revision 3019.17); east of it only its lower skirts remain.
+    mass=max(white_mountains_height(x,z),mountain_shoulder(x,z),citadel_shoulder(x,z),ridge_height(x,z))
+    cap=hill.precipice_cap(x,z)
+    if cap is not None:mass=min(mass,cap)
+    h=max(base,mass,hill.skirts(x,z))
     radius=math.hypot(x,z);angle=abs(math.atan2(z,x))
     if x<0 and angle>ARC+.02:
-        h=max(h,hill.cone_height(radius,angle))
+        h=max(h,hill.cone_height(radius))
     fade=hill_patch_fade(x,z)
     if fade>0:
         relief=hill.hill_relief(x,z,h,fade)-h
@@ -482,13 +515,14 @@ def ring_floor(b,r,inner,y,bottom,mat='paving',segments=176):
 
 
 def citadel_wall(b,solid):
-    """The seventh wall from 3019.13; its gatehouse and seven towers are in citadel.py."""
+    """The seventh wall, closed behind the Tower Hall since revision 3019.17; its
+    gatehouse and seven towers are in citadel.py."""
     r,h,gate=RADII[6],HEIGHTS[6],GATES[6]
     bottom=HEIGHTS[5]-.3;wall_h=8.4
-    ring_floor(b,r-3,0,h-.08,bottom);ring_floor(solid,r-3,0,h-.08,bottom)
-    segments=round(r*2*ARC/3.5);gap=5.8/r
+    circles.ring_floor(b,r-3,0,h-.08,bottom,a0=-PI,a1=PI);circles.ring_floor(solid,r-3,0,h-.08,bottom,a0=-PI,a1=PI)
+    segments=round(r*TAU/3.5);gap=5.8/r
     for j in range(segments):
-        a=-ARC+2*ARC*j/segments;c=-ARC+2*ARC*(j+1)/segments
+        a=-PI+TAU*j/segments;c=-PI+TAU*(j+1)/segments
         mid=(a+c)/2
         if abs(mid-gate)<gap:continue
         pts=[radial(rr,aa,yy) for yy in [h,h+wall_h] for rr in [r-4,r] for aa in [a,c]]
@@ -520,12 +554,15 @@ def city_walls(detail=True):
         gv,gs=circles.gatehouse(Batch,transform,i,lamp=True);b.append(gv);solid.append(gs)
     sv,ss=circles.build_stairs(Batch);b.append(sv);solid.append(ss)
     road,kerbs=circles.build_streets(Batch);b.append(kerbs)
-    # The sixth-circle street passes the Houses of Healing and its prow tunnel.
+    # The sixth-circle street passes the Houses of Healing and its prow tunnel, and
+    # since revision 3019.17 runs on behind the Citadel to Fen Hollen.
     for i in (5,6):
         r,h=RADII[i],HEIGHTS[i];inner=RADII[i+1] if i<6 else 16
         street_r=(r+inner)/2
-        for j in range(150):
-            a=-ARC+2*ARC*j/150;c=-ARC+2*ARC*(j+1)/150
+        lo,hi=circles.level_arc(i) if i==5 else (-ARC,ARC)
+        n=210 if i==5 else 150
+        for j in range(n):
+            a=lo+(hi-lo)*j/n;c=lo+(hi-lo)*(j+1)/n
             road.quad(radial(street_r-5,a,h+.025),radial(street_r-5,c,h+.025),radial(street_r+5,c,h+.025),radial(street_r+5,a,h+.025),'paving',1.09)
     return b,road,solid
 
@@ -729,9 +766,9 @@ def near_ramp(i,x,z,margin=12):
 def sixth_circle_houses():
     """The sixth circle's single 3019.13 row, rebuilt from the terraced kits."""
     houses=[];shade=random.Random(301912);level=5
-    r,h=RADII[level],HEIGHTS[level];rr=r-14;a=-ARC;j=0
+    r,h=RADII[level],HEIGHTS[level];rr=r-14;a=-PI;j=0
     post=circles.postern_angle(5)
-    while a<ARC:
+    while a<PI-.05:
         variant=list(range(8))[(j*3+level)%8]
         width,depth,height,_=HOUSE_KITS[variant]
         a+=width/(2*rr)
@@ -740,6 +777,7 @@ def sixth_circle_houses():
         reserved|=abs(a-GATES[level])*rr<19 or near_ramp(level,x,z,17)
         reserved|=-72<x<72 and z>70           # the Houses of Healing
         reserved|=abs(a-post)*rr<9             # the postern from the fifth circle
+        reserved|=hill.angle_from_fen(a)*rr<17   # Fen Hollen and the porter's house (3019.17)
         reserved|=(j+level*3)%23 in (0,1)
         if not reserved:
             floors=max(3,min(6,round((height-circles.GROUND)/circles.STOREY)+1))
@@ -942,9 +980,9 @@ def healing_gardens():
 
 
 def hallows():
-    """Rath Dinen on its rock spur, reached by the arched bridge from Fen Hollen."""
+    """Fen Hollen, the winding road and Rath Dinen on the shoulder behind the Citadel."""
     from types import SimpleNamespace
-    kit=SimpleNamespace(Batch=Batch,transform=transform,surface_height=surface_height)
+    kit=SimpleNamespace(Batch=Batch,transform=transform,surface_height=surface_height,roof=roof,tree=tree)
     return hill.rath_dinen(kit)
 
 
@@ -1175,7 +1213,7 @@ def market_layout():
 def wall_walk_clear(level,angle):
     """True where a sentry can walk a wall top: clear of gates, towers, wall ends and the prow."""
     r=RADII[level];x,z=r*math.cos(angle),r*math.sin(angle)
-    if abs(angle)>ARC-.1 or abs(angle-GATES[level])*r<(27 if level==0 else 17):return False
+    if (level<circles.FULL_RING and abs(angle)>ARC-.1) or abs(angle-GATES[level])*r<(27 if level==0 else 17):return False
     if 1<=level<=5 and any(abs(angle-t)*r<6.5 for t in round_towers(level)):return False
     return not (SPUR_SECTIONS[0][0]<=x<=SPUR_SECTIONS[-1][0] and abs(z)<spur_width(x,HEIGHTS[level])+4.5)
 
@@ -1225,7 +1263,8 @@ def population_layout():
     return build_population(surface_height,HEIGHTS,RADII,GATES,ramp_path,horses,farms,
                             wall_clear=wall_walk_clear,pasture_clear=clear,
                             market=market_layout(),stable=stable,
-                            street_radius=street_radius,grand=grand_route())
+                            street_radius=street_radius,grand=grand_route(),
+                            extra_streets=[(f'street-1-outer-{j+1}',0,r) for j,(r,_) in enumerate(circles.outer_streets(0))])
 
 
 def regional_landmarks():
@@ -1246,105 +1285,6 @@ def regional_landmarks():
     return b
 
 
-def palace_ridge_point(x,u,v):
-    """A point on a cross-section of the closed, rising palace buttress.
-
-    u runs north/south; v runs from the buried foot to the uneven rounded crest.
-    The same function defines the end caps and skin, so their vertices coincide.
-    """
-    crest,nbase,sbase,ntop,stop=palace_ridge_section(x)
-    crest+=palace_crest_relief(x)
-    top_width=ntop if u<0 else stop
-    base_width=nbase if u<0 else sbase
-    top_width*=1+.025*terrain_noise(x/36,2 if u<0 else 11)
-    inland=max(0,min(1,(-x-160)/600))
-    # Behind the hall the nose is a blunt bluff; inland the crest rounds off.
-    bluff=.55+.45*hill.smoothstep(-70,-190,x)
-    top=crest-(12+crest*.18)*bluff*abs(u)**(1.6-.48*inland)
-    top+=(1-abs(u))*(terrain_noise(x/28,u*3)*7+terrain_noise(x/9,u*9)*2)*bluff
-    # Near the hall the rock rises only behind it. Toward its side walls the
-    # nose drops below the eaves to a low bench in the Citadel's rear corners,
-    # so the hall's corners and eaves stand clear of the mountain.
-    front=hill.smoothstep(-150,CLIFF_FRONT_X,x)
-    if front>0:
-        shoulder=hill.smoothstep(.38,.58,abs(u))
-        bench=HEIGHTS[6]+6-4*hill.smoothstep(.58,1,abs(u))+1.2*terrain_noise(x/11,u*6)
-        top+=(min(top,bench)-top)*shoulder*front
-    y=-12+(top+12)*v
-    z=-5+u*(base_width+(top_width-base_width)*v**.7)
-    z+=abs(u)**1.6*math.sin(PI*v)*(terrain_noise(x/26,v*9)*2.8+terrain_noise(x/8,v*21)*1.2)*(1+inland*1.7)
-    # Fractured rock, cut inward only so the hall contact and clearances hold:
-    # vertical clefts, stepped ledges and a notched crest, as on the Weta rock.
-    side=1 if u>=0 else -1
-    half=abs(z+5)
-    wall=abs(u)**6*min(1,v*5)*(1-v**14)
-    if wall>0:
-        # Irregular columns 30-60 m wide, fluted by warped, mostly vertical
-        # clefts at two scales, with short broken ledges between them.
-        wx=x+18*terrain_noise(x/90+side*3,y/110)+6*terrain_noise(x/23,y/31+side)
-        column=hill.smoothstep(-.25,.6,terrain_noise(wx/43+side*9,y/170+wx/400))
-        cleft=(1-abs(terrain_noise(wx/15,y/62+side*5)))**4
-        fine=(1-abs(terrain_noise(wx/6.5+11,y/24-side*3)))**3
-        ledge=hill.smoothstep(.35,.8,terrain_noise(wx/21+4,y/9+side*2))*hill.smoothstep(0,.5,terrain_noise(wx/60,y/50))
-        cut=(.40*column+.32*cleft+.14*fine+.14*ledge)*min(15,.2*half)
-        z-=side*cut*wall
-    notch=v**10*max(0,min(1,(-x-95)/90))
-    if notch>0:
-        crest_cut=(1-abs(terrain_noise(x/16+3,u*3.5+7)))**2.2*(8+10*inland)
-        crest_cut+=hill.smoothstep(.1,.7,terrain_noise(x/38+1,u*1.3+2))*(6+9*inland)
-        y-=notch*crest_cut*(1-.55*abs(u)**4)
-    # Cut the hidden contact flush to the rear wall; exposed rock retreats west
-    # into shallow crags. Never project east through the palace or its roof.
-    beyond=abs(z+5)-PALACE_HALF_WIDTH
-    contact_distance=max(0,beyond,y-257)
-    relief_blend=min(1,contact_distance/11)
-    relief_blend=relief_blend**2*(3-2*relief_blend)
-    relief=3.4+terrain_noise(z/17+y*.006,y/24)*2+terrain_noise(z/5,y/8)*.65
-    tip_blend=max(0,min(1,(x+130)/(CLIFF_FRONT_X+130)))
-    tip_blend=tip_blend**2*(3-2*tip_blend)
-    # Above the roof ridge the face leans back, so the crest starts behind the
-    # hall instead of hanging over its rear wall; beside the hall the rock
-    # stands back from the rear wall, so the hall's rear corners are free.
-    setback=.8*max(0,y-PALACE_ROOF_Y)
-    side_clear=hill.smoothstep(0,5,beyond)*(4.5+1.5*terrain_noise(y/9,z/7))
-    return (x-tip_blend*(relief_blend*relief+setback+side_clear),y,z)
-
-
-def palace_cliff():
-    """Closed, irregular rock joining the hall's rear to Mindolluin.
-
-    This replaces the 412.5 m flat shelf with a rising, traversable landform.
-    All faces, including buried caps, also go into the independent collision mesh.
-    """
-    b=Batch();columns=36;bands=64
-    us=[-1+2*j/columns for j in range(columns+1)]
-    vs=[j/bands for j in range(bands+1)]
-    xs=set(s[0] for s in PALACE_RIDGE)
-    xs.update(np.linspace(PALACE_RIDGE[0][0],CLIFF_FRONT_X,math.ceil((CLIFF_FRONT_X-PALACE_RIDGE[0][0])/5)+1))
-    xs=sorted(xs)
-    # Clockwise around a Y/Z section as seen from east (+X).
-    perimeter=[(u,1) for u in us]
-    perimeter += [(1,v) for v in reversed(vs[:-1])]
-    perimeter += [(u,0) for u in reversed(us[:-1])]
-    perimeter += [(-1,v) for v in vs[1:-1]]
-    rings=[[palace_ridge_point(x,u,v) for u,v in perimeter] for x in xs]
-    def face(points):
-        cx=sum(p[0] for p in points)/len(points);cy=sum(p[1] for p in points)/len(points)
-        shade=.88+terrain_noise(cx/47,cy/53)*.055+terrain_noise(cx/14,cy/17)*.025
-        b.face(points,'mountain',shade)
-    for a,c in zip(rings,rings[1:]):
-        for j in range(len(perimeter)):
-            k=(j+1)%len(perimeter)
-            face([a[j],a[k],c[k],c[j]])
-    for x in [xs[0],xs[-1]]:
-        grid=[[palace_ridge_point(x,u,v) for u in us] for v in vs]
-        for j in range(bands):
-            for k in range(columns):
-                points=[grid[j][k],grid[j+1][k],grid[j+1][k+1],grid[j][k+1]]
-                face(points if x==xs[-1] else list(reversed(points)))
-    return b
-
-
 SPUR_PORTAL_RADIUS=6.6
 SPUR_SLOT=(citadel.GATE_END[0],citadel.HAIRPIN_X)
 
@@ -1355,71 +1295,126 @@ def spur_portal():
     return x,PORTAL_FLOOR-.3,PORTAL_FLOOR+3.6
 
 
+def prow_relief(x,y):
+    """How far the rock prow's face is cut back from spur_width: clefts and ledges.
+
+    Inward only, so every street, wall and Citadel work that respects spur_width
+    stays clear; it fades out at the deck (the battlement stands on its edge),
+    at the foot and near the tip.
+    """
+    fade=hill.smoothstep(0,14,y)*(1-hill.smoothstep(196,212,y))*(1-hill.smoothstep(225,245,x))
+    if fade<=0:return 0.0
+    wx=x+6*terrain_noise(x/40+3,y/90)
+    cleft=(1-abs(terrain_noise(wx/9.5,y/48+2)))**5
+    column=hill.smoothstep(-.2,.6,terrain_noise(wx/27+7,y/120))
+    ledge=hill.smoothstep(.4,.85,terrain_noise(wx/24+1,y/10+5))
+    return fade*(3.4*cleft+2.2*column+1.2*ledge)
+
+
+def _zip(b,left,right,mat,toward,shade_of):
+    """Triangulate between two vertical polylines (lists of points sorted by y)."""
+    i=j=0
+    while i<len(left)-1 or j<len(right)-1:
+        if j>=len(right)-1 or (i<len(left)-1 and left[i+1][1]<=right[j+1][1]):
+            tri=[left[i],left[i+1],right[j]];i+=1
+        else:
+            tri=[left[i],right[j+1],right[j]];j+=1
+        cx=sum(p[0] for p in tri)/3;cy=sum(p[1] for p in tri)/3
+        hill._face(b,tri,mat,toward,shade_of(cx,cy))
+
+
 def make_spur(coll):
     """A closed rock shell, with five open road tunnels, the Citadel entrance in its
-    south flank and the open cutting that leads to the Seventh Gate."""
+    south flank and the open cutting that leads to the Seventh Gate.
+
+    Revision 3019.17 rebuilds it watertight: every vertical line of the shell
+    carries one shared set of breakpoints, and neighbouring strips, the tunnel
+    jambs and the end caps are stitched to those same vertices, so no strip
+    leaves a crack against its neighbour. Clefts and ledges cut into the face.
+    """
     b=Batch()
-    sections=SPUR_SECTIONS
+    sections=SPUR_SECTIONS;top=213.36
     # The first circle is not divided by the prow (Book V.1), so five tunnels.
     tunnels=[(street_radius(i),HEIGHTS[i]-.4,6.3,6.5) for i in range(1,6)]
-    xs=set(x for x,w in sections)|set(np.arange(sections[0][0],sections[-1][0],4))|set(SPUR_SLOT)
+    px,pfloor,pspring=spur_portal();pr=SPUR_PORTAL_RADIUS
+    xs=set(x for x,w in sections)|set(np.arange(sections[0][0],sections[-1][0],4.0))|set(SPUR_SLOT)
     for cx,base,r,spring in tunnels:
         for j in range(19):
             x=cx-r*math.cos(PI*j/18)
             if sections[0][0]<x<sections[-1][0]:xs.add(x)
-    px,pfloor,pspring=spur_portal();pr=SPUR_PORTAL_RADIUS
     for j in range(25):xs.add(px-pr*math.cos(PI*j/24))
-    portal_arch=lambda p:pspring+math.sqrt(max(0,pr*pr-(p-px)**2))
+    xs=sorted(round(x,6) for x in xs)
+    # Clefts run up and down the face, so rows can be coarser than columns.
+    rows=set(float(y) for y in np.arange(-3,top,6.0))|{top}
+    for cx,base,r,spring in tunnels:rows|={base,base+spring}
+    rows|={pfloor,pspring}
+    rows=sorted(rows)
     slot=APPROACH_HALF+APPROACH_WALL
-    xs=sorted(xs)
-    width=spur_width
-    def panel(x,xx,y0,yy0,y1,yy1,sign):
-        steps=max(1,math.ceil(max(y1-y0,yy1-yy0)/7))
-        for i in range(steps):
-            a,c=i/steps,(i+1)/steps
-            ya,yb=y0+(y1-y0)*a,y0+(y1-y0)*c
-            yc,yd=yy0+(yy1-yy0)*a,yy0+(yy1-yy0)*c
-            pts=[(x,ya,sign*width(x,ya)),(xx,yc,sign*width(xx,yc)),(xx,yd,sign*width(xx,yd)),(x,yb,sign*width(x,yb))]
-            tone=.92+.035*terrain_noise(x/29,ya/41)
-            b.face(pts if sign==1 else list(reversed(pts)),'rock',tone)
+    def width(x,y):return max(.4,spur_width(x,y)-prow_relief(x,y))
+    def tunnel_at(x):
+        return next(((cx,base,r,spring) for cx,base,r,spring in tunnels if abs(x-cx)<=r+1e-4),None)
+    def opening(x,sign):
+        """The open interval (lo, hi) on line x of one flank, or None."""
+        t=tunnel_at(x)
+        if t:
+            cx,base,r,spring=t
+            return base,base+spring+math.sqrt(max(0,r*r-(x-cx)**2))
+        if sign>0 and abs(x-px)<=pr+1e-4:
+            return pfloor,pspring+math.sqrt(max(0,pr*pr-(x-px)**2))
+        return None
+    def line(x,sign):
+        """Every breakpoint on line x of a flank, including its opening's edges."""
+        ys=list(rows);o=opening(x,sign)
+        if o:ys=sorted(set(ys)|set(o))
+        return ys
+    def P(x,y,sign):return (x,y,sign*width(x,y))
+    def shade(cx,cy):return .92+.035*terrain_noise(cx/29,cy/41)
     for x,xx in zip(xs,xs[1:]):
         mid=(x+xx)/2
-        tunnel=next((t for t in tunnels if abs(mid-t[0])<t[2]),None)
-        for sign in [-1,1]:
-            if tunnel:
-                cx,base,r,spring=tunnel
-                arch=lambda p:base+spring+math.sqrt(max(0,r*r-(p-cx)**2))
-                y,yy=arch(x),arch(xx)
-                panel(x,xx,-3,-3,base,base,sign)
-                panel(x,xx,y,yy,213.36,213.36,sign)
-            elif sign>0 and abs(mid-px)<pr:
-                # Behind the carved frontispiece the rock is opened for the entrance.
-                panel(x,xx,-3,-3,pfloor,pfloor,sign)
-                panel(x,xx,portal_arch(x),portal_arch(xx),213.36,213.36,sign)
-            else:panel(x,xx,-3,-3,213.36,213.36,sign)
+        for sign in (-1,1):
+            toward=(0,0,sign)
+            la,lb=line(x,sign),line(xx,sign)
+            t=tunnel_at(mid) if tunnel_at(mid) and abs(mid-tunnel_at(mid)[0])<tunnel_at(mid)[2] else None
+            hole=t is not None or (sign>0 and abs(mid-px)<pr)
+            if hole:
+                oa,ob=opening(x,sign),opening(xx,sign)
+                # Below and above the opening, each side stitched to its own line.
+                for lo_a,hi_a,lo_b,hi_b in ((-3,oa[0],-3,ob[0]),(oa[1],top,ob[1],top)):
+                    A=[P(x,y,sign) for y in la if lo_a-1e-9<=y<=hi_a+1e-9]
+                    B=[P(xx,y,sign) for y in lb if lo_b-1e-9<=y<=hi_b+1e-9]
+                    _zip(b,A,B,'rock',toward,shade)
+            else:
+                _zip(b,[P(x,y,sign) for y in la],[P(xx,y,sign) for y in lb],'rock',toward,shade)
+        # The deck, cut open above the walled approach to the Seventh Gate.
+        wa,wb=width(x,top),width(xx,top)
         if SPUR_SLOT[0]<=mid<=SPUR_SLOT[1]:
-            # The deck is cut open above the walled approach to the Seventh Gate.
-            b.quad((x,213.36,-width(x,213.36)),(x,213.36,-slot),(xx,213.36,-slot),(xx,213.36,-width(xx,213.36)),'rock',1.12)
-            b.quad((x,213.36,slot),(x,213.36,width(x,213.36)),(xx,213.36,width(xx,213.36)),(xx,213.36,slot),'rock',1.12)
-        else:b.quad((x,213.36,-width(x,213.36)),(x,213.36,width(x,213.36)),(xx,213.36,width(xx,213.36)),(xx,213.36,-width(xx,213.36)),'rock',1.12)
-        if tunnel:
-            cx,base,r,spring=tunnel
-            y=base+spring+math.sqrt(max(0,r*r-(x-cx)**2));yy=base+spring+math.sqrt(max(0,r*r-(xx-cx)**2))
+            b.quad((x,top,-wa),(x,top,-slot),(xx,top,-slot),(xx,top,-wb),'rock',1.12)
+            b.quad((x,top,slot),(x,top,wa),(xx,top,wb),(xx,top,slot),'rock',1.12)
+        else:b.quad((x,top,-wa),(x,top,wa),(xx,top,wb),(xx,top,-wb),'rock',1.12)
+        t=tunnel_at(mid)
+        if t and abs(mid-t[0])<t[2]:
+            cx,base,r,spring=t
+            arch=lambda p:base+spring+math.sqrt(max(0,r*r-(p-cx)**2))
+            y,yy=arch(x),arch(xx)
             b.quad((x,y,-width(x,y)),(xx,yy,-width(xx,yy)),(xx,yy,width(xx,yy)),(x,y,width(x,y)),'stone',.82)
             b.quad((x,base,-width(x,base)),(x,base,width(x,base)),(xx,base,width(xx,base)),(xx,base,-width(xx,base)),'paving')
+    # Tunnel jambs, stitched across the shell through the line's breakpoints.
     for cx,base,r,spring in tunnels:
-        for sign in [-1,1]:
+        for sign in (-1,1):
             x=cx+r*sign
-            if x>sections[-1][0]:continue
-            pts=[(x,base,-width(x,base)),(x,base+spring,-width(x,base+spring)),(x,base+spring,width(x,base+spring)),(x,base,width(x,base))]
-            b.face(pts if sign==-1 else list(reversed(pts)),'stone')
-    for x in [sections[0][0],sections[-1][0]]:
-        tunnel=next((t for t in tunnels if abs(x-t[0])<t[2]),None)
-        y=213.36
-        lo=-3 if tunnel is None else tunnel[1]+tunnel[3]+math.sqrt(max(0,tunnel[2]**2-(x-tunnel[0])**2))
-        pts=[(x,lo,-width(x,lo)),(x,lo,width(x,lo)),(x,y,width(x,y)),(x,y,-width(x,y))]
-        b.face(pts if x==sections[0][0] else list(reversed(pts)),'rock')
-    obj=b.object('Eastern rock prow, five open arched tunnels and the Citadel entrance',coll,True)
+            if not sections[0][0]<x<sections[-1][0]:continue
+            ys=[y for y in line(x,1) if base-1e-9<=y<=base+spring+1e-9]
+            L=[(x,y,-width(x,y)) for y in ys];R=[(x,y,width(x,y)) for y in ys]
+            _zip(b,L,R,'stone',(-sign,0,0),lambda cx_,cy_:1)
+    # End caps, through the same breakpoints as the flanks.
+    for x in (sections[0][0],sections[-1][0]):
+        ys=line(x,1)
+        t=tunnel_at(x)
+        if t:ys=[y for y in ys if y>=t[1]+t[3]+math.sqrt(max(0,t[2]**2-(x-t[0])**2))-1e-9]
+        L=[(x,y,-width(x,y)) for y in ys];R=[(x,y,width(x,y)) for y in ys]
+        _zip(b,L,R,'rock',(-1 if x==sections[0][0] else 1,0,0),lambda cx_,cy_:1)
+    # Flat-shaded, so the clefts and ledges read as broken rock rather than plaster.
+    obj=b.object('Eastern rock prow, five open arched tunnels and the Citadel entrance',coll,False)
     obj['reference']='ROTK V.1; film arrival; Weta 003 / 006'
     return obj
 
@@ -1434,9 +1429,6 @@ def build():
     spires.object('Square towers raised against the tier walls',structures)
     ramp,ramp_solids=ramps();ramp.object('Ramps against the walls and the sixth-circle climb',structures)
     spur=make_spur(structures)
-    cliff=palace_cliff().object('Rising Mindolluin cliff against the citadel hall',structures,True)
-    cliff['reference']='reconstruction; film silhouette and ROTK V.1 mountain connection'
-    cliff['palaceRearContactX']=CLIFF_FRONT_X
     export(structures,'structure.glb')
 
     landmarks=collection('Individually authored landmarks')
@@ -1444,7 +1436,7 @@ def build():
     landmark_batches=[great_gate(),tower_and_court(),works,white_tree(),healing_gardens(),hallows()]
     names=['Great Gate','Tower of Ecthelion and Court of the Fountain',
            'Citadel approach, Seventh Gate, seven towers, prow battlement and halls',
-           'Old White Tree','Houses of Healing and gardens','Rath Dinen exterior']
+           'Old White Tree','Houses of Healing and gardens','Fen Hollen, the winding road and Rath Dinen']
     for name,batch in zip(names,landmark_batches):
         batch.object(name,landmarks,name=='Old White Tree')
     export(landmarks,'landmarks.glb')
@@ -1494,9 +1486,10 @@ def build():
             # Lamp standards line the street edges; small trees stand inside each gate.
             if level==5:
                 # Sixth-circle street lamps, clear of the prow, the gate, the climb and the Healing gardens.
-                for k in range(-30,31):
+                for k in range(-15,16):
                     a=k*24/116;x,z=116*math.cos(a),116*math.sin(a)
-                    if abs(a)>ARC-.15 or circles.in_prow(x,z,HEIGHTS[5]+4,4) or abs(a-GATES[5])*116<14:continue
+                    if abs(a)>PI-.02 or circles.in_prow(x,z,HEIGHTS[5]+4,4) or abs(a-GATES[5])*116<14:continue
+                    if hill.angle_from_fen(a)*116<18:continue
                     if near_ramp(5,x,z,10) or (-80<x<80 and z>62) or (z<0)!=(half=='north'):continue
                     high.append(market_props['lamp'],(x,HEIGHTS[5],z),0,shade=1)
                     medium.append(market_props['lamp'],(x,HEIGHTS[5],z),0,shade=1)
@@ -1559,12 +1552,11 @@ def build():
     near_terrain.object('Near terrain collision',collision)
     outer.object('Regional terrain collision',collision)
     collision.objects.append(spur.copy())
-    collision.objects.append(cliff.copy())
     export(collision,'collision.glb')
 
     views=json.loads((ROOT/'assets/source/viewpoints.json').read_text())
     manifest={
-        'version':1,'revision':'3019.16','units':'metres','orientation':{'east':'+X','up':'+Y','north':'-Z'},
+        'version':1,'revision':'3019.17','units':'metres','orientation':{'east':'+X','up':'+Y','north':'-Z'},
         'initialAssets':['assets/landscape-low.glb','assets/structure.glb','assets/landmarks.glb','assets/city-distant.glb'],
         'landscapeDetail':'assets/landscape-near.glb','vegetation':'assets/farms-and-orchards.glb',
         'population':{'path':'population.json','counts':population['counts']},
@@ -1574,7 +1566,7 @@ def build():
         'routes':{'reference':'ROTK-V.1; reconstruction','ramps':[{'gate':i+1,'level':i,'foot':[round(v,3) for v in ramp_path(i,0)],'landing':[round(v,3) for v in ramp_path(i,1)],'length':round(circles.ramp_length(i),2),'grade':round(circles.ramp_grade(i),4),'stepped':circles.ramp_grade(i)>circles.STEP_GRADE} for i in range(1,6)],
                   'stairs':[{'level':k+1,'centre':round(circles.stair_angles(k)[0],4),'posternLevel':k+2} for k in range(5)]},
         'sectors':sectors,'viewpoints':views,
-        'landmarks':[{'id':v['id'],'name':v['title'],'position':v['target'],'viewpoint':v['id'],'reference':v['reference'],'reconstruction':v['id'] in ['healing','hallows','alley','market','stables','seventh-gate','prow','paved-way']} for v in views if v['category'] in ['landmark','street']],
+        'landmarks':[{'id':v['id'],'name':v['title'],'position':v['target'],'viewpoint':v['id'],'reference':v['reference'],'reconstruction':v['id'] in ['healing','hallows','fen-hollen','alley','market','stables','seventh-gate','prow','paved-way']} for v in views if v['category'] in ['landmark','street']],
         'citadel':{'source':'assets/source/citadel.py','reference':'ROTK-V.1; reconstruction',
                    'portal':[round(v,3) for v in APPROACH.point(0)],'gate':list(citadel.GATE_END),
                    'approachLength':round(APPROACH.length,2),'coveredLength':round(APPROACH.covered,2),
@@ -1582,15 +1574,22 @@ def build():
         'counts':{'houses':len(layout),'houseKits':len({tuple(a['kit']) for a in layout}),'towers':len(spire_records),'terraces':7,'districts':len(sectors),
                   'authoredSurfaceSets':5,'landscapeTrees':len(planting),'horses':len(horses),
                   'population':len(population['agents'])},
-        'terrain':{'source':'assets/source/city.py:terrain_height','nearStep':24,'distantStep':145,'mindolluinPeak':list(MINDOLLUIN_PEAK[:3]),'shoulder':'rising closed cliff directly against the palace rear, merging into Mindolluin',
+        'terrain':{'source':'assets/source/city.py:terrain_height','nearStep':24,'distantStep':145,'mindolluinPeak':list(MINDOLLUIN_PEAK[:3]),'shoulder':'narrow shoulder at the height of the fifth wall from the Hill of Guard to the precipice of Mindolluin; the Citadel stands free',
                    'ridgeSource':'assets/source/landforms.py','whiteMountainsSpine':[list(p[:3]) for p in WHITE_MOUNTAINS_SPINE],
                    'placement':'White Mountains extend west-northwest from Mindolluin; Ephel Duath lies east of Anduin and runs north-south',
                    'reference':'film-arrival-amc; tolkien-1948; exact crest positions and elevations reconstructed',
-                   'palaceCliff':{'source':'assets/source/city.py:palace_cliff','rearWallX':PALACE_REAR_X,'contactX':CLIFF_FRONT_X,'frontCrest':PALACE_RIDGE[-1][1],'flatSpurWestX':SPUR_SECTIONS[0][0],'reference':'reconstruction'},
+                   'precipice':{'source':'assets/source/hill.py:precipice_cap','axisX':hill.PRECIPICE_X,'footX':hill.ENCLOSURE_WEST,'gapFromCitadelWall':round(-RADII[6]-hill.ENCLOSURE_WEST,1),'reference':'ROTK V.1, VI.5; reconstruction'},
                    'citadelShoulder':{'source':'assets/source/city.py:citadel_shoulder','westX':CITADEL_SHOULDER_WEST,'eastX':CITADEL_SHOULDER_EAST,'summit':[-770,-30],'saddle':[-1000,-60],'reference':'reconstruction; film-arrival-amc'},
                    'hillPatch':{'source':'assets/source/hill.py:hill_relief','bounds':[round(v,3) for v in HILL_BOUNDS],'step':[round(v,3) for v in HILL_STEP],'reference':'reconstruction; Weta environment and film arrival'},
-                   'rathDinen':{'source':'assets/source/hill.py:rath_dinen','bridgeStart':list(hill.BRIDGE_START),'bridgeEnd':list(hill.BRIDGE_END),'arches':len(hill.bridge_arches()),'deck':hill.SIXTH_Y,'tombs':len(hill.tomb_footprints()),'reference':'reconstruction; ROTK V.7; Weta environment'}},
-        'sources':{'film-arrival':'https://en.wikipedia.org/wiki/Minas_Tirith#Film','film-arrival-amc':'https://www.amctheatres.com/movies/lord-of-the-rings-return-of-the-king-2024-76432','weta-003':'https://www.wetanz.com/us/minas-tirith','tolkien-1948':'https://www.tolkienestate.com/painting/maps/','tolkien-city-sketch':'https://tolkiengateway.net/wiki/File:J.R.R._Tolkien_-_Minas_Tirith.jpg','ROTK-V.1':'The Return of the King, Book V, chapter 1','ROTK-V.7':'The Return of the King, Book V, chapter 7','ROTK-V.8':'The Return of the King, Book V, chapter 8','ROTK-VI.5':'The Return of the King, Book VI, chapter 5','reconstruction':'Original reconstruction; not directly shown by primary sources'},
+                   'rathDinen':{'source':'assets/source/hill.py:rath_dinen','fenHollen':[round(-RADII[5],2),hill.SIXTH_Y,0.0],
+                                'road':{'bends':2*hill.LANE_WAVES,'length':round(hill.lane_length(),1),'grade':round(hill.lane_grade(),4),'from':hill.SIXTH_Y,'to':hill.STREET_Y,'halfWidth':hill.LANE_HALF,
+                                        'line':[[round(x,2),round(y,2),round(z,2)] for x,y,z,_,_ in hill.lane_points(8.0)]},
+                                'hallowsGate':[hill.GATE_X,hill.STREET_Y,0.0],
+                                'street':{'height':hill.STREET_Y,'east':round(hill.STREET_EAST,2),'west':hill.STREET_WEST,'halfWidth':hill.STREET_HALF,
+                                          'line':[[round(float(x),2),round(hill.street_z(float(x)),2)] for x in np.arange(hill.STREET_EAST-3,hill.STREET_WEST-1,-4)]},
+                                'tombs':len(hill.tomb_footprints()),'statues':len(hill.statue_sites()),
+                                'reference':'ROTK V.1, V.4, V.7; reconstruction'}},
+        'sources':{'film-arrival':'https://en.wikipedia.org/wiki/Minas_Tirith#Film','film-arrival-amc':'https://www.amctheatres.com/movies/lord-of-the-rings-return-of-the-king-2024-76432','weta-003':'https://www.wetanz.com/us/minas-tirith','tolkien-1948':'https://www.tolkienestate.com/painting/maps/','tolkien-city-sketch':'https://tolkiengateway.net/wiki/File:J.R.R._Tolkien_-_Minas_Tirith.jpg','ROTK-V.1':'The Return of the King, Book V, chapter 1','ROTK-V.4':'The Return of the King, Book V, chapter 4','ROTK-V.7':'The Return of the King, Book V, chapter 7','ROTK-V.8':'The Return of the King, Book V, chapter 8','ROTK-VI.5':'The Return of the King, Book VI, chapter 5','reconstruction':'Original reconstruction; not directly shown by primary sources'},
     }
     (ROOT/'public/scene-manifest.json').write_text(json.dumps(manifest,indent=2))
     (ROOT/'assets/source/house-layout.json').write_text(json.dumps([dict(a,size=[round(v,3) for v in house_size(tuple(a['kit']))]) for a in layout],indent=2))

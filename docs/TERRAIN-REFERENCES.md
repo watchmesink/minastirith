@@ -1,5 +1,35 @@
 # Mountain terrain
 
+## Revision 3019.17: the shoulder behind the Citadel
+
+11 December 2026. The rock behind the Citadel now follows the book instead of the film and the Wētā collectible. ROTK V.1 joins the Hill of Guard to Mindolluin by "the narrow shoulder" that "rose to the height of the fifth wall, was hedged with great ramparts right up to the precipice that overhung its western end". The tombs stand "between the mountain and the tower". VI.5 puts "the precipice that stood behind the City" below Mindolluin's high field. The [reference specification](REFERENCE-SPECIFICATION.md#rath-dínen-fen-hollen-and-the-shoulder) maps each element to its passage.
+
+### Changes
+
+- **The Citadel stands free.** The closed rock mesh that met the Tower Hall's rear wall (revision 3019.10) is gone. So are the Hallows spur, its ravine and the four-arched bridge (3019.14). Behind the Citadel nothing rises above the sixth circle until the mountain.
+- **The Hill of Guard.** Behind the level ends the hill meets each terrace at about its own height (`hill.cone_height`, through the circles' mid radii). The broader profile of the old 410 m city is gone. Rock relief still breaks the slope.
+- **One ridge for the whole way** (`hill.lane_e`, `hill.ridge_e`, `hill.shoulder_height`). The way runs along a narrow crest, like the walled way along the sea ridge to San Juan de Gaztelugatxe. The rock is level only under it, under a small landing before Fen Hollen, under the tomb platforms and under the rock of the Houses. Elsewhere it falls in rock bands near 67°, couloirs and scree near 45°: 10–20 m within 12 m of the road and 40–70 m within 50 m of the street.
+  - The first stretch follows the winding road down from the sixth wall in four bends.
+  - Past the gatehouse the ridge is level at 150.64 m, the top of the fifth wall, and wanders 5 m either side of the axis.
+- **Mindolluin's flank** (`hill.precipice_cap`, `hill.face_x`). Mindolluin's mass, the 3019.15 shoulder and the ridge (now terrain, `city.ridge_height`) end in a flank whose foot is about 425 m west of the city centre on the axis, about 340 m from the Citadel wall. A rock band near 68° rises about 100 m, and above it a slope near 58° reaches the mountain, ribbed by buttresses and gullies that run down it. Faint ledges come and go. This follows the film still supplied with the request. An earlier pass in this revision made the face near vertical, and the request asked for a natural slope. Rock relief reaches up the flank (`RELIEF_TOP` 820 m). The flank lowers the 3019.15 summit's eastern side; the saddle and the range behind are unchanged.
+- **The lower skirts** (`hill.skirts`). East of the flank only a scree apron is left, up to about 90 m high at its foot. It falls toward the Hill of Guard, so a low valley lies on either side of the ridge.
+- **The ridge's north feet** are broader (`RIDGE`), since the Hallows spur no longer stands against that flank.
+
+### Visual review
+
+The [comparison sheet](comparisons/hallows-comparison.jpg) shows identical cameras in revision 3019.16, served from a clean worktree of `main`, and in 3019.17. Single captures, including clay renders and the rebuilt prow (`prow-*`), are in [comparisons/hallows](comparisons/hallows/). New cameras in `scripts/capture-mountain.mjs`:
+
+| Camera | View |
+| --- | --- |
+| `shoulder-north`, `shoulder-south` | Level with the Citadel, from either side, like the side render supplied with the request |
+| `fen-hollen` | The door and the winding road from the north-west |
+| `street` | Along the Silent Street to the mountain |
+| `citadel-rear` | Back from above the ridge to the Citadel |
+| `prow-south`, `prow-north`, `prow-tip`, `prow-deck` | The rock prow among the circles |
+| `ends-north`, `ends-south` | Where the circles end against the Hill of Guard |
+
+The flank is terrain sampled at 4 m, so it is fluted and ribbed rather than broken into separate blocks, and it cannot overhang. The ridge's top under the 6 m street is narrower than two grid cells, so the street's paving and walls are carried by masonry, and the rock dips slightly under the walls. The distance and the profile are parameters (`PRECIPICE_X`, `face_x`, `STREET_WANDER`, `LANE_AMP`).
+
 ## Merged revision 3019.16
 
 11 December 2026. The two mountain revisions below were developed on a parallel branch, where they were numbered 3019.14 and 3019.15. That 3019.14 is not the circles rebuild of the same number. The merged build is revision 3019.16.

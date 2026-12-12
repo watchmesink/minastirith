@@ -42,46 +42,50 @@ describe('exported city collision',()=>{
     expect(world.move(p,new Vector3(-8,0,0))).toBe(true);
     expect(p.x).toBeGreaterThan(36.8);
   });
-  it('turns rapid flight above the palace roof up the rock behind it',()=>{
-    // The face leans back above the roof ridge, so the camera rides up it in
-    // short steps and never passes into the rock.
-    const p=new Vector3(-40,265,-5);
-    expect(world.intersects(p)).toBe(false);
-    let contact=false;
-    for(let i=0;i<20;i++){
-      contact=world.move(p,new Vector3(-5,0,0))||contact;
-      expect(world.intersects(p),`step ${i}: ${p.toArray()}`).toBe(false);
-    }
-    expect(contact).toBe(true);
-    expect(p.y).toBeGreaterThan(270);
-  });
-  it('protects the rising ridge where the flat rear shelf used to be',()=>{
-    const p=new Vector3(-165,330,-5);
-    expect(world.intersects(p)).toBe(false);
-    expect(world.move(p,new Vector3(0,-12,0))).toBe(true);
-    expect(p.y).toBeGreaterThan(320);
-    expect(p.y).toBeLessThan(330);
-    expect(world.intersects(p)).toBe(false);
-  });
-  it('keeps the Rath Dinen approach open beside the new cliff',()=>{
-    // Begin on the bridge deck beyond Fen Hollen and cross to the Hallows gate.
-    const p=new Vector3(-99,182,-106),delta=new Vector3(-61,0,-20);
+  it('flies freely behind the Tower Hall, where the rock used to meet it',()=>{
+    // Revision 3019.17: the Citadel stands free and the ground falls to the shoulder.
+    const p=new Vector3(-40,265,-5),delta=new Vector3(-180,0,0);
     const desired=p.clone().add(delta);
     expect(world.intersects(p)).toBe(false);
     world.move(p,delta);
     expect(p.distanceTo(desired)).toBeLessThan(.25);
   });
-  it('passes beneath a tall arch of the Rath Dinen bridge but not through its pier',()=>{
-    // 60 m above the ravine floor, crossing the bridge line at right angles.
-    const delta=new Vector3(5.625,0,-17.099);
-    const arch=new Vector3(-124.98,150,-105),desired=arch.clone().add(delta);
-    expect(world.intersects(arch)).toBe(false);
-    world.move(arch,delta);
-    expect(arch.distanceTo(desired)).toBeLessThan(.25);
-    const pier=new Vector3(-118.16,150,-102.76),start=pier.clone();
-    expect(world.intersects(pier)).toBe(false);
-    expect(world.move(pier,delta)).toBe(true);
-    expect(pier.distanceTo(start)).toBeLessThan(4.6);
+  it('protects the precipice of Mindolluin at the end of the shoulder',()=>{
+    const p=new Vector3(-380,300,0);
+    expect(world.intersects(p)).toBe(false);
+    expect(world.move(p,new Vector3(-160,0,0))).toBe(true);
+    expect(p.x).toBeGreaterThan(-530);
+    expect(world.intersects(p)).toBe(false);
+  });
+  it('walks the walled Silent Street along the ridge from the gate to the Houses',()=>{
+    const street=manifest.terrain.rathDinen.street;
+    const line:[number,number][]=street.line;
+    const p=new Vector3(line[0][0],street.height+1.4,line[0][1]);
+    expect(world.intersects(p)).toBe(false);
+    for(const [x,z] of line.slice(1)){
+      const desired=new Vector3(x,p.y,z);
+      world.move(p,desired.clone().sub(p));
+      expect(p.distanceTo(desired),`at ${x}`).toBeLessThan(.25);
+    }
+    // Its walls stand close on either side.
+    const q=new Vector3(line[6][0],street.height+1.4,line[6][1]);
+    expect(world.move(q,new Vector3(0,0,-12))).toBe(true);
+    expect(q.z).toBeGreaterThan(line[6][1]-street.halfWidth);
+  });
+  it('keeps the Hallows gate shut and the winding road between its walls',()=>{
+    const gate=manifest.terrain.rathDinen.hallowsGate;
+    const p=new Vector3(gate[0]+6,gate[1]+2,0);
+    expect(world.intersects(p)).toBe(false);
+    expect(world.move(p,new Vector3(-12,0,0))).toBe(true);
+    expect(p.x).toBeGreaterThan(gate[0]);
+    // Push sideways off the road, across its local direction.
+    const road=manifest.terrain.rathDinen.road;
+    const [x,y,z]=road.line[6],[ax,,az]=road.line[5],[bx,,bz]=road.line[7];
+    const t=new Vector3(bx-ax,0,bz-az).normalize(),n=new Vector3(-t.z,0,t.x);
+    const q=new Vector3(x,y+1.4,z),start=q.clone();
+    expect(world.intersects(q)).toBe(false);
+    expect(world.move(q,n.clone().multiplyScalar(12))).toBe(true);
+    expect(q.clone().sub(start).dot(n)).toBeLessThan(road.halfWidth);
   });
   it('protects orchard trunks without blocking the nearby approach',()=>{
     const planting=JSON.parse(readFileSync('assets/source/planting-layout.json','utf8'));

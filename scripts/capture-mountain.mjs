@@ -15,8 +15,23 @@ const CAMERAS = {
   'weta-south': { position: [150, 330, 820], target: [-140, 175, -40], fov: 40 },
   // The collectible's northern side view: city at left, Hallows ridge at right.
   'weta-north': { position: [140, 300, -900], target: [-130, 175, -20], fov: 42 },
-  // Close on the bridge, its ravine and the knoll where it lands.
-  bridge: { position: [-20, 250, -330], target: [-170, 190, -95], fov: 50 },
+  // Revision 3019.17: the shoulder behind the Citadel, from each side, level with
+  // the Citadel, as in the side render supplied with the request.
+  'shoulder-north': { position: [-150, 245, -720], target: [-230, 190, 0], fov: 44 },
+  'shoulder-south': { position: [-120, 235, 700], target: [-240, 185, 0], fov: 44 },
+  // Fen Hollen and the winding road down the bastion, from the north-west.
+  'fen-hollen': { position: [-232, 196, -72], target: [-142, 166, 0], fov: 50 },
+  // Along the Silent Street from the foot of the road to the precipice.
+  street: { position: [-266, 156.6, 1.5], target: [-430, 186, 0], fov: 60 },
+  // Above the shoulder, looking back at the Citadel's free rear.
+  'citadel-rear': { position: [-330, 260, 150], target: [-60, 215, -5], fov: 46 },
+  // The rock prow among the circles, and the level ends against the Hill of Guard.
+  'prow-south': { position: [215, 70, 135], target: [120, 95, 15], fov: 50 },
+  'prow-north': { position: [215, 70, -135], target: [120, 95, -15], fov: 50 },
+  'prow-tip': { position: [330, 45, 55], target: [235, 25, 0], fov: 50 },
+  'prow-deck': { position: [40, 250, 70], target: [170, 200, 0], fov: 55 },
+  'ends-north': { position: [-120, 120, -340], target: [-140, 80, -170], fov: 50 },
+  'ends-south': { position: [-120, 120, 340], target: [-140, 80, 170], fov: 50 },
   // Along the Hallows street toward the mountain.
   hallows: { position: [-120, 215, -250], target: [-300, 205, -60], fov: 52 },
   // From the north-west, over the ridge toward the Citadel.

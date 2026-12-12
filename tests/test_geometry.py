@@ -5,8 +5,7 @@ import numpy as np
 from collections import Counter
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'assets/source'))
 from city import Batch,HEIGHTS,RADII,GATES,roof,white_tree,house_layout,house,terrain_height,near_height,coarse_near_height,tower_and_court,rammas_segments,osgiliath_layout,river_centre,riverbank_height,coarse_regional_height,surface_height,vegetation_layout,clear_of_roads,horse,horse_layout,farm_layout,field_boundaries,ramp_path,HOUSE_KIT_COUNT
-from city import SPUR_SECTIONS,PALACE_REAR_X,CLIFF_FRONT_X,PALACE_RIDGE,palace_ridge_point,palace_cliff
-from city import palace_crest_relief,citadel_shoulder
+from city import SPUR_SECTIONS,RIDGE,ridge_crest_relief,citadel_shoulder
 from city import spire_layout,near_ramp,spur_width,city_walls,population_layout,stable_site,market_layout,FORT_SITES
 from city import APPROACH,spur_portal,SPUR_PORTAL_RADIUS,citadel_works,house_size,grand_route
 from city import HILL_BOUNDS,NEAR_BOUNDS,hill_patch_height,sample_grid_height,hallows
@@ -61,7 +60,9 @@ class GeometryChecks(unittest.TestCase):
                 # Inside the parapet (from r-1.05) and the round towers (from r-3.2).
                 self.assertAlmostEqual(math.hypot(x,z),r-3.6,places=2)
                 self.assertGreater(abs(angle-GATES[level])*r,17)
-                self.assertLess(abs(angle),2.28-.1+1e-9)
+                # Circles one to five end against the hill; the sixth wall and the
+                # Citadel's close behind the Citadel (revision 3019.17).
+                if level<circles.FULL_RING:self.assertLess(abs(angle),2.28-.1+1e-9)
                 if SPUR_SECTIONS[0][0]<=r*math.cos(angle)<=SPUR_SECTIONS[-1][0]:
                     self.assertGreater(abs(r*math.sin(angle)),spur_width(r*math.cos(angle),HEIGHTS[level])+4.4)
                 for t in towers.get(level,[]):self.assertGreater(abs(angle-t)*r,6)
@@ -79,8 +80,9 @@ class GeometryChecks(unittest.TestCase):
         self.assertEqual(data['counts']['horse'],3)
         standing=[(a['kind'],paths[a['path']][0]) for a in data['agents'] if a['speed']==0]
         # Livestock, stall traders and shoppers, gate sentries and tree guards,
-        # and the four Guards of the Citadel at its entrance and Seventh Gate.
-        self.assertEqual(len(standing),52+9*3+8+4)
+        # the four Guards of the Citadel at its entrance and Seventh Gate, and the
+        # porter of Fen Hollen (revision 3019.17).
+        self.assertEqual(len(standing),52+9*3+8+4+1)
         self.assertTrue(all('yaw' in a for a in data['agents'] if a['speed']==0))
         for kind,(x,y,z) in standing:
             for horse in horses:
@@ -233,7 +235,7 @@ class GeometryChecks(unittest.TestCase):
             radius=math.hypot(x,z)
             # The sentry walk at r-3.6 passes inside every tower.
             self.assertGreaterEqual(radius-tower['radius'],RADII[6]-3.2-1e-3)  # mm-rounded record
-            self.assertGreater(abs(z),spur_width(x,HEIGHTS[6])+reach)
+            if spur_width(x,HEIGHTS[6])>0:self.assertGreater(abs(z),spur_width(x,HEIGHTS[6])+reach)
             for site in spires:  # free-standing tower radii are at most 3.2 m
                 self.assertGreater(math.dist((x,z),(site['position'][0],site['position'][2])),reach+3.2+2)
             for px,_,pz in ramp:self.assertGreater(math.hypot(px-x,pz-z),reach+4.8+1.5)
@@ -268,17 +270,8 @@ class GeometryChecks(unittest.TestCase):
         self.assertGreater(summit-saddle,60)
         heights=[saddle]+[crest(x) for x in [-1200,-1350,-1600]]
         self.assertTrue(all(b>a for a,b in zip(heights,heights[1:])))
-    def test_shoulder_buries_the_south_face_but_not_the_hallows_cliff(self):
-        # South of the palace ridge the slope climbs to a rock band below its edge,
-        # so the ridge is the crest of a shoulder rather than a free-standing slab.
-        # On the north it still stands as the cliff behind the Hallows.
-        for x in np.linspace(-520,-300,12):
-            south=palace_ridge_point(x,1,1);north=palace_ridge_point(x,-1,1)
-            self.assertLess(south[1]-surface_height(x,south[2]+25),75)
-            self.assertGreater(north[1]-surface_height(x,north[2]-25),110)
-    def test_ridge_crest_is_broken_inland_and_unchanged_behind_the_hall(self):
-        self.assertGreater(max(abs(palace_crest_relief(x)) for x in range(-1000,-339,10)),25)
-        self.assertTrue(all(palace_crest_relief(x)==0 for x in np.linspace(-210,CLIFF_FRONT_X,40)))
+    def test_ridge_crest_is_broken_inland_and_the_south_shoulder_stays_off_the_city(self):
+        self.assertGreater(max(abs(ridge_crest_relief(x)) for x in range(-1000,-339,10)),25)
         self.assertTrue(all(citadel_shoulder(x,z)==0 for x in np.linspace(-170,0,18) for z in np.linspace(-300,300,31)))
     def test_nearest_buttresses_end_differently(self):
         # The nearest spur runs low and long to the plain south of the city...
@@ -287,66 +280,93 @@ class GeometryChecks(unittest.TestCase):
         # ...while the next ends high on the mountain in a steep nose.
         self.assertGreater(terrain_height(-2400,1230),220)
         self.assertLess(terrain_height(-2250,1600),20)
-    def test_flat_spur_ends_at_the_palace_instead_of_a_rear_shelf(self):
-        self.assertLessEqual(PALACE_REAR_X-SPUR_SECTIONS[0][0],8)
-        self.assertGreaterEqual(CLIFF_FRONT_X,PALACE_REAR_X)
-        self.assertLessEqual(CLIFF_FRONT_X-PALACE_REAR_X,.3)
-        self.assertTrue(all(a[1]>c[1] for a,c in zip(PALACE_RIDGE,PALACE_RIDGE[1:])))
-    def test_cliff_contacts_palace_rear_up_to_the_roof(self):
-        for u in [-.38,0,.38]:
-            top=palace_ridge_point(CLIFF_FRONT_X,u,1)[1]
-            self.assertGreater(top,258)
-            for height in [213.36,240,252.36]:
-                x,y,z=palace_ridge_point(CLIFF_FRONT_X,u,(height+12)/(top+12))
-                self.assertAlmostEqual(y,height)
-                self.assertAlmostEqual(x,CLIFF_FRONT_X)
-        for u in np.linspace(-1,1,25):
-            for v in np.linspace(0,1,25):
-                self.assertLessEqual(palace_ridge_point(CLIFF_FRONT_X,u,v)[0],CLIFF_FRONT_X)
-    def test_cliff_leaves_the_northern_hallows_terrace_clear(self):
-        for x in np.linspace(-281,-84,31):
-            for v in np.linspace(0,1,31):
-                self.assertGreater(palace_ridge_point(x,-1,v)[2],-79)
-    def test_western_cliff_cap_is_buried_in_mindolluin(self):
-        for u in np.linspace(-1,1,25):
-            for v in np.linspace(0,1,25):
-                x,y,z=palace_ridge_point(PALACE_RIDGE[0][0],u,v)
-                self.assertLess(y,surface_height(x,z)-5)
+    def test_citadel_stands_free_of_the_mountain(self):
+        # Revision 3019.17, ROTK V.1: the tombs stand "between the mountain and the
+        # tower". Behind the Citadel nothing rises above the sixth circle until
+        # Mindolluin's precipice, some 300 m west of the Citadel wall.
+        for x in np.linspace(-88,-133,10):
+            for z in np.linspace(-80,80,17):
+                self.assertLess(surface_height(x,z),HEIGHTS[5])
+        for x in np.linspace(-136,hill.ENCLOSURE_WEST,80):
+            for z in (-20,0,20):
+                self.assertLessEqual(surface_height(x,z),HEIGHTS[5])
+        self.assertGreater(-RADII[6]-hill.ENCLOSURE_WEST,250)
+        # Mindolluin's flank rises from the western end of the shoulder: steep, not
+        # sheer, some 250 m within 150 m.
+        self.assertGreater(surface_height(hill.ENCLOSURE_WEST-45,0)-hill.PAD_Y,80)
+        self.assertGreater(surface_height(hill.ENCLOSURE_WEST-150,0)-hill.PAD_Y,250)
+        for x in np.linspace(hill.ENCLOSURE_WEST-20,hill.ENCLOSURE_WEST-200,30):
+            # No near-vertical face: under 75 degrees over any 8 m.
+            self.assertLess(surface_height(x-8,0)-surface_height(x,0),8*3.7)
+    def test_sixth_circle_and_citadel_close_behind_the_citadel(self):
+        walls,_,_=city_walls(True);v=np.asarray(walls.v)
+        r=np.hypot(v[:,0],v[:,2]);a=np.arctan2(v[:,2],v[:,0])
+        rear=np.abs(np.abs(a)-math.pi)
+        for radius,y in ((RADII[5],HEIGHTS[5]+8.4),(RADII[6],HEIGHTS[6]+8.4)):
+            near=(np.abs(r-radius)<.05)&(np.abs(v[:,1]-y)<.05)
+            # Wall tops run on behind the Citadel; the sixth leaves room for Fen Hollen.
+            self.assertTrue(np.any(near&(rear>.04)&(rear<.3)),radius)
+        _,record=citadel_works()
+        self.assertTrue(any(abs(abs(t['angle'])-math.pi)<.05 for t in record['towers']))
+    def test_fen_hollen_road_winds_down_westward_to_the_shoulder(self):
+        # V.4: Fen Hollen is "in the rearward wall of the sixth circle"; a winding road
+        # "descended in many curves" to the narrow land. V.1: the shoulder "rose to
+        # the height of the fifth wall".
+        self.assertEqual(hill.FEN_HOLLEN,math.pi)
+        self.assertAlmostEqual(hill.STREET_Y,HEIGHTS[4]+circles.WALL_H[4])
+        pts=hill.lane_points(1.0)
+        self.assertAlmostEqual(pts[0][1],HEIGHTS[5]);self.assertAlmostEqual(pts[-1][1],hill.STREET_Y)
+        self.assertAlmostEqual(pts[0][0],-RADII[5]-.6);self.assertAlmostEqual(pts[-1][0],hill.GATE_X+hill.GATE_HALF_T)
+        self.assertTrue(all(q[0]<p[0] and q[1]<p[1] for p,q in zip(pts,pts[1:])))
+        self.assertLess(hill.lane_grade(),.19)
+        zs=[p[2] for p in pts]
+        self.assertGreater(max(zs),8);self.assertLess(min(zs),-8)
+        turns=sum(1 for a,b,c in zip(zs,zs[1:],zs[2:]) if (b-a)*(c-b)<0)
+        self.assertGreaterEqual(turns,4)
+        for x,y,z,tx,tz in pts:
+            # The paving rests on its own ridge; the rock falls away beside its walls.
+            self.assertLess(surface_height(x,z),y-.25)
+            if x<-150:
+                for side in (-1,1):
+                    self.assertLess(surface_height(x,z+side*(hill.LANE_HALF+hill.LANE_WALL+10)),y-5)
+    def test_fen_hollen_and_the_hallows_gate_are_shut(self):
+        b=hallows();v=np.asarray(b.v);m=np.asarray(b.m)
+        def leaves(x,y,mat,half):
+            idx=[k for f,mm in zip(b.f,b.m) if mm==mat for k in f]
+            p=v[idx]
+            return np.any((np.abs(p[:,0]-x)<.5)&(p[:,1]<y)&(np.abs(p[:,2])<half))
+        self.assertTrue(leaves(-132.0,HEIGHTS[5]+hill.DOOR_H+.01,'wood',hill.DOOR_HALF+.01))
+        self.assertTrue(leaves(hill.GATE_X,hill.STREET_Y+hill.GATE_OPEN_H+.01,'verdigris',hill.GATE_OPEN_HALF+.01))
     def test_hill_patch_meets_the_coarse_terrain(self):
         x0,x1,z0,z1=HILL_BOUNDS
         for t in np.linspace(0,1,41):
             for x,z in [(x0+(x1-x0)*t,z0),(x0+(x1-x0)*t,z1),(x0,z0+(z1-z0)*t),(x1,z0+(z1-z0)*t)]:
                 self.assertAlmostEqual(hill_patch_height(x,z),sample_grid_height(x,z,NEAR_BOUNDS,24,near_height),places=5)
-    def test_rath_dinen_bridge_spans_an_open_ravine(self):
-        crown=hill.SIXTH_Y-.06-hill.BRIDGE_DECK-1.3
-        clear=[crown-max(surface_height(*hill.bridge_point(c,o)) for o in (-4,0,4)) for c,r in hill.bridge_arches()]
-        self.assertTrue(all(c>8 for c in clear),clear)
-        self.assertGreater(max(clear),50)
-        # The deck clears the ground from Fen Hollen to the knoll.
-        for s in np.linspace(0,hill.BRIDGE_LENGTH,145):
-            for o in (-hill.BRIDGE_HALF,0,hill.BRIDGE_HALF):
-                self.assertLess(surface_height(*hill.bridge_point(s,o)),hill.SIXTH_Y-.05)
-    def test_silent_street_and_tombs_stand_on_level_rock(self):
-        for (ax,az),(cx,cz) in zip(hill.STREET,hill.STREET[1:]):
-            for t in np.linspace(0,1,15):
-                self.assertAlmostEqual(surface_height(ax+(cx-ax)*t,az+(cz-az)*t),hill.PAD_Y,delta=.05)
-        for x,z,w,d,_,yaw in hill.tomb_footprints():
+    def test_silent_street_runs_walled_along_a_narrow_ridge(self):
+        # Like the walled way to Gaztelugatxe: the street keeps to the crest, the
+        # rock falls away beside its walls, and the tombs stand on platforms.
+        for x in np.linspace(hill.STREET_EAST-1,hill.STREET_WEST+1,60):
+            zc=hill.street_z(x)
+            self.assertAlmostEqual(surface_height(x,zc),hill.PAD_Y,delta=.8)
+            for o in np.linspace(-hill.STREET_HALF,hill.STREET_HALF,7):
+                self.assertLess(surface_height(x,zc+o),hill.STREET_Y-.05)
+        self.assertLess(surface_height(-270,hill.street_z(-270)+12),hill.PAD_Y-12)
+        for x in np.linspace(-280,-340,4):
+            for side in (-1,1):
+                self.assertGreater(hill.PAD_Y-surface_height(x,hill.street_z(x)+side*50),40)
+        for (x,z,w,d,_,yaw,(x0,x1,near,far)) in hill.tomb_sites():
             c,s=math.cos(yaw),math.sin(yaw)
             for lx in (-w/2,0,w/2):
                 for lz in (-d/2,0,d/2):
-                    self.assertAlmostEqual(surface_height(x+c*lx+s*lz,z-s*lx+c*lz),hill.PAD_Y,delta=.3)
+                    px,pz=x+c*lx+s*lz,z-s*lx+c*lz
+                    self.assertAlmostEqual(surface_height(px,pz),hill.PAD_Y,delta=.3)
+                    self.assertTrue(x0<px<x1 and min(near,far)<pz<max(near,far))
+        for x,z,w,d,_,yaw in (hill.KINGS,hill.STEWARDS):
+            x0,x1,z0,z1=hill.WEST_ROCK
+            self.assertTrue(x0<x-w/2 and x+w/2<x1 and z0<z-d/2 and z+d/2<z1)
+            self.assertAlmostEqual(surface_height(x,z),hill.PAD_Y,delta=.05)
         self.assertIn('verdigris',hallows().m)
-    def test_hallows_spur_falls_to_the_plain_in_cliffs(self):
-        for x in np.linspace(-290,-224,4):
-            self.assertGreater(surface_height(x,-170)-surface_height(x,-250),80)
-    def test_palace_cliff_is_a_closed_mesh(self):
-        b=palace_cliff();edges=Counter()
-        for f in b.f:
-            points=[tuple(round(v,6) for v in b.v[i]) for i in f]
-            self.assertGreater(np.linalg.norm(normal(points)),1e-6)
-            for p,q in zip(points,points[1:]+points[:1]):
-                edges[tuple(sorted((p,q)))]+=1
-        self.assertTrue(all(count==2 for count in edges.values()))
+        self.assertGreaterEqual(len(hill.statue_sites()),8)
     def test_planting_has_nearby_groves_and_cultivated_orchards(self):
         plants=vegetation_layout()
         self.assertGreater(len(plants),1800)
@@ -415,11 +435,11 @@ class GeometryChecks(unittest.TestCase):
                     self.assertLess(coarse_regional_height(x,z),surface_height(x,z))
                     if distance==650:self.assertAlmostEqual(surface_height(x,z)-coarse_regional_height(x,z),.025)
     def test_terrain_clears_first_circle_paving(self):
-        for r in [25,90,190,240,265,280]:
+        for r in [25,90,190,240,265,280,300,312]:
             for a in np.linspace(-2.28,2.28,20):self.assertLess(terrain_height(r*math.cos(a),r*math.sin(a)),-.5)
         # On the apron beside the outer wall the plain stays open; the hill's foot
         # may only come down beside the level ends (within 60 m of their line).
-        for r in [286,293,300]:
+        for r in [RADII[0]+6,RADII[0]+13,RADII[0]+20]:
             edge=2.28-math.asin(62/r)
             for a in np.linspace(-edge,edge,24):self.assertLess(terrain_height(r*math.cos(a),r*math.sin(a)),-.5)
     def test_near_terrain_edges_match_the_distant_grid(self):
@@ -446,7 +466,7 @@ class GeometryChecks(unittest.TestCase):
                 if a['level']!=b['level'] or math.dist(a['position'],b['position'])>24:continue
                 # Party walls touch; on the curved inner rows the backs may meet by
                 # less than a metre against the wall, so the check allows that.
-                shrink=1.2 if a.get('row')==b.get('row')=='inner' else .05
+                shrink=1.2 if a.get('row')==b.get('row') and a.get('row') in ('inner','mid_out') else .05
                 self.assertFalse(overlaps(corners(a,shrink),corners(b,shrink)),f'House footprints {i}, {j}')
     def test_terraced_houses_stay_on_their_terraces_and_clear_of_works(self):
         houses=[a for a in house_layout() if a['level']<5]
@@ -460,9 +480,19 @@ class GeometryChecks(unittest.TestCase):
                 self.assertFalse(circles.in_prow(px,pz,HEIGHTS[k]+4,5))
                 for lo,hi in circles.spans_for(k,a['row']):
                     self.assertFalse(lo+1e-6<ang<hi-1e-6,(k,a['row'],ang,lo,hi))
-            # Fronts keep the street open between the rows.
-            front=math.hypot(x+s*d/2*(1 if a['row']=='inner' else -1),z+c*d/2*(1 if a['row']=='inner' else -1))
-            if a['row']=='inner':self.assertLessEqual(front,circles.inner_front(k)+.05)
-            else:self.assertGreaterEqual(front,circles.outer_front(k)-.05)
+            # Fronts keep the streets open between the rows.
+            _,_,facing=circles.row_frame(k,a['row'])
+            front=math.hypot(x+s*d/2*facing,z+c*d/2*facing)
+            if facing>0:self.assertLessEqual(front,circles.row_front(k,a['row'])+.05)
+            else:self.assertGreaterEqual(front,circles.row_front(k,a['row'])-.05)
+    def test_first_circle_is_the_widest_with_several_streets(self):
+        # ROTK V.4 and the reference articles: the first circle was the widest and
+        # its many streets took the enemy's fire.
+        widths=[RADII[k]-RADII[k+1] for k in range(6)]
+        self.assertEqual(max(widths),widths[0]);self.assertGreater(widths[0],2*widths[1])
+        streets=[circles.street_radius(0)]+[r for r,_ in circles.outer_streets(0)]
+        self.assertGreaterEqual(len(streets),2)
+        rows={a['row'] for a in house_layout() if a['level']==0}
+        self.assertEqual(rows,{'outer','mid_out','mid_in','inner'})
 
 if __name__=='__main__':unittest.main(verbosity=2)

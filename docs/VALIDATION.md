@@ -1,5 +1,38 @@
 # Validation and measured performance
 
+## Rath Dínen on the ridge — 11 December 2026
+
+Geometry revision **3019.17** rebuilds everything behind the Citadel against Book V, then follows later requests in the same revision:
+
+- **Closed rings.** The Citadel and the sixth circle are closed rings, and the Citadel stands free of the rock.
+- **Fen Hollen**, shut, opens due west in the sixth wall.
+- **One walled way along a narrow ridge**, like the way to San Juan de Gaztelugatxe. It winds down in four bends to a shut gatehouse. It then runs on as the Silent Street at the height of the fifth wall, past tombs on walled platforms, to the rock of the Houses.
+- **Mindolluin's flank** rises behind as a ribbed slope (about 68° and then 58°), not a sheer face.
+- **The first circle** is the widest: 72 m, two ring streets and a double row of houses. The first wall now stands at 316 m.
+- **The rock prow** is rebuilt watertight, with no cracks between its strips, and carries clefts and ledges.
+
+The [reference specification](REFERENCE-SPECIFICATION.md#rath-dínen-fen-hollen-and-the-shoulder) and the [terrain notes](TERRAIN-REFERENCES.md#revision-301917-the-shoulder-behind-the-citadel) give the evidence and the forms.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| TypeScript and production build | Passed | `npm run build` |
+| Geometry constraints | 36 passed. New checks: the Citadel stands free of the mountain; the flank rises 250 m within 150 m but under 75° over any 8 m; the sixth circle and the Citadel close behind the Citadel; the road from Fen Hollen winds down westward at under 19% on its own ridge; Fen Hollen and the gatehouse are shut; the Silent Street keeps to a narrow crest with the rock falling away beside it, and the tombs stand level on their platforms; the first circle is the widest, with several streets. Updated: wall patrols (closed rings), standing figures (with the porter), Citadel towers (one behind the Tower Hall), house rows (the double row), first-circle terrain and apron. Removed: the eight checks on the hall contact, the palace cliff, the spur and the bridge | `python3 tests/test_geometry.py` |
+| Unit and exported-flight checks | 38 passed in five files, against the rebuilt collision index. New: free flight behind the Tower Hall; the mountain blocks flight; a walk along the winding Silent Street, whose walls close it; the shut gatehouse; the road's walls. These replace the hall, rear-shelf and bridge cases | `npm test` |
+| Chrome scenarios | 9 passed against the development server. The Great Gate camera moved out with the first wall | `npm run test:browser` |
+| Production build served from `dist/` | Passed at `/`: scene and collision index ready, flight available, WebGL fallback shown, no external requests or page errors | `node scripts/check-production.mjs` |
+| Chrome visual inspection | Before and after captures from twelve cameras, clay renders of two, and close cameras on the prow and the level ends. No page or console errors | [Comparison sheet](comparisons/hallows-comparison.jpg), [captures](comparisons/hallows/) |
+| Delivery | Initial GLBs 14,981,384 bytes (13,339,828 in 3019.16): the rebuilt prow and the larger first circle add to them, and the palace cliff is gone. Nearby terrain 1,647,932 bytes. Collision index 6,040,284 bytes, with 614,936 triangles and 131,071 BVH nodes. 815 houses (224 more, mostly the first circle's double row), 19 square towers, 2,106 landscape trees and 525 actors (with the porter and 30 walkers on the new street). `dist/` is 60,321,896 bytes in 61 files | [Asset sizes](validation/asset-sizes.json), [collision index](validation/collision-index.json) |
+| Performance | Back-to-back headless Chrome, balanced quality, two runs each, against `main` served from a clean worktree (load average 6–8). Both held the 30 fps headless cap throughout: 3019.16 recorded 1,329 frames with a longest frame of 33.5 ms; 3019.17 recorded 1,327, with one 66.7 ms frame. The cap hides any difference below it, so this is not a measure of headroom | [Runs](validation/iterations/3019.17/) |
+
+A bug found by the wall-patrol check is fixed. Generalising the walls to closed rings reused the names `lo` and `hi`, which the postern loop already used, so wall segments after each postern were placed wrongly.
+
+Limits:
+
+- The book gives the arrangement, not dimensions. The ridge's width, the gap to the mountain, the bends, the platforms and the tombs are reconstruction.
+- The gatehouse is not in the book.
+- The flank is 4 m terrain and cannot overhang.
+- Circles one to five still end against the Hill of Guard; the labelled plan supplied with the request closes all seven rings.
+
 ## Merged revision — 11 December 2026
 
 Geometry revision **3019.16** merges two lines of work. One is the circles rebuild, revision 3019.14 below. The other is the mountain work developed in parallel on the `mountains-behind-city` branch: the Hill of Guard, Rath Dínen and its bridge (numbered 3019.14 on that branch), and the shoulder behind the city (3019.15). Both branches share the 3019.13 Citadel.

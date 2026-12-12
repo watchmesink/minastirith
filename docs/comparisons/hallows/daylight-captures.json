@@ -1,0 +1,58 @@
+{
+  "capturedAt": "2026-12-11T20:20:32.619Z",
+  "base": "http://127.0.0.1:5173/",
+  "records": [
+    {
+      "file": "prow-tip.png",
+      "light": "daylight",
+      "shading": "textured",
+      "terrain": "detailed",
+      "position": [
+        330,
+        45,
+        55
+      ],
+      "target": [
+        235,
+        25,
+        0
+      ],
+      "fov": 50
+    },
+    {
+      "file": "prow-south.png",
+      "light": "daylight",
+      "shading": "textured",
+      "terrain": "detailed",
+      "position": [
+        215,
+        70,
+        135
+      ],
+      "target": [
+        120,
+        95,
+        15
+      ],
+      "fov": 50
+    },
+    {
+      "file": "prow-north.png",
+      "light": "daylight",
+      "shading": "textured",
+      "terrain": "detailed",
+      "position": [
+        215,
+        70,
+        -135
+      ],
+      "target": [
+        120,
+        95,
+        -15
+      ],
+      "fov": 50
+    }
+  ],
+  "errors": []
+}

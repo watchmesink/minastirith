@@ -22,7 +22,8 @@ test('loads the city, landmarks, lighting, overhead view and keyboard controls',
   await expect(page.locator('#view-title')).toHaveText('The Great Gate');
   await page.waitForFunction(()=>!window.__MINAS__!.flight.transitioning);
   const exact=await page.evaluate(()=>window.__MINAS__!.camera.position.toArray());
-  expect(exact[0]).toBeCloseTo(346);expect(exact[1]).toBeCloseTo(16);
+  // The Great Gate camera stands 66 m outside the first wall (316 m since revision 3019.17).
+  expect(exact[0]).toBeCloseTo(382);expect(exact[1]).toBeCloseTo(16);
   await page.keyboard.press('o');await page.waitForFunction(()=>!window.__MINAS__!.flight.transitioning);
   const overhead=await page.evaluate(()=>{
     const a=window.__MINAS__!;const d=a.camera.position.clone();a.camera.getWorldDirection(d);return d.toArray();
