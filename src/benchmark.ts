@@ -2,8 +2,8 @@ import { CatmullRomCurve3, Vector3 } from 'three';
 import type { Vec3 } from './types';
 
 export const BENCHMARK_ROUTE: { position: Vec3; target: Vec3 }[] = [
-  // Revision 3019.14: the first wall stands at 280 m; the route enters the Great Gate,
-  // follows the first-circle street and climbs past the ramps to the Citadel.
+  // Revision 3019.17: the first wall stands at 316 m; the route enters the Great Gate,
+  // follows the first circle's inner street and climbs past the ramps to the Citadel.
   { position:[815,390,705], target:[-30,100,0] },
   { position:[560,230,380], target:[40,100,0] },
   { position:[420,100,110], target:[270,20,0] },

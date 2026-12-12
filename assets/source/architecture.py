@@ -234,19 +234,26 @@ def build_tower_and_court(Batch, *, facade, rail, roof, transform, PI, TAU):
     b = Batch()
     h = 213.36
     # High Court paving: clipped to the inside of the citadel wall (inner face
-    # r=82) and to the cliff behind the hall, so no slab projects past the wall.
-    # The prow deck and its battlement are built in citadel.py.
-    court_r, rear_x = 81.8, -60.0
-    limit = math.acos(rear_x/court_r)
-    rim = [(court_r*math.cos(-limit+2*limit*k/96), court_r*math.sin(-limit+2*limit*k/96)) for k in range(97)]
+    # r=82). Since revision 3019.17 the wall is closed and the court runs on
+    # behind the Tower Hall. The prow deck and its battlement are in citadel.py.
+    court_r = 81.8
+    rim = [(court_r*math.cos(PI-TAU*k/128), court_r*math.sin(PI-TAU*k/128)) for k in range(128)]
     b.face([(x, h+.25, z) for x, z in reversed(rim)], 'paving')
-    for (xa, za), (xc, zc) in zip(rim+rim[:1], rim[1:]+rim[:1]):
+    for (xa, za), (xc, zc) in zip(rim, rim[1:]+rim[:1]):
         b.quad((xa, h+.25, za), (xc, h+.25, zc), (xc, h-.1, zc), (xa, h-.1, za), 'trim')
 
     # Tower Hall: a tiered, arcaded front with a central gable and twin towers.
     hall = Batch()
-    # Blind rear against the mountain; sides carry two tiers of arched windows.
-    facade(hall, 43, 30, (0, 0, -22.5), PI, [])
+    # Sides and, since the rock was taken away from it (revision 3019.17), the
+    # rear carry two tiers of arched windows; buttresses stand between the bays.
+    windows = [(x-1.8, x+1.8, y, y+8.0, 'dark') for x in [-16, -8, 0, 8, 16] for y in [8.5, 19.0]]
+    facade(hall, 43, 30, (0, 0, -22.5), PI, windows)
+    for bx in [-12, -4, 4, 12]:
+        hall.box((bx, 13.5, -23.4), (1.7, 27, 1.8), 'stone')
+        hall.box((bx, 27.2, -23.5), (2.1, .5, 2.1), 'trim')
+    for bx in [-21.5, 21.5]:
+        for by, bh, bd in [(8, 16, 3.4), (18, 11, 2.4), (25.5, 7, 1.6)]:
+            hall.box((bx, by, -22.6+bd/2*-1), (2.3, bh, bd), 'stone')
     for side in [-1, 1]:
         facade(hall, 45, 30, (side*21.5, 0, 0), side*PI/2,
                [(x-1.8, x+1.8, y, y+8.0, 'dark') for x in [-16, -8, 0, 8, 16]

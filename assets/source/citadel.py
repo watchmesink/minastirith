@@ -35,7 +35,8 @@ GATE_END = (84.0, COURT_Y, 0.0)   # the former ramp end, now on the gate axis
 GATEHOUSE_X = (82.0, 99.0)
 GATEHOUSE_HALF = 14.5
 GATE_SPRING = 218.6
-TOWER_ANGLES = (-2.12, -1.70, -1.18, -.62, .62, 1.03, 1.42)
+# Spread round the closed wall (revision 3019.17), one behind the Tower Hall.
+TOWER_ANGLES = (-2.28, -1.42, -.62, .62, 1.42, 2.28, PI)
 TOWER_RING = 87.4
 TOWER_RADIUS = 4.6
 TOWER_BASE = 177.5        # the sixth-circle terrace at the citadel wall foot

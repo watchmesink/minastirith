@@ -1,0 +1,110 @@
+{
+  "capturedAt": "2026-12-11",
+  "before": "revision 3019.16 (main, served from a clean worktree)",
+  "after": "revision 3019.17",
+  "viewport": [
+    1440,
+    900
+  ],
+  "script": "scripts/capture-mountain.mjs",
+  "records": [
+    {
+      "before": "before-shoulder-north.jpg",
+      "after": "after-shoulder-north.jpg",
+      "camera": "shoulder-north",
+      "shading": "textured",
+      "light": "daylight"
+    },
+    {
+      "before": "before-shoulder-south.jpg",
+      "after": "after-shoulder-south.jpg",
+      "camera": "shoulder-south",
+      "shading": "textured",
+      "light": "daylight"
+    },
+    {
+      "before": "before-citadel-rear.jpg",
+      "after": "after-citadel-rear.jpg",
+      "camera": "citadel-rear",
+      "shading": "textured",
+      "light": "daylight"
+    },
+    {
+      "before": "before-fen-hollen.jpg",
+      "after": "after-fen-hollen.jpg",
+      "camera": "fen-hollen",
+      "shading": "textured",
+      "light": "daylight"
+    },
+    {
+      "before": "before-street.jpg",
+      "after": "after-street.jpg",
+      "camera": "street",
+      "shading": "textured",
+      "light": "daylight"
+    },
+    {
+      "before": "before-pelennor.jpg",
+      "after": "after-pelennor.jpg",
+      "camera": "pelennor",
+      "shading": "textured",
+      "light": "daylight"
+    },
+    {
+      "before": "before-rear.jpg",
+      "after": "after-rear.jpg",
+      "camera": "rear",
+      "shading": "textured",
+      "light": "daylight"
+    },
+    {
+      "before": "before-palace.jpg",
+      "after": "after-palace.jpg",
+      "camera": "palace",
+      "shading": "textured",
+      "light": "daylight"
+    },
+    {
+      "before": "before-weta-south.jpg",
+      "after": "after-weta-south.jpg",
+      "camera": "weta-south",
+      "shading": "textured",
+      "light": "daylight"
+    },
+    {
+      "before": "before-weta-north.jpg",
+      "after": "after-weta-north.jpg",
+      "camera": "weta-north",
+      "shading": "textured",
+      "light": "daylight"
+    },
+    {
+      "before": "before-arrival.jpg",
+      "after": "after-arrival.jpg",
+      "camera": "arrival",
+      "shading": "textured",
+      "light": "daylight"
+    },
+    {
+      "before": "before-mindolluin.jpg",
+      "after": "after-mindolluin.jpg",
+      "camera": "mindolluin",
+      "shading": "textured",
+      "light": "daylight"
+    },
+    {
+      "before": "before-clay-shoulder-north.jpg",
+      "after": "after-clay-shoulder-north.jpg",
+      "camera": "shoulder-north",
+      "shading": "clay",
+      "light": "daylight"
+    },
+    {
+      "before": "before-clay-pelennor.jpg",
+      "after": "after-clay-pelennor.jpg",
+      "camera": "pelennor",
+      "shading": "clay",
+      "light": "daylight"
+    }
+  ]
+}

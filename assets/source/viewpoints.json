@@ -58,12 +58,12 @@
     "title": "The Great Gate",
     "subtitle": "The threshold of Gondor",
     "position": [
-      346,
+      382,
       16,
       37
     ],
     "target": [
-      275,
+      311,
       13,
       0
     ],
@@ -110,7 +110,7 @@
   {
     "id": "palace",
     "title": "The Citadel and Mindolluin",
-    "subtitle": "The great hall against the mountain face",
+    "subtitle": "The great hall, free of the rock, before the precipice",
     "position": [
       120,
       310,
@@ -200,20 +200,56 @@
   {
     "id": "hallows",
     "title": "Rath D\u00ednen",
-    "subtitle": "The bridge to the Silent Street",
+    "subtitle": "The Silent Street beneath the precipice",
     "position": [
-      -20,
-      250,
-      -330
+      -262,
+      163.5,
+      0.0
     ],
     "target": [
-      -170,
-      190,
-      -95
+      -372,
+      157.0,
+      1.0
+    ],
+    "fov": 62,
+    "reference": "ROTK-V.1",
+    "category": "landmark"
+  },
+  {
+    "id": "fen-hollen",
+    "title": "Fen Hollen",
+    "subtitle": "The Closed Door and the winding road",
+    "position": [
+      -232,
+      196,
+      -72
+    ],
+    "target": [
+      -142,
+      166,
+      0
     ],
     "fov": 50,
-    "reference": "ROTK-V.7",
+    "reference": "ROTK-V.4",
     "category": "landmark"
+  },
+  {
+    "id": "shoulder",
+    "title": "The Hill of Guard",
+    "subtitle": "The Citadel, the Hallows and the precipice of Mindolluin",
+    "position": [
+      -150,
+      245,
+      -720
+    ],
+    "target": [
+      -230,
+      190,
+      0
+    ],
+    "fov": 44,
+    "reference": "ROTK-V.1",
+    "category": "panorama"
   },
   {
     "id": "pelennor",

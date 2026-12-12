@@ -12,7 +12,7 @@ The [mountain revision](docs/TERRAIN-REFERENCES.md) uses film imagery and Tolkie
 
 **Circles one to five** (revision 3019.14) are rebuilt for accuracy against the film arrival, the Wētā collectible and Tolkien's text:
 
-- The city is steeper: the first wall stands at 280 m instead of 410 m.
+- The city is steeper: the first wall stood at 280 m instead of 410 m. Since 3019.17 it stands at 316 m, so that the first circle is the widest, as in the book.
 - The gates alternate half south, then half north, as in Book V.1, and the rock prow no longer divides the first circle.
 - Ramps climb against the wall faces to twin-towered gatehouses, and paired stairs climb the tier walls.
 - Walls gain buttress turrets and corbel tables.
@@ -20,13 +20,13 @@ The [mountain revision](docs/TERRAIN-REFERENCES.md) uses film imagery and Tolkie
 
 Open `?view=approach` or `?view=paved-way`, or [compare before and after](docs/comparisons/circles/circles-before-after.jpg). The [reference specification](docs/REFERENCE-SPECIFICATION.md#circles-one-to-five) records the measurements and decisions.
 
-**Rath Dínen** (mountain branch, numbered 3019.14 there): following the Wētā environment, the Hallows now stand on a broken rock spur, reached from the sixth circle by a four-arched bridge over a ravine. The hill and the palace buttress behind the city are fractured rock with moss on the ledges. Open **Places → Rath Dínen** or `?view=hallows`, or [compare before and after](docs/comparisons/rath-dinen-comparison.jpg); the [terrain notes](docs/TERRAIN-REFERENCES.md) list the changes and their limits.
+**Rath Dínen and the shoulder behind the Citadel** (revision 3019.17) now follow Book V. The Citadel stands free of the rock, and the sixth circle closes behind it. Fen Hollen, the Closed Door, opens due west in the sixth wall with its leaves shut. From there one walled way runs along a narrow ridge, like the way to San Juan de Gaztelugatxe. First it winds down in four bends between walls and pillared balusters to a shut gatehouse. Beyond the gatehouse, at the height of the fifth wall, it becomes the Silent Street, with domed tombs on walled platforms that jut from the ridge and images of the dead along its walls. It ends at the House of the Kings and the Stewards' House on a broader rock under Mindolluin's steep, ribbed flank, about 340 m behind the Citadel wall. Open **Places → Rath Dínen**, **Fen Hollen** or **The Hill of Guard** (`?view=hallows`, `?view=fen-hollen`, `?view=shoulder`), or [compare before and after](docs/comparisons/hallows-comparison.jpg). The same revision widens the first circle into the widest, with two ring streets and a double row of houses between them, and rebuilds the rock prow watertight. The [reference specification](docs/REFERENCE-SPECIFICATION.md#rath-dínen-fen-hollen-and-the-shoulder) maps each element to the book.
 
-**The shoulder behind the city** (mountain branch, 3019.15): the palace ridge no longer stands as a slab on the hillside. On its south side it is now the rock crest of a broad shoulder, which rises to its own summit and is divided from Mindolluin by a saddle. The nearest buttresses end differently, and rock follows the steep faces. [Compare before and after](docs/comparisons/shoulder-comparison.jpg); the [terrain notes](docs/TERRAIN-REFERENCES.md) list the changes and their limits.
+**The mountain beyond** (mountain branch, 3019.15): behind the precipice, the mountain's broad south shoulder rises to its own summit and is divided from Mindolluin by a saddle. The nearest buttresses end differently, and rock follows the steep faces. [Compare that revision](docs/comparisons/shoulder-comparison.jpg); the [terrain notes](docs/TERRAIN-REFERENCES.md) list each change and its limits.
 
 The circles and the mountain work were developed in parallel and merged as **revision 3019.16**. In front of the smaller first wall the plain stays open: the Hallows spur and the hill's relief fall to it beside the level ends. See the [validation report](docs/VALIDATION.md#merged-revision--11-december-2026).
 
-[See the palace correction](docs/comparisons/palace-mountain-comparison.jpg): the former 412.5 m rear shelf is replaced by a cliff meeting the hall. The exact contact is a reconstruction decision. Open `?view=palace` for the same close camera. The [earlier mountain and planting comparison](docs/comparisons/mountain-and-trees-comparison.jpg) records the preceding landscape update.
+Earlier revisions put the Hallows on a spur with a bridge, after the Wētā environment (3019.14), and let the rock meet the Tower Hall's rear wall (3019.10). Revision 3019.17 replaces both; the earlier comparisons are kept in [docs/comparisons](docs/comparisons/).
 
 ### Contents
 
@@ -47,13 +47,13 @@ The circles and the mountain work were developed in parallel and merged as **rev
 ### Features and scope
 
 - Seven distinct walled levels, with gates turning half south and half north as in Book V.1. Ramps climb against the walls to twin-towered gatehouses, paired stairs and posterns cross the tier walls, and five open tunnels pierce the eastern rock prow, which leaves the first circle undivided.
-- Individually authored Great Gate, Tower of Ecthelion, Court of the Fountain, leafless White Tree and Healing precinct. Rath Dínen has nine domed tombs on a rock spur, reached by a four-arched bridge from Fen Hollen.
-- 580 terraced houses across 12 streamed districts, built from modular kits: 2–6 storeys, arcaded or door fronts, balconies, loggias, and flat, lead-hipped, domed or turreted roofs, backing onto the walls along paved, kerbed streets.
-- A lived-in city: 494 low-polygon residents, stall traders and shoppers, wall sentries, gate and Citadel guards, soldiers, children, dogs, farmers, riders, horse-drawn carts, paddock horses, cattle, goats and birds on deterministic streets, ramps, wall walks, the east road and pasture. See the [White Tree guards](output/playwright/detail-tree-guards.png) and the [roadside stable](output/playwright/detail-stables.png).
+- Individually authored Great Gate, Tower of Ecthelion, Court of the Fountain, leafless White Tree and Healing precinct. Also: Fen Hollen, shut, with its porter's house; a walled way along a narrow ridge, winding down to a shut gatehouse; and Rath Dínen, with six domed tombs on walled platforms, ten statues, the House of the Kings and the Stewards' House.
+- 815 terraced houses across 12 streamed districts, built from modular kits: 2–6 storeys, arcaded or door fronts, balconies, loggias, and flat, lead-hipped, domed or turreted roofs, backing onto the walls along paved, kerbed streets.
+- A lived-in city: 525 low-polygon residents, stall traders and shoppers, wall sentries, gate and Citadel guards, soldiers, children, dogs, farmers, riders, horse-drawn carts, paddock horses, cattle, goats and birds on deterministic streets, ramps, wall walks, the east road and pasture. See the [White Tree guards](output/playwright/detail-tree-guards.png) and the [roadside stable](output/playwright/detail-stables.png).
 - The Citadel: a carved entrance in the prow's south flank, a 131 m lamp-lit tunnel and walled cutting up to the twin-towered Seventh Gate, seven wall towers, a crenellated prow battlement with a processional way, a ribbed and galleried White Tower, a buttressed Merethrond, the King's House with loggia and belvedere, guard quarters, an armoury and vault stair-houses. Close views: [entrance](docs/comparisons/citadel/portal-close.jpg), [tunnel](docs/comparisons/citadel/tunnel.jpg), [Seventh Gate](docs/comparisons/citadel/seventh-gate.jpg), [prow](docs/comparisons/citadel/prow-view.jpg), [court](docs/comparisons/citadel/court-axis.jpg).
 - Rebuilt Great Gate; a stepped-gable Tower Hall and a four-lawn Court of the Fountain; buttressed tier walls with corbel tables, round and square wall towers; 19 slender square towers against the tier walls; street lamps, nine market stalls and wall trebuchets; a roadside stable and paddock, seven beacon towers, two causeway forts, a Harlond quay and a broken Osgiliath bridge. Close views: [Tower Hall](output/playwright/detail-tower-hall.png), [prow and court](output/playwright/detail-prow.png), [Great Gate](output/playwright/detail-gate.png), [market](output/playwright/detail-market.png).
 - Mindolluin and its foothills, multi-scale ridges and gullies, farmland, roads, Rammas Echor, the Anduin channel, and background Osgiliath and mountains.
-- A fractured rock face directly against the palace's rear wall, continuing into Mindolluin, above a hill sampled at 4 m with cliff bands, couloirs and a ravine; plus landscape trees in foothill groves, orchard rows, field boundaries and riverbank planting, with grazing and standing horses across the Pelennor.
+- Mindolluin's flank some 340 m behind the Citadel wall: a rock band near 68° over the shoulder, then a ribbed slope near 58°. Below the Citadel is a hill sampled at 4 m with cliff bands and couloirs. The ridge's flanks fall to the lower skirts. Landscape trees stand in foothill groves, orchard rows, field boundaries and riverbank planting, with grazing and standing horses across the Pelennor.
 - Meshopt-compressed GLBs, original WebP PBR maps, complete distant geometry, nearby detail, instanced plants, farms and horses, and an offline collision index.
 - Source notes, fixed-view comparison images, automated checks and recorded performance data.
 
@@ -144,7 +144,9 @@ These IDs are declared in `public/scene-manifest.json` and can be used in the Pl
 | `seventh-gate` | The Seventh Gate | Landmark |
 | `prow` | The Prow of the Citadel | Landmark |
 | `healing` | The Houses of Healing | Landmark |
-| `hallows` | Rath Dínen and its bridge | Landmark |
+| `hallows` | Rath Dínen | Landmark |
+| `fen-hollen` | Fen Hollen | Landmark |
+| `shoulder` | The Hill of Guard | Panorama |
 | `pelennor` | The Pelennor Fields | Landscape |
 | `anduin` | The Great River | Landscape |
 | `overhead` | Seven levels of stone | Survey |
@@ -248,7 +250,7 @@ npm run assets
 npm run build
 ```
 
-The authoritative assets are Python recipes, JSON viewpoints/layouts and PNG surface masters. Edit `assets/source/city.py` for geometry and planting, `assets/source/landforms.py` for mountain ridges, `assets/source/hill.py` for the hill behind the city, Rath Dínen and its bridge, `assets/source/viewpoints.json` for saved cameras, and `scripts/textures.py` for surfaces. `assets/source/mesh.py` implements geometry/export helpers. Generated `model.json`, `house-layout.json`, `planting-layout.json` and `horse-layout.json` are audit records; edit their source recipes instead. The planting and horse layouts record tree/horse positions and reconstruction assignments.
+The authoritative assets are Python recipes, JSON viewpoints/layouts and PNG surface masters. Edit `assets/source/city.py` for geometry and planting, `assets/source/landforms.py` for mountain ridges, `assets/source/hill.py` for the hill behind the city, the shoulder and the precipice, Fen Hollen, the winding road and Rath Dínen, `assets/source/viewpoints.json` for saved cameras, and `scripts/textures.py` for surfaces. `assets/source/mesh.py` implements geometry/export helpers. Generated `model.json`, `house-layout.json`, `planting-layout.json` and `horse-layout.json` are audit records; edit their source recipes instead. The planting and horse layouts record tree/horse positions and reconstruction assignments.
 
 `npm run assets` generates texture masters and WebP maps, exports geometry and collision meshes, builds the offline collision BVH, writes deterministic `public/population.json`, optimizes delivery GLBs and updates the scene manifest. Meshopt compresses geometry; the vegetation/farm/horse asset uses GPU instancing. Runtime life uses a small set of instanced actor kits and is excluded from collision. WebP is transfer compression and is decoded to ordinary GPU textures with mipmaps; these are not KTX2/Basis GPU-compressed textures. Original PNG masters and uncompressed GLB exports remain available for editing. No DCC application is required.
 
@@ -287,7 +289,7 @@ node scripts/capture-views.mjs structure arrival,front,overhead
 node scripts/capture-views.mjs landmarks gate,citadel,palace,tree,healing,hallows
 node scripts/capture-views.mjs final arrival,front,overhead,gate,terraces,citadel,palace,tree,alley,healing,hallows,pelennor,anduin
 MINAS_LIGHT=evening node scripts/capture-views.mjs final arrival,citadel,palace
-node scripts/capture-mountain.mjs docs/comparisons/mountain weta-south,weta-north,bridge,hallows
+node scripts/capture-mountain.mjs docs/comparisons/hallows shoulder-north,shoulder-south,fen-hollen,street,citadel-rear
 MINAS_SHADING=clay node scripts/capture-mountain.mjs docs/comparisons/shoulder arrival,mindolluin
 MINAS_TERRAIN=low node scripts/capture-mountain.mjs docs/comparisons/shoulder pelennor,arrival
 python3 scripts/build-gallery.py

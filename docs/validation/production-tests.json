@@ -1,9 +1,9 @@
 {
-  "capturedAt": "2026-12-11T17:03:59.438Z",
+  "capturedAt": "2026-12-11T20:18:59.263Z",
   "browserVersion": "158.0.8127.109",
   "checks": [
     {
-      "base": "http://127.0.0.1:8093/",
+      "base": "http://127.0.0.1:8090/",
       "passed": true,
       "initial": {
         "view": "arrival",
@@ -30,28 +30,28 @@
         "quality": "balanced",
         "light": "daylight",
         "stage": "final",
-        "revision": "3019.16",
+        "revision": "3019.17",
         "reference": "film-arrival",
         "stats": {
-          "fps": 56.13627564847078,
-          "frameMs": 17.813793103448273,
-          "drawCalls": 425,
-          "triangles": 4251398,
+          "fps": 54.20054200542001,
+          "frameMs": 18.450000000000014,
+          "drawCalls": 443,
+          "triangles": 4290138,
           "loadedSectors": 0,
           "resolution": "1440 × 900",
           "speed": 0
         },
         "collisionReady": true,
         "counts": {
-          "houses": 580,
-          "houseKits": 551,
+          "houses": 815,
+          "houseKits": 747,
           "towers": 19,
           "terraces": 7,
           "districts": 12,
           "authoredSurfaceSets": 5,
           "landscapeTrees": 2106,
           "horses": 64,
-          "population": 494
+          "population": 525
         }
       },
       "gzip": {
@@ -61,73 +61,7 @@
           31,
           139
         ],
-        "bytes": 6488253
-      },
-      "flightReady": true,
-      "fallback": "This view needs WebGL 2.",
-      "external": [],
-      "errors": []
-    },
-    {
-      "base": "http://127.0.0.1:8093/exhibits/minas-tirith/",
-      "passed": true,
-      "initial": {
-        "view": "arrival",
-        "position": [
-          815,
-          390.00000000000017,
-          704.9999999999999
-        ],
-        "target": [
-          -29.999999999999996,
-          100,
-          0
-        ],
-        "fov": 44,
-        "near": 1.75084087997232,
-        "viewport": [
-          1440,
-          900
-        ],
-        "renderSize": [
-          1440,
-          900
-        ],
-        "quality": "balanced",
-        "light": "daylight",
-        "stage": "final",
-        "revision": "3019.16",
-        "reference": "film-arrival",
-        "stats": {
-          "fps": 57.98840231953611,
-          "frameMs": 17.244827586206892,
-          "drawCalls": 394,
-          "triangles": 4110050,
-          "loadedSectors": 0,
-          "resolution": "1440 × 900",
-          "speed": 0
-        },
-        "collisionReady": true,
-        "counts": {
-          "houses": 580,
-          "houseKits": 551,
-          "towers": 19,
-          "terraces": 7,
-          "districts": 12,
-          "authoredSurfaceSets": 5,
-          "landscapeTrees": 2106,
-          "horses": 64,
-          "population": 494
-        }
-      },
-      "gzip": {
-        "status": 200,
-        "contentEncoding": null,
-        "magic": [
-          31,
-          139
-        ],
-        "bytes": 6488253
+        "bytes": 6329716
       },
       "flightReady": true,
       "fallback": "This view needs WebGL 2.",

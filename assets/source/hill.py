@@ -1,63 +1,80 @@
-"""The Hill of Guard behind the city: fine relief, Rath Dinen and its bridge.
+"""The Hill of Guard behind the city: fine relief, Fen Hollen, the shoulder and Rath Dinen.
 
-ROTK V.1 and V.7 put the Hallows behind the Citadel, reached from the sixth
-circle through Fen Hollen. The film and the Weta environment show the tombs on
-a broken rock ridge beside the Citadel, joined to the city by a tall arched
-bridge over a ravine. This module reproduces that arrangement on the model's
-northern flank while keeping the palace contact of revision 3019.10. The crags,
-ravine, bridge and tombs are reconstruction; no source gives their dimensions.
+Revision 3019.17 follows the book. ROTK V.1: the Hill of Guard is joined to the
+mountain mass by a narrow shoulder that "rose to the height of the fifth wall"
+and "was hedged with great ramparts right up to the precipice that overhung its
+western end; and in that space stood the houses and domed tombs of bygone kings
+and lords, for ever silent between the mountain and the tower". V.4: Fen Hollen
+is a door "in the rearward wall of the sixth circle", kept by a porter in a
+little house beside the way; beyond it a winding road "descended in many curves"
+to the Silent Street, between ancient walls and many-pillared balusters, among
+pale domes, empty halls and images of men long dead. VI.5: the precipice "stood
+behind the City".
+
+So the sixth circle and the Citadel close behind the Citadel, which no longer
+touches the rock. Fen Hollen opens due west onto the neck of the shoulder; the
+road winds down it westward in S-bends, between walls and balusters, to a shut
+gate. Beyond the gate the shoulder narrows to a ridge, and the Silent Street runs
+along its crest between walls, like the walled way along the ridge to San Juan de
+Gaztelugatxe: the tombs stand on walled platforms that jut from the ridge, and
+the two Houses on a broader rock under Mindolluin's steep flank. Every position, width
+and form here is reconstruction: the book gives the arrangement, not dimensions.
 
 The relief is sampled by a 4 m terrain patch around the hill (see city.py).
-Builders receive a small kit of city helpers (Batch, transform,
-surface_height), as architecture.py receives Batch.
+Builders receive a small kit of city helpers (Batch, transform, surface_height,
+roof, tree), as architecture.py receives Batch.
 World metres: +X east, +Y up, -Z north.
 """
 import math
 from landforms import terrain_noise
-from circles import RADII, ARC
+from circles import RADII, ARC, HEIGHTS, WALL_H, WALL_T
 
 PI = math.pi
-SIXTH_Y = round(213.36*5/6, 2)   # 177.8 m: the sixth circle and the Silent Street
-PAD_Y = SIXTH_Y-.35              # terrain under the paving
+TAU = 2*PI
+COURT_Y = HEIGHTS[6]                          # 213.36 m
+SIXTH_Y = HEIGHTS[5]                          # 177.8 m: the sixth circle and Fen Hollen's sill
+STREET_Y = round(HEIGHTS[4]+WALL_H[4], 2)     # 150.64 m: "the height of the fifth wall"
+PAD_Y = STREET_Y-.35                          # terrain beneath the paving
 
 # Relief fades in from the patch edges, so the 24 m terrain outside is unchanged.
 PATCH_FADE = 70.0
-RELIEF_TOP = 430.0               # ledges and couloirs stop below the upper shoulder
+RELIEF_TOP = 820.0               # ledges and couloirs reach up the mountain's flank
 
-# The bridge keeps the established approach from the sixth circle (Fen Hollen).
-BRIDGE_START = (-84.0, -101.0)
-BRIDGE_END = (-160.0, -126.0)
-BRIDGE_HALF = 4.0                # deck half-width
-BRIDGE_DECK = 1.6                # deck thickness
-BRIDGE_EAST_FACE = 6.0           # arch run along the deck, metres from the start
-BRIDGE_WEST_FACE = 60.0
-BRIDGE_ARCHES = 4
-BRIDGE_PIER = 3.4
-BRIDGE_LENGTH = 72.0             # deck length; the last metres rest on the knoll
-ARCH_GROUND = 164.0              # highest ground beneath any arch
+# Fen Hollen, due west in the rear of the sixth wall.
+FEN_HOLLEN = PI                  # plan angle of the door
+FEN_GAP = 4.0                    # wall segments this close to the door give way to its frame
+FEN_FRAME = 6.0                  # half-width of the frame across the wall
+DOOR_HALF = 1.7
+DOOR_H = 5.0
 
-# A narrow ravine runs north-west between the city flank and the Hallows spur.
-# (east, south, floor elevation); it opens onto the lower hill near the outer wall.
-RAVINE = [(-100, -74, 168), (-121, -112, 118), (-150, -158, 92),
-          (-205, -212, 58), (-262, -268, 18)]
+# The winding road: S-bends down the neck of the shoulder, heading west.
+LANE_X0 = -134.6                 # the outer face of Fen Hollen's frame
+LANE_X1 = -256.5                 # the east face of the Hallows gate
+LANE_AMP = 13.0                  # the bends swing this far either side of the axis
+LANE_WAVES = 2                   # two full S-waves: four bends
+LANE_HALF = 2.6                  # clear half-width
+LANE_SINK = .9                   # the ridge's rock lies this far below the paving
 
-# The spur's flat-topped outline. Its southern edge passes under the palace
-# buttress, which rises above the street as the cliff behind the tombs.
-SPUR_OUTLINE = [(-144, -100), (-147, -120), (-156, -138), (-178, -160), (-212, -179),
-                (-262, -183), (-308, -177), (-348, -165), (-402, -151), (-470, -137),
-                (-530, -122), (-530, -50), (-330, -56), (-200, -60), (-150, -66)]
-STREET = [(-146.0, -121.7), (-166.0, -126.0), (-292.0, -126.0)]
-STREET_HALF = 6.0
+# The Hallows gate, shut across the shoulder where the Silent Street begins.
+GATE_X = -258.5
+GATE_HALF_T = 2.0
+GATE_OPEN_HALF = 2.3
+GATE_OPEN_H = 6.4
 
-# Tombs: (east, south, width along the street, depth, body height, yaw).
-# Yaw turns each portal toward the street; the House of the Stewards closes it.
-TOMBS = [
-    (-181, -146.5, 14, 15, 8.0, 0), (-207, -144.5, 12, 11, 7.0, 0),
-    (-236, -150.0, 18, 20, 9.5, 0), (-268, -146.0, 13, 13, 7.5, 0),
-    (-189, -106.0, 13, 14, 7.5, PI), (-218, -104.5, 16, 17, 8.5, PI),
-    (-249, -107.0, 12, 12, 7.0, PI), (-274, -105.5, 14, 15, 8.0, PI),
-]
-STEWARDS = (-306.0, -126.0, 20, 24, 11.0, PI/2)
+# The ridge beyond the gate: the walled Silent Street and the rock of the Houses.
+PRECIPICE_X = -425.0             # foot of Mindolluin's flank on the axis
+LANE_WALL = 1.0                  # the road's walls along the ridge
+LANDING = (-142.0, -131.0, -9.0, 9.0)   # level rock before Fen Hollen: (west, east, north, south)
+RAMPART_WALK = PAD_Y+6.55        # top of the gatehouse's curtain
+STREET_EAST = GATE_X-GATE_HALF_T # the west face of the gate
+STREET_WEST = -372.0             # where the ridge meets the rock of the Houses
+STREET_HALF = 3.0                # a 6 m walled way along the crest
+STREET_WANDER = 5.0              # the crest, and the street on it, swing this far
+RIDGE_WALL = 1.3                 # wall thickness either side of the street
+RIDGE_WALL_RISE = 2.1            # parapet above the paving
+# The broader rock at the foot of the mountain: (west, east, north, south).
+WEST_ROCK = (-424.0, STREET_WEST, -30.0, 30.0)
+ENCLOSURE_WEST = WEST_ROCK[0]
 
 
 def smoothstep(a, b, x):
@@ -65,153 +82,306 @@ def smoothstep(a, b, x):
     return t*t*(3-2*t)
 
 
+def angle_from_fen(a):
+    """Plan-angle distance from Fen Hollen (due west)."""
+    return abs((a-FEN_HOLLEN+PI) % TAU-PI)
+
+
 def cone_height(radius, angle=PI):
-    """The Hill of Guard envelope behind the circles.
+    """The Hill of Guard behind the level ends: each circle's ground at its mid radius.
 
-    Right behind the level ends it continues the slope of circles one to six
-    (revision 3019.14); further round it returns to the broader profile of the
-    410 m city, which carries the Hallows spur and the shoulder.
+    Beside every level end the rock meets the terrace at about its own height.
+    Before revision 3019.17 a single cone rose to the profile of the old 410 m
+    city further round, carrying the palace ridge and the Hallows spur.
     """
-    cone = (RADII[0]-radius)*213.36/(RADII[0]-RADII[6])
-    back = max(0.0, min(1.0, (angle-ARC-.02)/.23))*(410-radius)*213.36/324
-    return min(213.36, max(0.0, cone, back))
+    pts = [(RADII[0], 0.0)]+[((RADII[k]+RADII[k+1])/2, HEIGHTS[k]) for k in range(6)]+[(RADII[6]/2, COURT_Y)]
+    if radius >= pts[1][0]:
+        return 0.0
+    if radius <= pts[-1][0]:
+        return COURT_Y
+    for (ra, ha), (rb, hb) in zip(pts, pts[1:]):
+        if rb <= radius <= ra:
+            return ha+(hb-ha)*(ra-radius)/(ra-rb)
+    return 0.0
 
 
-def bridge_axis():
-    (x0, z0), (x1, z1) = BRIDGE_START, BRIDGE_END
-    length = math.hypot(x1-x0, z1-z0)
-    return (x1-x0)/length, (z1-z0)/length
+# ---------------------------------------------------------------------------
+# The winding road.
+
+def _lane_offset(x):
+    u = (LANE_X0-x)/(LANE_X0-LANE_X1)
+    env = smoothstep(0, .14, u)*(1-smoothstep(.86, 1, u))
+    return LANE_AMP*math.sin(TAU*LANE_WAVES*u)*env
 
 
-def bridge_point(s, offset=0.0):
-    ux, uz = bridge_axis()
-    return BRIDGE_START[0]+ux*s-uz*offset, BRIDGE_START[1]+uz*s+ux*offset
+_LANE = None
 
 
-def bridge_arches():
-    """(centre s, half span) for each arch between the abutment faces."""
-    span = (BRIDGE_WEST_FACE-BRIDGE_EAST_FACE-(BRIDGE_ARCHES-1)*BRIDGE_PIER)/BRIDGE_ARCHES
-    return [(BRIDGE_EAST_FACE+span/2+k*(span+BRIDGE_PIER), span/2) for k in range(BRIDGE_ARCHES)]
+def lane_table():
+    """Samples (x, z, s) along the lane's centreline from Fen Hollen westward."""
+    global _LANE
+    if _LANE is None:
+        n = 2400
+        pts, s, prev = [], 0.0, None
+        for i in range(n+1):
+            x = LANE_X0+(LANE_X1-LANE_X0)*i/n
+            z = _lane_offset(x)
+            if prev:
+                s += math.hypot(x-prev[0], z-prev[1])
+            pts.append((x, z, s))
+            prev = (x, z)
+        _LANE = pts
+    return _LANE
 
 
-def _segment(px, pz, a, c):
-    dx, dz = c[0]-a[0], c[1]-a[1]
-    t = max(0.0, min(1.0, ((px-a[0])*dx+(pz-a[1])*dz)/(dx*dx+dz*dz)))
-    return math.hypot(px-a[0]-dx*t, pz-a[1]-dz*t), t
+def lane_length():
+    return lane_table()[-1][2]
 
 
-def _inside(poly, x, z):
-    hit = False
-    for (ax, az), (cx, cz) in zip(poly, poly[1:]+poly[:1]):
-        if (az > z) != (cz > z) and x < ax+(z-az)*(cx-ax)/(cz-az):
-            hit = not hit
-    return hit
+def lane_grade():
+    return (SIXTH_Y-STREET_Y)/lane_length()
 
 
-def spur_frame(x, z):
-    """Signed distance to the spur outline (negative inside) and arc length along it."""
-    best, run = None, 0.0
-    for a, c in zip(SPUR_OUTLINE, SPUR_OUTLINE[1:]+SPUR_OUTLINE[:1]):
-        d, t = _segment(x, z, a, c)
-        length = math.hypot(c[0]-a[0], c[1]-a[1])
-        if best is None or d < best[0]:
-            best = (d, run+t*length)
-        run += length
-    return (-best[0] if _inside(SPUR_OUTLINE, x, z) else best[0]), best[1]
+def lane_at(x):
+    """(centre z, arc length, paving height) where the lane crosses plan X."""
+    pts = lane_table()
+    if x >= LANE_X0:
+        return 0.0, 0.0, SIXTH_Y
+    if x <= LANE_X1:
+        return 0.0, pts[-1][2], STREET_Y
+    f = (LANE_X0-x)/(LANE_X0-LANE_X1)*(len(pts)-1)
+    i = min(len(pts)-2, int(f))
+    t = f-i
+    (xa, za, sa), (xb, zb, sb) = pts[i], pts[i+1]
+    s = sa+(sb-sa)*t
+    return za+(zb-za)*t, s, SIXTH_Y-(SIXTH_Y-STREET_Y)*s/pts[-1][2]
 
 
-def spur_distance(x, z):
-    return spur_frame(x, z)[0]
+def lane_points(step=1.2):
+    """Evenly spaced (x, y, z, tx, tz) along the lane, tangent pointing west."""
+    pts = lane_table()
+    total = pts[-1][2]
+    out, j = [], 0
+    n = max(2, round(total/step))
+    for k in range(n+1):
+        s = total*k/n
+        while j < len(pts)-2 and pts[j+1][2] < s:
+            j += 1
+        (xa, za, sa), (xb, zb, sb) = pts[j], pts[j+1]
+        t = 0 if sb == sa else (s-sa)/(sb-sa)
+        length = math.hypot(xb-xa, zb-za)
+        out.append((xa+(xb-xa)*t, SIXTH_Y-(SIXTH_Y-STREET_Y)*s/total, za+(zb-za)*t,
+                    (xb-xa)/length, (zb-za)/length))
+    return out
 
 
-# Rock knolls beside the bridge landing and the Hallows gate: (east, south, height, radius).
-KNOLL_CRAGS = [(-150, -108, 17, 8.5), (-160, -104, 11, 7), (-156, -135, 21, 9),
-               (-171, -150, 13, 8), (-176, -102, 9, 6)]
+def ground_top(x):
+    """Level of the rock under the walled way: on the neck it follows the lane down."""
+    if x <= LANE_X1:
+        return PAD_Y
+    return min(SIXTH_Y-.4, lane_at(x)[2]-LANE_SINK)
 
 
-def street_distance(x, z):
-    return min(_segment(x, z, a, c)[0] for a, c in zip(STREET, STREET[1:]))
+# ---------------------------------------------------------------------------
+# The shoulder, the precipice and the skirts of Mindolluin.
+
+_LANE_COARSE = None
 
 
-def tomb_footprints():
-    return [*TOMBS, STEWARDS]
+def lane_coarse():
+    """The lane's centreline every metre or so, for distance queries."""
+    global _LANE_COARSE
+    if _LANE_COARSE is None:
+        pts = lane_table()
+        _LANE_COARSE = [(x, z) for x, z, _ in pts[::20]]+[pts[-1][:2]]
+    return _LANE_COARSE
 
 
-def _pad_distance(x, z, tomb, margin):
-    tx, tz, w, d, _, yaw = tomb
-    c, s = math.cos(yaw), math.sin(yaw)
-    lx, lz = c*(x-tx)-s*(z-tz), s*(x-tx)+c*(z-tz)
-    ex, ez = abs(lx)-w/2-margin, abs(lz)-d/2-margin
-    return math.hypot(max(ex, 0), max(ez, 0))+min(max(ex, ez), 0)
+def lane_e(x, z):
+    """Signed distance outside the ridge that carries the winding road."""
+    best = 1e9
+    for px, pz in lane_coarse():
+        if abs(px-x) < 22:
+            best = min(best, math.hypot(px-x, pz-z))
+    return best-(LANE_HALF+LANE_WALL+.4)
 
 
-def spur_top(x, z, sd, arc):
-    """Rock knobs among level pads for the street, bridge landing and tombs."""
-    base = PAD_Y+max(0.0, -330-x)*.3
-    knobs = 15*max(0.0, terrain_noise(x/21+5, z/18-3))**1.4
-    knobs += 5*max(0.0, terrain_noise(x/8+1, z/7))+2*terrain_noise(x/3.7, z/4.1)
-    # A broken rim of pinnacles along the cliff edge.
-    near = max(0.0, 1+sd/14)
-    rim = near*(8+16*max(0.0, terrain_noise(arc/10+5, 2.3))**1.6+5*terrain_noise(arc/4.3, 7.7))
-    for cx, cz, height, radius in KNOLL_CRAGS:
-        d2 = ((x-cx)**2+(z-cz)**2)/(radius*radius)
-        if d2 < 9:
-            knobs += height*math.exp(-d2)*(1+.25*terrain_noise(x/2.9, z/3.1))
-    h = base+max(0.0, knobs+rim)
-    # Level pads: the street, a landing for the bridge and every tomb plinth.
-    flat = smoothstep(0, 5, street_distance(x, z)-STREET_HALF-2.5)
-    for tomb in tomb_footprints():
-        flat = min(flat, smoothstep(0, 4.5, _pad_distance(x, z, tomb, 2.5)))
-    if x > -336:
-        h = PAD_Y+(h-PAD_Y)*flat
-    return h
+def street_z(x):
+    """The crest beyond the gate, and the street along it, wander gently."""
+    if x >= STREET_EAST or x <= STREET_WEST:
+        return 0.0
+    u = (STREET_EAST-x)/(STREET_EAST-STREET_WEST)
+    return STREET_WANDER*math.sin(TAU*1.5*u)*smoothstep(0, .15, u)*(1-smoothstep(.85, 1, u))
 
 
-def spur_height(x, z):
-    sd, arc = spur_frame(x, z)
-    if sd > 170:
+# Tombs on walled platforms off the ridge: (east, side, width along the street,
+# depth, body height). Side -1 is north. Each faces the street across a forecourt.
+TOMBS = [(-276.0, -1, 13, 12, 7.5), (-293.0, 1, 12, 12, 7.0), (-310.0, -1, 15, 13, 8.5),
+         (-327.0, 1, 13, 12, 7.5), (-344.0, -1, 14, 13, 8.0), (-359.0, 1, 12, 11, 7.0)]
+FORECOURT = 2.5
+
+
+def tomb_sites():
+    """(east, south, width, depth, height, yaw, platform (west, east, z near, z far))."""
+    out = []
+    for x, side, w, d, hb in TOMBS:
+        zc = street_z(x)
+        edge = STREET_HALF+RIDGE_WALL
+        z = zc+side*(edge+FORECOURT+d/2)
+        near, far = zc, zc+side*(edge+FORECOURT+d+2.2)
+        out.append((x, z, w, d, hb, 0.0 if side < 0 else PI, (x-w/2-4.0, x+w/2+4.0, near, far)))
+    return out
+
+
+# The House of the Kings faces the court from the north; the Stewards' House,
+# "a House apart", stands within its own wall on the south.
+KINGS = (-392.0, -18.0, 24, 14, 10.0, 0.0)
+STEWARDS = (-393.0, 18.0, 16, 14, 10.0, PI)
+
+
+def _rect_e(x, z, x0, x1, z0, z1):
+    """Signed distance to an axis-aligned rectangle (negative inside)."""
+    z0, z1 = min(z0, z1), max(z0, z1)
+    dx, dz = max(x0-x, 0.0, x-x1), max(z0-z, 0.0, z-z1)
+    if dx > 0 or dz > 0:
+        return math.hypot(dx, dz)
+    return max(x0-x, x-x1, z0-z, z-z1)
+
+
+def neck_e(x, z):
+    """Signed distance outside the ridge of the winding road and the landing before Fen Hollen."""
+    if x > -120 or x < STREET_EAST-30:
+        return 1e9
+    return min(lane_e(x, z), _rect_e(x, z, *LANDING))
+
+
+def ridge_e(x, z):
+    """Signed distance outside the ridge's level top: the street, the platforms, the rock."""
+    xc = min(max(x, STREET_WEST), STREET_EAST)
+    e = math.hypot(x-xc, z-street_z(xc)) if xc != x else abs(z-street_z(x))
+    e -= STREET_HALF+.5
+    # Level rock runs a metre past the platforms' walls.
+    for *_, (x0, x1, near, far) in tomb_sites():
+        e = min(e, _rect_e(x, z, x0, x1, near, far)-1.0)
+    return min(e, _rect_e(x, z, *WEST_ROCK)-1.0)
+
+
+def in_enclosure(x, z):
+    """Ground level within the walls, or None outside them."""
+    if neck_e(x, z) <= 0:
+        return ground_top(max(x, STREET_EAST))
+    if ridge_e(x, z) <= 0:
+        return PAD_Y
+    return None
+
+
+def precipice_x(z):
+    """The foot of the mountain's flank; it bends west away from the shoulder."""
+    return PRECIPICE_X-.0011*z*z+9*terrain_noise(z/95+2, 4.4)
+
+
+FACE_TOP = 1150.0
+
+
+def face_x(y, z):
+    """Plan position of the mountain's flank at height y.
+
+    Like the flank of Mindolluin behind the city in the film: a rock band near
+    68 degrees over the shoulder, then a steep, ribbed slope near 58 degrees.
+    Buttresses and gullies run down the fall line, slanting a little; faint
+    ledges come and go. It always retreats with height, so the terrain grid can
+    hold it.
+    """
+    x = precipice_x(z)+8*terrain_noise(z/41+3, 1.9)
+    h = max(0.0, y-STREET_Y)
+    x -= .4*min(h, 100.0)+.62*max(0.0, h-100.0)
+    zz = z+.05*y
+    x += 16*terrain_noise(zz/62+1.3, 2.7)+6*terrain_noise(zz/21+4, 5.5)
+    x -= 18*(1-abs(terrain_noise(zz/37+7, 3.9)))**5
+    band = 40+14*terrain_noise(z/150+2, 3.3)
+    q = (y-STREET_Y+9*terrain_noise(z/60, 1.1))/band
+    ledge = smoothstep(-.25, .45, terrain_noise(z/120+4, 6.0))
+    x -= 3.0*ledge*(math.floor(q)+smoothstep(.72, 1.0, q-math.floor(q)))
+    return x
+
+
+def precipice_cap(x, z):
+    """Upper bound on Mindolluin's mass: its flank over the shoulder, then the skirts.
+
+    None where the mountain is untouched.
+    """
+    lateral = smoothstep(380, 600, abs(z))
+    if lateral >= 1:
         return None
-    # Jagged edge, then buttresses that stand out of the face further down.
-    jag = 5.5*terrain_noise(x/23+4, z/19-2)+2.4*terrain_noise(x/7.5+9, z/8.5)
-    buttress = 17*terrain_noise(arc/44+3, 1.7)+7*terrain_noise(arc/16+8, 4.1)
-    edge = sd+jag*smoothstep(-12, 0, sd)-buttress*smoothstep(4, 34, sd)
-    top = spur_top(x, z, min(sd, 0), arc)
-    if edge <= 0 or street_distance(x, z) < STREET_HALF+2.5:
-        return top  # The street and the bridge landing stay whole to the knoll's edge.
-    # A cliff band 40-75 m high above a steep scree apron, cut by couloirs
-    # and broken by narrow ledges.
-    band = 57+18*terrain_noise(arc/70+1, 6.2)
-    drop = 3.3*edge if 3.3*edge < band else band+1.2*(edge-band/3.3)
-    couloir = (1-abs(terrain_noise(arc/14+2*terrain_noise(arc/60, 1.1), edge/95+3)))**4
-    drop += couloir*min(14.0, edge*1.6)
-    step = 15+5*terrain_noise(arc/37, 9.1)
-    q = (drop+6*terrain_noise(arc/33, 2.2))/step
-    ledged = (math.floor(q)+smoothstep(.25, .95, q-math.floor(q)))*step-6*terrain_noise(arc/33, 2.2)
-    drop += (ledged-drop)*.55*smoothstep(8, 20, drop)
-    return top-drop
+    skirt = max(0.0, 92+22*terrain_noise(z/130+5, 2.6)-.62*max(0.0, x-precipice_x(z)))
+    if face_x(FACE_TOP, z) >= x:
+        return None                     # west of the flank even at its top
+    if face_x(0.0, z) < x:
+        face = 0.0                      # east of the flank: only the skirts
+    else:
+        lo, hi = 0.0, FACE_TOP
+        for _ in range(26):
+            mid = (lo+hi)/2
+            if face_x(mid, z) >= x:
+                lo = mid
+            else:
+                hi = mid
+        face = lo
+    return max(face, skirt)+1e4*lateral
 
 
-def ravine_floor(x, z):
-    """(distance to the ravine axis, floor height, side sign, axis fade)."""
-    best = None
-    for k, (a, c) in enumerate(zip(RAVINE, RAVINE[1:])):
-        d, t = _segment(x, z, a, c)
-        if best is None or d < best[0]:
-            side = (c[0]-a[0])*(z-a[1])-(c[1]-a[1])*(x-a[0])
-            best = (d, a[2]+(c[2]-a[2])*t, 1 if side > 0 else -1, k+t)
-    return best
+def skirts(x, z):
+    """The lower skirts of Mindolluin either side of the shoulder."""
+    d = x-precipice_x(z)
+    if d < -40 or d > 230:
+        return 0.0
+    lateral = 1-smoothstep(300, 520, abs(z))
+    if lateral <= 0:
+        return 0.0
+    fall = max(0.0, 1-max(0.0, d)/(170+40*terrain_noise(z/160+1, 8.2)))
+    gully = (1-abs(terrain_noise(z/34+terrain_noise(x/90, 2.2), d/70+4)))**3
+    return (88+20*terrain_noise(z/120+3, 6.6))*fall**1.4*(1-.3*gully)*lateral
+
+
+def shoulder_height(x, z):
+    """The ground within the walls, then rock bands, couloirs and scree to the skirts."""
+    if x > -126 or x < ENCLOSURE_WEST-80:
+        return None
+    en, er = neck_e(x, z), ridge_e(x, z)
+    if en <= er:
+        e, top = en, ground_top(max(x, STREET_EAST))
+    else:
+        e, top = er, PAD_Y
+    if e > 170:
+        return None
+    if e <= 0:
+        return top
+    side = 1 if z > street_z(x) else -1
+    # Steep rock under the walls, as on the ridge to Gaztelugatxe, easing to scree.
+    band = 46+14*terrain_noise(x/70+side*4, 6.2)
+    drop = 2.4*e if 2.4*e < band else band+1.05*(e-band/2.4)
+    couloir = (1-abs(terrain_noise(x/14+2*terrain_noise(x/60, side), e/95+3)))**4
+    drop += couloir*min(12.0, e*1.3)*smoothstep(5, 14, e)
+    step = 15+5*terrain_noise(x/37, 9.1+side)
+    wobble = 6*terrain_noise(x/33, 2.2+side)
+    q = (drop+wobble)/step
+    ledged = (math.floor(q)+smoothstep(.25, .95, q-math.floor(q)))*step-wobble
+    drop += (ledged-drop)*.45*smoothstep(8, 20, drop)
+    # Buttresses stand out of the slope further down.
+    drop -= (8*terrain_noise(x/44+side*3, 1.7)+4*terrain_noise(x/16+8, 4.1+side))*smoothstep(12, 40, e)
+    return top-max(0.0, drop)
 
 
 def hill_relief(x, z, h, fade=1.0):
-    """Cliff bands, couloirs, the ravine and the Hallows spur on the hill."""
+    """Cliff bands and couloirs on the hill; the shoulder and the closed rings."""
     if fade <= 0:
         return h
     radius = math.hypot(x, z)
     angle = abs(math.atan2(z, x))
     original = h
     if x < 0 and angle >= ARC:
-        h = max(h, cone_height(radius, angle))
-    # No relief right behind the Citadel: its rear corners stay at court level.
+        h = max(h, cone_height(radius))
+    # No relief right behind the Citadel: the closed rings stand on a level summit.
     hill = smoothstep(12, 55, h)*(1-smoothstep(RELIEF_TOP-90, RELIEF_TOP, h))*smoothstep(95, 135, radius)
     if hill > 0:
         # Irregular cliff bands: steep risers and narrow ledges that wander
@@ -231,40 +401,25 @@ def hill_relief(x, z, h, fade=1.0):
         outcrop = max(0.0, terrain_noise(x/34+6, z/29-1))**2
         crag = (1-abs(terrain_noise(x/26+2, z/23-9)))**3
         h += (-19*groove**4+8*rib**2+12*outcrop+7*crag+3.2*terrain_noise(x/13, z/11))*hill
-    spur = spur_height(x, z)
-    if spur is not None:
-        # The circles of revision 3019.14 end closer to the spur than the 410 m
-        # city did. Below its level top (kept whole for a 4 m cell beyond the
-        # outline) the spur's cliffs and scree keep to the circles' slope at the
-        # line of the level ends and climb from there at about 1.8:1, so no rock
-        # face stands over the lower circles.
-        keep = smoothstep(6, 14, spur_distance(x, z))*smoothstep(STREET_HALF+2.5, STREET_HALF+8, street_distance(x, z))
-        if keep > 0:
-            beyond = radius*math.sin(max(0.0, min(angle-ARC, PI/2)))
-            cap = cone_height(radius, ARC)+1.8*beyond+6*terrain_noise(x/21+5, z/19-3)
-            spur += (min(spur, cap)-spur)*keep
-        h = max(h, spur)
-    # The ravine below the bridge cuts the spur's lower buttresses; its walls
-    # are steep enough to leave the knoll and the city flank standing.
-    d, floor, side, k = ravine_floor(x, z)
-    open_mouth = smoothstep(0, .4, k)*(1-smoothstep(3.2, 4.0, k))
-    if open_mouth > 0 and d < 80 and (spur is None or spur_distance(x, z) > 2) \
-            and street_distance(x, z) > STREET_HALF+3:
-        wall = 3.6 if side > 0 else 4.2
-        cut = floor+max(0.0, d-5)*wall+2.5*terrain_noise(x/9, z/9)
-        if cut < h:
-            h += (cut-h)*open_mouth
-    # A cutting keeps the deck clear at the city end; below the arches the
-    # ground stays under their springing, and the knoll carries the landing.
-    ux, uz = bridge_axis()
-    s = (x-BRIDGE_START[0])*ux+(z-BRIDGE_START[1])*uz
-    if -6 < s < BRIDGE_LENGTH+4:
-        e = abs((x-BRIDGE_START[0])*-uz+(z-BRIDGE_START[1])*ux)-BRIDGE_HALF-4
-        under = smoothstep(BRIDGE_EAST_FACE-2, BRIDGE_EAST_FACE+2, s)*(1-smoothstep(BRIDGE_WEST_FACE-2, BRIDGE_WEST_FACE+1, s))
-        floor = PAD_Y-(PAD_Y-ARCH_GROUND)*under
-        h = min(h, floor+max(0.0, e)*2.2)
+    shoulder = shoulder_height(x, z)
+    if shoulder is not None:
+        h = max(h, shoulder)
+    neck = x < -120 and neck_e(x, z) < 2
+    if x < 0 and angle > ARC-.02:
+        # Beneath the closed Citadel and sixth-circle terraces, and below the
+        # sixth wall's rear face beside the neck, so rock never climbs the masonry.
+        if radius < 135.5:
+            h = min(h, SIXTH_Y-.4)
+        elif radius < 152 and not neck:
+            h = min(h, 170-1.1*(radius-134))
+    level = in_enclosure(x, z)
+    if level is not None:
+        h = level
     return original+(h-original)*fade
 
+
+# ---------------------------------------------------------------------------
+# Geometry helpers.
 
 def _face(b, pts, mat, toward, shade=1):
     """Add a face, wound so its normal points along `toward`."""
@@ -276,6 +431,20 @@ def _face(b, pts, mat, toward, shade=1):
     b.face(pts, mat, shade)
 
 
+def _block(b, x0, x1, z0, z1, top0, top1, bottom0, bottom1=None, mat='stone', top_mat=None, shade=1):
+    """A block between two x and two z planes; top and bottom may slope along z."""
+    bottom1 = bottom0 if bottom1 is None else bottom1
+    zs = 1 if z1 > z0 else -1
+    A, B, C, D = (x0, bottom0, z0), (x1, bottom0, z0), (x1, bottom1, z1), (x0, bottom1, z1)
+    a, bb, c, d = (x0, top0, z0), (x1, top0, z0), (x1, top1, z1), (x0, top1, z1)
+    _face(b, [a, bb, c, d], top_mat or mat, (0, 1, 0))
+    _face(b, [A, B, C, D], mat, (0, -1, 0), shade)
+    _face(b, [A, a, d, D], mat, (-1, 0, 0), shade)
+    _face(b, [B, C, c, bb], mat, (1, 0, 0), shade)
+    _face(b, [A, B, bb, a], mat, (0, 0, -zs), shade)
+    _face(b, [D, d, c, C], mat, (0, 0, zs), shade)
+
+
 def _dome(b, centre, radius, mat):
     x, y, z = centre
     for s in range(7):
@@ -284,10 +453,20 @@ def _dome(b, centre, radius, mat):
                radius*math.cos(a), radius*math.cos(c), mat, 16)
 
 
+def _lantern(b, x, y, z, height=3.0):
+    """A lantern on a post, for the funeral way."""
+    b.box((x, y+height/2, z), (.22, height, .22), 'metal')
+    b.box((x, y+height+.25, z), (.5, .6, .5), 'glow')
+    b.box((x, y+height+.62, z), (.7, .14, .7), 'metal')
+
+
+# ---------------------------------------------------------------------------
+# Builders.
+
 def tomb(kit, origin, yaw, w, d, hb, grand=False):
     """A domed house of the dead with its portal toward local +Z."""
     b = kit.Batch(); T = lambda p: kit.transform(p, origin, yaw)
-    b.box(T((0, .5, 0)), (w+1.4, 1.0, d+1.4), 'trim', yaw)
+    b.box(T((0, 0, 0)), (w+1.4, 2.0, d+1.4), 'trim', yaw)
     b.box(T((0, 1+hb/2, 0)), (w, hb, d), 'stone', yaw)
     b.box(T((0, 1+hb+.35, 0)), (w+.9, .7, d+.9), 'trim', yaw)
     b.box(T((0, 1+hb*.55, 0)), (w+.25, .45, d+.25), 'trim', yaw)
@@ -319,108 +498,380 @@ def tomb(kit, origin, yaw, w, d, hb, grand=False):
     return b
 
 
-def bridge(kit):
-    """Four tall arches over the ravine, from Fen Hollen to the Hallows knoll."""
-    b = kit.Batch()
-    ux, uz = bridge_axis()
-    side = (-uz, ux)
-    top = SIXTH_Y-.06
-    soffit_top = top-BRIDGE_DECK
-    arches = bridge_arches()
-
-    def ground(s):
-        return min(kit.surface_height(*bridge_point(s, o)) for o in (-BRIDGE_HALF, 0, BRIDGE_HALF))-4
-
-    def bottom(s):
-        for c, r in arches:
-            if abs(s-c) <= r:
-                crown = soffit_top-1.3
-                return crown-r+math.sqrt(max(0.0, r*r-(s-c)**2))
-        return ground(s)
-
-    def P(s, o, y):
-        x, z = bridge_point(s, o)
-        return (x, y, z)
-
-    stations = {-3.0, BRIDGE_LENGTH}
-    for c, r in arches:
-        for j in range(17):
-            stations.add(c-r*math.cos(PI*j/16))
-    s = -3.0
-    while s < BRIDGE_LENGTH:
-        stations.add(round(s, 4)); s += 1.5
-    stations = sorted(stations)
-    for s0, s1 in zip(stations, stations[1:]):
-        mid = (s0+s1)/2
-        in_arch = any(abs(mid-c) < r for c, r in arches)
-        y0 = bottom(s0) if in_arch else ground(mid)
-        y1 = bottom(s1) if in_arch else ground(mid)
-        for o, sign in ((-BRIDGE_HALF, -1), (BRIDGE_HALF, 1)):
-            _face(b, [P(s0, o, y0), P(s1, o, y1), P(s1, o, top), P(s0, o, top)], 'stone',
-                  (side[0]*sign, 0, side[1]*sign), .95)
-        _face(b, [P(s0, -BRIDGE_HALF, y0), P(s1, -BRIDGE_HALF, y1), P(s1, BRIDGE_HALF, y1), P(s0, BRIDGE_HALF, y0)],
-              'stone' if in_arch else 'rock', (0, -1, 0), .88)
-        _face(b, [P(s0, -BRIDGE_HALF, top), P(s1, -BRIDGE_HALF, top), P(s1, BRIDGE_HALF, top), P(s0, BRIDGE_HALF, top)],
-              'paving', (0, 1, 0))
-    # Pier jambs: the faces between each opening and the pier beside it.
-    for c, r in arches:
-        for s, sign in ((c-r, 1), (c+r, -1)):
-            spring = soffit_top-1.3-r
-            low = ground(s)
-            if low < spring:
-                _face(b, [P(s, -BRIDGE_HALF, low), P(s, BRIDGE_HALF, low), P(s, BRIDGE_HALF, spring), P(s, -BRIDGE_HALF, spring)],
-                      'stone', (ux*sign, 0, uz*sign), .9)
-    for s in (-3.0, BRIDGE_LENGTH):
-        sign = -1 if s < 0 else 1
-        low = ground(s)
-        _face(b, [P(s, -BRIDGE_HALF, low), P(s, BRIDGE_HALF, low), P(s, BRIDGE_HALF, top), P(s, -BRIDGE_HALF, top)],
-              'stone', (ux*sign, 0, uz*sign), .9)
-    yaw = math.atan2(ux, uz)
-    length = BRIDGE_LENGTH+3
-    centre_s = (BRIDGE_LENGTH-3)/2
-    for o in (-BRIDGE_HALF+.3, BRIDGE_HALF-.3):
-        # Parapets with a string course and voussoir trim over every arch.
-        x, z = bridge_point(centre_s, o)
-        b.box((x, top+.55, z), (.6, 1.1, length), 'stone', yaw)
-        b.box((x, top+1.15, z), (.85, .2, length), 'trim', yaw)
-        x, z = bridge_point(centre_s, o+(.35 if o > 0 else -.35))
-        b.box((x, top-.7, z), (.35, .45, length), 'trim', yaw)
-    for c, r in arches:
-        x, z = bridge_point(c)
-        b.arch((x, 0, z), 2*r, soffit_top-1.3-r, .9, 2*BRIDGE_HALF+.3, yaw+PI/2, 'trim', 14)
-    # Fen Hollen: the gate from the sixth circle at the eastern end.
-    x, z = bridge_point(1.5)
-    for o in (-1, 1):
-        px, pz = bridge_point(1.5, o*3.3)
-        b.box((px, top+3.8, pz), (1.6, 7.6, 2.6), 'stone', yaw)
-    b.arch((x, top, z), 5.2, 4.4, .9, 2.6, yaw, 'trim', 12)
-    b.box((x, top+8.2, z), (2*BRIDGE_HALF+.6, 1.0, 3.0), 'trim', yaw)
+def house_of_kings(kit, origin, yaw, w, d, hb):
+    """The House of the Kings: a long colonnaded hall with a low dome, portal toward +Z."""
+    b = kit.Batch(); T = lambda p: kit.transform(p, origin, yaw)
+    b.box(T((0, .6, 1.5)), (w+2.4, 1.2, d+5.4), 'trim', yaw)
+    b.box(T((0, 1.2+hb/2, 0)), (w, hb, d), 'stone', yaw)
+    b.box(T((0, 1.2+hb*.5, 0)), (w+.3, .5, d+.3), 'trim', yaw)
+    b.box(T((0, 1.2+hb+.4, 0)), (w+1.0, .8, d+1.0), 'trim', yaw)
+    # Tall blind arches along the flanks and the rear.
+    for sx in range(-int(w/2/4.4), int(w/2/4.4)+1):
+        x = sx*4.4
+        if abs(x) > w/2-2.5:
+            continue
+        b.box(T((x, 1.2+hb*.45, -d/2-.06)), (1.9, hb*.6, .12), 'dark', yaw)
+    # The portico: eight columns under an entablature and a low pediment.
+    front = d/2+3.6
+    for k in range(8):
+        cx = (k-3.5)*w/8.4
+        b.tube(T((cx, 1.2, front)), T((cx, 1.2+hb, front)), .6, .5, 'trim', 10)
+    b.box(T((0, 1.2+hb+.45, d/2+1.9)), (w*.98, .9, 4.2), 'trim', yaw)
+    y0 = 1.2+hb+.9
+    tri = [T((-w*.49, y0, front+.3)), T((w*.49, y0, front+.3)), T((0, y0+2.4, front+.3))]
+    _face(b, tri, 'stone', kit.transform((0, 0, 1), (0, 0, 0), yaw))
+    for sx in (-1, 1):
+        slope = [T((sx*w*.49, y0, front+.3)), T((sx*w*.49, y0, d/2)), T((0, y0+2.4, d/2)), T((0, y0+2.4, front+.3))]
+        _face(b, slope, 'roof', (0, 1, 0))
+    for x in (-w*.3, 0, w*.3):
+        door_w, door_h = (3.6, 6.4) if x == 0 else (2.4, 4.6)
+        b.box(T((x, 1.2+door_h/2, d/2+.07)), (door_w, door_h, .12), 'dark', yaw)
+        b.arch(T((x, 1.2, d/2+.35)), door_w+.4, door_h-door_w/2, .5, .7, yaw, 'trim', 10)
+    # A stepped attic and a low verdigris dome over the hall of biers.
+    b.box(T((0, 1.2+hb+1.4, 0)), (w*.7, 1.2, d*.7), 'stone', yaw)
+    drum = min(w, d)*.3
+    top = 1.2+hb+2.0
+    b.tube(T((0, top, 0)), T((0, top+2.6, 0)), drum, drum, 'stone', 18)
+    b.tube(T((0, top+2.6, 0)), T((0, top+3.0, 0)), drum+.35, drum+.35, 'trim', 18)
+    _dome(b, T((0, top+3.0, 0)), drum*1.04, 'verdigris')
+    b.tube(T((0, top+3.0+drum, 0)), T((0, top+4.8+drum, 0)), .36, .08, 'trim', 6)
     return b
 
 
-def rath_dinen(kit):
-    """The Silent Street on the spur: bridge, gate, paving and houses of the dead."""
+def statue(b, x, y, z, facing, k=1.0):
+    """One of the images of men long dead: a cloaked figure on a plinth (k scales it)."""
+    b.box((x, y+.7*k, z), (1.7*k, 1.4*k, 1.7*k), 'trim')
+    b.box((x, y+1.5*k, z), (1.3*k, .2*k, 1.3*k), 'trim')
+    b.tube((x, y+1.6*k, z), (x, y+3.7*k, z), .58*k, .36*k, 'trim', 8)
+    b.box((x, y+3.75*k, z), (1.15*k, .35*k, .55*k), 'trim', facing)
+    b.tube((x, y+3.9*k, z), (x, y+4.35*k, z), .24*k, .2*k, 'trim', 7)
+    # A sword held point-down before the figure.
+    fx, fz = math.sin(facing)*.62*k, math.cos(facing)*.62*k
+    b.tube((x+fx, y+1.65*k, z+fz), (x+fx, y+3.1*k, z+fz), .07*k, .07*k, 'trim', 4)
+    b.box((x+fx, y+3.1*k, z+fz), (.6*k, .1*k, .12*k), 'trim', facing)
+
+
+def _pyramid(b, cx, cz, y0, half, height, mat='roof'):
+    apex = (cx, y0+height, cz)
+    corners = [(cx-half, y0, cz-half), (cx+half, y0, cz-half), (cx+half, y0, cz+half), (cx-half, y0, cz+half)]
+    for p, q in zip(corners, corners[1:]+corners[:1]):
+        mid = ((p[0]+q[0])/2-cx, .5, (p[2]+q[2])/2-cz)
+        _face(b, [p, q, apex], mat, mid)
+
+
+def _urn(b, x, y, z):
+    """A funerary urn on a pedestal."""
+    b.box((x, y+.7, z), (1.2, 1.4, 1.2), 'trim')
+    b.tube((x, y+1.4, z), (x, y+1.75, z), .32, .5, 'stone', 10)
+    b.tube((x, y+1.75, z), (x, y+2.45, z), .5, .38, 'stone', 10)
+    b.tube((x, y+2.45, z), (x, y+2.75, z), .26, .34, 'stone', 10)
+    b.tube((x, y+2.75, z), (x, y+3.0, z), .2, .06, 'trim', 8)
+
+
+def _closed_doors(b, x, y0, half, height, mat='wood', face=1):
+    """Two shut leaves with iron bands, studs and ring handles; face is the side shown."""
+    b.box((x, y0+height/2, 0), (.36, height, 2*half), mat)
+    fx = x-face*.2
+    b.box((fx, y0+height/2, 0), (.05, height, .12), 'metal')
+    for yy in (y0+.9, y0+height*.42, y0+height*.78):
+        b.box((fx, yy, 0), (.06, .24, 2*half-.1), 'metal')
+    for zz in (-half*.55, half*.55):
+        for yy in (y0+height*.2, y0+height*.6):
+            b.box((fx, yy, zz), (.08, .16, .16), 'metal')
+    for zz in (-.45, .45):
+        b.tube((fx-face*.04, y0+height*.5, zz), (fx-face*.1, y0+height*.5, zz), .22, .22, 'metal', 8)
+
+
+def fen_hollen(kit):
+    """Fen Hollen, the Closed Door in the rear of the sixth wall, and the porter's house.
+
+    ROTK V.4: "a door in the rearward wall of the sixth circle. Fen Hollen it was
+    called, for it was kept ever shut save at times of funeral". The leaves are
+    shut; the frontispiece faces the road to the Hallows.
+    """
     b = kit.Batch()
-    b.append(bridge(kit))
-    for a, c in zip(STREET, STREET[1:]):
-        length = math.hypot(c[0]-a[0], c[1]-a[1])
-        yaw = math.atan2(c[0]-a[0], c[1]-a[1])
-        b.box(((a[0]+c[0])/2, SIXTH_Y-.05, (a[1]+c[1])/2), (2*STREET_HALF, .1, length+2*STREET_HALF*.6), 'paving', yaw)
-    for x, z, w, d, hb, yaw in TOMBS:
+    r_in, r_out = RADII[5]-WALL_T, RADII[5]
+    y0, top = SIXTH_Y, SIXTH_Y+WALL_H[5]
+    xin, xout = -r_in+.4, -r_out-.6
+    xm, depth = (xin+xout)/2, xin-xout
+    # The frame fills the gap left in the wall, around a 3.4 m doorway.
+    for z0, z1 in ((-FEN_FRAME, -DOOR_HALF), (DOOR_HALF, FEN_FRAME)):
+        b.box((xm, (y0-.1+top)/2, (z0+z1)/2), (depth, top-y0+.1, z1-z0), 'stone')
+    b.box((xm, (y0+DOOR_H+top)/2, 0), (depth, top-y0-DOOR_H, 2*DOOR_HALF), 'stone')
+    b.box((xm, top+.38, 0), (depth+.2, .8, 2*FEN_FRAME), 'trim')
+    for z in (-4.6, -2.3, 0, 2.3, 4.6):
+        b.box((xout+.25, top+1.75, z), (.7, 1.95, 1.5), 'stone')
+    b.box((xm, y0+.03, 0), (depth, .06, 2*DOOR_HALF), 'paving')
+    _closed_doors(b, -132.0, y0, DOOR_HALF, DOOR_H, 'wood', 1)
+    _closed_doors(b, -132.0, y0, DOOR_HALF, DOOR_H, 'wood', -1)
+    # The outer frontispiece: a stepped surround of dark stone, a carved lintel,
+    # a blind arch with a dark tympanum, a hood and lamps; urns stand either side.
+    for z, w in ((-2.15, .9), (2.15, .9)):
+        b.box((xout-.25, y0+DOOR_H/2, z), (.5, DOOR_H, w), 'trim')
+    for z in (-3.3, 3.3):
+        b.box((xout-.55, y0+3.6, z), (1.1, 7.2, 1.2), 'trim')
+        b.box((xout-.65, y0+7.35, z), (1.3, .3, 1.4), 'trim')
+    b.box((xout-.35, y0+DOOR_H+.4, 0), (.7, .8, 5.4), 'trim')
+    b.box((xout-.72, y0+DOOR_H+.42, 0), (.06, .32, 4.2), 'dark')
+    b.box((xout-.12, y0+DOOR_H+1.85, 0), (.2, 2.1, 3.2), 'dark')
+    b.arch((xout-.3, y0+DOOR_H+.8, 0), 3.4, 0, .5, .6, PI/2, 'trim', 12)
+    b.box((xout-.6, y0+7.7, 0), (1.2, .45, 8.0), 'trim')
+    b.box((xout-.4, y0+8.15, 0), (.8, .45, 5.6), 'stone')
+    for z in (-3.9, 3.9):
+        b.box((xout-.55, y0+4.6, z+(.9 if z > 0 else -.9)), (.6, .14, .14), 'metal')
+        b.box((xout-.85, y0+4.3, z+(.9 if z > 0 else -.9)), (.4, .55, .4), 'glow')
+    for z in (-6.4, 6.4):
+        _urn(b, xout-2.2, ground_top(xout-2.2), z)
+    # Inner face: a moulded frame toward the sixth circle.
+    for z in (-2.5, 2.5):
+        b.box((xin+.3, y0+2.9, z), (.6, 5.8, .8), 'trim')
+    b.box((xin+.35, y0+DOOR_H+.45, 0), (.7, .7, 5.8), 'trim')
+    # "A porter sat in a little house beside the way."
+    lx, lz, w, d, hh = -122.0, -9.5, 6.4, 5.2, 4.4
+    b.box((lx, y0+hh/2, lz), (w, hh, d), 'stone')
+    b.box((lx, y0+hh+.15, lz), (w+.5, .3, d+.5), 'trim')
+    rb = kit.Batch(); kit.roof(rb, w, d, 0, 1.8, True)
+    b.append(rb, (lx, y0+hh+.3, lz))
+    b.box((lx, y0+1.15, lz+d/2+.05), (1.2, 2.3, .1), 'dark')
+    b.box((lx-1.9, y0+2.5, lz+d/2+.05), (.9, 1.1, .1), 'glow')
+    b.box((lx+1.9, y0+2.5, lz+d/2+.05), (.9, 1.1, .1), 'dark')
+    _lantern(b, lx+2.2, y0, lz+d/2+1.2, 2.6)
+    return b
+
+
+def lane(kit):
+    """The winding road from Fen Hollen: paved, stepped, between walls and balusters."""
+    b = kit.Batch()
+    pts = lane_points(1.2)
+    def at(p, o, y):
+        x, _, z, tx, tz = p
+        return (x-tz*o, y, z+tx*o)
+    for j, (p, q) in enumerate(zip(pts, pts[1:])):
+        yp, yq = p[1], q[1]
+        _face(b, [at(p, -LANE_HALF, yp), at(p, LANE_HALF, yp), at(q, LANE_HALF, yq), at(q, -LANE_HALF, yq)],
+              'paving', (0, 1, 0))
+        n = (-p[4], p[3])
+        for o in (-1, 1):
+            out = (n[0]*o, 0, n[1]*o)
+            back = (-out[0], 0, -out[2])
+            a, c = o*LANE_HALF, o*(LANE_HALF+LANE_WALL)
+            # The ancient walls stand on the ridge either side of the paving, their
+            # outer faces running down into the rock ...
+            _face(b, [at(p, a, yp+.85), at(p, c, yp+.85), at(q, c, yq+.85), at(q, a, yq+.85)], 'stone', (0, 1, 0))
+            _face(b, [at(p, a, yp-1.3), at(p, a, yp+.85), at(q, a, yq+.85), at(q, a, yq-1.3)], 'stone', back, .95)
+            _face(b, [at(p, c, yp-16), at(p, c, yp+.85), at(q, c, yq+.85), at(q, c, yq-16)], 'stone', out, .92)
+            # ... and carry a handrail on many pillars.
+            a, c = o*(LANE_HALF+.32), o*(LANE_HALF+.68)
+            _face(b, [at(p, a, yp+1.75), at(p, c, yp+1.75), at(q, c, yq+1.75), at(q, a, yq+1.75)], 'trim', (0, 1, 0))
+            _face(b, [at(p, a, yp+1.57), at(p, a, yp+1.75), at(q, a, yq+1.75), at(q, a, yq+1.57)], 'trim', back)
+            _face(b, [at(p, c, yp+1.57), at(p, c, yp+1.75), at(q, c, yq+1.75), at(q, c, yq+1.57)], 'trim', out)
+            _face(b, [at(p, a, yp+1.57), at(p, c, yp+1.57), at(q, c, yq+1.57), at(q, a, yq+1.57)], 'trim', (0, -1, 0))
+            x, _, z = at(p, o*(LANE_HALF+.5), 0)
+            b.box((x, yp+1.21, z), (.22, .72, .22), 'trim')
+        # Broad steps: the road is steep, so its paving is a stepped ramp.
+        if j % 2 == 0:
+            b.box((p[0], yp+.04, p[2]), (2*LANE_HALF, .08, .32), 'trim', math.atan2(p[3], p[4]))
+    # Piers with lamps along the way, alternating sides.
+    for k, p in enumerate(pts[8:-6:17]):
+        o = 1 if k % 2 else -1
+        x, _, z = at(p, o*(LANE_HALF+.5), 0)
+        b.box((x, p[1]+1.1, z), (1.0, 2.6, 1.0), 'stone')
+        b.box((x, p[1]+2.5, z), (1.2, .25, 1.2), 'trim')
+        _lantern(b, x, p[1]+2.6, z, 1.0)
+    return b
+
+
+def hallows_gate(kit):
+    """The gate of the Hallows, shut across the ridge at the head of the Silent Street.
+
+    The book names only Fen Hollen; this second, inner gate between twin pylons
+    is reconstruction. Its bronze leaves are shut.
+    """
+    b = kit.Batch()
+    x0, x1 = GATE_X-GATE_HALF_T, GATE_X+GATE_HALF_T
+    inner = GATE_OPEN_HALF+6.8
+    base, top = PAD_Y-26, RAMPART_WALK+1.4
+    # The curtain between the pylons closes the ridge.
+    for z0, z1 in ((-inner, -GATE_OPEN_HALF), (GATE_OPEN_HALF, inner)):
+        b.box((GATE_X, (base+top)/2, (z0+z1)/2), (x1-x0, top-base, z1-z0), 'stone')
+    b.box((GATE_X, (STREET_Y+GATE_OPEN_H+top)/2, 0), (x1-x0, top-STREET_Y-GATE_OPEN_H, 2*GATE_OPEN_HALF), 'stone')
+    b.box((GATE_X, top+.3, 0), (x1-x0+.4, .6, 2*inner), 'trim')
+    for k in range(int(2*inner/2.4)):
+        z = -inner+1.2+k*2.4
+        if abs(z) < 9.5:
+            continue
+        for x in (x0+.35, x1-.35):
+            b.box((x, top+1.3, z), (.7, 1.4, 1.2), 'stone')
+    b.box((GATE_X, STREET_Y-.05, 0), (x1-x0, .1, 2*GATE_OPEN_HALF), 'paving')
+    _closed_doors(b, GATE_X, STREET_Y, GATE_OPEN_HALF, GATE_OPEN_H, 'verdigris', 1)
+    _closed_doors(b, GATE_X, STREET_Y, GATE_OPEN_HALF, GATE_OPEN_H, 'verdigris', -1)
+    # Twin pylons with stepped cornices and slate pyramids.
+    for side in (-1, 1):
+        cz = side*(GATE_OPEN_HALF+3.4)
+        h0, h1 = base, RAMPART_WALK+8.0
+        b.box((GATE_X, (h0+h1)/2, cz), (6.8, h1-h0, 6.8), 'stone')
+        for y in (STREET_Y+.4, STREET_Y+GATE_OPEN_H+.6, h1-.3):
+            b.box((GATE_X, y, cz), (7.3, .6, 7.3), 'trim')
+        b.box((GATE_X, h1+.5, cz), (6.2, 1.0, 6.2), 'stone')
+        _pyramid(b, GATE_X, cz, h1+1.0, 3.3, 5.2)
+        b.tube((GATE_X, h1+6.0, cz), (GATE_X, h1+7.4, cz), .16, .05, 'trim', 6)
+        for x, f in ((x0-.05, -1), (x1+.05, 1)):
+            b.box((x, h1-3.0, cz), (.1, 2.2, .7), 'dark')
+            b.box((x+f*.25, STREET_Y+4.5, cz-side*2.2), (.5, .14, .14), 'metal')
+            b.box((x+f*.5, STREET_Y+4.2, cz-side*2.2), (.4, .55, .4), 'glow')
+    # Both faces: an arch ring over the leaves and a carved lintel band.
+    for x, f in ((x0, -1), (x1, 1)):
+        b.arch((x+f*.3, STREET_Y+GATE_OPEN_H-GATE_OPEN_HALF, 0), 2*GATE_OPEN_HALF+.2, 0, .55, .6, PI/2, 'trim', 12)
+        b.box((x+f*.3, STREET_Y+GATE_OPEN_H+1.6, 0), (.6, .7, 2*GATE_OPEN_HALF+2.4), 'trim')
+        b.box((x+f*.62, STREET_Y+GATE_OPEN_H+1.6, 0), (.06, .3, 2*GATE_OPEN_HALF+1.2), 'dark')
+    # Two kings in stone keep the gate on the side of the living.
+    for z in (-9.0, 9.0):
+        statue(b, x1+2.6, STREET_Y, z, PI/2)
+    return b
+
+
+def _band(b, pts, a, c, ylo, yhi, mat='stone', ends=True, shade=1):
+    """A wall along a polyline of (x, z, nx, nz): from offset a to offset c along the normal."""
+    for k, (p, q) in enumerate(zip(pts, pts[1:])):
+        P = lambda r, o, y: (r[0]+r[2]*o, y, r[1]+r[3]*o)
+        A = [P(p, a, ylo), P(p, c, ylo), P(p, c, yhi), P(p, a, yhi)]
+        B = [P(q, a, ylo), P(q, c, ylo), P(q, c, yhi), P(q, a, yhi)]
+        out = (p[2]*(1 if c > a else -1), 0, p[3]*(1 if c > a else -1))
+        _face(b, [A[3], A[2], B[2], B[3]], mat, (0, 1, 0), shade)
+        _face(b, [A[0], A[1], B[1], B[0]], mat, (0, -1, 0), shade)
+        _face(b, [A[1], A[2], B[2], B[1]], mat, out, shade*.96)
+        _face(b, [A[0], A[3], B[3], B[0]], mat, (-out[0], 0, -out[2]), shade*.9)
+        if ends and k == 0:
+            _face(b, A, mat, (p[0]-q[0], 0, p[1]-q[1]), shade)
+        if ends and k == len(pts)-2:
+            _face(b, B, mat, (q[0]-p[0], 0, q[1]-p[1]), shade)
+
+
+def _street_line(x0, x1, step=1.5):
+    """Centreline samples (x, z, nx, nz) of the ridge street, normal pointing south."""
+    n = max(2, round(abs(x1-x0)/step))
+    out = []
+    for k in range(n+1):
+        x = x0+(x1-x0)*k/n
+        slope = street_z(x+.5)-street_z(x-.5)
+        length = math.hypot(1.0, slope)
+        out.append((x, street_z(x), -slope/length, 1/length))
+    return out
+
+
+def _wall_runs(side):
+    """X spans of the street wall on one side, broken where a tomb platform opens."""
+    gaps = sorted((x-w/2-1.0, x+w/2+1.0) for x, s, w, d, hb in TOMBS if s == side)
+    runs, east = [], STREET_EAST+.3
+    for lo, hi in reversed(gaps):
+        if east > hi:
+            runs.append((east, hi))
+        east = lo
+    runs.append((east, STREET_WEST+.6))
+    return runs
+
+
+def ridge_street(kit):
+    """The Silent Street along the ridge: walls close on both sides, the tombs on
+    platforms that jut from the ridge, and images of the dead along the walls."""
+    b = kit.Batch()
+    top = STREET_Y+RIDGE_WALL_RISE
+    base = PAD_Y-16
+    line = _street_line(STREET_EAST+.3, STREET_WEST-1.0)
+    for p, q in zip(line, line[1:]):
+        P = lambda r, o: (r[0]+r[2]*o, STREET_Y, r[1]+r[3]*o)
+        _face(b, [P(p, -STREET_HALF), P(q, -STREET_HALF), P(q, STREET_HALF), P(p, STREET_HALF)], 'paving', (0, 1, 0), 1.12)
+    for side in (-1, 1):
+        for east, west in _wall_runs(side):
+            pts = _street_line(east, west, 1.5)
+            a, c = side*STREET_HALF, side*(STREET_HALF+RIDGE_WALL)
+            _band(b, pts, a, c, base, top, 'stone')
+            _band(b, pts, a-side*.12, c+side*.12, top, top+.22, 'trim', ends=True)
+            # Buttresses step down the rock outside the wall.
+            for x, z, nx, nz in pts[2:-2:6]:
+                o = side*(STREET_HALF+RIDGE_WALL+.7)
+                b.box((x+nx*o, (base+top-.6)/2, z+nz*o), (2.0, top-.6-base, 1.4), 'stone')
+    # Tomb platforms: walled terraces off the ridge, each with its tomb, a
+    # forecourt and cypresses at the back corners.
+    for x, z, w, d, hb, yaw, (x0, x1, near, far) in tomb_sites():
+        side = 1 if far > near else -1
+        zc = street_z(x)
+        low, high = PAD_Y-14, STREET_Y+1.4
+        zf = far
+        for xx in (x0+RIDGE_WALL/2, x1-RIDGE_WALL/2):
+            # Each end wall starts at the street wall where the street runs past it.
+            wall_from = street_z(xx)+side*(STREET_HALF+.2)
+            b.box((xx, (low+high)/2, (wall_from+zf)/2), (RIDGE_WALL, high-low, abs(zf-wall_from)), 'stone')
+            b.box((xx, high+.11, (wall_from+zf)/2), (RIDGE_WALL+.24, .22, abs(zf-wall_from)+.24), 'trim')
+        zo = zf-side*RIDGE_WALL/2
+        b.box((x, (low+high)/2, zo), (x1-x0, high-low, RIDGE_WALL), 'stone')
+        b.box((x, high+.11, zo), (x1-x0+.24, .22, RIDGE_WALL+.24), 'trim')
+        b.box((x, STREET_Y-.05, zc+side*(STREET_HALF+RIDGE_WALL+FORECOURT/2)), (w+1.2, .1, FORECOURT+RIDGE_WALL+.6), 'paving')
         b.append(tomb(kit, (x, PAD_Y, z), yaw, w, d, hb))
-        # Short paved path from the street to each portal.
-        reach = abs(z+126)-d/2-STREET_HALF
-        b.box((x, SIXTH_Y-.05, z+(d/2+reach/2)*(1 if yaw == 0 else -1)), (4, .1, reach+.6), 'paving')
+        for cx in (x0+2.3, x1-2.3):
+            kit.tree(b, cx, PAD_Y, z, .5, 'cypress', int(-cx) % 3)
+    # Images of men long dead stand against the walls between the platforms.
+    for x, z in statue_sites():
+        statue(b, x, STREET_Y, z, 0.0 if z < street_z(x) else PI, .7)
+    _lantern(b, STREET_EAST-2.0, STREET_Y, street_z(STREET_EAST-2.0)-STREET_HALF+.4, 3.0)
+    _lantern(b, STREET_EAST-2.0, STREET_Y, street_z(STREET_EAST-2.0)+STREET_HALF-.4, 3.0)
+    return b
+
+
+def west_rock(kit):
+    """The broader rock at the foot of the mountain: the House of the Kings and,
+    within its own wall, the House of the Stewards, round a paved court."""
+    b = kit.Batch()
+    x0, x1, z0, z1 = WEST_ROCK
+    low, high = PAD_Y-16, STREET_Y+RIDGE_WALL_RISE
+    for zz in (z0+RIDGE_WALL/2, z1-RIDGE_WALL/2):
+        b.box(((x0+x1)/2, (low+high)/2, zz), (x1-x0, high-low, RIDGE_WALL), 'stone')
+        b.box(((x0+x1)/2, high+.11, zz), (x1-x0+.24, .22, RIDGE_WALL+.24), 'trim')
+    for za, zb in ((z0, -STREET_HALF-RIDGE_WALL), (STREET_HALF+RIDGE_WALL, z1)):
+        b.box((x1-RIDGE_WALL/2, (low+high)/2, (za+zb)/2), (RIDGE_WALL, high-low, zb-za), 'stone')
+        b.box((x1-RIDGE_WALL/2, high+.11, (za+zb)/2), (RIDGE_WALL+.24, .22, zb-za+.24), 'trim')
+    b.box((x0+RIDGE_WALL/2, (low+high)/2, (z0+z1)/2), (RIDGE_WALL, high-low, z1-z0), 'stone')
+    b.box(((x0+x1)/2, STREET_Y-.05, 0), (x1-x0-2*RIDGE_WALL, .1, 9.0), 'paving', 0, 1.12)
+    x, z, w, d, hb, yaw = KINGS
+    b.append(house_of_kings(kit, (x, PAD_Y, z), yaw, w, d, hb))
     x, z, w, d, hb, yaw = STEWARDS
     b.append(tomb(kit, (x, PAD_Y, z), yaw, w, d, hb, True))
-    # The Hallows gate stands on the knoll where the bridge lands.
-    (ax, az), (cx, cz) = STREET[0], STREET[1]
-    length = math.hypot(cx-ax, cz-az)
-    dx, dz = (cx-ax)/length, (cz-az)/length
-    gx, gz = ax+dx*12, az+dz*12
-    yaw = math.atan2(dx, dz)
-    b.arch((gx, SIXTH_Y, gz), 9, 6.0, 1.3, 3.6, yaw, 'trim', 16)
-    for o in (-1, 1):
-        b.box((gx-dz*o*5.4, SIXTH_Y+5.6, gz+dx*o*5.4), (2.2, 11.2, 3.6), 'stone', yaw)
-    b.box((gx, SIXTH_Y+11.7, gz), (13.2, 1.2, 4.2), 'trim', yaw)
+    # "The Stewards had a House apart": a low wall round its plot, open to the court.
+    sx0, sx1, sz0, sz1 = x-w/2-4, x+w/2+4, z-d/2-6.5, min(z+d/2+1.2, z1-RIDGE_WALL-.6)
+    for (ax, az), (cx, cz) in (((sx0, sz0), (sx0, sz1)), ((sx1, sz0), (sx1, sz1)), ((sx0, sz1), (sx1, sz1))):
+        b.box(((ax+cx)/2, STREET_Y+.7, (az+cz)/2), (abs(cx-ax)+.6, 1.4, abs(cz-az)+.6), 'stone')
+    for xx in (sx0, sx1):
+        b.box((xx, STREET_Y+1.6, sz0), (.9, 3.2, .9), 'trim')
+        _lantern(b, xx, STREET_Y+3.2, sz0, .9)
+    for cx, cz in ((x0+4, z0+4), (x1-4, z0+4), (x1-4, z1-4)):
+        kit.tree(b, cx, PAD_Y, cz, .6, 'cypress', int(-cx) % 3)
+    _lantern(b, x1-3.0, STREET_Y, -4.0, 3.2)
+    _lantern(b, x1-3.0, STREET_Y, 4.0, 3.2)
+    return b
+
+
+def tomb_footprints():
+    return [t[:6] for t in tomb_sites()]+[KINGS, STEWARDS]
+
+
+def statue_sites():
+    """Plinths against the street walls, clear of the openings to the platforms."""
+    out = []
+    for side in (-1, 1):
+        for east, west in _wall_runs(side):
+            n = int((east-west)/9)
+            for k in range(1, n+1):
+                x = east-(east-west)*k/(n+1)
+                out.append((x, street_z(x)+side*(STREET_HALF-.55)))
+    return out
+
+
+def rath_dinen(kit):
+    """Fen Hollen, the winding road and the Silent Street, walled along one ridge."""
+    b = kit.Batch()
+    b.append(fen_hollen(kit))
+    b.append(lane(kit))
+    b.append(hallows_gate(kit))
+    b.append(ridge_street(kit))
+    b.append(west_rock(kit))
     return b

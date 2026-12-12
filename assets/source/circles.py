@@ -15,16 +15,23 @@ from landforms import terrain_noise
 PI = math.pi
 TAU = 2*PI
 
-# Fitted to the film arrival frame and the Weta front photograph with the book's
-# heights fixed (diameter : court height about 1.8-2.1 : 1 there, 3.84 : 1 in
-# 3019.13). The sixth circle (134 m) and the Citadel (86 m) keep their 3019.13
-# radii, so the fit stops at 2.62 : 1. See REFERENCE-SPECIFICATION.md.
-RADII = [280, 244, 212, 184, 158, 134, 86]
+# Circles two to five were fitted to the film arrival frame and the Weta front
+# photograph with the book's heights fixed (3019.14). Since revision 3019.17 the
+# first circle is the widest, of several streets, as the book has it: the
+# enemy's fire fell within it (ROTK V.4). The first wall moves from 280 m to
+# 316 m; diameter : court height becomes 2.96 : 1. See REFERENCE-SPECIFICATION.md.
+RADII = [316, 244, 212, 184, 158, 134, 86]
 HEIGHTS = [round(213.36*i/6, 2) for i in range(7)]
 # Book V.1: the Great Gate faces east, "the next faced half south, and the third
 # half north, and so to and fro upwards". The exact angles are reconstruction.
 GATES = [0, .66, -.70, .74, -.70, .66, 0]
 ARC = 2.28
+# Since revision 3019.17 the sixth circle and the Citadel close behind the Citadel
+# (Fen Hollen is "in the rearward wall of the sixth circle", ROTK V.4); circles one
+# to five still end against the Hill of Guard at +-ARC.
+FULL_RING = 5
+FEN_HOLLEN = PI
+FEN_GAP = 4.0     # metres either side of Fen Hollen left to its frame (hill.py)
 WALL_H = [15.5]+[8.4]*6
 WALL_T = 4.0
 WALL_WALK = .78
@@ -36,6 +43,16 @@ SPUR_SECTIONS = [(-70, 43.92), (30, 37), (145, 29), (200, 20), (232, 10), (247, 
 
 def radial(r, a, y):
     return (r*math.cos(a), y, r*math.sin(a))
+
+
+def level_arc(i):
+    """Plan angles spanned by level i: the full ring from the sixth circle up."""
+    return (-PI, PI) if i >= FULL_RING else (-ARC, ARC)
+
+
+def near_fen_hollen(i, a, metres):
+    """True on the sixth wall within `metres` of Fen Hollen."""
+    return i == FULL_RING and abs((a-FEN_HOLLEN+PI) % TAU-PI)*RADII[i] < metres
 
 
 def spur_width(x, y):
@@ -74,12 +91,56 @@ def outer_front(k):
     return outer_back(k)-D_OUT[k]
 
 
+# The first circle carries a double row of houses, back to back, between an outer
+# and an inner street: (radius of the shared back, depth of each half).
+MID_ROWS = {0: (280.7, 12.0)}
+# Radial lanes cut the double row; the paved avenue from the Great Gate keeps clear.
+LANES = tuple(j*.25 for j in range(-9, 10) if j)
+AVENUE_HALF = 9.0
+
+
+def mid_rows(k):
+    return ('mid_out', 'mid_in') if k in MID_ROWS else ()
+
+
+def row_frame(k, row):
+    """(back radius, depth, facing) of a row; facing +1 fronts face outward."""
+    if row == 'inner':
+        return inner_back(k), D_IN[k], 1
+    if row == 'outer':
+        return outer_back(k), D_OUT[k], -1
+    spine, depth = MID_ROWS[k]
+    return (spine+.1, depth, 1) if row == 'mid_out' else (spine-.1, depth, -1)
+
+
+def row_front(k, row):
+    rb, depth, facing = row_frame(k, row)
+    return rb+facing*depth
+
+
 def street_radius(k):
-    return (RADII[5]+RADII[6])/2 if k >= 5 else (inner_front(k)+outer_front(k))/2
+    """The street a circle's main way follows: next to the inner row."""
+    if k >= 5:
+        return (RADII[5]+RADII[6])/2
+    if k in MID_ROWS:
+        return (inner_front(k)+row_front(k, 'mid_in'))/2
+    return (inner_front(k)+outer_front(k))/2
 
 
 def street_width(k):
-    return 10.0 if k >= 5 else outer_front(k)-inner_front(k)
+    if k >= 5:
+        return 10.0
+    if k in MID_ROWS:
+        return row_front(k, 'mid_in')-inner_front(k)
+    return outer_front(k)-inner_front(k)
+
+
+def outer_streets(k):
+    """Further ring streets of a circle: (radius, width)."""
+    if k not in MID_ROWS:
+        return []
+    a, c = row_front(k, 'mid_out'), outer_front(k)
+    return [((a+c)/2, c-a)]
 
 
 # Ramps hug the face of the wall they climb. Each runs back from its gate towards
@@ -228,6 +289,11 @@ def spans_for(k, row):
         spans.append((c-half-2.5/r, c+half+2.5/r))
         for a in round_towers(k+1):
             spans.append((a-7.5/r, a+7.5/r))
+    elif row in ('mid_out', 'mid_in'):
+        r = MID_ROWS[k][0]
+        spans.append((GATES[k]-AVENUE_HALF/r, GATES[k]+AVENUE_HALF/r))
+        for a in LANES:
+            spans.append((a-3.0/r, a+3.0/r))
     else:
         r = outer_back(k)
         g, half = GATES[k], (26 if k == 0 else 18)/r
@@ -520,6 +586,8 @@ def square_tower(Batch, s, height, cap, detail=True):
 def _choose(rng, k, row, previous=None):
     if row == 'inner':
         choices = (3, 4, 4, 5, 5, 6) if k < 4 else (3, 4, 4, 5)
+    elif row in ('mid_out', 'mid_in'):
+        choices = (3, 3, 4, 4, 5)
     else:
         choices = (3, 4, 4, 5) if k == 0 else (2, 3, 3, 4, 4)
     floors = rng.choice(choices)
@@ -527,19 +595,17 @@ def _choose(rng, k, row, previous=None):
         # Neighbours rarely share a cornice line.
         floors += rng.choice((-1, 1))
         floors = min(max(floors, min(choices)), max(choices))
-    w = rng.choices(WIDTHS, weights=(2, 4, 5, 4, 3, 1))[0]
+    w = rng.choices(WIDTHS, weights=(0, 1, 3, 4, 4, 3) if row.startswith('mid') else (2, 4, 5, 4, 3, 1))[0]
     return w, floors, rng.randrange(24)
 
 
 def row_layout(k, row):
     """Houses and towers for one row of terrace k, ordered around the circle."""
-    rng = random.Random(30191400+k*17+(0 if row == 'inner' else 7))
-    shade = random.Random(30191450+k*17+(0 if row == 'inner' else 7))
+    seed = {'inner': 0, 'outer': 7, 'mid_out': 11, 'mid_in': 13}[row]
+    rng = random.Random(30191400+k*17+seed)
+    shade = random.Random(30191450+k*17+seed)
     h = HEIGHTS[k]
-    if row == 'inner':
-        rb, depth, facing = inner_back(k), D_IN[k], 1
-    else:
-        rb, depth, facing = outer_back(k), D_OUT[k], -1
+    rb, depth, facing = row_frame(k, row)
     rf = rb+facing*depth
     centre_r = (rb+rf)/2
     houses, towers = [], []
@@ -594,7 +660,7 @@ def row_layout(k, row):
 def terrace_layout():
     houses, towers = [], []
     for k in range(5):
-        for row in ('outer', 'inner'):
+        for row in ('outer', 'inner')+mid_rows(k):
             hs, ts = row_layout(k, row)
             houses += hs
             towers += ts
@@ -621,6 +687,8 @@ def ring_floor(b, r, inner, y, bottom, mat='paving', segments=176, a0=-ARC, a1=A
         c = a0+(a1-a0)*(j+1)/segments
         b.quad(radial(inner, a, y), radial(inner, c, y), radial(r, c, y), radial(r, a, y), mat)
         b.quad(radial(r, a, bottom), radial(r, a, y), radial(r, c, y), radial(r, c, bottom), 'stone', .91)
+    if a1-a0 >= TAU-1e-9:
+        return  # a closed ring has no ends
     for a in (a0, a1):
         pts = [radial(inner, a, bottom), radial(r, a, bottom), radial(r, a, y), radial(inner, a, y)]
         b.face(pts if a == a1 else list(reversed(pts)), 'rock')
@@ -650,6 +718,8 @@ def wall_zone(i, a):
     r = RADII[i]
     if abs(a-GATES[i]) < gate_half(i)+(2.5 if i else 3.5)/r:
         return 'gate'
+    if near_fen_hollen(i, a, FEN_GAP+4.0):
+        return 'gate'
     if i >= 1:
         lo, hi = ramp_span(i)
         if lo-1.5/r <= a <= hi+1.5/r:
@@ -677,15 +747,16 @@ def build_walls(Batch, transform):
         r, h, wh = RADII[i], HEIGHTS[i], WALL_H[i]
         bottom = -3 if i == 0 else HEIGHTS[i-1]-.3
         top = h+wh
-        ring_floor(vis, r, 0, h-.08, bottom)
-        ring_floor(solid, r, 0, h-.08, bottom)
-        n = max(8, round(r*2*ARC/3.0))
+        arc_lo, arc_hi = level_arc(i)
+        ring_floor(vis, r, 0, h-.08, bottom, a0=arc_lo, a1=arc_hi)
+        ring_floor(solid, r, 0, h-.08, bottom, a0=arc_lo, a1=arc_hi)
+        n = max(8, round(r*(arc_hi-arc_lo)/3.0))
         post = postern_angle(i) if i >= 1 else None
         for j in range(n):
-            a = -ARC+2*ARC*j/n
-            c = -ARC+2*ARC*(j+1)/n
+            a = arc_lo+(arc_hi-arc_lo)*j/n
+            c = arc_lo+(arc_hi-arc_lo)*(j+1)/n
             mid = (a+c)/2
-            if abs(mid-GATES[i]) < gate_half(i):
+            if abs(mid-GATES[i]) < gate_half(i) or near_fen_hollen(i, mid, FEN_GAP):
                 continue
             length = (c-a)*r
             yaw = PI/2-mid
@@ -714,9 +785,10 @@ def build_walls(Batch, transform):
         # Pilasters, buttress turrets and casement windows on the retaining face.
         if i >= 1:
             rise = h-bottom
-            for s in range(-int(ARC*r/13.4), int(ARC*r/13.4)+1):
+            span = arc_hi
+            for s in range(-int(span*r/13.4), int(span*r/13.4)+1):
                 a = (s*13.4+6.7)/r
-                if abs(a) > ARC-.03:
+                if abs(a) > (span-.03 if span < PI else PI):
                     continue
                 zone = wall_zone(i, a)
                 if zone:
@@ -1056,6 +1128,21 @@ def build_streets(Batch):
                       radial(rs+.35, c, h+.035), radial(rs+.35, a, h+.035), 'paving', .84)
             for edge in (rs-ws/2+.3, rs+ws/2-.3):
                 kerbs.box(radial(edge, mid, h+.07), ((c-a)*edge+.02, .14, .3), 'trim', PI/2-mid)
+        for ro, wo in outer_streets(k):
+            for j in range(n):
+                a = -ARC+2*ARC*j/n
+                c = -ARC+2*ARC*(j+1)/n
+                mid = (a+c)/2
+                if abs(mid-GATES[k])*ro < 7:
+                    continue
+                road.quad(radial(ro-wo/2+.3, a, h+.025), radial(ro-wo/2+.3, c, h+.025),
+                          radial(ro+wo/2-.3, c, h+.025), radial(ro+wo/2-.3, a, h+.025), 'paving', 1.09)
+                for edge in (ro-wo/2+.3, ro+wo/2-.3):
+                    kerbs.box(radial(edge, mid, h+.07), ((c-a)*edge+.02, .14, .3), 'trim', PI/2-mid)
+        if k in MID_ROWS:
+            # The paved avenue from the Great Gate across the first circle.
+            r0, r1, half = inner_front(k), outer_front(k), AVENUE_HALF-1.5
+            road.quad((r0, h+.03, -half), (r0, h+.03, half), (r1, h+.03, half), (r1, h+.03, -half), 'paving', 1.12)
     return road, kerbs
 
 
@@ -1077,4 +1164,11 @@ def street_lamps(k):
         if j % 2 == 0 and lo-.02 < a < hi+.02:
             continue
         out.append((x, HEIGHTS[k], z))
+    for ro, wo in outer_streets(k):
+        for j in range(-44, 45):
+            a = j*26.0/ro
+            if abs(a) > ARC-.1 or abs(a-GATES[k])*ro < 14:
+                continue
+            rr = ro+(wo/2-.9)*(1 if j % 2 else -1)
+            out.append((rr*math.cos(a), HEIGHTS[k], rr*math.sin(a)))
     return out
