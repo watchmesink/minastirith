@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#233334" />
+    <meta name="description" content="An explorable reconstruction of Minas Tirith. Fly through the seven circles of the White City and across the Pelennor Fields." />
+    <title>Minas Tirith — The White City</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preload" href="./fonts/CormorantGaramond.ttf" as="font" type="font/ttf" crossorigin />
+    <script type="module" crossorigin src="./assets/index-MdkSQTYt.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-CCnYz_cN.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-BnIHEVHe.css">
+  
+  <meta property="og:url" content="https://watchmesink.github.io/minastirith/city/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Minas Tirith · The White City">
+  <meta property="og:description" content="Fly through the seven circles and see the Pelennor Fields from the Citadel.">
+  <meta property="og:image" content="https://watchmesink.github.io/minastirith/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    #loading, #fatal-error {background-image:linear-gradient(#0b171c94,#07171dca),url('../media/cover-1600.webp');background-size:cover;background-position:72% 45%}
+    .exhibit-links {display:flex;flex-wrap:wrap;justify-content:center;gap:8px 26px;margin-top:clamp(20px,5vh,60px);font-size:13px}
+    .exhibit-links a {color:var(--white);text-underline-offset:5px;text-decoration-color:#efcf9199}
+    .exhibit-links a:is(:hover,:focus-visible) {color:var(--gold)}
+    #loading,#fatal-error {overflow:auto;justify-content:safe center}
+  </style>
+</head>
+  <body>
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3.9a.8.8 0 0 1 1.22-.68l13 8.1a.8.8 0 0 1 0 1.36l-13 8.1A.8.8 0 0 1 6 20.1Z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+      <symbol id="i-orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4.7" transform="rotate(-30 12 12)"/><circle cx="12" cy="12" r="2.2"/><path d="m20 3 .3 4.3-4-.8"/></symbol>
+      <symbol id="i-drone" viewBox="0 0 24 24"><path d="m12 3 8 17-8-5-8 5 8-17Zm0 0v12"/></symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+      <symbol id="i-evening" viewBox="0 0 24 24"><path d="M2 16h20M5 20h14M7 16a5 5 0 0 1 10 0M12 3v3M3 9l2 2m14 0 2-2"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h7m5 0h4M4 12h2m5 0h9M4 18h10m5 0h1"/><circle cx="13.5" cy="6" r="2.5"/><circle cx="8.5" cy="12" r="2.5"/><circle cx="16.5" cy="18" r="2.5"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.3 7M4 4v6h6"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+      <symbol id="i-lens" viewBox="0 0 24 24"><circle cx="10.3" cy="10.3" r="7.25"/><path d="m15.7 15.7 5.6 5.6M7 10.3h6.6m-3.3-3.3v6.6"/></symbol>
+      <symbol id="i-top" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+      <symbol id="i-photo" viewBox="0 0 24 24">
+        <path d="M4 6.8h3.5l1.8-3h5.4l1.8 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/>
+        <circle cx="12" cy="13" r="4.2"/><path d="M18.6 9.8h.4"/>
+      </symbol>
+      <symbol id="i-screen" viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M8 12h8"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v13c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v13"/></symbol>
+      <symbol id="i-tree" viewBox="0 0 56 72"><path d="M28 62V24m0 28L14 39m14 6 15-13M28 37 16 24m12 8 11-12M28 27l-6-9m6 5 5-9M14 39l-6-2m6 2-2-8M43 32l7-3m-7 3 1-8M16 24l-7-2m7 2-1-8M39 20l7-3M22 18l-7-5m18 1 5-6M28 62l-9 4m9-4 10 4M22 58l-4 3m16-3 5 3"/><path d="m10 8 1.3 2.5L14 11l-2 2 .4 3-2.4-1.4L7.6 16 8 13l-2-2 2.7-.5L10 8Zm36 0 1.3 2.5L50 11l-2 2 .4 3-2.4-1.4L43.6 16 44 13l-2-2 2.7-.5L46 8ZM28 3l1 2 2 .3-1.5 1.5.4 2.2L28 8l-1.9 1 .4-2.2L25 5.3l2-.3 1-2Z"/></symbol>
+    </svg>
+
+    <main id="experience" aria-label="Minas Tirith exploration">
+      <canvas id="scene" tabindex="0" aria-label="Interactive 3D view of Minas Tirith. In Orbit mode, drag to orbit, right-drag to pan and scroll to zoom. Open Help for keyboard controls."></canvas>
+      <div class="cinematic-shade" aria-hidden="true"></div>
+
+      <header class="masthead hud">
+        <a class="wordmark" href="#arrival" id="home-link" aria-label="Minas Tirith — return to the panoramic view">
+          <svg class="crest"><use href="#i-tree"/></svg>
+          <span><strong>MINAS TIRITH</strong><small>GONDOR &nbsp;·&nbsp; THIRD AGE 3019</small></span>
+        </a>
+        <div class="heading-compass" aria-hidden="true"><span id="heading">NW · 310°</span><div class="compass-ticks"><i></i></div></div>
+        <nav class="header-actions" aria-label="Scene controls">
+          <button id="light-toggle" class="text-button" aria-label="Switch light" title="Switch light (L)"><svg><use id="light-icon" href="#i-sun"/></svg><span id="light-label">Daylight</span></button>
+          <span class="divider"></span>
+          <button class="text-button" aria-label="Places" data-dialog="places-dialog"><svg><use href="#i-compass"/></svg><span>Places</span></button>
+          <button id="photo" class="icon-button" aria-label="Save photograph" title="Save a clean PNG (P)"><svg><use href="#i-photo"/></svg></button>
+          <button class="icon-button" data-dialog="settings-dialog" aria-label="View settings" title="View settings"><svg><use href="#i-sliders"/></svg></button>
+          <button class="icon-button help-button" data-dialog="help-dialog" aria-label="Navigation help" title="Navigation help (?)">?</button>
+        </nav>
+      </header>
+
+      <div id="landmark-pins" class="landmark-pins hud" aria-label="Landmarks in the scene"></div>
+
+      <section class="view-card hud" aria-live="polite" aria-atomic="true">
+        <p class="eyebrow"><span id="view-region">THE PELENNOR</span></p>
+        <h1 id="view-title">The White City</h1>
+        <p id="view-description">Minas Tirith, at the foot of Mindolluin</p>
+        <div class="shot-nav">
+          <button id="previous-place" class="icon-button" aria-label="Previous place" title="Previous place ([)"><svg><use href="#i-chev"/></svg></button>
+          <button id="explore-button" title="Choose a view"><span id="shot-index">01</span><span class="shot-rule"></span><span id="shot-total">—</span></button>
+          <button id="next-place" class="icon-button" aria-label="Next place" title="Next place (])"><svg><use href="#i-chev"/></svg></button>
+          <span class="tour-divider"></span>
+          <button id="tour-start" aria-label="Play guided tour" title="Play a guided tour (V)"><svg><use href="#i-play"/></svg>Tour</button>
+          <button id="lens-toggle" class="icon-button" aria-label="Telephoto lens" aria-pressed="false" title="Telephoto · 9× (hold Z)"><svg><use href="#i-lens"/></svg></button>
+        </div>
+      </section>
+
+      <nav id="tour-controls" aria-label="Guided tour" hidden>
+        <button id="tour-prev" class="icon-button" title="Previous shot" aria-label="Previous shot"><svg><use href="#i-chev"/></svg></button>
+        <button id="tour-pause" class="icon-button" title="Pause (Space)" aria-label="Pause tour"><svg><use id="tour-icon" href="#i-pause"/></svg></button>
+        <button id="tour-next" class="icon-button" title="Next shot" aria-label="Next shot"><svg><use href="#i-chev"/></svg></button>
+        <div class="tour-caption">
+          <span id="tour-title" aria-live="polite">The White City</span>
+          <div class="tour-rule"><div id="tour-fill"></div></div>
+        </div>
+        <button id="tour-exit" class="icon-button" aria-label="Exit tour" title="Exit tour (Esc)"><svg><use href="#i-close"/></svg></button>
+      </nav>
+
+      <div class="flight-reticle" id="reticle" hidden aria-hidden="true"><span></span></div>
+      <button id="capture-button" class="capture-button" hidden>Click to take flight <span>W A S D to move · mouse to look</span></button>
+      <p id="capture-hint" hidden><kbd>esc</kbd> release mouse</p>
+
+      <div class="navigation-area hud">
+        <p id="mode-instruction">Drag to orbit <span>·</span> Scroll to approach <span>·</span> Right-drag to pan</p>
+        <div class="navigation-dock" role="group" aria-label="Navigation mode">
+          <button id="mode-helicopter" aria-label="Orbit" title="Orbit the scene (1)" class="mode-button active" aria-pressed="true"><svg><use href="#i-orbit"/></svg><span>Orbit</span><kbd>1</kbd></button>
+          <button id="mode-drone" aria-label="Free flight" title="Free flight (2)" class="mode-button" aria-pressed="false"><svg><use href="#i-drone"/></svg><span>Free flight</span><kbd>2</kbd></button>
+          <span class="dock-divider"></span>
+          <button id="reset-button" class="icon-button" aria-label="Reset to the panoramic view" title="Reset view (R)"><svg><use href="#i-reset"/></svg></button>
+          <button id="overhead-button" class="icon-button" aria-label="View city from directly overhead" title="Overhead view (O)"><svg><use href="#i-top"/></svg></button>
+        </div>
+        <div id="speed-control" hidden><label for="flight-speed">FLIGHT SPEED</label><input id="flight-speed" type="range" min="1" max="180" value="35" step="1"/><output id="speed-value" for="flight-speed">35 m/s</output></div>
+      </div>
+
+      <button id="restore-hud" class="icon-button" hidden aria-label="Show controls"><svg><use href="#i-screen"/></svg></button>
+      <aside class="survey-panel hud" aria-label="Map and flight information">
+        <button class="map-heading" id="map-toggle" aria-expanded="false" aria-controls="map-content" title="Map (M)"><svg><use href="#i-compass"/></svg>Map</button>
+        <div id="map-content" hidden><div class="eyebrow">The seven circles</div>
+          <svg id="minimap" viewBox="-660 -660 1320 1320" role="img" aria-label="North is up. The Great Gate faces east; Mindolluin lies west.">
+            <defs><radialGradient id="map-fade"><stop stop-color="#d8d2b7" stop-opacity=".06"/><stop offset="1" stop-color="#d8d2b7" stop-opacity="0"/></radialGradient></defs>
+            <circle r="605" fill="url(#map-fade)"/><circle r="525" class="map-boundary"/>
+            <path class="map-mountain" d="M-570 330-430 235-480 115-400 30-510-95-395-180-470-360M-540 290-495 145-553 15-505-140-550-330M-362-440l-80 100 43 128-28 83 34 174-10 140 76 123"/>
+            <g id="map-rings"></g>
+            <path class="map-prow" d="M-475-14-130-18-70-44 30-37 145-29 200-20 247 0 200 20 145 29 30 37-70 44-130 18-475 14Z"/>
+            <path class="map-road" d="M316 0H620"/>
+            <circle cx="-11" cy="0" r="13" class="map-citadel"/>
+            <text x="0" y="-578" text-anchor="middle" class="map-north">N</text>
+            <g id="map-camera"><circle r="37"/><path d="M0-28 18 21 0 11-18 21Z"/></g>
+          </svg>
+          <div class="map-scale"><span></span>200 m</div>
+          <button class="plan-link" data-dialog="plan-dialog" title="City plan (Shift + M)">City plan <svg><use href="#i-arrow"/></svg></button>
+          <div class="telemetry"><span>ALTITUDE <strong id="altitude">485 <small>m</small></strong></span><span id="telemetry-speed-label">TRAVEL <strong id="travel-speed">Orbit</strong></span></div>
+        </div>
+      </aside>
+
+      <footer class="scene-footer hud">
+        <button id="about-button" data-dialog="about-dialog" title="Sources and reconstruction"><svg><use href="#i-book"/></svg>Sources</button>
+        <span id="scene-status" class="visually-hidden"></span>
+        <button id="hide-hud" class="icon-button" aria-label="Hide controls" title="Hide controls (H)"><svg><use href="#i-screen"/></svg></button>
+        <button id="fullscreen-button" class="icon-button" aria-label="Enter fullscreen" title="Fullscreen"><svg><use href="#i-fullscreen"/></svg></button>
+      </footer>
+
+      <div id="performance" hidden aria-label="Rendering performance"></div>
+      <div id="toast" role="status" aria-live="polite" hidden><span id="toast-message"></span><button id="toast-action" hidden>Retry</button><button id="toast-close" aria-label="Dismiss notification">×</button></div>
+
+      <section id="loading" class="loading-screen" aria-label="Loading the city">
+        <svg class="loading-crest"><use href="#i-tree"/></svg>
+        <p class="eyebrow">GONDOR &nbsp;·&nbsp; THIRD AGE 3019</p><h2>Minas Tirith</h2>
+        <div class="loading-bar" role="progressbar" aria-label="Scene loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="loading-fill"></span></div>
+        <p class="loading-caption"><span id="loading-message">Opening the Pelennor</span><span id="loading-percent">0%</span></p><nav class="exhibit-links" aria-label="Other ways to explore">
+  <a href="../">Film and photographs</a>
+  <a href="./Seven-Circles.html" hreflang="en">Illustrated atlas</a>
+</nav>
+      </section>
+
+      <section id="fatal-error" class="error-screen" hidden role="alert">
+        <svg class="loading-crest"><use href="#i-tree"/></svg>
+        <p class="eyebrow">MINAS TIRITH</p><h2 id="error-title">The city could not be loaded.</h2>
+        <p id="error-description"></p><button id="retry-button" class="primary-button">Try again <svg><use href="#i-reset"/></svg></button><nav class="exhibit-links" aria-label="Other ways to explore">
+  <a href="../">Film and photographs</a>
+  <a href="./Seven-Circles.html" hreflang="en">Illustrated atlas</a>
+</nav>
+      </section>
+    </main>
+
+    <dialog id="places-dialog" class="panel-dialog" aria-labelledby="places-title">
+      <div class="panel-heading"><p class="eyebrow"><span id="places-count">—</span> &nbsp; VIEWPOINTS</p><button class="icon-button close-dialog" aria-label="Close places"><svg><use href="#i-close"/></svg></button></div>
+      <h2 id="places-title">Choose your view</h2>
+      <input type="search" id="place-search" autocomplete="off" aria-label="Find a place" placeholder="Find a place or a circle"/>
+      <p id="no-places" hidden>No matching views</p>
+      <div id="places-list" class="places-list"></div>
+      <label class="check-row"><input type="checkbox" id="show-labels"/> Show landmark markers</label>
+      <button id="places-overhead" class="quiet-button"><svg><use href="#i-top"/></svg> Survey the city from above</button>
+    </dialog>
+
+    <dialog id="settings-dialog" class="panel-dialog settings-dialog" aria-labelledby="settings-title">
+      <div class="panel-heading"><p class="eyebrow">CAMERA &amp; RENDERING</p><button class="icon-button close-dialog" aria-label="Close settings"><svg><use href="#i-close"/></svg></button></div>
+      <h2 id="settings-title">Scene settings</h2>
+      <fieldset><legend>LIGHT</legend><div class="choice-row"><button class="choice" id="preset-morning" aria-pressed="false"><svg><use href="#i-evening"/></svg>Morning</button><button class="choice selected" id="preset-daylight" aria-pressed="true"><svg><use href="#i-sun"/></svg>Daylight</button><button class="choice" id="preset-evening" aria-pressed="false"><svg><use href="#i-evening"/></svg>Evening</button></div></fieldset>
+      <fieldset><legend><label for="exposure">EXPOSURE</label><output id="exposure-value" for="exposure">0 EV</output></legend>
+        <input type="range" id="exposure" min="-1.5" max="1.5" value="0" step=".1"/>
+      </fieldset>
+      <label class="check-row"><input type="checkbox" id="use-optics" checked/> Anamorphic lens</label>
+      <label class="check-row"><input type="checkbox" id="adaptive" checked/> Adjust resolution during flight</label>
+      <fieldset><legend>VISUAL QUALITY</legend><div class="quality-options"><label><input name="quality" type="radio" value="low"/>Performance</label><label><input name="quality" type="radio" value="balanced" checked/>Balanced</label><label><input name="quality" type="radio" value="high"/>High</label></div><p class="field-note" id="quality-description">Detailed nearby streets, soft shadows, and ambient occlusion.</p></fieldset>
+      <fieldset><legend><label for="resolution-scale">RENDERING RESOLUTION</label><output id="resolution-value" for="resolution-scale">100%</output></legend><input type="range" id="resolution-scale" min="65" max="150" value="100" step="5"/><p class="field-note" id="render-description">The full image resolves when the camera stops.</p></fieldset>
+      <label class="check-row"><input type="checkbox" id="show-performance"/> Show performance</label>
+      <label class="check-row"><input type="checkbox" id="motion-toggle"/> Reduce camera motion</label>
+      <details class="benchmark-settings"><summary>Performance flight</summary><p class="field-note">Fly a fixed, 45-second route around the city and export the measured frame times.</p><button id="benchmark-button" class="quiet-button">Record flight <svg><use href="#i-arrow"/></svg></button><p id="benchmark-status" class="field-note" aria-live="polite"></p></details>
+    </dialog>
+
+    <dialog id="help-dialog" class="centre-dialog" aria-labelledby="help-title">
+      <div class="panel-heading"><p class="eyebrow">FIND YOUR WAY</p><button class="icon-button close-dialog" aria-label="Close navigation help"><svg><use href="#i-close"/></svg></button></div>
+      <h2 id="help-title">Camera controls</h2><p class="panel-intro">Take in the city from above, or fly through its streets.</p>
+      <div class="help-columns"><section><h3><svg><use href="#i-orbit"/></svg>Orbit</h3><dl><div><dt>Orbit</dt><dd>Drag</dd></div><div><dt>Pan</dt><dd>Right-drag / arrows</dd></div><div><dt>Approach / retreat</dt><dd>Scroll / <kbd>+</kbd> <kbd>−</kbd></dd></div><div><dt>Change altitude</dt><dd><kbd>PgUp</kbd> <kbd>PgDn</kbd></dd></div><div><dt>Telephoto lens</dt><dd>Hold <kbd>Z</kbd></dd></div><div><dt>Directly overhead</dt><dd><kbd>O</kbd></dd></div></dl></section><section><h3><svg><use href="#i-drone"/></svg>Free flight</h3><dl><div><dt>Look</dt><dd>Mouse</dd></div><div><dt>Move</dt><dd><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dd></div><div><dt>Descend / ascend</dt><dd><kbd>Q</kbd> <kbd>E</kbd></dd></div><div><dt>Walk through rooms</dt><dd>Hold <kbd>X</kbd></dd></div><div><dt>Accelerate</dt><dd>Hold <kbd>Shift</kbd></dd></div><div><dt>Adjust speed</dt><dd>Scroll / speed slider</dd></div></dl></section></div>
+      <p class="help-note">In free flight, click the scene to capture the mouse. <kbd>Esc</kbd> releases it. Movement stops when you leave the window.</p>
+      <div class="shortcut-strip"><span><kbd>V</kbd> Tour</span><span><kbd>Space</kbd> Pause tour</span><span><kbd>1</kbd> Orbit</span><span><kbd>2</kbd> Free flight</span><span><kbd>R</kbd> Reset</span><span><kbd>H</kbd> Hide controls</span><span><kbd>P</kbd> Save PNG</span><span><kbd>M</kbd> Map</span><span><kbd>Shift</kbd><kbd>M</kbd> City plan</span><span><kbd>L</kbd> Light</span><span><kbd>[</kbd><kbd>]</kbd> Browse</span><span><kbd>?</kbd> Help</span></div>
+    </dialog>
+
+    <dialog id="plan-dialog" aria-labelledby="plan-title">
+      <header class="plan-header">
+        <h2 id="plan-title">The seven circles</h2>
+        <div id="plan-circles" role="group" aria-label="Choose a circle"></div>
+        <button class="icon-button close-dialog" aria-label="Close city plan"><svg><use href="#i-close"/></svg></button>
+      </header>
+      <div class="plan-grid">
+        <div class="plan-plate">
+          <svg id="plan-drawing" role="img" aria-label="Plan of Minas Tirith. North is up. Choose a place in the list for keyboard navigation."></svg>
+          <svg class="plan-compass" viewBox="0 0 34 65" aria-hidden="true">
+            <text text-anchor="middle" x="17" y="11">N</text>
+            <circle cx="17" cy="36" r="10"/>
+            <path d="M1 36h32 M17 16l5 25-5-3v19-19l-5 3Z"/>
+            <path fill="currentColor" d="M17 16l5 25-5-3Z"/>
+          </svg>
+          <div class="plan-measure"><span id="plan-bar"></span><span id="plan-distance"></span></div>
+          <div class="plan-tools">
+            <button id="plan-shading" aria-pressed="false" title="Unmarked relief" aria-label="Show roofs without markings"><svg><use href="#i-top"/></svg></button>
+            <button id="plan-in" title="Zoom in (+)" aria-label="Zoom in">+</button>
+            <button id="plan-out" title="Zoom out (−)" aria-label="Zoom out">−</button>
+            <button id="plan-reset" title="Fit circle (0)" aria-label="Fit circle"><svg><use href="#i-screen"/></svg></button>
+          </div>
+        </div>
+        <section class="plan-info">
+          <p class="eyebrow" id="plan-label"></p>
+          <select id="plan-choice" aria-label="Places in this circle"></select>
+          <section class="plan-entry" aria-live="polite">
+            <h3 id="plan-name"></h3>
+            <p id="plan-explanation"></p>
+            <p id="plan-reference"></p>
+            <dl id="plan-figures"></dl>
+          </section>
+          <div class="plan-actions">
+            <button class="primary-button" id="plan-visit"><span id="plan-visit-title">View in 3D</span><svg><use href="#i-arrow"/></svg></button>
+            <button class="quiet-button" id="plan-roof" hidden>Above the roof</button>
+          </div>
+          <div class="plan-legend">
+            <div id="plan-key-court"><span><i class="named"></i>Principal buildings</span><span><i class="plan-tower"></i>Wall towers</span><span><i class="plan-lane"></i>Northern lane</span></div>
+            <div id="plan-key-houses"><span><i class="low"></i>2–3 floors</span><span><i class="medium"></i>4–5</span><span><i class="high"></i>6–7</span><span><i class="vacant"></i>Silent court</span><span><i class="plan-stair"></i>Stair</span><span><i class="plan-extension"></i>Wing</span></div>
+            <p id="plan-method"></p>
+            <a id="plan-atlas" target="_blank" rel="noopener" hreflang="en"></a>
+          </div>
+        </section>
+      </div>
+    </dialog>
+
+    <dialog id="about-dialog" class="centre-dialog about-dialog" aria-labelledby="about-title">
+      <div class="panel-heading"><p class="eyebrow">BEHIND THE RECONSTRUCTION</p><button class="icon-button close-dialog" aria-label="Close source notes"><svg><use href="#i-close"/></svg></button></div>
+      <h2 id="about-title">The city before the siege</h2>
+      <div class="current-source"><strong id="source-heading"></strong><p id="source-text"></p></div>
+      <p>In Book V, Gandalf and Pippin arrive from the north and enter by the Great Gate. The road climbs through seven circles. The alternating gates, tunnels through the rock and leafless White Tree place this view in March 3019, before the siege.</p>
+      <div class="about-measures"><span><strong>7</strong>WALLED LEVELS</span><span><strong>213<span>m</span></strong>HIGH COURT</span><span><strong>91<span>m</span></strong>WHITE TOWER</span></div>
+      <p>The text, Tolkien’s drawings and his map of Gondor guide the layout. The roofs, street plans and most dimensions are reconstructions. The film informed details such as the gate towers where the books give little guidance.</p>
+      <p>The lower circles have extra storeys, courtyard wings and outdoor stairs. At a dense 6.5 m² of occupied residential floor per person, the model could house about 25,600 people. Tolkien gives no census.</p>
+      <button class="plan-link" data-dialog="plan-dialog">Explore the city plan <svg><use href="#i-arrow"/></svg></button>
+      <div class="source-links"><a href="../" hreflang="en">Film and photographs ↗</a>
+        <a id="compare-atlas" target="_blank" rel="noopener" hreflang="en">Compare both reconstructions ↗</a>
+        <a href="https://www.tolkienestate.com/painting/maps/" target="_blank" rel="noopener noreferrer">Tolkien’s original maps ↗</a>
+        <a href="https://tai.tolkienists.org/tai/177/" target="_blank" rel="noopener noreferrer">Early city sketch ↗</a>
+        <a href="https://tai.tolkienists.org/tai/52/" target="_blank" rel="noopener noreferrer">Stanburg drawing ↗</a>
+        <a href="https://tai.tolkienists.org/tai/404/" target="_blank" rel="noopener noreferrer">Later plan ↗</a>
+        <a href="https://tai.tolkienists.org/tai/441/" target="_blank" rel="noopener noreferrer">Citadel drawing catalogue ↗</a>
+        <a href="https://tolkiengateway.net/wiki/Minas_Tirith" target="_blank" rel="noopener noreferrer">Chapter references ↗</a>
+      </div>
+      <p class="about-credit">Independent reconstruction · 3019.21<br/>Original city geometry with CC0 scans and skies from <a href="https://polyhaven.com/" target="_blank" rel="noopener noreferrer">Poly Haven</a>.</p>
+    </dialog>
+
+    <noscript><div class="noscript"><h1>Minas Tirith</h1><p>This 3D exploration needs JavaScript and a desktop browser with WebGL 2. Enable JavaScript, then reload.</p></div></noscript>
+  </body>
+</html>

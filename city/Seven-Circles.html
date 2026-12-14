@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore the Citadel, residential streets and views of the Anduin in a reconstruction of Minas Tirith based on Tolkien’s writing and plans.">
+  <meta name="theme-color" content="#101c1c">
+  <title>Minas Tirith · The Seven Circles of the White City</title>
+  <link rel="icon" href="./favicon.svg">
+  <link rel="stylesheet" href="seven-circles.css">
+  <script defer src="seven-circles-data.js"></script>
+  <script defer src="seven-circles.js"></script>
+
+  <meta property="og:url" content="https://watchmesink.github.io/minastirith/city/Seven-Circles.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Minas Tirith · Atlas">
+  <meta property="og:description" content="Explore the Citadel plan, a cross-section of the seven circles and the streets of the White City.">
+  <meta property="og:image" content="https://watchmesink.github.io/minastirith/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body id="top" data-viewer="./">
+  <svg width="0" height="0" aria-hidden="true" class="symbols">
+    <symbol id="i-tree" viewBox="0 0 56 72"><path d="M28 62V24m0 28L14 39m14 6 15-13M28 37 16 24m12 8 11-12M28 27l-6-9m6 5 5-9M14 39l-6-2m6 2-2-8M43 32l7-3m-7 3 1-8M16 24l-7-2m7 2-1-8M39 20l7-3M22 18l-7-5m18 1 5-6M28 62l-9 4m9-4 10 4M22 58l-4 3m16-3 5 3"/><path d="m10 8 1.3 2.5L14 11l-2 2 .4 3-2.4-1.4L7.6 16 8 13l-2-2 2.7-.5L10 8Zm36 0 1.3 2.5L50 11l-2 2 .4 3-2.4-1.4L43.6 16 44 13l-2-2 2.7-.5L46 8ZM28 3l1 2 2 .3-1.5 1.5.4 2.2L28 8l-1.9 1 .4-2.2L25 5.3l2-.3 1-2Z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 32 24"><path d="M1 12h29m-8-8 8 8-8 8"/></symbol>
+    <symbol id="leap" viewBox="0 0 24 24"><path d="M4 20 20 4M6 4h14v14"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="play" viewBox="0 0 22 22"><path fill="currentColor" stroke="none" d="m6 3 13 8-13 8Z"/></symbol>
+    <symbol id="diamond" viewBox="0 0 40 40"><path d="m20 1 7 19-7 19-7-19Zm0 0v38M1 20h38"/></symbol>
+  </svg>
+  <a class="skip" href="#citadel">Skip to the plan of the Citadel</a>
+  <header class="hero">
+    <img class="backdrop" id="cover" src="comparisons/3019.21/watch.webp" alt="The White Tower, upper wards and the Anduin valley from the shoulder of the mountain" width="1920" height="1200" fetchpriority="high">
+    <div class="mast wrap">
+      <a class="brand" href="#top" aria-label="The White City, back to top">
+        <svg aria-hidden="true"><use href="#i-tree"/></svg><span>The White City</span>
+      </a>
+      <nav aria-label="Contents">
+        <a href="#citadel">Citadel</a>
+        <a href="#levels">Housing</a>
+        <a href="#compare">Compare</a>
+        <a href="#sources">Sources</a>
+      </nav>
+      <a class="goto" href="./?view=arrival" data-scene>Open the city <svg><use href="#leap"/></svg></a>
+    </div>
+    <div class="cover-text wrap">
+      <div class="kicker"><span></span> Gondor <i></i> March 3019</div>
+      <h1>Minas Tirith</h1>
+      <p>The seven circles of the White City, drawn from The Return of the King and the maps and sketches of J.&nbsp;R.&nbsp;R.&nbsp;Tolkien.</p>
+      <div class="actions">
+        <a href="./?tour=1&amp;hud=off" data-scene class="cta"><svg><use href="#play"/></svg> Fly over the city</a>
+        <a href="#citadel" class="goto">Read the plan <svg><use href="#arrow"/></svg></a>
+      </div>
+    </div>
+    <div class="cover-bottom wrap">
+      <a href="#overview" class="down"><svg><use href="#arrow"/></svg> From Mindolluin</a>
+      <a href="#compare" class="down compare-jump"><svg><use href="#arrow"/></svg> Compare</a>
+      <div class="switch" id="sun" role="group" aria-label="Light over the Citadel">
+        <button type="button" data-mode="morning" aria-pressed="false">Morning</button>
+        <button type="button" data-mode="daylight" aria-pressed="true">Daylight</button>
+        <button type="button" data-mode="evening" aria-pressed="false">Evening</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="overview" class="paper">
+      <div class="wrap opening">
+        <figure>
+          <a class="zoom" href="comparisons/3019.21/vertical-high-ledge.webp">
+            <img src="comparisons/3019.21/vertical-high-ledge.webp" alt="Minas Tirith between the mountain and the fields, seen from 427 metres above the plain" width="1152" height="2592" loading="lazy">
+          </a>
+          <figcaption>From the ledge above the city · <a data-scene href="./?view=high-ledge">Visit this view</a></figcaption>
+        </figure>
+        <div class="prose">
+          <div class="kicker"><span></span> Book V, chapter 1</div>
+          <h2>Seven walls<br>on a mountain spur</h2>
+          <p class="lead">The Great Gate faces east. The road climbs in a series of turns, reversing direction at each successive gate.</p>
+          <p>Behind the dark outer wall lie whole neighbourhoods of merchants and craftspeople. Higher up, the streets narrow. A wedge of stone divides the second through sixth circles, with five vaulted passages cut through it.</p>
+          <p>Tolkien gives both heights. The court stands seven hundred feet above the Great Gate and the White Tower rises another fifty fathoms. Trace the width of the terraces and the changing roofline in the <a href="#profile">cross-section</a>.</p>
+          <dl class="measure">
+            <div><dt>Court elevation</dt><dd>213.36 <em>m</em></dd></div>
+            <div><dt>Tower height</dt><dd>91.44 <em>m</em></dd></div>
+          </dl>
+          <a class="goto ruled" data-scene href="./?view=front">Look from the gates <svg><use href="#leap"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="citadel" class="night">
+      <div class="wrap section">
+        <div class="section-top">
+          <div>
+            <div class="kicker"><span></span> The seventh circle</div>
+            <h2>Citadel</h2>
+          </div>
+          <p>From the east gate, the eye travels past the fountain and the Tree to the White Tower. The King’s House stands beyond the tower and Merethrond to its north. The layout follows <a href="#sketch">the account of Tolkien’s sketch</a>.</p>
+        </div>
+        <div class="survey">
+          <div class="aerial">
+            <div class="plate" id="plate" role="group" aria-label="Plan of the upper circle. Choose a building">
+              <img src="comparisons/3019.21/seventh-plan.webp" alt="The Citadel from directly above. North is up, the gate and the stone prow are on the right" width="1920" height="1200" loading="lazy">
+              <svg id="leaders" viewBox="0 0 1920 1200" aria-hidden="true"></svg>
+              <span class="north" aria-label="North"><b>N</b><svg><use href="#diamond"/></svg></span>
+            </div>
+            <div class="plate-key">
+              <div class="mark-options">
+                <button type="button" id="scheme" aria-pressed="false" aria-controls="plate scheme-note"><span></span> Building layout</button>
+                <button type="button" id="towers" aria-pressed="false" aria-controls="plate"><span></span> Seven wall towers</button>
+              </div>
+              <a class="goto" data-scene href="./?plan=7">Full plan <svg><use href="#leap"/></svg></a>
+            </div>
+            <p class="scheme-note" id="scheme-note" hidden>The lines show how the buildings relate to one another in <a href="https://www.el-hobbit.com/en/info/ver/26526/the-kings-house">Christopher Tolkien’s account</a>. In the model the King’s House lies 50.6 m from the tower axis and Merethrond 39.2 m away, measured to the centre of each building.</p>
+          </div>
+          <div class="site">
+            <div class="pick">
+              <button type="button" id="site-back" aria-label="Previous location"><svg><use href="#prev"/></svg></button>
+              <select id="sites" aria-label="Location in the Citadel"></select>
+              <button type="button" id="site-next" aria-label="Next location"><svg><use href="#next"/></svg></button>
+            </div>
+            <a class="zoom" id="site-photo" href="comparisons/3019.21/throne.webp">
+              <img id="site-image" src="comparisons/3019.21/throne.webp" alt="The Hall of the Kings beneath the White Tower" width="1920" height="1200" loading="lazy">
+            </a>
+            <div aria-live="polite">
+              <div class="note" id="site-source"></div>
+              <p id="site-text"></p>
+              <a href="./?view=throne" id="site-link" class="goto" data-scene>Visit in 3D <svg><use href="#leap"/></svg></a>
+            </div>
+          </div>
+        </div>
+        <div class="footnote">Choose a number on the plan. The outlines of the 17 groups of buildings, courtyard dimensions and doors are reconstructed. The White Tower stands apart from the seven towers in the wall.</div>
+      </div>
+    </section>
+
+    <section id="windows" class="paper">
+      <div class="wrap section">
+        <div class="section-top">
+          <div>
+            <div class="kicker"><span></span> From the northern room</div>
+            <h2>Beyond the<br>deep sill</h2>
+          </div>
+          <p>Pippin stands on a bench to see the distant bend of the Anduin. The model tests that detail from the first chapter with nine lines of sight through each window. Stone blocks the view from below. At bench height all 27 rays clear the wall and the riverbank.</p>
+        </div>
+        <div class="triptych">
+          <figure>
+            <a class="zoom" href="comparisons/3019.21/north-room.webp"><img src="comparisons/3019.21/north-room.webp" alt="Table, beds and the three curtained windows facing north" width="1920" height="1200" loading="lazy"></a>
+            <figcaption>The room · <a data-scene href="./?view=north-room">Step inside</a></figcaption>
+          </figure>
+          <figure>
+            <a class="zoom" href="comparisons/3019.21/north-window.webp"><img src="comparisons/3019.21/north-window.webp" alt="Morning haze beyond the window" width="1920" height="1200" loading="lazy"></a>
+            <figcaption>At the sill · <a data-scene href="./?view=north-window">Look outside</a></figcaption>
+          </figure>
+          <figure>
+            <a class="zoom" href="comparisons/3019.21/9x-north-window.webp"><img src="comparisons/3019.21/9x-north-window.webp" alt="The water beyond the hills and the Rammas Echor" width="1920" height="1200" loading="lazy"></a>
+            <figcaption>The river bend in daylight · 9×</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="levels" class="paper">
+      <div class="wrap section lined">
+        <div class="section-top">
+          <div>
+            <div class="kicker"><span></span> From the gate to the Houses of Healing</div>
+            <h2>Housing</h2>
+          </div>
+          <p>The book describes streets, arches, great stone houses and abandoned estates. For each house the model supplies its frontage, storeys and entrance. Open the plan of any circle in the live scene.</p>
+        </div>
+        <div class="district">
+          <a class="zoom" id="street-photo" href="comparisons/3019.21/tenements.webp">
+            <img id="street" src="comparisons/3019.21/tenements.webp" alt="Wooden stairs and tall houses in the first circle" width="1920" height="1200" loading="lazy">
+          </a>
+          <div>
+            <div role="group" class="levels" id="rings" aria-label="Choose a residential circle"></div>
+            <div aria-live="polite">
+              <h3 id="street-name">First circle</h3>
+              <p id="street-text"></p>
+              <dl class="numbers" id="figures"></dl>
+              <div class="destinations">
+                <a class="goto ruled" data-scene href="./?plan=1" id="district-link">Open plan <svg><use href="#leap"/></svg></a>
+                <a class="goto" data-scene href="./?view=tenements" id="street-link">Street view <svg><use href="#leap"/></svg></a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="parcels" id="plots">
+          <div class="parcel-lead">
+            <h3>House by house</h3>
+            <p>Choose a roof on the plan or an address in the list. The outline traces the walls, and a line leads from the street to the door. The address numbers identify buildings in this model.</p>
+          </div>
+          <div class="parcel-work">
+            <figure>
+              <div class="parcel-view">
+                <svg id="plot-map" viewBox="-48 -30 96 60" role="img" aria-labelledby="map-title">
+                  <title id="map-title">Neighbourhood rooftops</title>
+                  <image id="roof-sheet" x="-564" y="-336" width="900" height="672"/>
+                  <g id="plot-shapes"></g>
+                  <g class="approach" pointer-events="none">
+                    <path/><circle r=".61"/><circle r=".35"/>
+                  </g>
+                </svg>
+                <div class="position" aria-hidden="true">
+                  <svg viewBox="-346 -346 692 692">
+                    <image id="plan-sheet" x="-564" y="-336" width="900" height="672"/>
+                    <circle id="locator" r="29"/>
+                  </svg>
+                </div>
+                <span class="plot-north" aria-label="North"><b>N</b><svg><use href="#diamond"/></svg></span>
+                <span class="scale" aria-hidden="true">10 m</span>
+              </div>
+              <figcaption id="map-caption"></figcaption>
+            </figure>
+            <div class="parcel-info">
+              <div class="pick">
+                <button type="button" id="plot-back" aria-label="Previous house"><svg><use href="#prev"/></svg></button>
+                <select id="plot-select" aria-label="City address"></select>
+                <button type="button" id="plot-next" aria-label="Next house"><svg><use href="#next"/></svg></button>
+              </div>
+              <div aria-live="polite">
+                <p id="plot-note"></p>
+                <dl id="plot-values" class="numbers"></dl>
+                <div class="destinations">
+                  <a class="goto ruled" data-scene id="front-link" href="./?view=house-294">At the door <svg><use href="#leap"/></svg></a>
+                  <a class="goto" data-scene id="roof-link" href="./?view=house-294-roof">Above the roof <svg><use href="#leap"/></svg></a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <details class="parcel-method">
+            <summary>How clearances were measured</summary>
+            <p>The survey covers 792 houses and 14 vacant compounds in the six residential circles. Its outlines include projecting roofs, wings and stairs. Neighbouring buildings on one terrace are compared in plan. For walls, supports, terrain and other structures, the test also considers the full vertical extent of each part.</p>
+            <p>A ≥ sign gives a lower bound. The search stops at 40 cm for distant structures. Gaps between roofs are measured separately from the usable width of the streets. <a href="validation/plan-3019.21.json">Measurements by address</a></p>
+          </details>
+        </div>
+        <div class="population" id="population">
+          <div>
+            <h3>How many people could live here?</h3>
+            <p>In the two lowest circles 408 buildings gained 556 storeys, 125 wings and 46 outdoor staircases. The estimate counts 792 occupied houses across all six circles. It excludes the Citadel, service buildings and 14 vacant estates.</p>
+            <details>
+              <summary>How the floor area adds up</summary>
+              <p>Total floor area is 282,804.46&nbsp;m². Housing takes 35% of the ground floor and 90% of the upper floors. Assuming 80% of that space is usable and 94% occupied gives 166,282.62&nbsp;m². These assumptions determine capacity. Tolkien gives no house-by-house census.</p>
+            </details>
+          </div>
+          <div class="estimate">
+            <div class="result"><output id="residents" for="area">25,582</output><span>residents</span></div>
+            <label for="area">Living area per person <strong id="per-head">6.5 m²</strong></label>
+            <input type="range" min="5.5" max="12" step=".1" value="6.5" id="area">
+            <div class="range-ends"><span>5.5 m²</span><button id="base" type="button">Reset to 6.5 m²</button><span>12 m²</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="paper" id="profile">
+      <div class="wrap section lined">
+        <div class="section-top">
+          <div>
+            <div class="kicker"><span></span> From the plain to the spire</div>
+            <h2>A section through the city</h2>
+          </div>
+          <p>The section runs north to south through the White Tower. Both axes use the same scale. Choose a terrace in the drawing or select its number to inspect the houses and walls.</p>
+        </div>
+        <div class="cut-layout">
+          <figure>
+            <div class="cut-overview">
+              <img id="cut-image" src="comparisons/3019.21/section.webp" alt="A stepped section with houses on six terraces and the White Tower at the centre of the upper court" width="5376" height="2592" loading="lazy">
+              <span class="cardinal">North</span><span class="cardinal">South</span>
+              <svg id="cut-lines" viewBox="-336 -312 672 324" aria-hidden="true"></svg>
+              <div class="cut-scale">100 m</div>
+            </div>
+            <figcaption>Looking east. Ochre marks the residential wards. The dark outline follows the cut through walls and roofs. Behind it are façades up to 60 m beyond the cut. Hatching represents the hill up to street level.</figcaption>
+          </figure>
+          <div class="cut-inset">
+            <div id="cut-level" class="levels" role="group" aria-label="Choose a circle on the section"></div>
+            <div class="cut-sides" role="group" aria-label="Side of the city">
+              <button type="button" value="-1" aria-pressed="true">North</button>
+              <button type="button" value="1" aria-pressed="false">South</button>
+            </div>
+            <svg id="cut-detail" role="img" aria-labelledby="cut-caption" viewBox="-336 -54 112 63">
+              <title id="cut-caption">Houses in the first circle</title>
+              <image x="-336" y="-312" width="672" height="324"/>
+            </svg>
+            <dl class="numbers" aria-live="polite">
+              <div><dt>Street elevation</dt><dd id="cut-up"></dd></div>
+              <div><dt id="cut-kind">Radial width</dt><dd id="cut-reach"></dd></div>
+            </dl>
+            <a data-scene class="goto ruled" id="cut-link" href="./?plan=1">Open circle plan <svg><use href="#leap"/></svg></a>
+          </div>
+        </div>
+        <details class="breadth">
+          <summary>Why is the city 632 m across?</summary>
+          <div class="breadth-text">
+            <p>Tolkien specified the height. The width is an estimate. The model retains the radii of the previous terraces, some informed by the proportions in the films. With the outer wall at a radius of 316 m, the first circle has 72 m of depth for several rows of houses, streets and yards. Capacity is calculated from <a href="#population">floor area</a>.</p>
+            <div class="breadth-chart" aria-label="Three estimates of the diameter at one scale">
+              <div>This model <strong>632 m</strong><i style="width:31.6%"></i></div>
+              <div><a href="https://tolkiengateway.net/wiki/Talk%3AMinas_Tirith">K. W. Fonstad</a> <strong>≈ 945 m</strong><i style="width:47.244%"></i></div>
+              <div><a href="https://www.tolkien-study.org/index.php/article-collection/211-minas-thirith-acantharia">Acantharia</a> <strong>at least 2,000 m</strong><i style="width:100%"></i></div>
+            </div>
+            <p>Fonstad compared two drawings and assumed the tower was about 150 feet across. Acantharia compared the city with historical settlements. Each estimate starts from different evidence. Widening the city at the same height would require a new street and ward plan.</p>
+            <p>The diameter runs between the wall centre lines. This section passes through the White Tower, 11 m west of the centre. The resulting chord measures 631.62 m. Facing stones and towers project beyond it.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="compare" class="night">
+      <div class="wrap section">
+        <div class="section-top">
+          <div>
+            <div class="kicker"><span></span> Two versions <i></i> 25 places</div>
+            <h2>One viewpoint</h2>
+          </div>
+          <p>Drag the divider or focus it with Tab and use the arrow keys. Each pair shares the same camera position, direction, field of view, lighting and 1920 × 1200 resolution.</p>
+        </div>
+        <div class="compare-top">
+          <div class="pick">
+            <button type="button" id="pair-back" aria-label="Previous comparison"><svg><use href="#prev"/></svg></button>
+            <select id="pairs" aria-label="Choose a view to compare"></select>
+            <button type="button" id="pair-next" aria-label="Next comparison"><svg><use href="#next"/></svg></button>
+          </div>
+          <a id="pair-link" class="goto" data-scene href="./?view=seventh-plan">Visit this view <svg><use href="#leap"/></svg></a>
+        </div>
+        <div id="pair" class="pair">
+          <img id="after" src="comparisons/3019.21/seventh-plan.webp" alt="The upper circle in the new model" width="1920" height="1200" loading="lazy">
+          <img id="before" src="comparisons/3019.21/before-seventh-plan.webp" alt="The upper circle in the previous model" width="1920" height="1200" loading="lazy">
+          <span class="earlier">3019.20</span><span class="later">3019.21</span>
+          <span class="divider"><span><svg><use href="#prev"/></svg><svg><use href="#next"/></svg></span></span>
+          <input type="range" id="divider" min="0" max="100" value="44" aria-label="Share of the frame showing the previous model">
+        </div>
+        <div class="pair-caption">
+          <p id="pair-note" aria-live="polite"></p>
+          <span class="raw"><a id="raw-before" href="comparisons/3019.21/before-seventh-plan.webp">Before</a><span> / </span><a id="raw-after" href="comparisons/3019.21/seventh-plan.webp">After</a></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="light" class="night">
+      <div class="wrap section lined">
+        <div class="section-top">
+          <div>
+            <div class="kicker"><span></span> Before the siege</div>
+            <h2>The Court of the Fountain</h2>
+          </div>
+          <p>The White Tree is still dead. Its branches hang over the water, surrounded by green turf. The book describes both grass and white paving. The exact paths are unknown. Here a low stone border encloses a single oval lawn.</p>
+        </div>
+        <div class="triptych">
+          <figure>
+            <a class="zoom" href="comparisons/3019.21/morning-tree.webp"><img width="1920" height="1200" loading="lazy" alt="Old bark on the White Tree in morning light" src="comparisons/3019.21/morning-tree.webp"></a>
+            <figcaption>Morning · <a data-scene href="./?view=tree&amp;light=morning">Visit the court</a></figcaption>
+          </figure>
+          <figure>
+            <a class="zoom" href="comparisons/3019.21/tree.webp"><img width="1920" height="1200" loading="lazy" alt="Backlit branches and the reflection in the pool" src="comparisons/3019.21/tree.webp"></a>
+            <figcaption>Daylight · <a data-scene href="./?view=tree&amp;light=daylight">Visit the court</a></figcaption>
+          </figure>
+          <figure>
+            <a class="zoom" href="comparisons/3019.21/evening-tree.webp"><img width="1920" height="1200" loading="lazy" alt="Low sunlight over the upper wall" src="comparisons/3019.21/evening-tree.webp"></a>
+            <figcaption>Evening · <a data-scene href="./?view=tree&amp;light=evening">Visit the court</a></figcaption>
+          </figure>
+        </div>
+        <p class="footnote">Each picture comes from the live scene. Branches cast shadows on the stone and the court appears in the water. A horizontal flare fades as the sun slips behind a wall or a branch.</p>
+      </div>
+    </section>
+
+    <section class="paper" id="river">
+      <div class="wrap section">
+        <div class="section-top">
+          <div>
+            <div class="kicker"><span></span> The Pelennor and the Anduin</div>
+            <h2>Five leagues to the river</h2>
+          </div>
+          <p>From the stone seat above the gate you can see the ruins of Osgiliath. The book gives an approximate distance to the river. The model uses 24&nbsp;km. The bridge was already broken in March 3019. Its surviving arches and the number of missing spans are conjectural.</p>
+        </div>
+        <div class="land">
+          <figure>
+            <a class="zoom" href="comparisons/3019.21/9x-five-leagues.webp"><img src="comparisons/3019.21/9x-five-leagues.webp" alt="Forts in the foreground and the two banks of the ruined city" width="1920" height="1200" loading="lazy"></a>
+            <figcaption>From the prow, 9× · <a data-scene href="./?view=five-leagues&amp;light=daylight">Look east</a></figcaption>
+          </figure>
+          <figure>
+            <a class="zoom" href="comparisons/3019.21/osgiliath.webp"><img src="comparisons/3019.21/osgiliath.webp" alt="Broken arches and reflections on the Anduin" width="1920" height="1200" loading="lazy"></a>
+            <figcaption>By the water · <a data-scene href="./?view=osgiliath">Visit the bridge</a></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="paper" id="sources">
+      <div class="wrap section lined">
+        <div class="section-top">
+          <div>
+            <div class="kicker"><span></span> Sources for the reconstruction</div>
+            <h2>Sources</h2>
+          </div>
+          <p>The published chapters came first, followed by Tolkien’s own plans and maps. Illustrations and films informed light, detail and framing. The sources leave most individual addresses open to interpretation.</p>
+        </div>
+        <ol class="readings">
+          <li><div><strong>J. R. R. Tolkien, The Return of the King</strong><p>Book V, chapters 1, 4, 7 and 8. Book VI, chapters 5 and 6. The route through the gates, the heights, dwellings, tower, Houses of Healing and tombs.</p></div><a class="goto" href="https://www.tolkien-study.org/index.php/article-collection/211-minas-thirith-acantharia">Acantharia’s study <svg><use href="#leap"/></svg></a></li>
+          <li id="sketch"><div><strong>The Citadel sketch and Christopher Tolkien’s commentary</strong><p><i>Sauron Defeated</i>, Part I, chapter VII, p.&nbsp;67. <a href="https://www.el-hobbit.com/en/info/ver/26526/the-kings-house">Christopher’s description</a> locates the main buildings and the seven towers in the wall. No publicly available reproduction suitable for precise measurements was found.</p></div><a class="goto" href="https://tai.tolkienists.org/tai/441/">Sketch record <svg><use href="#leap"/></svg></a></li>
+          <li><div><strong>Plans, maps and the development of the drawings</strong><p><i>The Art of The Lord of the Rings</i>, figures 105, 106, 110, 111 and 154. The model accounts for differences between the early sketches and the published text. <a href="https://www.tolkienestate.com/painting/maps/">Tolkien Estate maps</a> helped establish the course of the Anduin.</p></div><a class="goto" href="https://www.hammondandscull.com/addenda/Tolkien_art_list_revised_July_2020.pdf#page=15">Hammond and Scull <svg><use href="#leap"/></svg></a></li>
+        </ol>
+        <nav class="notes" aria-label="Survey documents">
+          <a href="https://github.com/watchmesink/minastirith/blob/main/docs/SOURCES-3019.21.md">Source notes</a>
+          <a href="validation/plan-3019.21.json">Building measurements</a>
+          <a href="validation/views-3019.21.json">Camera settings</a>
+          <a href="https://github.com/watchmesink/minastirith/blob/main/docs/RENDERER-3019.21.md">How the images were made</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+  <footer class="night">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="The White City, back to top"><svg aria-hidden="true"><use href="#i-tree"/></svg> The White City</a>
+      <small>Minas Tirith &nbsp; · &nbsp; 3019.21</small>
+      <a class="goto" href="./?view=watch" data-scene>Open the city <svg><use href="#leap"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="loupe" aria-label="Enlarged photograph">
+    <form method="dialog"><button type="submit" aria-label="Close photograph" autofocus>×</button></form>
+    <img id="enlarged" alt="">
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Explore the seven circles of Minas Tirith in 3D, visit the Citadel and watch the short film.">
+  <meta property="og:url" content="https://watchmesink.github.io/minastirith/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Minas Tirith · The Seven Circles">
+  <meta property="og:description" content="Explore the seven circles of Minas Tirith in 3D, visit the Citadel and watch the short film.">
+  <meta property="og:image" content="https://watchmesink.github.io/minastirith/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Minas Tirith · The Seven Circles</title>
+  <link rel="icon" href="city/favicon.svg">
+  <style>@font-face{font-family:Gondor;src:url("city/fonts/CormorantGaramond.ttf") format("truetype");font-display:swap;font-weight:300 700}
+:root{
+  --ground:#0d1314;--cloud:#f2ecdc;--muted:#aeb8b6;--rule:#ffffff24;--gold:#e2c995;
+  --gutter:clamp(22px,5.25vw,160px);--gap:clamp(14px,1.4vw,36px);
+  --serif:Gondor,'Times New Roman',serif;
+  font:15px/1.5 system-ui,-apple-system,sans-serif;background:var(--ground);color:var(--cloud);
+  scroll-padding-top:12px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p,button{margin:0}
+svg{display:block;width:1.28em;height:1.28em;fill:none;stroke:currentColor;stroke-width:1.6}
+.icons{position:absolute;width:0;height:0}
+svg.left{transform:rotate(180deg)}
+button,a{color:inherit;text-decoration:none;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+button{border:none;background:none;padding:0;text-align:left}
+button:disabled{opacity:.32;cursor:default}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+a,button{transition:color .18s,background .18s,opacity .18s}
+header{
+  position:relative;isolation:isolate;min-height:max(33vw,clamp(500px,min(53vw,73svh),1200px));
+  display:flex;flex-direction:column;justify-content:space-between;padding:0 var(--gutter);
+}
+.cover,header::after{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.cover{object-fit:cover;object-position:72% 31%;z-index:-2}
+header::after{
+  content:"";background:
+    linear-gradient(to top,var(--ground),#0b111241 23%,transparent 55%,#0d1516a3 100%),
+    radial-gradient(ellipse 66% 110% at 0% 98%,#071111df,transparent 90%);
+}
+.mast,nav,.brand,nav a,.actions,.controls,.heading,.cap,.tools,.primary,.outline,.circle,footer{
+  display:flex;align-items:center;
+}
+.mast,.heading,.cap,.tools{justify-content:space-between}
+.mast{padding:clamp(22px,2.1vw,48px) 0;color:#fffbef;text-shadow:0 1px 9px #0f1414ab}
+.brand{font:600 clamp(21px,1.8vw,32px)/1 var(--serif);gap:13px}
+.brand svg{height:1.68em;width:1.44em;stroke-width:1.5}
+nav{gap:clamp(18px,2.7vw,64px);font-size:clamp(14px,1vw,20px);font-weight:550}
+nav a,.controls{gap:8px}
+nav a:hover,footer a:hover{color:var(--gold)}
+nav svg{width:1em;height:1em}
+.intro{padding:70px 0 clamp(58px,6.6vh,110px)}
+.label{
+  display:flex;align-items:center;gap:14px;text-transform:uppercase;
+  font-size:clamp(11px,.76vw,16px);font-weight:530;letter-spacing:.14em;color:var(--muted);
+}
+.intro .label{color:#f3dec0;text-shadow:0 1px 5px #000b}
+.intro .label span{width:28px;height:1px;background:currentColor;opacity:.75}
+h1{
+  font:500 clamp(78px,8.35vw,230px)/1 var(--serif);letter-spacing:-.043em;
+  margin:.04em 0 .30em -.025em;text-shadow:0 4px 30px #04131170;
+}
+.actions{gap:12px}
+.primary,.outline{
+  min-height:3.34em;padding:0 1.36em;border-radius:4px;line-height:1;gap:.72em;
+  font-size:clamp(14px,1vw,19px);font-weight:540;white-space:nowrap;justify-content:center;
+}
+.primary{color:#16201f;background:var(--cloud)}
+.primary:hover{background:#ffdfa9}
+.primary small{color:#556056;font-variant-numeric:tabular-nums;font-size:.88em}
+#play svg{width:.94em;height:.94em}
+.outline{border:1px solid #e8eee267;background:#11201e52;color:var(--cloud)}
+.outline:hover,.circle:not(:disabled):hover{background:#f6f7e618}
+main{padding:0 var(--gutter)}
+section{padding:clamp(28px,3vw,60px) 0}
+#chapters{padding-top:12px}
+.heading{margin-bottom:clamp(18px,1.5vw,36px);gap:12px}
+h2{font:520 clamp(34px,3vw,74px)/1.04 var(--serif);letter-spacing:-.022em}
+.controls .label{margin-right:20px;letter-spacing:.09em}
+.circle{
+  width:40px;height:40px;border-radius:50%;border:1px solid #edf2e641;
+  justify-content:center;flex-shrink:0;
+}
+#strip{
+  --across:4.65;display:grid;grid-auto-flow:column;gap:var(--gap);align-items:start;
+  grid-auto-columns:calc((100vw - var(--gutter) * 2 + var(--gap)) / var(--across) - var(--gap));
+  margin:0 calc(-1 * var(--gutter)) 0 -7px;padding:7px var(--gutter) 8px 7px;
+  overflow:auto;scroll-snap-type:x mandatory;scroll-padding-left:7px;scrollbar-width:none;
+}
+#strip::-webkit-scrollbar{display:none}
+.tile{display:block;min-width:0;width:100%;scroll-snap-align:start}
+.tile>span{display:block;position:relative;overflow:hidden;border-radius:3px;background:#1f2726}
+.tile img{display:block;object-fit:cover;width:100%;height:100%;transition:transform .35s ease}
+.tile:hover img{transform:scale(1.032)}
+.tile:hover b{color:var(--gold)}
+.tile small{
+  position:absolute;bottom:8px;right:9px;display:block;padding:2px 6px;
+  font-size:12px;line-height:1.4;background:#0a1012cf;border-radius:3px;font-variant-numeric:tabular-nums;
+}
+.tile b{display:block;margin-top:12px;font-size:clamp(14px,1.06vw,22px);font-weight:490;line-height:1.4}
+#stills{border-top:1px solid var(--rule)}
+#categories{display:flex;align-items:center;flex-wrap:wrap;gap:2px clamp(14px,2vw,54px);max-width:100%}
+#categories button{
+  white-space:nowrap;padding:9px 0;color:var(--muted);font-size:clamp(14px,1vw,21px);border-bottom:1px solid transparent;
+}
+#categories button:hover{color:var(--cloud)}
+#categories button[aria-pressed=true]{color:var(--gold);border-bottom-color:currentColor}
+#categories button:focus-visible{outline-offset:-2px}
+#photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(1.65 * var(--gap)) var(--gap)}
+#photos.portrait{grid-template-columns:repeat(3,minmax(0,1fr));max-width:105svh;margin:auto}
+@media(min-width:1101px){
+  #photos.edition{grid-template-columns:repeat(12,minmax(0,1fr))}
+  #photos.edition .tile{grid-column:span 3}
+  #photos.edition .tile:nth-child(-n+3){grid-column:span 4}
+  #photos.panorama{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #photos:not(.portrait,.edition,.panorama){grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:541px) and (max-width:1100px){
+  #photos.edition .tile:first-child{grid-column:span 2}
+  #photos.panorama{grid-template-columns:1fr}
+}
+@media(min-width:1050px){
+  #photos.posters{grid-template-columns:repeat(6,minmax(0,1fr));max-width:164svh}
+}
+@media(min-aspect-ratio:2/1){.cover{object-position:72% 22%}}
+footer{
+  margin:0 var(--gutter);padding:30px 0 42px;border-top:1px solid var(--rule);
+  flex-wrap:wrap;gap:14px 28px;color:var(--muted);font-size:14px
+}
+footer a:last-child{margin-left:auto}
+html:has(dialog[open]){overflow:hidden}
+dialog{
+  width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;
+  border:none;padding:0;background:#070a0afa;color:var(--cloud);
+}
+dialog::backdrop{background:#060a0a}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.cap,.tools{padding:14px clamp(18px,2vw,58px);gap:14px}
+.cap h2{font-size:clamp(25px,2vw,42px)}
+.cap .label{font-size:11px;margin-bottom:4px;letter-spacing:.11em}
+.projection{min-height:0;min-width:0;position:relative;overflow:hidden}
+#film,#stage{display:block;height:100%;width:100%;object-fit:contain}
+#stage{overflow:hidden;touch-action:pan-y}
+#print{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in;user-select:none}
+#stage.large{overflow:auto;overscroll-behavior:contain;touch-action:auto}
+#stage.large #print{margin:auto;min-width:100%;min-height:100%;width:auto;height:auto;cursor:grab}
+#stage.large #print:active{cursor:grabbing}
+#message{position:absolute;inset:38% 5% auto;text-align:center;padding:1em;background:var(--ground);color:var(--gold)}
+.tools .outline,.tools .primary{min-height:40px;font-size:14px;padding:0 16px}
+.pair{display:flex;border:1px solid #edf2e632;padding:3px;border-radius:6px;margin-left:12px}
+.pair button{padding:6px 12px;border-radius:3px;font-size:13px;line-height:1.3}
+.pair [aria-pressed=true]{background:#e2e7da25}
+#zoom{margin-left:12px}
+@media(min-width:1900px){#strip{--across:5.7}.circle{width:50px;height:50px}}
+@media(max-width:1100px){
+  #strip{--across:3.45}
+  #photos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .heading{flex-wrap:wrap}
+}
+@media(max-width:760px){
+  header{min-height:clamp(476px,72svh,700px)}
+  .cover{object-position:72% 50%}
+  h1{font-size:13vw}
+  nav{font-size:13px;gap:14px}.brand{gap:7px}
+  .actions{gap:9px}
+  .actions>*{font-size:13px;padding:0 1em}
+  #strip{--across:2.45}
+  #categories{width:100%;gap:2px 19px}
+  #categories button{font-size:13px;padding:8px 0}
+  #chapters .label{display:none}
+  .circle{width:36px;height:36px}
+  #download span{display:none}
+  .tools .outline,.tools .primary{font-size:13px;padding:0 10px;min-height:36px}
+  .pair,#zoom{margin:0}.pair button{font-size:12px;padding:5px 8px}
+  #photos.portrait{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none}
+}
+@media(max-width:540px){
+  #photos.portrait{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .intro{padding-bottom:42px}
+  .intro .label{font-size:10px;letter-spacing:.1em;gap:8px}
+  h1{font-size:14vw;margin:.15em 0 .45em}
+  header{min-height:clamp(420px,67svh,640px)}
+  .cover{object-position:74% 50%}
+  .brand{font-size:19px}
+  .brand svg{height:1.6em}
+  .actions>*{min-height:45px;padding:0 .9em;gap:.55em}
+  #strip{--across:1.54}
+  #photos{grid-template-columns:1fr}
+  footer{gap:16px;font-size:13px}
+  .tools,.cap{padding:12px;gap:6px}
+  .tools .controls{gap:5px}
+  .tools .primary{padding:0 8px}
+}
+@media(max-width:395px){
+  :root{--gutter:16px}.actions>*{padding:0 .7em;font-size:12px}
+  .brand{font-size:18px}.brand svg{width:24px;height:29px}
+  nav{font-size:13px;gap:14px}
+  .tools .primary svg{display:none}.tools #download{padding:0 7px}
+  .pair button{padding:5px}.tools .primary{font-size:12px}
+}
+@media(max-width:349px){
+  .brand{font-size:0}.brand svg{width:27px;height:34px}
+  nav{font-size:14px;gap:20px}
+  .tools{padding-inline:6px}
+  .tools .circle{width:30px;height:30px}.tools .controls{gap:4px}
+  #runtime{display:none}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .tools,.cap{padding-block:6px}
+  .cap .label{display:none}.cap h2{font-size:22px}
+  .tools .outline,.tools .primary{min-height:34px}
+  .tools .circle,.cap .circle{width:34px;height:34px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+    #runtime {font-size:.87em;color:var(--cloud);opacity:.86;font-variant-numeric:tabular-nums}
+    #play {background-color:#0a181aa6}
+    #play:hover {background-color:#233232b8}
+    .intro a.primary svg {width:1.04em;height:1.04em}
+    @media(max-width:350px){.actions > * {padding:0 .7em}}
+  </style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg"><defs>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
+  <symbol id="exit" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="outside" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+</defs></svg>
+<header id="top">
+  <img class="cover" fetchpriority="high" srcset="media/cover-960.webp 960w, media/cover-1600.webp 1600w, media/cover-2560.webp 2560w" sizes="(max-width: 760px) 1100px, 100vw" src="media/cover-1600.webp" alt="The White Tower above the Citadel and the fields stretching to the Anduin">
+  <div class="mast">
+    <a class="brand" href="#top">
+      <svg viewBox="-25 -29 50 58" aria-hidden="true">
+        <path d="M0 22V-13 M-10 26Q-1 25 0 18Q1 25 10 26 M-6 28 0 23 6 28
+          M0 12Q-15 9 -20 -6 M0 5Q15 6 19 -9 M0 0Q-10 -2 -12 -14 M0 -5Q7 -7 8 -14
+          M-12 5Q-19 6 -23 2 M-6 -3L-15 -6 M12 1L21 -1 M-2 12Q-8 9 -8 3 M2 5Q9 1 7 -4"/>
+        <g fill="currentColor" stroke="none">
+          <circle cy="-23" r="1.7"/><circle cx="-9.7" cy="-21" r="1.6"/><circle cx="9.7" cy="-21" r="1.6"/>
+          <circle cx="-17" cy="-16" r="1.46"/><circle cx="17" cy="-16" r="1.46"/>
+          <circle cx="-22" cy="-9" r="1.32"/><circle cx="22" cy="-9" r="1.32"/>
+        </g>
+      </svg>
+      Seven Circles
+    </a>
+    <nav aria-label="Sections">
+      <a href="#chapters">Chapters</a><a href="#stills">Stills</a>
+      <a href="city/Seven-Circles.html">Atlas <svg aria-hidden="true"><use href="#outside"/></svg></a>
+    </nav>
+  </div>
+  <div class="intro">
+    <div class="label">Gondor <span></span> March 3019</div>
+    <h1>Minas Tirith</h1>
+    <div class="actions">
+      <a class="primary" href="city/">Explore in 3D
+        <svg aria-hidden="true"><use href="#outside"/></svg></a>
+      <button id="play" class="outline">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 1 11 7-11 7Z" stroke="none" fill="currentColor"/></svg>
+        Play film <small id="runtime"></small>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="chapters" aria-labelledby="chapters-title">
+    <div class="heading">
+      <h2 id="chapters-title">Film chapters</h2>
+      <div class="controls">
+        <span class="label">Full HD · 24 fps · Silent</span>
+        <button id="back" class="circle" aria-label="Previous chapters"><svg aria-hidden="true" class="left"><use href="#arrow"/></svg></button>
+        <button id="on" class="circle" aria-label="Next chapters"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+    <div id="strip"></div>
+  </section>
+  <section id="stills" aria-labelledby="stills-title">
+    <div class="heading"><h2 id="stills-title">Stills</h2>
+      <div id="categories" role="group" aria-label="Photograph series"></div>
+    </div>
+    <div id="photos"></div>
+  </section>
+</main>
+<footer>
+  <a href="city/Seven-Circles.html?scheme=1&amp;site=merethrond#citadel">Citadel plan</a>
+  <a href="city/Seven-Circles.html#profile">City section</a>
+  <a href="city/Seven-Circles.html?plot=house-294#plots">Housing</a>
+  <a href="city/?tour=1&amp;hud=off">Guided flight</a>
+  <a href="https://github.com/watchmesink/minastirith/releases/download/v3019.21/Minas-Tirith.mp4">4K film ↓</a>
+  <a href="https://github.com/watchmesink/minastirith/releases/download/v3019.21/Minas-Tirith-offline.zip">Offline viewer and atlas ↓</a>
+  <a href="https://github.com/watchmesink/minastirith/releases/download/v3019.21/Minas-Tirith-widescreen.zip">Widescreen PNGs ↓</a>
+  <a href="https://github.com/watchmesink/minastirith/releases/download/v3019.21/Minas-Tirith-album.zip">Complete album ↓</a>
+  <a href="https://github.com/watchmesink/minastirith/releases/tag/v3019.21">Downloads</a>
+  <a href="https://github.com/watchmesink/minastirith">GitHub</a>
+  <a href="https://github.com/watchmesink/minastirith/blob/main/THIRD-PARTY-NOTICES.md">Credits and licences</a>
+  <a href="#top">Back to top ↑</a>
+</footer>
+<dialog id="screen" aria-labelledby="name">
+  <div class="cap">
+    <div class="caption"><div class="label" id="number"></div><h2 id="name"></h2></div>
+    <button class="circle" id="close" autofocus aria-label="Close"><svg aria-hidden="true"><use href="#exit"/></svg></button>
+  </div>
+  <div class="projection">
+    <video id="film" playsinline controls preload="none" hidden></video>
+    <div id="stage" hidden><img id="print" draggable="false" alt=""></div>
+    <p id="message" hidden role="alert"></p>
+  </div>
+  <div class="tools">
+    <div class="controls">
+      <button class="circle" id="previous" aria-label="Previous"><svg class="left" aria-hidden="true"><use href="#arrow"/></svg></button>
+      <button class="circle" id="next" aria-label="Next"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <div class="pair" id="sizes" role="group" aria-label="Film resolution">
+        <button aria-pressed="true">1080p</button><button aria-pressed="false">720p</button>
+      </div>
+      <button class="outline" id="zoom" hidden>100%</button>
+    </div>
+    <div class="controls">
+      <a class="outline" id="download" download><svg aria-hidden="true"><use href="#save"/></svg><span>Save</span></a>
+      <a class="primary" id="visit">Visit in 3D <svg aria-hidden="true"><use href="#outside"/></svg></a>
+    </div>
+  </div>
+</dialog>
+<script id="index" type="application/json">{"movies":["media/film-1080p.mp4","media/film-720p.mp4"],"chapters":[{"view":"brook","title":"A Rill of the Pelennor","light":"morning","preview":"media/preview-0.webp","start":0,"still":3},{"view":"arrival","title":"The White City","light":"morning","preview":"media/preview-1.webp","start":6,"still":9.5},{"view":"track","title":"The Orchard Lane","light":"morning","preview":"media/preview-2.webp","start":13,"still":15.5},{"view":"gate","title":"The Great Gate","light":"morning","preview":"media/preview-3.webp","start":18,"still":21},{"view":"tenements","title":"The Outer Stair","light":"morning","preview":"media/preview-4.webp","start":24,"still":26.5},{"view":"paved-way","title":"The Paved Way","light":"morning","preview":"media/preview-5.webp","start":29,"still":31.5},{"view":"potters","title":"The Potters’ Row","light":"daylight","preview":"media/preview-6.webp","start":34,"still":36.5},{"view":"terraces","title":"The Seven Circles","light":"daylight","preview":"media/preview-7.webp","start":39,"still":42},{"view":"ridge","title":"The High Spur","light":"daylight","preview":"media/preview-8.webp","start":45,"still":48},{"view":"seventh-gate","title":"The Seventh Gate","light":"daylight","preview":"media/preview-9.webp","start":51,"still":53.5},{"view":"tree","title":"The White Tree","light":"daylight","preview":"media/preview-10.webp","start":56,"still":59},{"view":"throne","title":"The Tower Hall","light":"daylight","preview":"media/preview-11.webp","start":62,"still":65},{"view":"watch","title":"Above the Citadel","light":"daylight","preview":"media/preview-12.webp","start":68,"still":71.5},{"view":"high-ledge","title":"The Hill of Guard","light":"evening","preview":"media/preview-13.webp","start":75,"still":78.5},{"view":"riverbank","title":"The Great River","light":"evening","preview":"media/preview-14.webp","start":82,"still":85},{"view":"afterglow","title":"The Last Light","light":"evening","preview":"media/preview-15.webp","start":88,"still":92}],"photos":[{"group":"Posters","view":"brook","title":"I · The Pelennor","light":"daylight","width":6000,"height":3375,"path":"media/poster-print-daylight-brook.webp","preview":"media/preview-16.webp"},{"group":"Posters","view":"front","title":"II · The Eastern Road","light":"morning","width":6000,"height":3375,"path":"media/poster-print-morning-front.webp","preview":"media/preview-17.webp"},{"group":"Posters","view":"terraces","title":"III · The Seven Circles","light":"morning","width":6000,"height":3375,"path":"media/poster-print-morning-terraces.webp","preview":"media/preview-18.webp"},{"group":"Posters","view":"palace","title":"IV · The High Court","light":"daylight","width":6000,"height":3375,"path":"media/poster-print-daylight-palace.webp","preview":"media/preview-19.webp"},{"group":"Posters","view":"watch","title":"V · The White Tower","light":"daylight","width":6000,"height":3375,"path":"media/poster-print-daylight-watch.webp","preview":"media/preview-20.webp"},{"group":"Posters","view":"high-ledge","title":"VI · Mindolluin","light":"evening","width":6000,"height":3375,"path":"media/poster-print-evening-high-ledge.webp","preview":"media/preview-21.webp"},{"group":"Posters","view":"afterglow","title":"VII · The Last Light","light":"evening","width":6000,"height":3375,"path":"media/poster-print-evening-afterglow.webp","preview":"media/preview-22.webp"},{"group":"Cinema","view":"brook","title":"By the Harlond Road","light":"morning","width":5160,"height":2160,"path":"media/photo-cinema-morning-brook.webp","preview":"media/preview-23.webp"},{"group":"Cinema","view":"terraces","title":"Sunrise on the walls","light":"morning","width":5160,"height":2160,"path":"media/photo-cinema-morning-terraces.webp","preview":"media/preview-24.webp"},{"group":"Cinema","view":"gate","title":"The Great Gate","light":"morning","width":5160,"height":2160,"path":"media/photo-cinema-morning-gate.webp","preview":"media/preview-25.webp"},{"group":"Cinema","view":"tenements","title":"The first circle","light":"morning","width":5160,"height":2160,"path":"media/photo-cinema-morning-tenements.webp","preview":"media/preview-26.webp"},{"group":"Cinema","view":"healing","title":"The Houses of Healing","light":"morning","width":5160,"height":2160,"path":"media/photo-cinema-morning-healing.webp","preview":"media/preview-27.webp"},{"group":"Cinema","view":"ridge","title":"The road to the tombs","light":"daylight","width":5160,"height":2160,"path":"media/photo-cinema-daylight-ridge.webp","preview":"media/preview-28.webp"},{"group":"Cinema","view":"viaduct","title":"Through the stone prow","light":"daylight","width":5160,"height":2160,"path":"media/photo-cinema-daylight-viaduct.webp","preview":"media/preview-29.webp"},{"group":"Cinema","view":"tree","title":"The White Tree","light":"daylight","width":5160,"height":2160,"path":"media/photo-cinema-daylight-tree.webp","preview":"media/preview-30.webp"},{"group":"Cinema","view":"throne","title":"The Hall of the Kings","light":"daylight","width":5160,"height":2160,"path":"media/photo-cinema-daylight-throne.webp","preview":"media/preview-31.webp"},{"group":"Cinema","view":"woods","title":"The woods of Ithilien","light":"daylight","width":5160,"height":2160,"path":"media/photo-cinema-daylight-woods.webp","preview":"media/preview-32.webp"},{"group":"Cinema","view":"harlond","title":"The quays of the Harlond","light":"evening","width":5160,"height":2160,"path":"media/photo-cinema-evening-harlond.webp","preview":"media/preview-33.webp"},{"group":"Cinema","view":"riverbank","title":"The Anduin","light":"evening","width":5160,"height":2160,"path":"media/photo-cinema-evening-riverbank.webp","preview":"media/preview-34.webp"},{"group":"Cinema","view":"south-walls","title":"The southern walls","light":"evening","width":5160,"height":2160,"path":"media/photo-cinema-evening-south-walls.webp","preview":"media/preview-35.webp"},{"group":"Cinema","view":"afterglow","title":"Dusk over Gondor","light":"evening","width":5160,"height":2160,"path":"media/photo-cinema-evening-afterglow.webp","preview":"media/preview-36.webp"},{"group":"Wallpapers","view":"brook","title":"The Pelennor","light":"daylight","width":6000,"height":3375,"path":"media/photo-wallpaper-daylight-brook.webp","preview":"media/preview-37.webp"},{"group":"Wallpapers","view":"front","title":"The Eastern Road","light":"morning","width":6000,"height":3375,"path":"media/photo-wallpaper-morning-front.webp","preview":"media/preview-38.webp"},{"group":"Wallpapers","view":"terraces","title":"The Seven Circles","light":"morning","width":6000,"height":3375,"path":"media/photo-wallpaper-morning-terraces.webp","preview":"media/preview-39.webp"},{"group":"Wallpapers","view":"palace","title":"The High Court","light":"daylight","width":6000,"height":3375,"path":"media/photo-wallpaper-daylight-palace.webp","preview":"media/preview-40.webp"},{"group":"Wallpapers","view":"watch","title":"The White Tower","light":"daylight","width":6000,"height":3375,"path":"media/photo-wallpaper-daylight-watch.webp","preview":"media/preview-41.webp"},{"group":"Wallpapers","view":"high-ledge","title":"Mindolluin","light":"evening","width":6000,"height":3375,"path":"media/photo-wallpaper-evening-high-ledge.webp","preview":"media/preview-42.webp"},{"group":"Wallpapers","view":"afterglow","title":"The Last Light","light":"evening","width":6000,"height":3375,"path":"media/photo-wallpaper-evening-afterglow.webp","preview":"media/preview-43.webp"},{"group":"City","view":"arrival","title":"Minas Tirith","light":"daylight","width":3840,"height":2160,"path":"media/photo-arrival.webp","preview":"media/preview-44.webp"},{"group":"City","view":"front","title":"The eastern face","light":"morning","width":3840,"height":2160,"path":"media/photo-front.webp","preview":"media/preview-45.webp"},{"group":"City","view":"gate","title":"The Great Gate","light":"morning","width":3840,"height":2160,"path":"media/photo-gate.webp","preview":"media/preview-46.webp"},{"group":"City","view":"tenements","title":"Houses of the first circle","light":"daylight","width":3840,"height":2160,"path":"media/photo-tenements.webp","preview":"media/preview-47.webp"},{"group":"City","view":"market","title":"Market Street","light":"daylight","width":3840,"height":2160,"path":"media/photo-market.webp","preview":"media/preview-48.webp"},{"group":"City","view":"potters","title":"The Potters’ Row","light":"daylight","width":3840,"height":2160,"path":"media/photo-potters.webp","preview":"media/preview-49.webp"},{"group":"City","view":"south-walls","title":"Southern ramparts","light":"daylight","width":3840,"height":2160,"path":"media/photo-south-walls.webp","preview":"media/preview-50.webp"},{"group":"City","view":"ridge","title":"The road to Rath Dínen","light":"daylight","width":3840,"height":2160,"path":"media/photo-ridge.webp","preview":"media/preview-51.webp"},{"group":"Citadel","view":"watch","title":"Above the Citadel","light":"daylight","width":3840,"height":2160,"path":"media/photo-watch.webp","preview":"media/preview-52.webp"},{"group":"Citadel","view":"seventh-plan","title":"The upper circle in plan","light":"daylight","width":3840,"height":2160,"path":"media/photo-seventh-plan.webp","preview":"media/preview-53.webp"},{"group":"Citadel","view":"prow","title":"The stone prow","light":"daylight","width":3840,"height":2160,"path":"media/photo-prow.webp","preview":"media/preview-54.webp"},{"group":"Citadel","view":"seventh-gate","title":"The Seventh Gate","light":"daylight","width":3840,"height":2160,"path":"media/photo-seventh-gate.webp","preview":"media/preview-55.webp"},{"group":"Citadel","view":"tree","title":"Court of the Fountain","light":"daylight","width":3840,"height":2160,"path":"media/photo-tree.webp","preview":"media/preview-56.webp"},{"group":"Citadel","view":"palace","title":"The White Tower","light":"morning","width":3840,"height":2160,"path":"media/photo-palace.webp","preview":"media/preview-57.webp"},{"group":"Citadel","view":"high-court","title":"Entrance to the Hall of the Kings","light":"morning","width":3840,"height":2160,"path":"media/photo-high-court.webp","preview":"media/preview-58.webp"},{"group":"Citadel","view":"throne","title":"The Tower Hall","light":"daylight","width":3840,"height":2160,"path":"media/photo-throne.webp","preview":"media/preview-59.webp"},{"group":"Countryside","view":"high-ledge","title":"A ledge on Mindolluin","light":"daylight","width":3840,"height":2160,"path":"media/photo-high-ledge.webp","preview":"media/preview-60.webp"},{"group":"Countryside","view":"track","title":"The road to the city","light":"daylight","width":3840,"height":2160,"path":"media/photo-track.webp","preview":"media/preview-61.webp"},{"group":"Countryside","view":"orchard","title":"Orchards of the Pelennor","light":"daylight","width":3840,"height":2160,"path":"media/photo-orchard.webp","preview":"media/preview-62.webp"},{"group":"Countryside","view":"brook","title":"The stream by the Harlond road","light":"morning","width":3840,"height":2160,"path":"media/photo-brook.webp","preview":"media/preview-63.webp"},{"group":"Countryside","view":"woods","title":"The woods of Ithilien","light":"morning","width":3840,"height":2160,"path":"media/photo-woods.webp","preview":"media/preview-64.webp"},{"group":"Countryside","view":"osgiliath","title":"Osgiliath","light":"daylight","width":3840,"height":2160,"path":"media/photo-osgiliath.webp","preview":"media/preview-65.webp"},{"group":"Countryside","view":"riverbank","title":"Banks of the Anduin","light":"evening","width":3840,"height":2160,"path":"media/photo-riverbank.webp","preview":"media/preview-66.webp"},{"group":"Countryside","view":"afterglow","title":"The last light","light":"evening","width":3840,"height":2160,"path":"media/photo-afterglow.webp","preview":"media/preview-67.webp"},{"group":"Portraits","view":"high-ledge","title":"A ledge on Mindolluin · Morning","light":"morning","width":1920,"height":4320,"path":"media/photo-morning-high-ledge.webp","preview":"media/preview-68.webp"},{"group":"Portraits","view":"high-ledge","title":"A ledge on Mindolluin · Daylight","light":"daylight","width":1920,"height":4320,"path":"media/photo-daylight-high-ledge.webp","preview":"media/preview-69.webp"},{"group":"Portraits","view":"high-ledge","title":"A ledge on Mindolluin · Evening","light":"evening","width":1920,"height":4320,"path":"media/photo-evening-high-ledge.webp","preview":"media/preview-70.webp"},{"group":"Tall posters","view":"watch","title":"Above the Citadel · Morning","light":"morning","width":2016,"height":6000,"path":"media/poster-morning-watch.webp","preview":"media/preview-71.webp"},{"group":"Tall posters","view":"watch","title":"Above the Citadel · Daylight","light":"daylight","width":2016,"height":6000,"path":"media/poster-daylight-watch.webp","preview":"media/preview-72.webp"},{"group":"Tall posters","view":"watch","title":"Above the Citadel · Evening","light":"evening","width":2016,"height":6000,"path":"media/poster-evening-watch.webp","preview":"media/preview-73.webp"},{"group":"Tall posters","view":"high-ledge","title":"A ledge on Mindolluin · Morning","light":"morning","width":2016,"height":6000,"path":"media/poster-morning-high-ledge.webp","preview":"media/preview-74.webp"},{"group":"Tall posters","view":"high-ledge","title":"A ledge on Mindolluin · Daylight","light":"daylight","width":2016,"height":6000,"path":"media/poster-daylight-high-ledge.webp","preview":"media/preview-75.webp"},{"group":"Tall posters","view":"high-ledge","title":"A ledge on Mindolluin · Evening","light":"evening","width":2016,"height":6000,"path":"media/poster-evening-high-ledge.webp","preview":"media/preview-76.webp"}],"duration":96,"times":{"morning":"Morning","daylight":"Daylight","evening":"Evening"},"city":"./city/"}</script>
+<script>'use strict';
+const byId=id=>document.getElementById(id);
+const {movies,chapters,photos,duration,times,city}=JSON.parse(byId('index').textContent);
+const screenBox=byId('screen'),stage=byId('stage'),film=byId('film'),picture=byId('print');
+const strip=byId('strip'),zoom=byId('zoom'),widths=byId('sizes'),message=byId('message');
+const pad=n=>String(n).padStart(2,'0');
+const clock=sec=>pad(Math.floor(sec/60))+':'+pad(Math.floor(sec%60));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let movie=false,quality=0,current=0,group=[],pending=null;
+byId('runtime').textContent=clock(duration);
+if(city&&(navigator.connection?.saveData||matchMedia('(max-width: 760px)').matches)){
+  quality=1;
+  for(const [i,choice] of [...widths.children].entries())choice.setAttribute('aria-pressed',String(i===quality));
+}
+
+function tile(item,action){
+  const button=document.createElement('button');
+  button.className='tile';
+  const face=document.createElement('span');
+  face.style.aspectRatio=item.path?item.width+'/'+item.height:'16/9';
+  const img=new Image();
+  img.alt='';
+  img.loading='lazy';
+  img.src=item.preview;
+  face.append(img);
+  if(!item.path){
+    const time=document.createElement('small');
+    time.textContent=clock(item.start);
+    face.append(time);
+  }
+  const name=document.createElement('b');
+  name.textContent=item.title;
+  button.append(face,name);
+  button.onclick=action;
+  return button;
+}
+function selectGroup(name){
+  for(const button of byId('categories').children)button.setAttribute('aria-pressed',String(button.textContent===name));
+  group=photos.filter(photo=>photo.group===name);
+  byId('photos').classList.toggle('portrait',group[0].height>group[0].width);
+  byId('photos').classList.toggle('posters',group[0].height/group[0].width>2.5);
+  byId('photos').classList.toggle('panorama',group[0].width/group[0].height>2.2);
+  byId('photos').classList.toggle('edition',group.length===7);
+  byId('photos').replaceChildren(...group.map((photo,i)=>tile(photo,()=>openPrint(i))));
+}
+const series=[...new Set(photos.map(photo=>photo.group))];
+const slug=name=>name.toLowerCase().replaceAll(' ','-');
+for(const name of series){
+  const button=document.createElement('button');
+  button.textContent=name;
+  button.onclick=()=>{
+    selectGroup(name);
+    if(city)history.replaceState(null,'','?series='+slug(name)+'#stills');
+  };
+  byId('categories').append(button);
+}
+const requested=new URLSearchParams(location.search).get('series');
+selectGroup(series.find(name=>slug(name)===requested)??series[0]);
+chapters.forEach((shot,i)=>strip.append(tile(shot,()=>openFilm(i))));
+function ends(){
+  byId('back').disabled=strip.scrollLeft<2;
+  byId('on').disabled=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-2;
+}
+function page(dir){
+  const step=strip.children[1].offsetLeft-strip.children[0].offsetLeft;
+  const pageSize=Math.max(1,Math.floor(strip.clientWidth/step));
+  strip.scrollBy({left:dir*step*pageSize,behavior:reduced.matches?'auto':'smooth'});
+}
+strip.addEventListener('scroll',ends,{passive:true});
+new ResizeObserver(ends).observe(strip);
+byId('on').onclick=()=>page(1);
+byId('back').onclick=()=>page(-1);
+byId('play').onclick=()=>openFilm(0);
+
+function describe(index){
+  current=index;
+  const list=movie?chapters:group;
+  const item=list[index];
+  byId('name').textContent=item.title;
+  const section=movie?'Chapter':item.group;
+  byId('number').textContent=section+' '+pad(index+1)+' / '+pad(list.length)+'  ·  '+
+    (movie?times[item.light]:item.width+' × '+item.height);
+  byId('visit').href=(city||'Minas-Tirith.html')+'?view='+item.view+'&light='+item.light;
+  const save=byId('download');
+  const path=movie?movies[quality]:item.path;
+  save.download=path.split('/').pop();
+  save.setAttribute('aria-label',movie?'Save film':'Save image');
+  save.href=path;
+  byId('previous').disabled=index===0;
+  byId('next').disabled=index===list.length-1;
+}
+function present(isFilm,index){
+  movie=isFilm;
+  stage.hidden=zoom.hidden=movie;
+  film.hidden=widths.hidden=!movie;
+  message.hidden=true;
+  describe(index);
+  if(!screenBox.open)screenBox.showModal();
+}
+function problem(){
+  if(!screenBox.open)return;
+  message.textContent=city?
+    (movie?'The film could not load. Try another resolution or download a copy below.':
+           'The image could not load. Check your connection and reopen the image.'):
+    movie?'Check that both MP4s are beside Gallery.html, or select the other resolution.':
+    'Keep the Stills and Posters folders beside Gallery.html and reopen the image.';
+  message.hidden=false;
+}
+film.onerror=picture.onerror=problem;
+function playPrint(time,playing){
+  message.hidden=true;
+  if(film.getAttribute('src')!==movies[quality]||film.error){
+    pending=time;
+    film.src=movies[quality];
+    film.load();
+  }else if(film.readyState<1)pending=time;
+  else film.currentTime=time;
+  if(playing)film.play().catch(error=>{
+    if(error.name!=='AbortError'&&error.name!=='NotAllowedError')problem();
+  });
+}
+film.onloadedmetadata=()=>{
+  if(pending!==null){film.currentTime=pending;pending=null}
+};
+function openFilm(index){
+  present(true,index);
+  playPrint(chapters[index].start,true);
+}
+function showChapter(){
+  if(!movie||!screenBox.open||pending!==null)return;
+  let index=chapters.length-1;
+  while(index>0&&chapters[index].start>film.currentTime+.001)index--;
+  if(index!==current)describe(index);
+}
+film.ontimeupdate=film.onseeked=film.onpause=showChapter;
+byId('visit').onpointerdown=showChapter;
+byId('visit').onclick=showChapter;
+for(const [i,button] of [...widths.children].entries())button.onclick=()=>{
+  if(i===quality)return;
+  const time=pending??film.currentTime,playing=!film.paused;
+  quality=i;
+  for(const choice of widths.children)choice.setAttribute('aria-pressed',String(choice===button));
+  describe(current);
+  playPrint(time,playing);
+};
+function openPrint(index){
+  present(false,index);
+  scale(false);
+  picture.alt=group[index].title;
+  picture.src=group[index].path;
+}
+function advance(step){
+  const index=current+step;
+  if(index<0||index>=(movie?chapters:group).length)return;
+  if(!movie)return openPrint(index);
+  const playing=!film.paused||film.ended;
+  describe(index);
+  // A chapter opens with a dissolve. A paused viewer stepping through
+  // places expects the selected view, not the outgoing frame.
+  const shot=chapters[index];
+  playPrint(playing?shot.start:shot.still,playing);
+}
+byId('previous').onclick=()=>advance(-1);
+byId('next').onclick=()=>advance(1);
+byId('close').onclick=()=>screenBox.close();
+screenBox.onclose=()=>{
+  film.pause();
+  pending=null;
+  film.removeAttribute('src');
+  film.load();
+  picture.removeAttribute('src');
+};
+screenBox.onkeydown=event=>{
+  if(event.target===film||event.altKey||event.metaKey||event.ctrlKey)return;
+  if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
+    event.preventDefault();
+    advance(event.key==='ArrowLeft'?-1:1);
+  }else if(!movie&&(event.key==='+'||event.key==='='||event.key==='-')){
+    event.preventDefault();
+    scale(event.key!=='-');
+  }
+};
+
+// At 1:1 keep the landmark under the pointer. Account for the black bands
+// when a tall print is fitted to a wide screen, or the reverse.
+const large=()=>stage.classList.contains('large');
+function scale(enlarge,x=stage.clientWidth/2,y=stage.clientHeight/2){
+  if(large()===enlarge)return;
+  const {width:w,height:h}=group[current];
+  const W=stage.clientWidth,H=stage.clientHeight;
+  const fit=Math.min(W/w,H/h);
+  stage.classList.toggle('large',enlarge);
+  zoom.textContent=enlarge?'Fit':'100%';
+  if(enlarge){
+    stage.scrollLeft=(x-W/2)/fit+w/2-x;
+    stage.scrollTop=(y-H/2)/fit+h/2-y;
+  }else stage.scrollTo(0,0);
+}
+zoom.onclick=()=>scale(!large());
+let grab=null;
+stage.onpointerdown=e=>{
+  if(e.button!==0||!e.isPrimary||e.target!==picture)return;
+  grab={x:e.clientX,y:e.clientY,left:stage.scrollLeft,top:stage.scrollTop};
+  if(e.pointerType==='mouse')stage.setPointerCapture(e.pointerId);
+};
+stage.onpointermove=e=>{
+  if(!grab||e.pointerType!=='mouse'||!large())return;
+  stage.scrollLeft=grab.left+grab.x-e.clientX;
+  stage.scrollTop=grab.top+grab.y-e.clientY;
+};
+stage.onpointercancel=()=>{grab=null};
+stage.onpointerup=e=>{
+  if(!grab||!e.isPrimary)return;
+  const dx=e.clientX-grab.x,dy=e.clientY-grab.y;
+  grab=null;
+  if(Math.hypot(dx,dy)<6){
+    const pos=stage.getBoundingClientRect();
+    scale(!large(),e.clientX-pos.left,e.clientY-pos.top);
+  }else if(!large()&&Math.abs(dx)>55&&Math.abs(dx)>2*Math.abs(dy))advance(dx<0?1:-1);
+};
+</script>
+</body>
+</html>
