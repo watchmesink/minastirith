@@ -10,14 +10,14 @@ At 1440p, the native Chrome runs averaged **59.59–59.66 FPS**, with **48.97–
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| TypeScript and Vite production build | Passed | [Build log](validation/production-build.log) |
-| Vitest | 26 passed, four files | [Unit test log](validation/unit-tests.log) |
-| Python geometry checks | 10 passed | [Geometry test log](validation/geometry-tests.log) |
-| Chrome acceptance scenarios | 9 passed | [Browser log](validation/chrome-tests.log), [JSON report](validation/chrome-tests.json) |
-| Firefox native checks | 10 passed, including performance recording | [Firefox report](validation/firefox-tests.json) |
-| Root and nested static deployment | Both passed | [Production report](validation/production-tests.json) |
-| Fixed camera captures | 22 completed, zero recorded page errors | [Comparison gallery](comparisons/index.html) |
-| Delivery integrity | All 56 public files match `dist/`; local documentation links resolve | [Delivery audit and build hashes](validation/delivery-audit.json) |
+| TypeScript and Vite production build | Passed | [Build log](production-build.log) |
+| Vitest | 26 passed, four files | [Unit test log](unit-tests.log) |
+| Python geometry checks | 10 passed | [Geometry test log](geometry-tests.log) |
+| Chrome acceptance scenarios | 9 passed | [Browser log](chrome-tests.log), [JSON report](chrome-tests.json) |
+| Firefox native checks | 10 passed, including performance recording | [Firefox report](firefox-tests.json) |
+| Root and nested static deployment | Both passed | [Production report](production-tests.json) |
+| Fixed camera captures | 22 completed, zero recorded page errors | [Comparison gallery](../../../comparisons/iterations/3019.8/index.html) |
+| Delivery integrity | All 56 public files match `dist/`; local documentation links resolve | [Delivery audit and build hashes](delivery-audit.json) |
 
 The unit and exported-geometry checks cover:
 
@@ -43,11 +43,11 @@ Chrome failures were injected for an essential GLB, a district GLB, the collisio
 
 Benchmark interruption checks cover hidden tabs, resize, navigation/settings changes and graphics context loss. Interrupted recordings reject instead of exporting partial measurements, and the saved camera is restored.
 
-**Safari limits:** remote automation was disabled. No valid Safari performance recording, sustained WASD/collision sequence or injected loading-failure check was completed. The nine manual observations and observed viewport sizes are in [safari-manual.json](validation/safari-manual.json). Safari consumes the first Escape to dismiss its native pointer-capture banner while that banner is visible; the next Escape releases capture. Full cross-browser acceptance therefore remains incomplete.
+**Safari limits:** remote automation was disabled. No valid Safari performance recording, sustained WASD/collision sequence or injected loading-failure check was completed. The nine manual observations and observed viewport sizes are in [safari-manual.json](../../safari-manual.json). Safari consumes the first Escape to dismiss its native pointer-capture banner while that banner is visible; the next Escape releases capture. Full cross-browser acceptance therefore remains incomplete.
 
 ## Performance method
 
-Hardware: **Apple M2 Max, 64 GiB unified memory, macOS 26.5.2**. Hardware values were read from this Mac using `sysctl` and `sw_vers`; [hardware record](validation/hardware.json).
+Hardware: **Apple M2 Max, 64 GiB unified memory, macOS 26.5.2**. Hardware values were read from this Mac using `sysctl` and `sw_vers`; [hardware record](../../hardware.json).
 
 - Viewport and render buffer: **2560 × 1440**, rendering scale **1.0**, Balanced quality, daylight.
 - A fixed 45-second, 21-waypoint route passes the Great Gate, first-circle streets, dense middle terraces, citadel and overhead view. The first 750 ms are excluded, leaving approximately 44.27 seconds of samples.
@@ -69,23 +69,23 @@ Hardware: **Apple M2 Max, 64 GiB unified memory, macOS 26.5.2**. Hardware values
 
 Raw frame intervals and metadata:
 
-- [Chrome native first route](validation/benchmark-chrome-balanced-headed-1.json)
-- [Chrome native repeated route](validation/benchmark-chrome-balanced-headed-2.json)
-- [Firefox native route](validation/benchmark-firefox-balanced-headed-1.json)
-- [Chrome headless first route](validation/benchmark-chrome-balanced-1.json)
-- [Chrome headless repeated route](validation/benchmark-chrome-balanced-2.json)
+- [Chrome native first route](benchmark-chrome-balanced-headed-1.json)
+- [Chrome native repeated route](benchmark-chrome-balanced-headed-2.json)
+- [Firefox native route](benchmark-firefox-balanced-headed-1.json)
+- [Chrome headless first route](benchmark-chrome-balanced-1.json)
+- [Chrome headless repeated route](benchmark-chrome-balanced-2.json)
 
 The final recorded routes reached **577 draw calls**, **11,306,362 drawn triangles** and **12 resident districts** at their respective peaks. The native runs are close to the 60 FPS target; the 30 FPS minimum is met over the approximately one-second windows in all final runs. The first headless Chrome route averages below the 60 FPS target; individual streaming/scheduling stalls in both modes also exceed a 33.3 ms frame budget. These short traces do not certify a strict per-frame minimum or every possible view. Performance/High quality, alternative rendering scales and evening lighting were not separately benchmarked. Chrome's benchmark harness requests Metal and GPU acceleration; these results cover that rendering configuration.
 
-For diagnostic context, Firefox headless on revision 3019.7 measured 13.83 FPS mean and 12.57 FPS over its slowest second. The native browser performed much better. The [headless record](validation/benchmark-firefox-balanced-headless-1.json) is retained, but its different route and mode make it unsuitable as the final native-desktop result. The exact reason for the mode difference was not isolated. Firefox's WebGL renderer string is privacy-sanitized to “Apple M1, or similar”; it is not the actual hardware model.
+For diagnostic context, Firefox headless on revision 3019.7 measured 13.83 FPS mean and 12.57 FPS over its slowest second. The native browser performed much better. The [headless record](benchmark-firefox-balanced-headless-1.json) is retained, but its different route and mode make it unsuitable as the final native-desktop result. The exact reason for the mode difference was not isolated. Firefox's WebGL renderer string is privacy-sanitized to “Apple M1, or similar”; it is not the actual hardware model.
 
 No Safari benchmark result is available.
 
 ## Reference and close-view comparison
 
-The [reference specification](REFERENCE-SPECIFICATION.md) records authority, dimensions and film/book differences. The [gallery](comparisons/index.html) contains the film frame, Wētā supporting photograph and current model views. Camera coordinates, target, field of view, resolution, lighting, quality, revision, source ID and timestamp are retained in the capture JSON files.
+The [reference specification](../../../REFERENCE-SPECIFICATION.md) records authority, dimensions and film/book differences. The [gallery](../../../comparisons/iterations/3019.8/index.html) contains the film frame, Wētā supporting photograph and current model views. Camera coordinates, target, field of view, resolution, lighting, quality, revision, source ID and timestamp are retained in the capture JSON files.
 
-The 22 captures comprise three structure views, five landmark views, twelve final daylight views and two evening views. Structure/landmark stages are reproducible diagnostic render modes of the current revision, not a fabricated chronology of production milestones. A [contact sheet](comparisons/contact-sheet.jpg) provides an overview.
+The 22 captures comprise three structure views, five landmark views, twelve final daylight views and two evening views. Structure/landmark stages are reproducible diagnostic render modes of the current revision, not a fabricated chronology of production milestones. A [contact sheet](../../../comparisons/iterations/3019.8/contact-sheet.jpg) provides an overview.
 
 | Area | Findings | Remaining differences / limits |
 | --- | --- | --- |
@@ -117,4 +117,4 @@ The production server was checked at both `/` and `/exhibits/minas-tirith/`. Eac
 
 Geometry recipes, surface generators, layouts and source exports remain editable without Blender. Meshopt compresses delivery geometry. WebP is transfer compression; textures are decoded to ordinary GPU textures, not KTX2/Basis GPU-compressed storage. Reference photos, source exports and development tools are outside `dist/`. Local font, Three.js and Meshoptimizer license notices are included in the production build.
 
-Launch, rebuilding, recapturing and repeatable benchmark commands are in the [README](../README.md). Asset conventions and reconstruction decisions are in [Asset production](ASSET-PRODUCTION.md).
+Launch, rebuilding, recapturing and repeatable benchmark commands are in the [README](../../../../README.md). Asset conventions and reconstruction decisions are in [Asset production](../../../ASSET-PRODUCTION.md).
