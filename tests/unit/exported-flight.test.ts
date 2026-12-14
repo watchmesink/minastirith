@@ -3,7 +3,13 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { Vector3 } from 'three';
 import { CollisionWorld } from '../../src/collision';
+import { preparePath, travel } from '../../src/population-path';
 import { BenchmarkFlight } from '../../src/benchmark';
+import { compose, sequence } from '../../src/tour';
+import { address, houseId, houseView, plots, plan } from '../../src/districts';
+import { cutwaterAxes } from '../../src/renderer/cutwaters';
+import { riverCentre } from '../../src/geography';
+import { chamberOrbit, frameView } from '../../src/camera-path';
 
 const manifest=JSON.parse(readFileSync('public/scene-manifest.json','utf8'));
 const decoded=gunzipSync(readFileSync('public/assets/collision-index.bin.gz'));
@@ -14,6 +20,294 @@ describe('exported city collision',()=>{
   it('rejects truncated collision indexes',()=>{
     expect(()=>new CollisionWorld(manifest.bounds).loadIndex(new ArrayBuffer(4))).toThrow();
   });
+  it('reaches every house, stair and court from the corresponding street',()=>{
+    // Test the same compressed collision hierarchy used by the browser.
+    // Four sweeps approximate a walking body, including its ankles.
+    type Point=[number,number,number];
+    const routes:[number,string,...Point[]][]=JSON.parse(readFileSync('assets/source/entrances.json','utf8'));
+    const traveller=new CollisionWorld(manifest.bounds,.24);
+    traveller.loadIndex(index);
+    const visited:Record<string,Set<number>>={};
+    const failures:string[]=[];
+    const p=new Vector3(),q=new Vector3(),delta=new Vector3();
+    for(const [id,kind,...points] of routes){
+      (visited[kind]??=new Set()).add(id);
+      for(const dy of [.43,.84,1.27,1.64]){
+        p.fromArray(points[0]);
+        p.y+=dy;
+        if(traveller.intersects(p))failures.push(`${kind} ${id} street`);
+        for(const path of [points.slice(1),points.slice(0,-1).reverse()]){
+          for(const point of path){
+            q.fromArray(point);
+            q.y+=dy;
+            if(traveller.move(p,delta.subVectors(q,p))||p.distanceTo(q)>.001){
+              failures.push(`${kind} ${id} height ${dy} at ${point}`);
+              p.copy(q);
+            }
+          }
+        }
+      }
+    }
+    expect(visited.tower.size).toBe(manifest.counts.towers);
+    expect(visited.front.size).toBe(manifest.counts.houses);
+    expect(visited.wing.size).toBe(manifest.counts.wings);
+    expect(visited.stair.size).toBe(manifest.counts.outsideStairs);
+    expect(visited.vacant.size).toBe(manifest.counts.emptyCourts);
+    expect(failures.slice(0,8)).toEqual([]);
+  },25000);
+  it('sees every mapped entrance and roof from an unobstructed camera position',()=>{
+    expect(plan.homes.length).toBe(manifest.counts.houses);
+    expect(plan.vacant.length).toBe(manifest.counts.emptyCourts);
+    const errors:string[]=[];
+    for(let i=0;i<plots.length;i++)for(const suffix of ['','-roof']){
+      const id=houseId(i)+suffix;
+      const view=houseView(id,manifest)!;
+      const origin=new Vector3().fromArray(view.position);
+      const target=new Vector3().fromArray(view.target);
+      const subject=new Vector3().fromArray(view.subject!);
+      if(!view||address(id)!==i||world.intersects(origin)||world.occluded(origin,subject)||
+         origin.distanceTo(target)<6||target.clone().sub(origin).normalize()
+          .dot(subject.sub(origin).normalize())<(suffix ? Math.cos((view.fov*.5-3)*Math.PI/180) : .99999))errors.push(id);
+    }
+    expect(errors).toEqual([]);
+  });
+  it('can walk through all the arched cross lanes at the centre and both edges',()=>{
+    const lanes=manifest.routes.archedLanes;
+    expect(lanes).toHaveLength(manifest.counts.crossLaneArches);
+    const person=new CollisionWorld(manifest.bounds,.24);
+    person.loadIndex(index);
+    const angles=new Set<number>(lanes.map((p:{angle:number})=>p.angle));
+    expect(angles.size).toBeGreaterThan(8);
+    for(const a of angles){
+      for(const x of [-1.41,0,1.41]){
+        const at=(r:number)=>new Vector3(r*Math.cos(a)+x*Math.sin(a),1.62,r*Math.sin(a)-x*Math.cos(a));
+        const p=at(262.4);
+        expect(person.intersects(p)).toBe(false);
+        expect(person.move(p,at(297.8).sub(p)),'angle '+a).toBe(false);
+      }
+    }
+  });
+  it('sweeps each published lane including all returns and corners near shops, arches and stables',()=>{
+    const data=JSON.parse(readFileSync('public/population.json','utf8'));
+    const pedestrian=new CollisionWorld(manifest.bounds,.309);
+    const horse=new CollisionWorld(manifest.bounds,.426);
+    for(const body of [pedestrian,horse])body.loadIndex(index);
+    const p=new Vector3(),tangent=new Vector3(),probe=new Vector3();
+    let total=0;
+    for(const item of data.paths){
+      if(!/^(street-|cross-lane-|yard-|stable-apron|market-errands|grand-route|errand-riders|east-road|harlond-wharf|pier-guard-round)/.test(item.id))continue;
+      const agents=data.agents.filter((a:{path:string})=>a.path===item.id);
+      const lanes=new Set<number>(agents.map((a:{lane?:number})=>a.lane??0));
+      for(const width of lanes){
+        const path=preparePath(item,width);
+        const mounted=agents.some((a:{kind:string;lane?:number})=>a.kind==='rider'&&(a.lane??0)===width);
+        const body=mounted?horse:pedestrian;
+        const heights=mounted?[.59,1.123,1.52,1.876,2.315]:[.48,1.365,1.69];
+        const offsets=mounted?[-.875,0,.875]:[0];
+        for(let s=0;s<path.total;s+=.155){
+          const yaw=travel(path,s,p,tangent);
+          for(const offset of offsets)for(const h of heights){
+            if(offset&&h>1.53)continue;
+            probe.set(p.x+offset*Math.sin(yaw),p.y+h,p.z+offset*Math.cos(yaw));
+            if(body.intersects(probe))throw Error(item.id+' lane '+width+' blocked near '+probe.toArray());
+          }
+          total++;
+        }
+      }
+    }
+    expect(total).toBeGreaterThan(350000);
+  },30000);
+
+  it('passes every seat, lantern and kerb on the walk at the Houses of Healing',()=>{
+    const data=JSON.parse(readFileSync('public/population.json','utf8'));
+    const id='healing-garden';
+    const {points,closed}=data.paths.find((p:{id:string})=>p.id===id);
+    expect(closed).toBe(true);
+    const walkers=data.agents.filter((a:{path:string})=>a.path===id);
+    expect(walkers).toHaveLength(2);
+    expect(walkers[0].speed).toBe(walkers[1].speed);
+    expect(Math.abs(walkers[0].offset-walkers[1].offset)).toBeCloseTo(.5,2);
+    const body=new CollisionWorld(manifest.bounds,.318);
+    body.loadIndex(index);
+    const p=new Vector3(),q=new Vector3();
+    for(const height of [.344,.554,.911,1.397,1.631]){
+      for(let i=0;i<points.length;i++){
+        p.fromArray(points[i]);p.y+=height;
+        q.fromArray(points[(i+1)%points.length]);q.y+=height;
+        if(body.move(p,q.sub(p)))throw Error('Garden obstruction at step '+i+' height '+height);
+      }
+    }
+  });
+  it('supports all 27 patrols at paving height along the seven curtain walls',()=>{
+    const data=JSON.parse(readFileSync('public/population.json','utf8'));
+    const patrols=data.paths.filter((p:{id:string})=>p.id.startsWith('wall-patrol-'));
+    expect(patrols).toHaveLength(27);
+    const body=new CollisionWorld(manifest.bounds,.298);
+    body.loadIndex(index);
+    const p=new Vector3(),a=new Vector3(),b=new Vector3();
+    const drop=new Vector3(0,-.5,0);
+    let count=0;
+    for(const item of patrols){
+      const {id,points,closed}=item;
+      expect(closed).toBe(true);
+      for(let k=0;k<points.length/2;k++)expect(points[k+1]).toEqual(points[points.length-1-k]);
+      const lanes=new Set<number>(data.agents.filter((s:{path:string})=>s.path===id).map((s:{lane:number})=>s.lane));
+      expect(lanes.size).toBe(1);
+      for(const width of [0,...lanes]){
+        const path=preparePath(item,width);
+        for(let d=0;d<path.total;d+=.28){
+          travel(path,d,a,b);
+          const grade=a.y;
+          p.copy(a);p.y+=.4;
+          if(!body.move(p,drop)||Math.abs(p.y-grade-.3)>.004)
+            throw Error(id+' has no deck at '+p.x+', '+grade+', '+p.z);
+          for(const h of [.315,.91,1.38,1.89]){
+            p.copy(a);p.y+=h;
+            if(body.intersects(p))throw Error(id+' is obstructed at '+p.toArray());
+          }
+          count++;
+        }
+      }
+    }
+    expect(count).toBeGreaterThan(60000);
+  },25000);
+  it('clears steps, towers and the cloister on all four changes of post in the Citadel',()=>{
+    const data=JSON.parse(readFileSync('public/population.json','utf8'));
+    const routes=data.paths.filter((p:{id:string})=>p.id.startsWith('citadel-guard-round-'));
+    expect(routes).toHaveLength(4);
+    let count=0;
+    const p=new Vector3(),q=new Vector3();
+    const body=new CollisionWorld(manifest.bounds,.369);
+    body.loadIndex(index);
+    for(const {points,id,closed} of routes){
+      expect(closed).toBe(true);
+      const group=data.agents.filter((a:{path:string})=>a.path===id);
+      count+=group.length;
+      expect(group.every((a:{kind:string;speed:number;lane?:number})=>
+        a.kind==='guard'&&a.speed===group[0].speed&&a.lane===undefined)).toBe(true);
+      for(const height of [.393,.88,1.34,1.795])for(let i=0;i<points.length;i++){
+        p.fromArray(points[i]);p.y+=height;
+        q.fromArray(points[(i+1)%points.length]);q.y+=height;
+        if(body.intersects(p)||body.move(p,q.sub(p)))throw Error(id+' obstruction at '+i+' height '+height);
+      }
+    }
+    expect(count).toBe(15);
+  });
+
+  it('looks over the east sill to the gateway and both tower roofs, clear of the rock',()=>{
+    const eye=new Vector3(247.36,215.05,0);
+    for(const [x,y,z] of [[316,28,0],[319,32.5,-13],[319,32.5,13]]){
+      const end=new Vector3(x,y,z);
+      expect(world.occluded(eye,end)).toBe(false);
+      expect(world.occluded(new Vector3(245,215.05,0),end)).toBe(true);
+    }
+  });
+  it.each(['northWalk','storesWalk'])('walks %s at eye level through the actual exported doors',key=>{
+    const precinct=manifest.citadel.royalPrecinct;
+    const route:[number,number,number][]=precinct[key];
+    const traveller=new CollisionWorld(manifest.bounds,.48);
+    traveller.loadIndex(index);
+    expect(route.length).toBeGreaterThan(8);
+    const way=route.map(([x,y,z])=>new Vector3(x,y+1.58,z));
+    const p=way[0].clone();
+    expect(traveller.intersects(p)).toBe(false);
+    for(const target of [...way.slice(1),...way.slice(0,-1).reverse()]){
+      const detail=key+' near '+target.toArray();
+      const hit=traveller.move(p,target.clone().sub(p));
+      expect(hit,detail).toBe(false);
+      expect(p.distanceTo(target),detail).toBeLessThan(.001);
+    }
+  });
+  it('looks over Anduin from all three northern windows, only above the deep sill',()=>{
+    const {northChamberFloor:floor,northWindows}=manifest.citadel.royalPrecinct;
+    expect(northWindows).toHaveLength(3);
+    // The upper water on the far half of the river, inside its two banks.
+    // The southern curve and the Osgiliath crossing are in other directions.
+    const lens=new CollisionWorld(manifest.bounds,.48);
+    lens.loadIndex(index);
+    const bend=new Vector3(riverCentre(-21000)+140,-4.69,-21000);
+    for(const [x,z] of northWindows){
+      const eye=new Vector3(x-1.068,floor+.94,z+1.911);
+      expect(world.occluded(eye,bend)).toBe(true);
+      eye.y+=.547;
+      expect(lens.intersects(eye)).toBe(false);
+      expect(world.occluded(eye,bend)).toBe(false);
+    }
+  });
+  it('sees the eastern horizon from both arches of the ward above the sixth gate',()=>{
+    const {floor,viewpoints,sills,level}=manifest.healing;
+    expect(level).toBe(6);
+    expect(sills).toHaveLength(2);
+    expect(viewpoints).toHaveLength(2);
+    for(const [i,point] of viewpoints.entries()){
+      const eye=new Vector3().fromArray(point);
+      const sill=new Vector3().fromArray(sills[i]);
+      const plain=new Vector3(15000,3,eye.z);
+      expect(eye.y-floor).toBeCloseTo(1.665,3);
+      expect(sill.x).toBeGreaterThan(eye.x);
+      expect(world.intersects(eye)).toBe(false);
+      // The southern watch tower formerly hid this strip of the
+      // horizon. Require a clear band across both window openings.
+      for(const offset of [-750,-345,0,345,750]){
+        plain.set(15000,3,eye.z+offset);
+        // The northernmost ray grazes the west bank of the river.
+        // Check the whole plain up to the Rammas and verify its actual
+        // obstruction 14.63 km east. A point 2 m higher clears it.
+        if(offset===-750){
+          const ray=plain.clone().sub(eye);
+          const at=(x:number)=>eye.clone().addScaledVector(ray,(x-eye.x)/ray.x);
+          expect(world.occluded(eye,at(14630))).toBe(false);
+          expect(world.occluded(eye,at(14642))).toBe(true);
+          expect(world.occluded(eye,plain)).toBe(true);
+          plain.y+=2;
+        }
+        expect(world.occluded(eye,plain)).toBe(false);
+        plain.y=eye.y;
+        expect(world.occluded(eye,plain)).toBe(false);
+      }
+      plain.set(15000,3,eye.z);
+      eye.y=sill.y-.15;
+      expect(world.occluded(eye,plain)).toBe(true);
+    }
+  });
+  it('recognises Osgiliath at the Anduin bend from the seat above the gate',()=>{
+    // V.1, the conversation after breakfast. Eye of a short visitor
+    // seated 62 cm above the pavement, 22 cm above the parapet cap.
+    const eye=new Vector3(246.34,214.61,0);
+    const [x,z]=manifest.region.osgiliath;
+    expect(Math.hypot(x-eye.x,z)/(3*1609.344)).toBeCloseTo(5,1);
+    // Aim through the two surviving quay towers south of the crossing.
+    // The grazing ray hits the intended masonry and no nearer hill,
+    // pier, gate or ruin. The central span itself is broken.
+    for(const side of [-1,1]){
+      const centre=new Vector3(x+214*side,32,z+30);
+      const direction=centre.clone().sub(eye).normalize();
+      const before=centre.clone().addScaledVector(direction,-17);
+      const beyond=centre.clone().addScaledVector(direction,23);
+      expect(world.occluded(eye,before)).toBe(false);
+      expect(world.occluded(eye,beyond)).toBe(true);
+      expect(world.occluded(eye.clone().setY(214.26),before)).toBe(true);
+    }
+    for(const dz of [-1200,980]){
+      const river=new Vector3(riverCentre(z+dz)+140,-4.69,z+dz);
+      expect(world.occluded(eye,river)).toBe(false);
+    }
+  });
+  it('lines up the Anduin wakes with the actual piers and leaves water under the fallen arches',()=>{
+    const [x,z]=manifest.region.osgiliath;
+    // Pass through each pier sideways below its spring. An intervening
+    // bay must remain open at the same height, even below an intact deck.
+    const axes=cutwaterAxes.filter(u=>Math.abs(u)<170);
+    expect(axes.length).toBeGreaterThan(12);
+    const ray=(u:number)=>world.occluded(new Vector3(x+u,-3.73,z-19),new Vector3(x+u,-3.73,z+19));
+    for(let i=0;i<axes.length;i++){
+      const u=axes[i];
+      expect(ray(u),String(u)).toBe(true);
+      if(i)expect(ray((u+axes[i-1])*.5),String(u)).toBe(false);
+    }
+    expect(world.occluded(new Vector3(x-24,1,z),new Vector3(x+24,1,z))).toBe(false);
+  });
+
   it('opens the seven staggered gateways at their recorded positions',()=>{
     for(const level of manifest.levels){
       const g=level.gateAngle,r=level.radius;
@@ -21,6 +315,70 @@ describe('exported city collision',()=>{
       const delta=new Vector3(-25*Math.cos(g),0,-25*Math.sin(g));
       const desired=p.clone().add(delta);world.move(p,delta);
       expect(p.distanceTo(desired),`gate ${level.id}: ${p.toArray()}`).toBeLessThan(.25);
+    }
+  });
+  it('flies both ways up twenty stair flights, across the five posterns and onto the walks',()=>{
+    const traveller=new CollisionWorld(manifest.bounds,.48);
+    traveller.loadIndex(index);
+    const mark=(r:number,a:number,y:number)=>new Vector3(r*Math.cos(a),y,r*Math.sin(a));
+    const offset=new Vector3(0,1.65,0),delta=new Vector3();
+    const follow=(path:Vector3[],label:string)=>{
+      for(const foot of path){
+        const low=foot.clone(),high=foot.clone();
+        high.y+=.127;low.y-=.232;
+        if(!world.occluded(high,low))throw Error(label+' unsupported at '+foot.toArray());
+      }
+      for(const route of [path,path.slice().reverse()]){
+        const eye=route[0].clone().add(offset);
+        for(const foot of route){
+          delta.copy(foot).add(offset).sub(eye);
+          if(traveller.move(eye,delta))throw Error(label+' obstructed at '+foot.toArray());
+        }
+      }
+    };
+    expect(manifest.routes.stairs).toHaveLength(5);
+    for(const s of manifest.routes.stairs){
+      const lower=manifest.levels[s.level-1],upper=manifest.levels[s.level];
+      for(const sign of [-1,1]){
+        const path:Vector3[]=[];
+        const per=Math.floor(s.steps/(s.landings+1));
+        const start=s.centre+sign*s.startOffset;
+        const tread=(s.radius*s.startOffset-s.halfLanding-s.landings*s.landingRun)/s.steps;
+        let run=0;
+        for(let i=0;i<=s.steps;i++){
+          const y=lower.height+(upper.height-lower.height)*i/s.steps;
+          path.push(mark(s.radius,start-sign*run/s.radius,y));
+          if(i&&i%per===0&&i/per<=s.landings){
+            run+=s.landingRun;
+            path.push(mark(s.radius,start-sign*run/s.radius,y));
+          }
+          run+=tread;
+        }
+        path.push(mark(s.radius,s.centre,upper.height));
+        for(let j=0;j<=60;j++){
+          const r=s.radius-j*.117;
+          const y=upper.height-.08*Math.min(1,Math.max(0,upper.radius-r)/4.3);
+          path.push(mark(r,s.centre,y));
+        }
+        follow(path,'postern '+s.posternLevel+' / '+sign);
+        // Verify the empty arch and the stone in its haunch, independently
+        // of following the centre of the passage at normal viewing height.
+        const angle=s.centre+sign*1.092/upper.radius;
+        const across=(h:number)=>world.occluded(mark(s.radius,angle,upper.height+h),
+                                                mark(upper.radius-4.8,angle,upper.height+h));
+        expect(across(s.spring+.12)).toBe(false);
+        expect(across(s.spring+.98)).toBe(true);
+        const turn=sign*(s.walkStart+(s.walkRun+s.walkTurn*.416)/s.walkRadius);
+        const stair:Vector3[]=[];
+        for(let j=0;j<=s.walkSteps;j++){
+          const f=j/s.walkSteps;
+          stair.push(mark(s.walkRadius,sign*(s.walkStart+f*s.walkRun/s.walkRadius),
+                          lower.height+(s.walkHeight-lower.height)*f));
+        }
+        stair.push(mark(s.walkRadius,turn,s.walkHeight));
+        for(let j=1;j<=16;j++)stair.push(mark(s.walkRadius+j*.122,turn,s.walkHeight));
+        follow(stair,'wall walk '+s.level+' / '+sign);
+      }
     }
   });
   it('blocks flight through all ten western wall returns',()=>{
@@ -42,18 +400,103 @@ describe('exported city collision',()=>{
       expect(p.z,`prow tunnel ${tunnel.level}`).toBeCloseTo(-tunnel.exitHalfWidth,1);
     }
   });
-  it('starts every saved viewpoint outside collision surfaces',()=>{
-    for(const view of manifest.viewpoints)expect(world.intersects(new Vector3().fromArray(view.position)),view.id).toBe(false);
+  it('sees through eight narrow lights from the upper room, above its floor and below its cap',()=>{
+    const eye=chamberOrbit.target.clone().setY(291.86);
+    for(let k=0;k<8;k++){
+      const a=(k+.5)*Math.PI/4;
+      const across=new Vector3(Math.cos(a),0,-Math.sin(a));
+      const beyond=eye.clone().addScaledVector(new Vector3(Math.sin(a),0,Math.cos(a)),5.7);
+      expect(world.occluded(eye,beyond),'open '+k).toBe(false);
+      expect(world.occluded(eye,beyond.clone().addScaledVector(across,.94)),'pier '+k).toBe(true);
+      expect(world.occluded(eye.clone().setY(291.22),beyond.clone().setY(291.22)),'sill '+k).toBe(true);
+      expect(world.occluded(eye.clone().setY(294.77),beyond.clone().setY(294.77)),'spandrel '+k).toBe(true);
+    }
+    const west=eye.clone().setX(-12.16);
+    expect(world.occluded(west,west.clone().setY(289.9))).toBe(true);
+    expect(world.occluded(west,west.clone().setY(297.7))).toBe(true);
+    expect(world.occluded(eye,eye.clone().setY(290.98))).toBe(true);
+  });
+  it('keeps the entire close orbit clear of marble, black crystal and columns',()=>{
+    const lens=new CollisionWorld(manifest.bounds,.48);
+    lens.loadIndex(index);
+    const {target,min,max,polar}=chamberOrbit;
+    const sample=new Vector3();
+    let blocked=0;
+    for(let k=0;k<96;k++)for(let t=0;t<=12;t++)for(let s=0;s<=6;s++){
+      sample.setFromSphericalCoords(min+(max-min)*s/6,t/12*polar,2*Math.PI*k/96).add(target);
+      if(lens.intersects(sample))blocked++;
+    }
+    expect(blocked).toBe(0);
+  });
+  it('clears the collision mesh throughout every wide-to-portrait adjustment',()=>{
+    const lens=new CollisionWorld(manifest.bounds,.48);
+    lens.loadIndex(index);
+    for(const view of manifest.viewpoints){
+      for(let i=0;i<=58;++i){
+        const aspect=1.36-i*.015;
+        const {position}=frameView(view,aspect);
+        // Preserve the oversized 1.15 m margin for every general shot.
+        // For the enclosed close orbit test the actual camera radius.
+        const test=view.id==='anor'?lens:world;
+        expect(test.intersects(position),view.id+' at '+aspect.toFixed(3)).toBe(false);
+      }
+    }
+  });
+  it('passes the narrow outcrop between the two Hill of Guard framings',()=>{
+    const view=manifest.viewpoints.find((v:{id:string})=>v.id==='high-ledge');
+    const a=frameView(view,1.36).position,b=frameView(view,.49).position;
+    const space=new CollisionWorld(manifest.bounds,1.35);
+    space.loadIndex(index);
+    const p=new Vector3();
+    for(let i=0;i<=2048;i++){
+      expect(space.intersects(p.lerpVectors(a,b,i/2048)),String(i)).toBe(false);
+    }
+  });
+
+  it('keeps the whole camera sphere clear on every guided approach',()=>{
+    const p=new Vector3(),bad=new Set<string>();
+    for(const shot of sequence){
+      const view=manifest.viewpoints.find((v:{id:string})=>v.id===shot.id);
+      for(let i=0;i<=58;++i){
+        const {start,end}=compose(shot,view,1.36-i*.015);
+        const n=Math.ceil(start.position.distanceTo(end.position)/.4);
+        for(let k=0;k<=n;k++){
+          p.lerpVectors(start.position,end.position,k/n);
+          if(world.intersects(p)){bad.add(shot.id);break;}
+        }
+      }
+    }
+    expect([...bad]).toEqual([]);
   });
   it('protects the Rammas Echor in the surrounding landscape',()=>{
-    const p=new Vector3(2275,3,5775);
+    const [x,z]=manifest.region.southGate;
+    const p=new Vector3(x-86,3,z+25);
     expect(world.move(p,new Vector3(0,0,-50))).toBe(true);
-    expect(p.z).toBeGreaterThan(5750);
+    expect(p.z).toBeGreaterThan(z);
+    // The neighbouring road reaches the other side through an open arch.
+    const traveller=new Vector3(x,3,z+12);
+    expect(world.move(traveller,new Vector3(0,0,-24))).toBe(false);
+    expect(traveller.z).toBeCloseTo(z-12);
+  });
+  it('leaves a passage between the towers on the raised causeway',()=>{
+    const [x,z]=manifest.region.causeway;
+    const p=new Vector3(x-25,4,z+24.5);
+    expect(world.move(p,new Vector3(50,0,-49))).toBe(false);
+    expect(p.x).toBeCloseTo(x+25);
+    for(const [a,b] of manifest.region.forts){
+      const start=new Vector3(a-15,5,b+14.7);
+      expect(world.move(start,new Vector3(30,0,-29.4))).toBe(true);
+    }
   });
   it('protects the old White Tree at close range',()=>{
-    const p=new Vector3(40,216,0);
-    expect(world.move(p,new Vector3(-8,0,0))).toBe(true);
-    expect(p.x).toBeGreaterThan(36.8);
+    // Enter the trunk from the open west. The old approach began
+    // inside the lip of the basin after the tree was brought closer.
+    const [x,z]=manifest.citadel.royalPrecinct.whiteTree;
+    const p=new Vector3(x-5,215.6,z);
+    expect(world.intersects(p)).toBe(false);
+    expect(world.move(p,new Vector3(9,0,0))).toBe(true);
+    expect(p.x).toBeLessThan(x-world.radius);
+    expect(world.intersects(p)).toBe(false);
   });
   it('opens the two thresholds of the Tower Hall and keeps the royal seats solid',()=>{
     const p=new Vector3(12,216.2,0);
@@ -130,10 +573,28 @@ describe('exported city collision',()=>{
       expect(Math.hypot(p.x-x,p.z-z),`tower at ${x}, ${z}`).toBeGreaterThan(radius*.84);
     }
   });
+  it('keeps the watch above the prow on the actual paving, clear of the cutting and cornice',()=>{
+    const data=JSON.parse(readFileSync('public/population.json','utf8'));
+    const routes=data.paths.filter((s:{id:string})=>s.id.startsWith('pier-guard-'));
+    expect(routes).toHaveLength(15);
+    for(const {points,id} of routes){
+      const a=new Vector3(...points[0]),b=new Vector3(...(points[1]??points[0]));
+      for(let k=0;k<=(points.length>1?54:0);k++){
+        const p=a.clone().lerp(b,k/54);
+        for(const lane of points.length===1?[0]:[-.83,.83]){
+          const body=p.clone().add(new Vector3(0,1.41,lane));
+          expect(world.intersects(body),id).toBe(false);
+          expect(world.move(body,new Vector3(0,-.81,0)),id).toBe(true);
+          expect(body.y-p.y,id).toBeCloseTo(1.152,2);
+        }
+      }
+    }
+  });
+
   it('stands sentries, shoppers and street walkers on solid ground in open space',()=>{
     const population=JSON.parse(readFileSync('public/population.json','utf8'));
     const paths=new Map<string,number[][]>(population.paths.map((path:{id:string;points:number[][]})=>[path.id,path.points]));
-    const standing=[...paths.keys()].filter(id=>/^(gate-sentry|tree-guard|citadel-guard|hall-guard|stall-\d+-shopper)/.test(id));
+    const standing=[...paths.keys()].filter(id=>/^(gate-sentry|tree-guard|citadel-guard|hall-guard|stall-\d+-shopper)-\d+$/.test(id));
     expect(standing).toHaveLength(4+4+4+2+18);
     const shopper=new CollisionWorld(manifest.bounds,.22);
     shopper.loadIndex(index);
@@ -165,11 +626,11 @@ describe('exported city collision',()=>{
     const population=JSON.parse(readFileSync('public/population.json','utf8'));
     const route:number[][]=population.paths.find((path:{id:string})=>path.id==='grand-route').points;
     // The ascent ends by the fountain; the route then returns the same way.
-    const top=route.findIndex(([x,y])=>x<51&&y>213.5);
+    const top=route.findIndex(([x,y])=>x<57&&y>213.5);
     const start=route.findIndex(point=>point[1]>195);
     const {portal,gate}=manifest.citadel;
     expect(top).toBeGreaterThan(start);
-    expect(Math.hypot(...[0,1,2].map(i=>route[top][i]-[50.5,213.61,0][i]))).toBeLessThan(.01);
+    expect(Math.hypot(...[0,1,2].map(i=>route[top][i]-[56,213.61,0][i]))).toBeLessThan(.01);
     expect(route.slice(start,top).some(([x,y,z])=>Math.hypot(x-portal[0],y-portal[1],z-portal[2])<.5)).toBe(true);
     expect(route.slice(start,top).some(([x,y,z])=>Math.hypot(x-gate[0],y-gate[1],z-gate[2])<.5)).toBe(true);
     const p=new Vector3(),next=new Vector3();let worst=0,at=-1;
@@ -182,6 +643,78 @@ describe('exported city collision',()=>{
       p.copy(next);
     }
     expect(worst,`approach obstruction at ${route[at]}`).toBeLessThan(.12);
+  });
+  it('has a flush approach, sill and court beneath the Seventh Gate, even at the edges',()=>{
+    const foot=new CollisionWorld(manifest.bounds,.04);
+    foot.loadIndex(index);
+    const p=new Vector3(),drop=new Vector3(0,-.155,0);
+    // Cutting from (132,205) to (84,213.36), then the last 25 cm onto
+    // the marble paving. Its perimeter lies on a 192-sided polygon.
+    for(const z of [-4.76,-2.9,-.62,0,.62,2.9,4.76]){
+      let previous=0;
+      const angle=2*Math.PI/192;
+      const mid=(Math.floor(Math.asin(Math.abs(z)/81.8)/angle)+.5)*angle;
+      const rim=(81.8*Math.cos(angle/2)-Math.abs(z)*Math.sin(mid))/Math.cos(mid);
+      for(let i=0;i<=180;i++){
+        const x=89-i*.05;
+        const y=x>84?213.36-(x-84)*8.36/48:213.36+.25*Math.min(1,(84-x)/(84-rim));
+        p.set(x,y+.106,z);
+        expect(foot.move(p,drop)).toBe(true);
+        if(Math.abs(p.y-y-.042)>.006||(i&&Math.abs(p.y-previous)>.023))
+          throw Error('Step in the gateway at '+[x,z]+' expected '+y+' got '+(p.y-.042));
+        previous=p.y;
+      }
+    }
+  });
+  it('sweeps both wheel tracks, cart corners and horse clear of walls on the delivery circuit',()=>{
+    const data=JSON.parse(readFileSync('public/population.json','utf8'));
+    const teams=data.agents.filter((a:{path:string})=>a.path==='deliveries');
+    expect(teams).toHaveLength(6);
+    expect(teams.every((a:{kind:string;speed:number;lane?:number})=>
+      a.kind==='cart'&&a.speed===teams[0].speed&&a.lane===undefined)).toBe(true);
+    const path=preparePath(data.paths.find((p:{id:string})=>p.id==='deliveries'));
+    expect(path.closed).toBe(true);
+    expect(path.total).toBeGreaterThan(1600);
+    const body=new CollisionWorld(manifest.bounds,.356);
+    body.loadIndex(index);
+    const p=new Vector3(),tangent=new Vector3(),spot=new Vector3();
+    let prior=0;
+    for(let d=0;d<path.total;d+=.121){
+      const yaw=travel(path,d,p,tangent),c=Math.cos(yaw),s=Math.sin(yaw);
+      if(d>0&&Math.cos(yaw-prior)<.985)throw Error('Discontinuous turn after '+d+' m');
+      prior=yaw;
+      for(const x of [0,-.89,.89])for(const z of x?[.07,-1.64,-2.59]:[1.116,2.113,3.047]){
+        for(const h of z<1?[.471,1.05,1.86]:[.43,1.33]){
+          spot.set(p.x+x*c+z*s,p.y+h,p.z-x*s+z*c);
+          if(body.intersects(spot))throw Error('Obstruction at '+spot.toArray());
+        }
+      }
+    }
+  },12000);
+  it('keeps carts, riders and walkers on separate clear routes below the Citadel',()=>{
+    const population=JSON.parse(readFileSync('public/population.json','utf8'));
+    const body=new CollisionWorld(manifest.bounds,.48);
+    body.loadIndex(index);
+    const p=new Vector3(),q=new Vector3();
+    const routes=population.paths.filter((path:{id:string})=>
+      ['grand-route','street-6','errand-riders','deliveries'].includes(path.id));
+    expect(routes).toHaveLength(4);
+    for(const {id,points} of routes){
+      const top=Math.max(...points.map((v:number[])=>v[1]));
+      if(id==='errand-riders')expect(top).toBeCloseTo(177.825,2);
+      if(id==='deliveries'){
+        // The return arc now lies on the eastern carriageway, beyond
+        // the square. All points inside the gate remain in circle I.
+        expect(points.filter(([x]:number[])=>x<=316).every(([,y]:number[])=>y<.1)).toBe(true);
+        expect(top).toBeLessThan(.19);
+      }
+      p.fromArray(points[0]);p.y+=1.48;
+      for(const point of points.slice(1)){
+        q.fromArray(point);q.y+=1.48;
+        if(body.move(p,q.clone().sub(p)))throw Error('Blocked '+id+' near '+point);
+        p.copy(q);
+      }
+    }
   });
   it('protects the Seventh Gate towers and the cutting walls',()=>{
     const p=new Vector3(112,222,10);

@@ -1,5 +1,7 @@
 # Asset production
 
+> For 3019.21 use the [current build sequence](../README.md#working-on-the-model), [source notes and dimensions](SOURCES-3019.21.md) and [GPU pipeline](RENDERER-3019.21.md). The earlier production notes below document the stages of the project. Regenerate the pavement, light fields, city plan, collision and optimized meshes together after a geometry change.
+
 ## Editable source
 
 The authoritative assets are the Python recipes, JSON viewpoints and PNG surface masters. No DCC application is required. The pipeline uses Python 3.11, NumPy, Pillow, Node.js and glTF Transform. `package-lock.json` and `requirements.txt` record the dependencies.

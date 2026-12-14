@@ -1,7 +1,7 @@
 """Small, transparent geometry authoring layer and standards-based GLB writer.
 
 Only Python + NumPy are needed. Source geometry is in metres, Y up, X east.
-No DCC application, external renderer, or downloaded mesh is involved.
+Builds procedural geometry and the baked, locally stored sculptural reliefs.
 """
 from pathlib import Path
 import json
@@ -71,6 +71,28 @@ def face_normals(pts):
     return normal / np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-12)
 
 
+def cut_stone_normals(points, normals, cosine=.58):
+    """Average each corner with neighbours below the crease angle.
+
+    A draped sleeve and a chin need continuous shading. A scarf folded
+    back on itself or a squared plinth still needs a distinct hard edge.
+    Limit the averaging to corners that coincide after the GLB transform.
+    """
+    _, inverse, counts = np.unique(points, axis=0, return_inverse=True, return_counts=True)
+    inverse=inverse.ravel()
+    order=np.argsort(inverse,kind='stable')
+    offsets=(np.cumsum(counts)-counts)[inverse]
+    degree=counts[inverse]
+    result=np.zeros_like(normals)
+    ids=np.arange(len(points))
+    for i in range(int(counts.max())):
+        ids=ids[degree[ids]>i]
+        other=normals[order[offsets[ids]+i]]
+        use=np.einsum('ij,ij->i',normals[ids],other)>cosine
+        result[ids[use]]+=other[use]
+    return result/np.maximum(np.linalg.norm(result,axis=1,keepdims=True),1e-12)
+
+
 def export_glb(collection, path, palette):
     """Export materials, vertex colours, UVs, normals and shared geometry as GLB 2.0."""
     data = bytearray()
@@ -89,7 +111,7 @@ def export_glb(collection, path, palette):
         doc['materials'].append({'name': 'MT_' + name, 'pbrMetallicRoughness': {
             'baseColorFactor': [*col, 1], 'metallicFactor': .7 if name == 'metal' else 0,
             'roughnessFactor': .22 if name == 'water' else .86,
-        }, 'doubleSided': name in ['banner', 'white_banner', 'cloth', 'leaves']})
+        }, 'doubleSided': name in ['banner', 'white_banner', 'cloth', 'leaves', 'canopy', 'bough']})
         return idx
 
     def accessor(array, kind, component=5126, normalized=False, bounds=False, target=34962):
@@ -111,22 +133,25 @@ def export_glb(collection, path, palette):
         if key in geometries: return geometries[key]
         b = g.batch
         vertices = np.array(b.v, dtype=np.float32)
-        uv = np.array(b.uv, dtype=np.float32)
-        normals = np.zeros_like(vertices)
-        color = np.zeros((len(vertices),4), dtype=np.float32)
+        # The collision BVH consumes only positions and triangle indices.
+        # Do not serialize, or even compute, visual attributes for it.
+        visual = path.name != 'collision.glb'
+        if visual:
+            uv = np.array(b.uv, dtype=np.float32)
+            normals = np.zeros_like(vertices)
+            color = np.zeros((len(vertices),4), dtype=np.float32)
+            face_colors=np.asarray(b.colors,dtype=np.float32)
         # Batch by polygon valence. Vectorised Newell normals retain hard edges
         # while keeping the editable asset build fast enough for visual iteration.
         triangle_groups=[]; material_groups=[]
-        face_colors=np.asarray(b.colors,dtype=np.float32)
         face_names=np.asarray(b.m)
         for count in sorted(set(map(len,b.f))):
             if count<3:continue
             selected=np.asarray([i for i,f in enumerate(b.f) if len(f)==count])
             ids=np.asarray([b.f[i] for i in selected],dtype=np.uint32)
-            pts=vertices[ids]
-            normal=face_normals(pts)
-            normals[ids]=normal[:,None,:]
-            color[ids]=face_colors[selected,None,:]
+            if visual:
+                normals[ids]=face_normals(vertices[ids])[:,None,:]
+                color[ids]=face_colors[selected,None,:]
             corners=np.asarray([[0,i,i+1] for i in range(1,count-1)])
             group=ids[:,corners].reshape(-1,3)
             points=vertices[group]
@@ -137,7 +162,7 @@ def export_glb(collection, path, palette):
         tris=np.concatenate(triangle_groups)
         materials_array=np.concatenate(material_groups)
         if not len(tris):return None
-        if g.smooth:
+        if visual and g.smooth:
             _, inv = np.unique(np.round(vertices,3),axis=0,return_inverse=True)
             summed=np.zeros((inv.max()+1,3),dtype=np.float32)
             np.add.at(summed,inv,normals)
@@ -150,18 +175,41 @@ def export_glb(collection, path, palette):
         primitives=[]
         for name in dict.fromkeys(materials_array):
             selected=tris[materials_array==name].ravel()
-            unique,inverse=np.unique(selected,return_inverse=True)
-            attrs={
-                'POSITION':accessor(vertices[unique], 'VEC3', bounds=True),
-                'NORMAL':accessor(normals[unique], 'VEC3'),
-                'TEXCOORD_0':accessor(uv[unique], 'VEC2'),
-                'COLOR_0':accessor(np.uint8(np.clip(color[unique]*255,0,255)), 'VEC4', 5121, True),
-            }
+            if visual and name in ('statuary','black_marble','cloth','glaze'):
+                ids,inverse=np.unique(selected,return_inverse=True)
+                # Veins, slip and fibres live in world coordinates. Coincident
+                # corners under a hard edge or a tint stay independent.
+                normals[ids]=cut_stone_normals(vertices[ids],normals[ids])
+                samples=np.column_stack((vertices[ids],normals[ids],color[ids]))
+                packed=samples.view(np.dtype((np.void,samples.strides[0]))).ravel()
+                _,starts,mapping=np.unique(packed,return_index=True,return_inverse=True)
+                unique=ids[starts]
+                inverse=mapping[inverse]
+            elif not visual or g.smooth:
+                # Exact float32 keys share repeated corners while preserving
+                # every triangle and its winding. Smooth colours and normals
+                # already agree at a given position. Keep UV seams split.
+                points=vertices[selected]
+                if visual:points=np.column_stack((points,uv[selected]))
+                packed=points.view(np.dtype((np.void,points.strides[0]))).ravel()
+                _,starts,inverse=np.unique(packed,return_index=True,return_inverse=True)
+                unique=selected[starts]
+            else:
+                unique,inverse=np.unique(selected,return_inverse=True)
+            attrs={'POSITION':accessor(vertices[unique], 'VEC3', bounds=True)}
+            if visual:
+                attrs.update({
+                    'NORMAL':accessor(normals[unique], 'VEC3'),
+                    'TEXCOORD_0':accessor(uv[unique], 'VEC2'),
+                    'COLOR_0':accessor(np.uint8(np.clip(color[unique]*255,0,255)), 'VEC4', 5121, True),
+                })
             index_type=np.uint16 if len(unique)<65536 else np.uint32
             ind=accessor(inverse.astype(index_type),'SCALAR',5123 if index_type==np.uint16 else 5125,target=34963)
             primitives.append({'attributes':attrs,'indices':ind,'material':material(name),'mode':4})
         index=len(doc['meshes']);geometries[key]=index
-        doc['meshes'].append({'primitives':primitives})
+        record={'primitives':primitives}
+        if hasattr(g,'kit'):record['name']=g.kit
+        doc['meshes'].append(record)
         return index
 
     for obj in collection.objects:

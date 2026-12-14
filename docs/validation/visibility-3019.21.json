@@ -1,0 +1,860 @@
+{
+  "viewport": {
+    "width": 1680,
+    "height": 1050
+  },
+  "quality": "balanced",
+  "browser": "158.0.8127.109",
+  "records": [
+    {
+      "id": "arrival",
+      "viewport": {
+        "width": 1680,
+        "height": 1050
+      },
+      "frames": [
+        {
+          "yaw": 0,
+          "full": 5842946,
+          "culled": 5458121,
+          "saved": 384825,
+          "groundCover": 0,
+          "city": 384825,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 0.49,
+          "full": 4426097,
+          "culled": 4058909,
+          "saved": 367188,
+          "groundCover": 0,
+          "city": 367188,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 1.22,
+          "full": 989171,
+          "culled": 951255,
+          "saved": 37916,
+          "groundCover": 0,
+          "city": 37916,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 2.91,
+          "full": 1377209,
+          "culled": 1357283,
+          "saved": 19926,
+          "groundCover": 0,
+          "city": 19926,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        }
+      ]
+    },
+    {
+      "id": "front",
+      "viewport": {
+        "width": 1680,
+        "height": 1050
+      },
+      "frames": [
+        {
+          "yaw": 0,
+          "full": 5476969,
+          "culled": 5042673,
+          "saved": 434296,
+          "groundCover": 0,
+          "city": 434296,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 0.49,
+          "full": 4824422,
+          "culled": 4224151,
+          "saved": 600271,
+          "groundCover": 0,
+          "city": 600271,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 1.22,
+          "full": 737336,
+          "culled": 695035,
+          "saved": 42301,
+          "groundCover": 0,
+          "city": 42301,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 2.91,
+          "full": 1595868,
+          "culled": 1564799,
+          "saved": 31069,
+          "groundCover": 0,
+          "city": 31069,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "viewport": {
+        "width": 1680,
+        "height": 1050
+      },
+      "frames": [
+        {
+          "yaw": 0,
+          "full": 8063497,
+          "culled": 5171184,
+          "saved": 2892313,
+          "groundCover": 1672452,
+          "city": 1219861,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 0.49,
+          "full": 7764166,
+          "culled": 4838809,
+          "saved": 2925357,
+          "groundCover": 1646446,
+          "city": 1278911,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 1.22,
+          "full": 4823122,
+          "culled": 3026798,
+          "saved": 1796324,
+          "groundCover": 1560224,
+          "city": 236100,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 2.91,
+          "full": 4070415,
+          "culled": 2471967,
+          "saved": 1598448,
+          "groundCover": 1524530,
+          "city": 73918,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        }
+      ]
+    },
+    {
+      "id": "tenements",
+      "viewport": {
+        "width": 1680,
+        "height": 1050
+      },
+      "frames": [
+        {
+          "yaw": 0,
+          "full": 3930893,
+          "culled": 3730067,
+          "saved": 200826,
+          "groundCover": 0,
+          "city": 200826,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 0.49,
+          "full": 3729954,
+          "culled": 3550506,
+          "saved": 179448,
+          "groundCover": 0,
+          "city": 179448,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 1.22,
+          "full": 3599880,
+          "culled": 2575452,
+          "saved": 1024428,
+          "groundCover": 0,
+          "city": 1024428,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 2.91,
+          "full": 3747866,
+          "culled": 2334668,
+          "saved": 1413198,
+          "groundCover": 0,
+          "city": 1413198,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        }
+      ]
+    },
+    {
+      "id": "arcade",
+      "viewport": {
+        "width": 1680,
+        "height": 1050
+      },
+      "frames": [
+        {
+          "yaw": 0,
+          "full": 3773957,
+          "culled": 3563812,
+          "saved": 210145,
+          "groundCover": 0,
+          "city": 210145,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 0.49,
+          "full": 3531118,
+          "culled": 3459047,
+          "saved": 72071,
+          "groundCover": 0,
+          "city": 72071,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 1.22,
+          "full": 3244099,
+          "culled": 3148214,
+          "saved": 95885,
+          "groundCover": 0,
+          "city": 95885,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 2.91,
+          "full": 4037759,
+          "culled": 2488972,
+          "saved": 1548787,
+          "groundCover": 0,
+          "city": 1548787,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        }
+      ]
+    },
+    {
+      "id": "potters",
+      "viewport": {
+        "width": 1680,
+        "height": 1050
+      },
+      "frames": [
+        {
+          "yaw": 0,
+          "full": 2959489,
+          "culled": 2811968,
+          "saved": 147521,
+          "groundCover": 0,
+          "city": 147521,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 0.49,
+          "full": 3118700,
+          "culled": 2990676,
+          "saved": 128024,
+          "groundCover": 0,
+          "city": 128024,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 1.22,
+          "full": 3463867,
+          "culled": 3231646,
+          "saved": 232221,
+          "groundCover": 0,
+          "city": 232221,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 2.91,
+          "full": 3672493,
+          "culled": 2997867,
+          "saved": 674626,
+          "groundCover": 0,
+          "city": 674626,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        }
+      ]
+    },
+    {
+      "id": "seventh-gate",
+      "viewport": {
+        "width": 1680,
+        "height": 1050
+      },
+      "frames": [
+        {
+          "yaw": 0,
+          "full": 4462526,
+          "culled": 4174119,
+          "saved": 288407,
+          "groundCover": 0,
+          "city": 288407,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 0.49,
+          "full": 4212473,
+          "culled": 3705445,
+          "saved": 507028,
+          "groundCover": 0,
+          "city": 507028,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 1.22,
+          "full": 2989280,
+          "culled": 2601640,
+          "saved": 387640,
+          "groundCover": 0,
+          "city": 387640,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 2.91,
+          "full": 3348612,
+          "culled": 2975943,
+          "saved": 372669,
+          "groundCover": 0,
+          "city": 372669,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        }
+      ]
+    },
+    {
+      "id": "watch",
+      "viewport": {
+        "width": 1680,
+        "height": 1050
+      },
+      "frames": [
+        {
+          "yaw": 0,
+          "full": 5570450,
+          "culled": 5229950,
+          "saved": 340500,
+          "groundCover": 0,
+          "city": 340500,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 0.49,
+          "full": 4924591,
+          "culled": 4540778,
+          "saved": 383813,
+          "groundCover": 0,
+          "city": 383813,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 1.22,
+          "full": 3269165,
+          "culled": 2987615,
+          "saved": 281550,
+          "groundCover": 0,
+          "city": 281550,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 2.91,
+          "full": 1224068,
+          "culled": 976334,
+          "saved": 247734,
+          "groundCover": 0,
+          "city": 247734,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        }
+      ]
+    },
+    {
+      "id": "prow",
+      "viewport": {
+        "width": 1680,
+        "height": 1050
+      },
+      "frames": [
+        {
+          "yaw": 0,
+          "full": 5170528,
+          "culled": 4835266,
+          "saved": 335262,
+          "groundCover": 0,
+          "city": 335262,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 0.49,
+          "full": 4782009,
+          "culled": 4359369,
+          "saved": 422640,
+          "groundCover": 0,
+          "city": 422640,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 1.22,
+          "full": 1756042,
+          "culled": 1547770,
+          "saved": 208272,
+          "groundCover": 0,
+          "city": 208272,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 2.91,
+          "full": 1836791,
+          "culled": 1707190,
+          "saved": 129601,
+          "groundCover": 0,
+          "city": 129601,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        }
+      ]
+    },
+    {
+      "id": "tree",
+      "viewport": {
+        "width": 1680,
+        "height": 1050
+      },
+      "frames": [
+        {
+          "yaw": 0,
+          "full": 3577935,
+          "culled": 3225731,
+          "saved": 352204,
+          "groundCover": 9164,
+          "city": 343040,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 0.49,
+          "full": 3503482,
+          "culled": 3065093,
+          "saved": 438389,
+          "groundCover": 38868,
+          "city": 399521,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 1.22,
+          "full": 3927531,
+          "culled": 3256859,
+          "saved": 670672,
+          "groundCover": 111548,
+          "city": 559124,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 2.91,
+          "full": 4494986,
+          "culled": 3962953,
+          "saved": 532033,
+          "groundCover": 139988,
+          "city": 392045,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        }
+      ]
+    },
+    {
+      "id": "brook",
+      "viewport": {
+        "width": 1680,
+        "height": 1050
+      },
+      "frames": [
+        {
+          "yaw": 0,
+          "full": 7762374,
+          "culled": 6318024,
+          "saved": 1444350,
+          "groundCover": 1292174,
+          "city": 152176,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 0.49,
+          "full": 3947143,
+          "culled": 2445645,
+          "saved": 1501498,
+          "groundCover": 1306106,
+          "city": 195392,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 1.22,
+          "full": 2757561,
+          "culled": 1391932,
+          "saved": 1365629,
+          "groundCover": 1283384,
+          "city": 82245,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 2.91,
+          "full": 3527580,
+          "culled": 2511841,
+          "saved": 1015739,
+          "groundCover": 993372,
+          "city": 22367,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        }
+      ]
+    },
+    {
+      "id": "track",
+      "viewport": {
+        "width": 1680,
+        "height": 1050
+      },
+      "frames": [
+        {
+          "yaw": 0,
+          "full": 10101208,
+          "culled": 8228402,
+          "saved": 1872806,
+          "groundCover": 1451926,
+          "city": 420880,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 0.49,
+          "full": 9851503,
+          "culled": 7959957,
+          "saved": 1891546,
+          "groundCover": 1457214,
+          "city": 434332,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 1.22,
+          "full": 4972705,
+          "culled": 3549669,
+          "saved": 1423036,
+          "groundCover": 1355994,
+          "city": 67042,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 2.91,
+          "full": 6141855,
+          "culled": 4791158,
+          "saved": 1350697,
+          "groundCover": 1317470,
+          "city": 33227,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        }
+      ]
+    },
+    {
+      "id": "riverbank",
+      "viewport": {
+        "width": 1680,
+        "height": 1050
+      },
+      "frames": [
+        {
+          "yaw": 0,
+          "full": 2323477,
+          "culled": 1742150,
+          "saved": 581327,
+          "groundCover": 570598,
+          "city": 10729,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 0.49,
+          "full": 2149502,
+          "culled": 1464341,
+          "saved": 685161,
+          "groundCover": 661344,
+          "city": 23817,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 1.22,
+          "full": 2088472,
+          "culled": 1381506,
+          "saved": 706966,
+          "groundCover": 690938,
+          "city": 16028,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 2.91,
+          "full": 2317976,
+          "culled": 1778448,
+          "saved": 539528,
+          "groundCover": 539528,
+          "city": 0,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        }
+      ]
+    },
+    {
+      "id": "high-field",
+      "viewport": {
+        "width": 1680,
+        "height": 1050
+      },
+      "frames": [
+        {
+          "yaw": 0,
+          "full": 5853685,
+          "culled": 5165431,
+          "saved": 688254,
+          "groundCover": 426204,
+          "city": 262050,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 0.49,
+          "full": 2740586,
+          "culled": 2138968,
+          "saved": 601618,
+          "groundCover": 430314,
+          "city": 171304,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 1.22,
+          "full": 1777372,
+          "culled": 1309778,
+          "saved": 467594,
+          "groundCover": 426834,
+          "city": 40760,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 2.91,
+          "full": 964392,
+          "culled": 487930,
+          "saved": 476462,
+          "groundCover": 415664,
+          "city": 60798,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        }
+      ]
+    },
+    {
+      "id": "high-ledge",
+      "viewport": {
+        "width": 1680,
+        "height": 1050
+      },
+      "frames": [
+        {
+          "yaw": 0,
+          "full": 6978611,
+          "culled": 6658204,
+          "saved": 320407,
+          "groundCover": 0,
+          "city": 320407,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 0.49,
+          "full": 6236728,
+          "culled": 5866638,
+          "saved": 370090,
+          "groundCover": 0,
+          "city": 370090,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 1.22,
+          "full": 2548098,
+          "culled": 2513051,
+          "saved": 35047,
+          "groundCover": 0,
+          "city": 35047,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 2.91,
+          "full": 1154458,
+          "culled": 1066502,
+          "saved": 87956,
+          "groundCover": 0,
+          "city": 87956,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        }
+      ]
+    },
+    {
+      "id": "high-ledge",
+      "viewport": {
+        "width": 780,
+        "height": 1755
+      },
+      "frames": [
+        {
+          "yaw": 0,
+          "full": 8197359,
+          "culled": 5400004,
+          "saved": 2797355,
+          "groundCover": 2439570,
+          "city": 357785,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 0.49,
+          "full": 5116820,
+          "culled": 2045579,
+          "saved": 3071241,
+          "groundCover": 2682384,
+          "city": 388857,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 1.22,
+          "full": 3806052,
+          "culled": 1092155,
+          "saved": 2713897,
+          "groundCover": 2685334,
+          "city": 28563,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        },
+        {
+          "yaw": 2.91,
+          "full": 3580672,
+          "culled": 979766,
+          "saved": 2600906,
+          "groundCover": 2494872,
+          "city": 106034,
+          "vegetationDelta": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0
+        }
+      ]
+    }
+  ],
+  "changedPixels": 0,
+  "errors": []
+}

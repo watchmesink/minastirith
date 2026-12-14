@@ -1,290 +1,314 @@
 [
   {
     "file": "structure.glb",
-    "originalBytes": 35084160,
-    "bytes": 8379092,
-    "saving": 0.761
-  },
-  {
-    "file": "landmarks.glb",
-    "originalBytes": 15044700,
-    "bytes": 3702536,
-    "saving": 0.754
-  },
-  {
-    "file": "landscape-low.glb",
-    "originalBytes": 12202052,
-    "bytes": 1694700,
-    "saving": 0.861
-  },
-  {
-    "file": "city-distant.glb",
-    "originalBytes": 7162228,
-    "bytes": 2192952,
-    "saving": 0.694
-  },
-  {
-    "file": "collision.glb",
-    "originalBytes": 67213688,
-    "bytes": 3570672,
-    "saving": 0.947
-  },
-  {
-    "file": "landscape-near.glb",
-    "originalBytes": 18928784,
-    "bytes": 1695440,
-    "saving": 0.91
-  },
-  {
-    "file": "farms-and-orchards.glb",
-    "originalBytes": 1237216,
-    "bytes": 335648,
-    "saving": 0.729
-  },
-  {
-    "file": "level-1-north-2-high.glb",
-    "originalBytes": 8446988,
-    "bytes": 2146144,
-    "saving": 0.746
-  },
-  {
-    "file": "level-1-north-2-mid.glb",
-    "originalBytes": 432308,
-    "bytes": 133732,
-    "saving": 0.691
-  },
-  {
-    "file": "level-1-north-3-high.glb",
-    "originalBytes": 6074672,
-    "bytes": 1530872,
-    "saving": 0.748
-  },
-  {
-    "file": "level-1-north-3-mid.glb",
-    "originalBytes": 313916,
-    "bytes": 98964,
-    "saving": 0.685
-  },
-  {
-    "file": "level-1-north-4-high.glb",
-    "originalBytes": 7348692,
-    "bytes": 1873984,
-    "saving": 0.745
-  },
-  {
-    "file": "level-1-north-4-mid.glb",
-    "originalBytes": 409552,
-    "bytes": 127740,
-    "saving": 0.688
-  },
-  {
-    "file": "level-1-north-high.glb",
-    "originalBytes": 7242400,
-    "bytes": 1843360,
-    "saving": 0.745
-  },
-  {
-    "file": "level-1-north-mid.glb",
-    "originalBytes": 831200,
-    "bytes": 246544,
-    "saving": 0.703
-  },
-  {
-    "file": "level-1-south-2-high.glb",
-    "originalBytes": 6828068,
-    "bytes": 1745316,
-    "saving": 0.744
-  },
-  {
-    "file": "level-1-south-2-mid.glb",
-    "originalBytes": 350812,
-    "bytes": 111080,
-    "saving": 0.683
-  },
-  {
-    "file": "level-1-south-3-high.glb",
-    "originalBytes": 6088740,
-    "bytes": 1528832,
-    "saving": 0.749
-  },
-  {
-    "file": "level-1-south-3-mid.glb",
-    "originalBytes": 313888,
-    "bytes": 98684,
-    "saving": 0.686
-  },
-  {
-    "file": "level-1-south-4-high.glb",
-    "originalBytes": 5360568,
-    "bytes": 1379988,
-    "saving": 0.743
-  },
-  {
-    "file": "level-1-south-4-mid.glb",
-    "originalBytes": 277224,
-    "bytes": 90064,
-    "saving": 0.675
-  },
-  {
-    "file": "level-1-south-high.glb",
-    "originalBytes": 6732028,
-    "bytes": 1718220,
-    "saving": 0.745
-  },
-  {
-    "file": "level-1-south-mid.glb",
-    "originalBytes": 418460,
-    "bytes": 130044,
-    "saving": 0.689
-  },
-  {
-    "file": "level-2-north-2-high.glb",
-    "originalBytes": 2867584,
-    "bytes": 766660,
-    "saving": 0.733
-  },
-  {
-    "file": "level-2-north-2-mid.glb",
-    "originalBytes": 197040,
-    "bytes": 65608,
-    "saving": 0.667
-  },
-  {
-    "file": "level-2-north-high.glb",
-    "originalBytes": 4770148,
-    "bytes": 1218992,
-    "saving": 0.744
-  },
-  {
-    "file": "level-2-north-mid.glb",
-    "originalBytes": 303616,
-    "bytes": 96888,
-    "saving": 0.681
-  },
-  {
-    "file": "level-2-south-2-high.glb",
-    "originalBytes": 4904008,
-    "bytes": 1230032,
-    "saving": 0.749
-  },
-  {
-    "file": "level-2-south-2-mid.glb",
-    "originalBytes": 306432,
-    "bytes": 95604,
-    "saving": 0.688
-  },
-  {
-    "file": "level-2-south-high.glb",
-    "originalBytes": 5485552,
-    "bytes": 1404100,
-    "saving": 0.744
-  },
-  {
-    "file": "level-2-south-mid.glb",
-    "originalBytes": 388936,
-    "bytes": 121076,
-    "saving": 0.689
-  },
-  {
-    "file": "level-3-north-high.glb",
-    "originalBytes": 7482108,
-    "bytes": 1865776,
-    "saving": 0.751
-  },
-  {
-    "file": "level-3-north-mid.glb",
-    "originalBytes": 481980,
-    "bytes": 143360,
-    "saving": 0.703
-  },
-  {
-    "file": "level-3-south-high.glb",
-    "originalBytes": 7113508,
-    "bytes": 1739172,
+    "originalBytes": 101418096,
+    "bytes": 24779048,
     "saving": 0.756
   },
   {
-    "file": "level-3-south-mid.glb",
-    "originalBytes": 429656,
-    "bytes": 132960,
+    "file": "courts.glb",
+    "originalBytes": 91646796,
+    "bytes": 24304592,
+    "saving": 0.735
+  },
+  {
+    "file": "landmarks.glb",
+    "originalBytes": 103123116,
+    "bytes": 24393672,
+    "saving": 0.763
+  },
+  {
+    "file": "landscape-low.glb",
+    "originalBytes": 102675928,
+    "bytes": 33791808,
+    "saving": 0.671
+  },
+  {
+    "file": "city-distant.glb",
+    "originalBytes": 25028764,
+    "bytes": 6991124,
+    "saving": 0.721
+  },
+  {
+    "file": "collision.glb",
+    "originalBytes": 104709096,
+    "bytes": 28221228,
+    "saving": 0.73
+  },
+  {
+    "file": "landscape-near.glb",
+    "originalBytes": 50975892,
+    "bytes": 15760812,
     "saving": 0.691
   },
   {
-    "file": "level-4-north-high.glb",
-    "originalBytes": 4792868,
-    "bytes": 1204308,
-    "saving": 0.749
+    "file": "farms-and-orchards.glb",
+    "originalBytes": 18583956,
+    "bytes": 4064376,
+    "saving": 0.781
   },
   {
-    "file": "level-4-north-mid.glb",
-    "originalBytes": 289956,
-    "bytes": 91148,
-    "saving": 0.686
+    "file": "figures.glb",
+    "originalBytes": 1920400,
+    "bytes": 746884,
+    "saving": 0.611
   },
   {
-    "file": "level-4-south-high.glb",
-    "originalBytes": 5711164,
-    "bytes": 1434072,
-    "saving": 0.749
+    "file": "landscape-ascent.glb",
+    "originalBytes": 8886524,
+    "bytes": 3267416,
+    "saving": 0.632
   },
   {
-    "file": "level-4-south-mid.glb",
-    "originalBytes": 374148,
-    "bytes": 113924,
-    "saving": 0.696
+    "file": "level-1-north-2-high.glb",
+    "originalBytes": 22952876,
+    "bytes": 6173504,
+    "saving": 0.731
   },
   {
-    "file": "level-5-north-high.glb",
-    "originalBytes": 4432116,
-    "bytes": 1130604,
-    "saving": 0.745
+    "file": "level-1-north-2-mid.glb",
+    "originalBytes": 1744520,
+    "bytes": 498324,
+    "saving": 0.714
   },
   {
-    "file": "level-5-north-mid.glb",
-    "originalBytes": 330208,
-    "bytes": 103304,
-    "saving": 0.687
+    "file": "level-1-north-3-high.glb",
+    "originalBytes": 15345732,
+    "bytes": 4124500,
+    "saving": 0.731
   },
   {
-    "file": "level-5-south-high.glb",
-    "originalBytes": 3767080,
-    "bytes": 1004608,
-    "saving": 0.733
+    "file": "level-1-north-3-mid.glb",
+    "originalBytes": 1336160,
+    "bytes": 375308,
+    "saving": 0.719
   },
   {
-    "file": "level-5-south-mid.glb",
-    "originalBytes": 256248,
-    "bytes": 81796,
-    "saving": 0.681
+    "file": "level-1-north-4-high.glb",
+    "originalBytes": 18555308,
+    "bytes": 4980624,
+    "saving": 0.732
   },
   {
-    "file": "level-6-north-high.glb",
-    "originalBytes": 3306480,
-    "bytes": 878016,
-    "saving": 0.734
+    "file": "level-1-north-4-mid.glb",
+    "originalBytes": 1392944,
+    "bytes": 403632,
+    "saving": 0.71
   },
   {
-    "file": "level-6-north-mid.glb",
-    "originalBytes": 338948,
-    "bytes": 98468,
-    "saving": 0.709
+    "file": "level-1-north-high.glb",
+    "originalBytes": 20925352,
+    "bytes": 5505772,
+    "saving": 0.737
   },
   {
-    "file": "level-6-south-high.glb",
-    "originalBytes": 1461816,
-    "bytes": 400472,
+    "file": "level-1-north-mid.glb",
+    "originalBytes": 5005216,
+    "bytes": 1288072,
+    "saving": 0.743
+  },
+  {
+    "file": "level-1-south-2-high.glb",
+    "originalBytes": 17079184,
+    "bytes": 4662076,
+    "saving": 0.727
+  },
+  {
+    "file": "level-1-south-2-mid.glb",
+    "originalBytes": 1417840,
+    "bytes": 404484,
+    "saving": 0.715
+  },
+  {
+    "file": "level-1-south-3-high.glb",
+    "originalBytes": 15162648,
+    "bytes": 4074532,
+    "saving": 0.731
+  },
+  {
+    "file": "level-1-south-3-mid.glb",
+    "originalBytes": 1388744,
+    "bytes": 389516,
+    "saving": 0.72
+  },
+  {
+    "file": "level-1-south-4-high.glb",
+    "originalBytes": 13390228,
+    "bytes": 3675860,
+    "saving": 0.725
+  },
+  {
+    "file": "level-1-south-4-mid.glb",
+    "originalBytes": 1001808,
+    "bytes": 292076,
+    "saving": 0.708
+  },
+  {
+    "file": "level-1-south-high.glb",
+    "originalBytes": 16563864,
+    "bytes": 4454820,
+    "saving": 0.731
+  },
+  {
+    "file": "level-1-south-mid.glb",
+    "originalBytes": 1434728,
+    "bytes": 412000,
+    "saving": 0.713
+  },
+  {
+    "file": "level-2-north-2-high.glb",
+    "originalBytes": 7665220,
+    "bytes": 2080796,
+    "saving": 0.729
+  },
+  {
+    "file": "level-2-north-2-mid.glb",
+    "originalBytes": 635140,
+    "bytes": 184396,
+    "saving": 0.71
+  },
+  {
+    "file": "level-2-north-high.glb",
+    "originalBytes": 11274148,
+    "bytes": 3076448,
+    "saving": 0.727
+  },
+  {
+    "file": "level-2-north-mid.glb",
+    "originalBytes": 991816,
+    "bytes": 280440,
+    "saving": 0.717
+  },
+  {
+    "file": "level-2-south-2-high.glb",
+    "originalBytes": 10639856,
+    "bytes": 2851264,
+    "saving": 0.732
+  },
+  {
+    "file": "level-2-south-2-mid.glb",
+    "originalBytes": 872560,
+    "bytes": 246492,
+    "saving": 0.718
+  },
+  {
+    "file": "level-2-south-high.glb",
+    "originalBytes": 13171532,
+    "bytes": 3606776,
     "saving": 0.726
   },
   {
+    "file": "level-2-south-mid.glb",
+    "originalBytes": 1082748,
+    "bytes": 309236,
+    "saving": 0.714
+  },
+  {
+    "file": "level-3-north-high.glb",
+    "originalBytes": 16209788,
+    "bytes": 4339664,
+    "saving": 0.732
+  },
+  {
+    "file": "level-3-north-mid.glb",
+    "originalBytes": 1187780,
+    "bytes": 336388,
+    "saving": 0.717
+  },
+  {
+    "file": "level-3-south-high.glb",
+    "originalBytes": 21584872,
+    "bytes": 5759168,
+    "saving": 0.733
+  },
+  {
+    "file": "level-3-south-mid.glb",
+    "originalBytes": 1123304,
+    "bytes": 323636,
+    "saving": 0.712
+  },
+  {
+    "file": "level-4-north-high.glb",
+    "originalBytes": 9695904,
+    "bytes": 2623908,
+    "saving": 0.729
+  },
+  {
+    "file": "level-4-north-mid.glb",
+    "originalBytes": 726316,
+    "bytes": 212396,
+    "saving": 0.708
+  },
+  {
+    "file": "level-4-south-high.glb",
+    "originalBytes": 11379420,
+    "bytes": 3068796,
+    "saving": 0.73
+  },
+  {
+    "file": "level-4-south-mid.glb",
+    "originalBytes": 969124,
+    "bytes": 277256,
+    "saving": 0.714
+  },
+  {
+    "file": "level-5-north-high.glb",
+    "originalBytes": 8766464,
+    "bytes": 2380316,
+    "saving": 0.728
+  },
+  {
+    "file": "level-5-north-mid.glb",
+    "originalBytes": 724416,
+    "bytes": 211104,
+    "saving": 0.709
+  },
+  {
+    "file": "level-5-south-high.glb",
+    "originalBytes": 7381744,
+    "bytes": 2005448,
+    "saving": 0.728
+  },
+  {
+    "file": "level-5-south-mid.glb",
+    "originalBytes": 646516,
+    "bytes": 190516,
+    "saving": 0.705
+  },
+  {
+    "file": "level-6-north-high.glb",
+    "originalBytes": 8876736,
+    "bytes": 2402608,
+    "saving": 0.729
+  },
+  {
+    "file": "level-6-north-mid.glb",
+    "originalBytes": 1065124,
+    "bytes": 289576,
+    "saving": 0.728
+  },
+  {
+    "file": "level-6-south-high.glb",
+    "originalBytes": 2953116,
+    "bytes": 879028,
+    "saving": 0.702
+  },
+  {
     "file": "level-6-south-mid.glb",
-    "originalBytes": 139624,
-    "bytes": 48884,
-    "saving": 0.65
+    "originalBytes": 310360,
+    "bytes": 104824,
+    "saving": 0.662
   },
   {
     "file": "tower-hall.glb",
-    "originalBytes": 1152656,
-    "bytes": 327908,
-    "saving": 0.716
+    "originalBytes": 10883352,
+    "bytes": 2924204,
+    "saving": 0.731
+  },
+  {
+    "file": "woodland.glb",
+    "originalBytes": 8579368,
+    "bytes": 4163788,
+    "saving": 0.515
   }
 ]

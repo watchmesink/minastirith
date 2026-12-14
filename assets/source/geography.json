@@ -1,0 +1,28 @@
+{
+  "greatGateX": 316,
+  "anduin": {
+    "crossing": 18740,
+    "span": {"end": 300, "pitch": 22, "runs": [12, 11], "lost": 4, "halfBody": 8, "noseRadius": 3.57, "bases": [1, 4, 7, 9]},
+    "halfWidth": 191,
+    "harbourSetback": 66,
+    "quayOffset": 64,
+    "bends": [[-21100, -17250, 1490], [-12200, -7200, 910], [-8820, -2450, -1340], [-2100, 5800, -16010], [6150, 9410, -1480]],
+    "northwardShift": -1490,
+    "harlondZ": 4390,
+    "shingleZ": -11025
+  },
+  "eastRoad": {
+    "turns": [[775, 250, -0.34], [1550, 1900, -0.64], [16900, 1600, 0.98]],
+    "end": 22700
+  },
+  "northRoad": {
+    "centre": 570,
+    "apronCentre": 352.25,
+    "approach": [28, 762],
+    "ride": 8.6,
+    "northGateZ": -15600,
+    "southGateZ": 5490,
+    "turns": [[3400, 1200, -0.84]]
+  },
+  "bounds": [-10500, 32100, -21500, 13500]
+}

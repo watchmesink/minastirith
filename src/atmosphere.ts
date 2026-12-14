@@ -1,88 +1,195 @@
 import * as THREE from 'three';
-import type { LightPreset } from './types';
+import { horizonGLSL } from './renderer/depth';
+import { cloudDisc } from './renderer/clouds';
+import sun from '../assets/source/sun.json';
+import type { LightPreset, Quality, SceneManifest } from './types';
+import { outerCountry } from './renderer/country';
+import { easternRange } from './renderer/ranges';
+import { workshopLayer } from './renderer/workshop';
+import { hallLayer } from './renderer/hall';
+import { Radiance, skyGLSL } from './renderer/radiance';
 
-const vertex = `varying vec3 vDirection;
-void main(){ vDirection=position; gl_Position=(projectionMatrix*modelViewMatrix*vec4(position,1.0)).xyww; }`;
-const fragment = `
+const vertex = /* glsl */ `
 varying vec3 vDirection;
-uniform vec3 zenith;uniform vec3 horizon;uniform vec3 sunDirection;uniform float warmth; uniform float drift;
-float hash(vec2 p){
-  vec3 v=fract(p.xyx*vec3(.1031,.1030,.0973));
-  v+=dot(v,v.yzx+33.33);
-  return fract((v.x+v.y)*v.z);
-}
-float noise(vec2 p){vec2 i=floor(p), f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
 void main(){
-vec3 d=normalize(vDirection);float up=max(d.y,0.0);
-vec3 color=mix(horizon,zenith,1.-exp(-up*3.1));
-float alignment=max(0.,dot(d,sunDirection));
-vec3 tint=mix(vec3(1.,.86,.63),vec3(1.,.44,.14),warmth);
-color+=tint*(.38*pow(alignment,9.)+1.6*pow(alignment,440.));
-vec2 p=d.xz/max(.055,d.y+.085)*1.95+vec2(drift,.23*drift);
-mat2 turn=mat2(1.63,1.28,-1.28,1.63);
-float body=noise(p)*.51+noise(turn*p)*.26;
-p=turn*turn*p;
-float detail=noise(p)*.13+noise(turn*p)*.068+noise(turn*turn*p)*.032;
-float cloud=smoothstep(.435,.68,body+detail)*smoothstep(.0,.13,up);
-vec3 under=mix(zenith*.65,horizon,.38);
-vec3 lit=mix(under,vec3(1.2,1.18,1.1)*tint,smoothstep(.42,.69,body+detail*.88));
-lit+=tint*pow(alignment,11.)*(1.-cloud);
-color=mix(color,lit,cloud*.89);
-color+=tint*smoothstep(.999976,.999993,alignment)*13.*(1.-cloud);
-gl_FragColor=vec4(color,1.0);
+  vDirection=position;
+  // A rotation-only sky works in both the eye and the reflected camera.
+  vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
+  gl_Position=p;
+  ${horizonGLSL}
+}`;
+const fragment = /* glsl */ `
+varying vec3 vDirection;
+${skyGLSL}
+${cloudDisc}
+void main(){
+  vec3 d=normalize(vDirection);
+  vec3 sky=skyRadiance(d,0.);
+  // Solar diameter ~32 arcminutes. High radiance is retained through the
+  // bloom and anamorphic passes, above the range of the display.
+  float r=length(d-sunDirection);
+  float edge=max(.00012,fwidth(r)*.75);
+  if(r<.34){
+    float direct=clearDisc(cameraPosition,sunDirection);
+    vec3 veiled=horizon*.81+sunTint*.326;
+    sky=mix(sky,veiled,(1.-direct)*(1.-smoothstep(.04,.34,r)));
+    sky+=sunTint*85.*direct*(1.-smoothstep(.00465-edge,.00465+edge,r));
+  }
+  gl_FragColor=vec4(sky,1.);
 }`;
 
 export class Atmosphere {
-  readonly sun = new THREE.DirectionalLight(0xfff4e2, 3.8);
-  readonly hemisphere = new THREE.HemisphereLight(0xc1d9ee, 0x6b7463, 1.15);
+  readonly sun = new THREE.DirectionalLight();
+  readonly hemisphere = new THREE.HemisphereLight();
   readonly sky: THREE.Mesh<THREE.SphereGeometry,THREE.ShaderMaterial>;
+  readonly light = new Radiance();
+  private readonly country:ReturnType<typeof outerCountry>;
+  private readonly east:ReturnType<typeof easternRange>;
   preset: LightPreset = 'daylight';
+  revision = 0;
+  private districtDirty = false;
+  closeToGround = false;
+  private anchor = new THREE.Vector3(0,110,0);
+  private readonly skies:{day:THREE.Texture;dusk:THREE.Texture};
+  private skyVersion=0;
+  private bankVersion=0;
+  private shadeVersion=0;
+  private focus = new THREE.Vector3();
+  landscapeRevision=0;
+  region?:SceneManifest['region'];
+  hallRevision=0;
 
-  constructor(private scene: THREE.Scene, private renderer: THREE.WebGLRenderer) {
-    const mat=new THREE.ShaderMaterial({
-      vertexShader:vertex,fragmentShader:fragment,
-      uniforms:{zenith:{value:new THREE.Color(0x83b3db)},horizon:{value:new THREE.Color(0xdce3df)},sunDirection:{value:new THREE.Vector3(1,1,.7).normalize()},warmth:{value:0},drift:{value:0}},
-      side:THREE.BackSide,depthWrite:false,
+  constructor(scene: THREE.Scene, texture:(path:string,color?:boolean)=>THREE.Texture) {
+    // A planar mirror can cache the very first sky it sees for 245 ms.
+    // Include both plates in the initial material barrier, even when
+    // the first stop by the water is the first evening view.
+    this.skies={day:texture('morning-sky'),dusk:texture('dusk-sky')};
+    this.light.cumulusMap.value=texture('cumulus');
+    // WebP may assign any RGB value to fully transparent pixels. Use
+    // associated energy before minification to avoid dark or bright rims.
+    this.light.cumulusMap.value.premultiplyAlpha=true;
+    for(const sky of [...Object.values(this.skies),this.light.cumulusMap.value])
+      sky.wrapT=THREE.ClampToEdgeWrapping;
+    this.country=outerCountry(this.light,texture('country'),texture('meadow-color',true),texture('scree-color',true));
+    this.east=easternRange(this.light,texture('ephel'),texture('meadow-color',true),texture('scree-color',true));
+    const field=(path:string)=>{
+      const atlas=texture(path);
+      atlas.generateMipmaps=atlas.flipY=false;
+      atlas.minFilter=THREE.LinearFilter;
+      atlas.anisotropy=1;
+      return atlas;
+    };
+    this.light.cumulusShade.value=field('cumulus-shade');
+    const banks=field('river-light');
+    banks.wrapS=banks.wrapT=THREE.ClampToEdgeWrapping;
+    this.light.riverLight.value=banks;
+    this.light.hallTransfer.value=field('hall-light');
+    this.light.cityTransfer.value=field('city-light');
+    const lamps=field('lamplight');
+    lamps.minFilter=lamps.magFilter=THREE.NearestFilter;
+    this.light.lamplight.value=lamps;
+    const mat = new THREE.ShaderMaterial({
+      vertexShader:vertex, fragmentShader:fragment, uniforms:{...this.light},
+      side:THREE.BackSide,depthWrite:false,blending:THREE.NoBlending,
     });
-    this.sky=new THREE.Mesh(new THREE.SphereGeometry(29000,24,16),mat);
-    this.sky.frustumCulled=false;this.sky.name='Atmospheric sky';this.sky.renderOrder=10000;
-    scene.add(this.sky,this.hemisphere,this.sun,this.sun.target);
-    this.sun.position.set(1100,1450,750);this.sun.target.position.set(0,110,0);
+    this.sky=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),mat);
+    this.sky.frustumCulled=false;
+    this.sky.name='Sky hemisphere';
+    this.sky.renderOrder=10000;
+    for(const obj of [this.sky,this.hemisphere,this.sun]){obj.layers.enable(2);obj.layers.enable(hallLayer);obj.layers.enable(workshopLayer);}
+    this.east.layers.enable(hallLayer);
+    this.country.layers.enable(hallLayer);
+    scene.add(this.country,this.east,this.sky,this.hemisphere,this.sun,this.sun.target);
     this.sun.castShadow=true;
     const shadow=this.sun.shadow;
-    shadow.mapSize.set(2048,2048);
-    shadow.camera.left=shadow.camera.bottom=-412;
-    shadow.camera.right=shadow.camera.top=412;
-    shadow.camera.near=10;shadow.camera.far=5000;
-    shadow.normalBias=.12;shadow.bias=-.00004;shadow.radius=2;
-    shadow.autoUpdate=false;shadow.needsUpdate=true;
-    scene.fog=new THREE.FogExp2(0xc5d0cc,.000216);
+    shadow.camera.left=shadow.camera.bottom=-432;
+    shadow.camera.right=shadow.camera.top=432;
+    shadow.camera.near=2;shadow.camera.far=3300;
+    shadow.normalBias=.13;shadow.bias=-.000035;shadow.radius=1.5;
+    shadow.autoUpdate=false;
+    this.setPreset('daylight');
+  }
+
+  setQuality(quality: Quality):void {
+    const size=quality==='high'?4096:quality==='balanced'?3072:1536;
+    const shadow=this.sun.shadow;
+    if(shadow.mapSize.x===size) return;
+    shadow.mapSize.set(size,size);
+    shadow.normalBias=410/size;
+    shadow.map?.dispose();shadow.map=null;
+    this.landscapeChanged();
   }
 
   setPreset(preset: LightPreset): void {
     this.preset=preset;
-    const evening=preset==='evening';
-    this.sun.color.set(evening?0xffad6b:0xffe6c6);
-    this.sun.intensity=evening?3.65:4.15;
-    this.sun.position.set(evening?650:1390,evening?520:1590,evening?1600:-820);
-    this.hemisphere.groundColor.set(evening?0x78605b:0xb4a38c);
-    this.hemisphere.color.set(evening?0x9db0d9:0xb6d5ff);
-    this.hemisphere.intensity=evening?1.05:1.36;
-    this.sky.material.uniforms.zenith.value.set(evening?0x616d9a:0x508bcc);
-    this.sky.material.uniforms.horizon.value.set(evening?0xe5b78d:0xcad4d7);
-    this.sky.material.uniforms.sunDirection.value.copy(this.sun.position).sub(this.sun.target.position).normalize();
-    this.sky.material.uniforms.warmth.value=evening?1:0;
-    (this.scene.fog as THREE.FogExp2).color.set(evening?0xe5b78d:0xcad4d7);
-    this.renderer.toneMappingExposure= .94;
+    const evening=preset==='evening', morning=preset==='morning', l=this.light;
+    const map=evening?this.skies.dusk:this.skies.day;
+    this.skyVersion=map.version;
+    this.bankVersion=l.cumulusMap.value!.version;
+    this.shadeVersion=l.cumulusShade.value!.version;
+    l.skyMap.value=map;
+    l.dusk.value=evening?1:0;
+    l.horizon.value.set(evening?0xf4c89f:0xc3d9ed);
+    this.sun.color.set(evening?0xffae68:morning?0xffcc90:0xffe7c7);
+    this.sun.intensity=evening?5.17:morning?5.35:6.59;
+    l.sunTint.value.copy(this.sun.color);
+    const [bearing,elevation]=sun[preset];
+    const azimuth=THREE.MathUtils.degToRad(bearing);
+    l.skyAngles.value.set(elevation/90,(evening?4.6142578:47.878418)/90);
+    l.sunDirection.value.set(Math.cos(azimuth),Math.tan(THREE.MathUtils.degToRad(elevation)),Math.sin(azimuth)).normalize();
+    this.hemisphere.groundColor.set(evening?0x96715f:0xab967c);
+    this.hemisphere.color.set(evening?0x90a6d9:0xb0d5f5);
+    this.hemisphere.intensity=evening?.99:morning?1.02:1.19;
+    this.placeSun();
+  }
+  private placeSun(following=false):void {
+    this.sun.target.position.copy(this.anchor);
+    this.sun.position.copy(this.anchor).addScaledVector(this.light.sunDirection.value,1650);
+    if(following)this.shadowsChanged();else this.landscapeChanged();
+  }
+  update(camera:THREE.Camera,time:number):void {
+    this.light.time.value=time;
+    // A successful retry must also replace the recovery sky in cached
+    // windows, pools, the interior cube and the temporal history.
+    const active=this.light.skyMap.value;
+    const bank=this.light.cumulusMap.value,shade=this.light.cumulusShade.value;
+    if(active&&bank&&shade&&(this.skyVersion!==active.version||this.bankVersion!==bank.version||this.shadeVersion!==shade.version)){
+      this.skyVersion=active.version;
+      this.bankVersion=bank.version;
+      this.shadeVersion=shade.version;
+      this.hallRevision++;
+      this.shadowsChanged();
+    }
+    // Keep the city projection stable while orbiting. Along the river,
+    // move it in whole tiles only when the subject leaves the inner tile.
+    // This pass casts the silhouettes of towers, bridges, quays and boats.
+    const p=camera.position;
+    if(p.x*p.x+p.z*p.z < 1870*1870){
+      if(this.anchor.x===0&&this.anchor.z===0)return;
+      this.anchor.set(0,110,0);
+    }else {
+      const push=THREE.MathUtils.clamp(85+Math.max(0,p.y)*1.55,84,1220);
+      camera.getWorldDirection(this.focus).multiplyScalar(push).add(p);
+      this.focus.y=THREE.MathUtils.clamp(this.focus.y,28,350);
+      if(this.focus.distanceToSquared(this.anchor)<214*214)return;
+      this.anchor.copy(this.focus).multiplyScalar(1/64).round().multiplyScalar(64);
+    }
+    this.placeSun(true);
+  }
+  landscapeChanged():void { this.landscapeRevision++;this.shadowsChanged(); }
+  // A district swap keeps its main roofline. During the crossfade both
+  // versions are present. Keep the sun's projection stable until the
+  // first settled sample. The 82 m camera cascade still tracks movement.
+  districtChanged():void {this.districtDirty=true;}
+  settleDistricts():void {if(this.districtDirty)this.shadowsChanged();}
+  shadowsChanged():void {
+    this.districtDirty=false;
     this.sun.shadow.needsUpdate=true;
+    this.revision++;
   }
-
-  update(camera: THREE.Camera,time:number): void {
-    this.sky.position.copy(camera.position);
-    this.sky.material.uniforms.drift.value=time*.0022;
-  }
-  shadowsChanged(): void { this.sun.shadow.needsUpdate=true; }
-  dispose(): void {
+  dispose():void {
+    this.country.removeFromParent();this.country.geometry.dispose();this.country.material.dispose();
+    this.east.removeFromParent();this.east.geometry.dispose();this.east.material.dispose();
     this.sky.removeFromParent();this.hemisphere.removeFromParent();this.sun.removeFromParent();this.sun.target.removeFromParent();
     this.sky.geometry.dispose();this.sky.material.dispose();this.sun.dispose();
   }

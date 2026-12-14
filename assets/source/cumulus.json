@@ -1,0 +1,9 @@
+{
+  "columns": 15872,
+  "rows": 640,
+  "gutter": 128,
+  "radius": 24800,
+  "reach": 6120,
+  "shadowSpan": 98304,
+  "shadowCells": 1024
+}

@@ -1,0 +1,151 @@
+{
+  "base": "http://127.0.0.1:8139/",
+  "headless": true,
+  "viewport": {
+    "width": 2560,
+    "height": 1440
+  },
+  "browserVersion": "158.0.8127.109",
+  "rssSource": "ps RSS for the processes listed by this Chrome instance via CDP SystemInfo.getProcessInfo",
+  "samples": [
+    {
+      "cycle": 0,
+      "frames": null,
+      "peakDetailedSectors": null,
+      "peakResidentOrPending": null,
+      "peakSectorBytes": null,
+      "browserRssMiB": 2762,
+      "rssBreakdownMiB": {
+        "browser": 189,
+        "renderer": 1569,
+        "gpu": 902,
+        "other": 102
+      },
+      "heapUsedMiB": 38,
+      "heapCommittedMiB": 40,
+      "backingStorageMiB": 753,
+      "jsEventListeners": 265,
+      "nodes": 2404,
+      "revision": "3019.21",
+      "geometries": 1018,
+      "textures": 88,
+      "programs": 127,
+      "loadedAssets": 9,
+      "detailedSectors": 0,
+      "pendingSectors": 0,
+      "view": "arrival",
+      "quality": "balanced"
+    },
+    {
+      "cycle": 1,
+      "frames": 2071,
+      "peakDetailedSectors": 4,
+      "peakResidentOrPending": 4,
+      "peakSectorBytes": 25013606,
+      "browserRssMiB": 2979,
+      "rssBreakdownMiB": {
+        "browser": 206,
+        "renderer": 1719,
+        "gpu": 950,
+        "other": 104
+      },
+      "heapUsedMiB": 41,
+      "heapCommittedMiB": 43,
+      "backingStorageMiB": 753,
+      "jsEventListeners": 265,
+      "nodes": 2404,
+      "revision": "3019.21",
+      "geometries": 1086,
+      "textures": 91,
+      "programs": 127,
+      "loadedAssets": 9,
+      "detailedSectors": 0,
+      "pendingSectors": 0,
+      "view": "arrival",
+      "quality": "balanced"
+    },
+    {
+      "cycle": 2,
+      "frames": 2131,
+      "peakDetailedSectors": 4,
+      "peakResidentOrPending": 4,
+      "peakSectorBytes": 25013606,
+      "browserRssMiB": 3041,
+      "rssBreakdownMiB": {
+        "browser": 201,
+        "renderer": 1784,
+        "gpu": 952,
+        "other": 104
+      },
+      "heapUsedMiB": 42,
+      "heapCommittedMiB": 46,
+      "backingStorageMiB": 753,
+      "jsEventListeners": 265,
+      "nodes": 2404,
+      "revision": "3019.21",
+      "geometries": 1087,
+      "textures": 91,
+      "programs": 127,
+      "loadedAssets": 9,
+      "detailedSectors": 0,
+      "pendingSectors": 0,
+      "view": "arrival",
+      "quality": "balanced"
+    },
+    {
+      "cycle": 3,
+      "frames": 2147,
+      "peakDetailedSectors": 4,
+      "peakResidentOrPending": 4,
+      "peakSectorBytes": 25013606,
+      "browserRssMiB": 3099,
+      "rssBreakdownMiB": {
+        "browser": 203,
+        "renderer": 1842,
+        "gpu": 950,
+        "other": 104
+      },
+      "heapUsedMiB": 42,
+      "heapCommittedMiB": 45,
+      "backingStorageMiB": 753,
+      "jsEventListeners": 265,
+      "nodes": 2404,
+      "revision": "3019.21",
+      "geometries": 1087,
+      "textures": 91,
+      "programs": 127,
+      "loadedAssets": 9,
+      "detailedSectors": 0,
+      "pendingSectors": 0,
+      "view": "arrival",
+      "quality": "balanced"
+    }
+  ],
+  "checks": {
+    "high": {
+      "loaded": 3,
+      "pending": 0,
+      "bytes": 40208880,
+      "limit": 44040192
+    },
+    "low": {
+      "loaded": 0,
+      "pending": 0,
+      "bytes": 0,
+      "limit": 0
+    },
+    "balanced": {
+      "loaded": 2,
+      "pending": 0,
+      "bytes": 23579968,
+      "limit": 25165824
+    },
+    "disposed": {
+      "globalCleared": true,
+      "loadedAssets": 0,
+      "detailedSectors": 0,
+      "pendingSectors": 0
+    }
+  },
+  "errors": []
+}

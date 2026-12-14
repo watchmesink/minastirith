@@ -4,10 +4,12 @@ from pathlib import Path
 import numpy as np
 from collections import Counter
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'assets/source'))
+from geography import river_scale
 from city import Batch,HEIGHTS,RADII,GATES,roof,white_tree,house_layout,house,terrain_height,near_height,coarse_near_height,tower_and_court,rammas_segments,osgiliath_layout,river_centre,riverbank_height,coarse_regional_height,surface_height,vegetation_layout,clear_of_roads,horse,horse_layout,farm_layout,field_boundaries,ramp_path,HOUSE_KIT_COUNT
 from city import SPUR_SECTIONS,RIDGE,ridge_crest_relief,citadel_shoulder
 from city import spire_layout,near_ramp,spur_width,city_walls,population_layout,stable_site,market_layout,FORT_SITES
-from city import APPROACH,spur_portal,SPUR_PORTAL_RADIUS,citadel_works,house_size,grand_route
+from city import APPROACH,citadel_works,house_size,grand_route
+from city import base_height,bank_surface,bank_section,BANK_ROWS
 from city import HILL_BOUNDS,NEAR_BOUNDS,hill_patch_height,sample_grid_height,hallows
 import hill
 import rear
@@ -46,6 +48,27 @@ class GeometryChecks(unittest.TestCase):
                 w,d,_=house_size(tuple(house_['kit']))
                 self.assertFalse(abs(c*dx-sn*dz)<w/2+s/2-.01 and abs(sn*dx+c*dz)<d/2+s/2-.01)
 
+    def test_dark_exterior_and_paved_tower_decks_leave_the_wall_walk_free(self):
+        import outer_wall
+        from city import transform
+        walk=circles.WALL_H[0]+circles.WALL_WALK
+        self.assertAlmostEqual(outer_wall.WALK,walk)
+        r=RADII[0]
+        for angle in circles.first_wall_towers():
+            tower,block,deck=outer_wall.tower(Batch,transform,round(angle*r/48))
+            self.assertGreater(deck,walk+4)
+            self.assertTrue({'wall_dark','paving','wood','stone'}.issubset(tower.m))
+            self.assertTrue(any(material=='paving' and len(face)==8 and
+                                all(abs(tower.v[j][1]-deck)<.001 for j in face)
+                                for face,material in zip(tower.f,tower.m)))
+            for mesh in (tower,block):
+                for x,y,z in mesh.v:
+                    if walk-.01<y<walk+2.3:
+                        self.assertGreater(math.hypot(r+1.8+z,x),r-2.1)
+            # The planks on the city side reach the level of the walk.
+            self.assertTrue(any(m=='wood' and min(tower.v[j][2] for j in face)<-2.39 and
+                                min(tower.v[j][1] for j in face)<=walk+.01 for face,m in zip(tower.f,tower.m)))
+
     def test_wall_sentries_walk_on_top_of_open_wall_walks(self):
         walls,_,_=city_walls(True);vertices=np.asarray(walls.v)
         tops=[vertices[list(face)] for face,mat in zip(walls.f,walls.m) if len(face)==4]
@@ -58,8 +81,11 @@ class GeometryChecks(unittest.TestCase):
             level=int(path['id'].split('-')[2])-1;r=RADII[level]
             for x,y,z in path['points']:
                 angle=math.atan2(z,x)
-                # Inside the parapet (from r-1.05) and the round towers (from r-3.2).
-                self.assertAlmostEqual(math.hypot(x,z),r-3.6,places=2)
+                # The line between the two lanes must leave room for each
+                # guard on the four metre walk, including the return arcs.
+                self.assertAlmostEqual(math.hypot(x,z),r-(3.3 if level==6 else 2.96),places=2)
+                self.assertLess(math.hypot(x,z)+.45+.42,r-1.05)
+                self.assertGreater(math.hypot(x,z)-.45-.42,r-(4.4 if level==6 else 4))
                 self.assertGreater(abs(angle-GATES[level])*r,17)
                 # Circles one to five end against the hill; the sixth wall and the
                 # Citadel's close behind the Citadel (revision 3019.17).
@@ -83,7 +109,7 @@ class GeometryChecks(unittest.TestCase):
         # Livestock, stall traders and shoppers, gate sentries and tree guards,
         # the four Guards of the Citadel at its entrance and Seventh Gate, and the
         # porter of Fen Hollen (revision 3019.17).
-        self.assertEqual(len(standing),52+9*3+8+4+1+6+2)  # fountain groups and two door-wardens
+        self.assertEqual(len(standing),52+9*3+8+4+1+6+2+12)  # fountain, door-wardens and the pier watch
         self.assertEqual(data['counts']['potter'],2)
         self.assertTrue(all('yaw' in a for a in data['agents'] if a['speed']==0))
         for kind,(x,y,z) in standing:
@@ -155,7 +181,10 @@ class GeometryChecks(unittest.TestCase):
         for level in range(6):
             radius=circles.street_radius(level)
             for x,y,z in paths[f'street-{level+1}']['points']:
-                self.assertAlmostEqual(math.hypot(x,z),radius,places=2)
+                from upper_way import street_shift
+                shift=street_shift(math.atan2(z,x)) if level==5 else 0
+                self.assertAlmostEqual(math.hypot(x,z),radius+shift,places=2)
+                if level==5 and x>95 and 29<z<35:self.assertGreater(x,106.38)
                 self.assertAlmostEqual(y,HEIGHTS[level]+.025,places=3)
         route=paths['grand-route']['points']
         for level in range(5):
@@ -212,8 +241,13 @@ class GeometryChecks(unittest.TestCase):
             for a,d in circles.walk_stairs(k):
                 self.assertGreater(abs(a-GATES[k])*RADII[k],30)
                 if k>=1:self.assertGreater(abs(a-circles.postern_angle(k))*RADII[k],12)
-        b=tower_and_court();tip=max(b.v[i][1] for f,m in zip(b.f,b.m) if m=='trim' for i in f)
-        self.assertAlmostEqual(tip,304.8)
+    def test_assembled_tower_crystal_above_the_masonry(self):
+        b=tower_and_court()
+        def highest(material):
+            return max(b.v[i][1] for f,m in zip(b.f,b.m) if m==material for i in f)
+        self.assertAlmostEqual(highest('pearl'),304.8)
+        self.assertGreater(highest('pearl'),max(highest('stone'),highest('trim')))
+        self.assertGreater(highest('white_banner'),highest('pearl'))
     def test_seventh_ramp_climbs_through_a_covered_slope_to_the_gate(self):
         ts=np.linspace(0,1,4001);points=np.array([ramp_path(6,t) for t in ts])
         self.assertTrue(np.all(np.diff(points[:,1])>=-1e-9))
@@ -234,26 +268,71 @@ class GeometryChecks(unittest.TestCase):
             x,y,z=APPROACH.point(s)
             self.assertAlmostEqual(z,0);self.assertLessEqual(y,HEIGHTS[6]+1e-9)
             self.assertLessEqual(x,citadel.HAIRPIN_X+1e-9)
-        # The rock is opened only behind the carved frontispiece.
-        px,_,_=spur_portal();_,record=citadel_works()
-        self.assertLess(record['portalX'][0],px-SPUR_PORTAL_RADIUS)
-        self.assertGreater(record['portalX'][1],px+SPUR_PORTAL_RADIUS)
+        # An east-facing entry in the heart of the rock, distinct from
+        # the Seventh Gate. The street below is a separate axial crossing.
+        from upper_way import WEST,EAST,SILL,SOFFIT
+        _,record=citadel_works()
+        self.assertEqual(record['portalDirection'],[1.,0.])
+        self.assertEqual(record['recessX'],[WEST,EAST])
+        self.assertGreater(SILL-sixth_tunnel_crown,1.25)
+        self.assertLess(SOFFIT,HEIGHTS[-1]-1.5)
+        for start in (0,APPROACH.length-4):
+            entry=np.array(APPROACH.point(start))
+            end=np.array(APPROACH.point(start+4))
+            self.assertAlmostEqual(end[0]-entry[0],-4)
+            self.assertAlmostEqual(end[2],entry[2])
+    def test_two_stacked_archways_leave_the_last_turn_and_lower_road_open(self):
+        import upper_way as u
+        self.assertAlmostEqual(u.BASE_CENTRE,circles.street_radius(5))
+        self.assertGreater(u.SILL-(u.BASE_SPRING+u.BASE_RADIUS),1.25)
+        self.assertLess(u.UPPER_SPRING+u.UPPER_RADIUS+1,u.SOFFIT)
+        crossed=0
+        for t in np.linspace(u.ARC-5,u.LENGTH,240):
+            for side in np.linspace(-u.HALF,u.HALF,13):
+                x,y,z=u.station(t,side)
+                if u.UPPER_BACK-.01<=z<=u.CHEEK_Z+.63:
+                    # Full road width at the parapet. Leave clearance
+                    # beneath the pier, including each projecting impost.
+                    crossed+=1
+                    self.assertLess(abs(x-u.UPPER_CENTRE),u.UPPER_RADIUS-.2)
+                    self.assertLess(y+5.5,u.UPPER_SPRING)
+                    self.assertGreater(y,u.SILL+1.25)
+        self.assertGreater(crossed,200)
+
     def test_seven_towers_ring_the_citadel_wall_clear_of_neighbours(self):
+        from city import wall_walk_clear
         _,record=citadel_works();towers=record['towers']
         self.assertEqual(len(towers),7)
         spires=[s for s in spire_layout() if s['level']==5]
         ramp=[ramp_path(6,t) for t in np.linspace(0,citadel.PORTAL_T,200)]
+        angles=[t['angle'] for t in towers]
+        for a,c in zip(angles,angles[1:]+[angles[0]+math.tau]):
+            self.assertAlmostEqual(c-a,math.tau/7,places=10)
+        self.assertEqual(sum(t['besideGate'] for t in towers),1)
+        from city import healing_gardens, lodgings, facade
+        nearby=[p for model in (lodgings.messengers(Batch,facade,roof),healing_gardens())
+                for p in model.v if p[1]>HEIGHTS[5]+.05]
         for tower in towers:
             x,y,z=tower['position'];reach=tower['radius']+.7
             radius=math.hypot(x,z)
-            # The sentry walk at r-3.6 passes inside every tower.
-            self.assertGreaterEqual(radius-tower['radius'],RADII[6]-3.2-1e-3)  # mm-rounded record
-            if spur_width(x,HEIGHTS[6])>0:self.assertGreater(abs(z),spur_width(x,HEIGHTS[6])+reach)
+            # The sketch has all seven small circles inside the circumference.
+            self.assertLess(radius+5.32,RADII[6])
+            self.assertEqual(y,HEIGHTS[6])
+            self.assertFalse(wall_walk_clear(6,tower['angle']))
+            if tower['besideGate']:
+                self.assertEqual(y,HEIGHTS[6])
+                self.assertLess(x,citadel.GATEHOUSE_X[0])
+                self.assertLess(abs(z)+reach,spur_width(x,y))
+                gap=abs(z)-reach-citadel.GATEHOUSE_HALF
+                self.assertTrue(0<gap<5)
+                self.assertGreater(y,citadel.VAULT_TOP)
+            elif spur_width(x,HEIGHTS[6])>0:
+                self.assertGreater(abs(z),spur_width(x,HEIGHTS[6])+reach)
             for site in spires:  # free-standing tower radii are at most 3.2 m
                 self.assertGreater(math.dist((x,z),(site['position'][0],site['position'][2])),reach+3.2+2)
             for px,_,pz in ramp:self.assertGreater(math.hypot(px-x,pz-z),reach+4.8+1.5)
-            # Clear of the Houses of Healing on the sixth circle.
-            self.assertTrue(x>1+reach+5 or z<78.5-reach-5)
+            # Inspect the current wards and stables, including their galleries and roofs.
+            self.assertGreater(min(math.hypot(x-u,z-v) for u,_,v in nearby),reach+1.5)
     def test_palace_axis_and_the_residences_clear_the_seventh_wall(self):
         import palace
         from city import citadel_kit
@@ -349,12 +428,16 @@ class GeometryChecks(unittest.TestCase):
         walls,_,_=city_walls(True);v=np.asarray(walls.v)
         r=np.hypot(v[:,0],v[:,2]);a=np.arctan2(v[:,2],v[:,0])
         rear=np.abs(np.abs(a)-math.pi)
-        for radius,y in ((RADII[5],HEIGHTS[5]+8.4),(RADII[6],HEIGHTS[6]+8.4)):
+        for radius,y in ((RADII[5],HEIGHTS[5]+8.4),(RADII[6],HEIGHTS[6]+7.18)):
             near=(np.abs(r-radius)<.05)&(np.abs(v[:,1]-y)<.05)
             # Wall tops run on behind the Citadel; the sixth leaves room for Fen Hollen.
             self.assertTrue(np.any(near&(rear>.04)&(rear<.3)),radius)
         _,record=citadel_works()
-        self.assertTrue(any(abs(abs(t['angle'])-math.pi)<.05 for t in record['towers']))
+        # One tower behind the King's House. Equal spacing with a neighbour
+        # at the east gate precludes an exactly west-centred tower.
+        x,_,z=min(t['position'] for t in record['towers'])
+        self.assertTrue(-RADII[6]+5.32<x<-75)
+        self.assertLess(abs(z),18.)
     def test_fen_hollen_road_winds_down_westward_to_the_shoulder(self):
         # V.4: Fen Hollen is "in the rearward wall of the sixth circle"; a winding road
         # "descended in many curves" to the narrow land. V.1: the shoulder "rose to
@@ -423,7 +506,10 @@ class GeometryChecks(unittest.TestCase):
     def test_landscape_trees_stand_on_the_mesh_and_clear_the_city_and_roads(self):
         for p in vegetation_layout():
             x,y,z=p['position']
-            self.assertGreaterEqual(math.hypot(x,z),470)
+            # Orchard rows on the outer plots approach the wall more
+            # closely than the free-growing groves. Keep at least 76 m
+            # clear even there, including the ride at the Great Gate.
+            self.assertGreaterEqual(math.hypot(x,z),RADII[0]+76 if p['zone']=='outer fields' else 470)
             self.assertTrue(clear_of_roads(x,z,24.99))
             self.assertLess(abs(y-surface_height(x,z)),.065)
     def test_horses_graze_outside_the_city(self):
@@ -451,6 +537,21 @@ class GeometryChecks(unittest.TestCase):
             self.assertTrue(all(math.hypot(x-p['position'][0],z-p['position'][2])>=3.5 for p in plants))
             for other in horses[i+1:]:
                 self.assertGreaterEqual(math.hypot(x-other['position'][0],z-other['position'][2]),3)
+    def test_fold_paths_stay_in_their_rotated_enclosures(self):
+        farms=farm_layout()
+        paths=[p for p in population_layout()['paths'] if p['id'].startswith('fold-')]
+        self.assertGreater(len(paths),20)
+        for path in paths:
+            farm=farms[int(path['id'].split('-')[1])]
+            fx,fy,fz=farm['position']
+            c,s=math.cos(farm['yaw']),math.sin(farm['yaw'])
+            sign=1 if farm['variant']%2==0 else -1
+            for x,y,z in path['points']:
+                u=sign*((x-fx)*c-(z-fz)*s)
+                v=(x-fx)*s+(z-fz)*c
+                self.assertTrue(.63<u<9.05 and 4.24<v<10.47)
+                self.assertAlmostEqual(y,fy+.168,delta=.001)
+
     def test_horse_kit_stands_on_hooves(self):
         for coat in ['bay','chestnut','grey','black']:
             for pose in ['grazing','standing']:
@@ -478,9 +579,28 @@ class GeometryChecks(unittest.TestCase):
         for z in np.linspace(-13000,13000,90):
             for distance in [178,191,220,270,330,450,525,650]:
                 for side in [-1,1]:
-                    x=river_centre(z)+side*distance
-                    self.assertLess(coarse_regional_height(x,z),surface_height(x,z))
-                    if distance==650:self.assertAlmostEqual(surface_height(x,z)-coarse_regional_height(x,z),.025)
+                    x=river_centre(z)+side*distance*river_scale(z)
+                    # The design profile ends 25 mm above the base grid.
+                    # The chord joining two sections can fall either side
+                    # of the curve. The visible height uses the higher mesh.
+                    coarse=coarse_regional_height(x,z)
+                    self.assertGreater(base_height(x,z),coarse)
+                    self.assertGreaterEqual(surface_height(x,z),coarse)
+                    if distance==650:self.assertAlmostEqual(base_height(x,z)-coarse,.025)
+
+    def test_placement_follows_both_diagonals_on_the_anduin(self):
+        # Exercise the full 35 km, at stations between the surveyed profiles.
+        # Use two points strictly inside the triangles of each selected quad.
+        for i in range(0,len(BANK_ROWS)-1,63):
+            for side in (-1,1):
+                a,b=[bank_section(z,side) for z in BANK_ROWS[i:i+2]]
+                for j in (1,3,6,8,len(a)-2):
+                    p,q,r,s=a[j],b[j],b[j+1],a[j+1]
+                    if side<0:p,q,r,s=s,r,q,p
+                    for tri in ([p,q,r],[p,r,s]):
+                        x,y,z=np.array([.31,.28,.41])@np.array(tri)
+                        self.assertAlmostEqual(bank_surface(x,z),max(y,coarse_regional_height(x,z)),places=6)
+
     def test_terrain_clears_first_circle_paving(self):
         for r in [25,90,190,240,265,280,300,312]:
             for a in np.linspace(-2.28,2.28,20):self.assertLess(terrain_height(r*math.cos(a),r*math.sin(a)),-.5)
@@ -496,9 +616,8 @@ class GeometryChecks(unittest.TestCase):
             for z in [-2800,2800]:self.assertAlmostEqual(near_height(x,z),coarse_near_height(x,z),places=7)
     def test_house_footprints_do_not_intersect(self):
         houses=house_layout()
-        def corners(a,shrink=0):
+        def corners(a):
             x,_,z=a['position'];w,d,_=house_size(tuple(a['kit']));c,s=math.cos(a['yaw']),math.sin(a['yaw'])
-            w-=shrink
             return [(x+c*u+s*v,z-s*u+c*v) for u,v in [(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]]
         def overlaps(p,q):
             for shape in [p,q]:
@@ -511,10 +630,9 @@ class GeometryChecks(unittest.TestCase):
             for j in range(i+1,len(houses)):
                 b=houses[j]
                 if a['level']!=b['level'] or math.dist(a['position'],b['position'])>24:continue
-                # Party walls touch; on the curved inner rows the backs may meet by
-                # less than a metre against the wall, so the check allows that.
-                shrink=1.2 if a.get('row')==b.get('row') and a.get('row') in ('inner','mid_out') else .05
-                self.assertFalse(overlaps(corners(a,shrink),corners(b,shrink)),f'House footprints {i}, {j}')
+                # The smaller of the two chords must contain the entire
+                # rectangular plot, including the two rear corners.
+                self.assertFalse(overlaps(corners(a),corners(b)),f'House footprints {i}, {j}')
     def test_terraced_houses_stay_on_their_terraces_and_clear_of_works(self):
         houses=[a for a in house_layout() if a['level']<5]
         self.assertGreater(len(houses),450)

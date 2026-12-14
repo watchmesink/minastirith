@@ -1,0 +1,18 @@
+{
+  "columns": 17,
+  "rows": 4096,
+  "bearings": 32,
+  "cell": 8,
+  "waterLevel": -4.7,
+  "halfSpan": 205,
+  "nearLimit": 760,
+  "range": 24500,
+  "facet": {
+    "thresholds": 128,
+    "views": 128,
+    "roughness": 32,
+    "alphaMin": 0.008,
+    "alphaMax": 0.082,
+    "samples": 8192
+  }
+}

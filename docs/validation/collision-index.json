@@ -1,11 +1,11 @@
 {
   "format": "MTC1",
   "version": 1,
-  "nodes": 131071,
-  "triangles": 704460,
-  "bytes": 6839498,
-  "decodedBytes": 30603416,
-  "buildSeconds": 5.67,
+  "nodes": 1048575,
+  "triangles": 5835060,
+  "bytes": 59623012,
+  "decodedBytes": 252005176,
+  "buildSeconds": 32.16,
   "leafSize": 16,
   "source": "assets/source/exports/collision.glb"
 }

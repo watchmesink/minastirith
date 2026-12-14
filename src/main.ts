@@ -1,7 +1,8 @@
 import './style.css';
+import './city-plan.css';
 import { Explorer } from './engine';
 import { Interface, $, showFatal } from './ui';
-import { assetURL, validateManifest } from './types';
+import { assetURL, validateManifest, lights, type LightPreset } from './types';
 import type { Stage } from './types';
 
 declare global { interface Window { __MINAS__?: Explorer; } }
@@ -18,12 +19,18 @@ async function boot():Promise<void> {
     const requested=query.get('stage');
     const stage:Stage=requested==='structure'||requested==='landmarks'?requested:'final';
     app=new Explorer($<HTMLCanvasElement>('scene'),manifest,stage);
-    new Interface(app);
+    const ui=new Interface(app);
     window.__MINAS__=app;
-    const view=query.get('view')||location.hash.slice(1)||'arrival';
+    const view=location.hash.slice(1)||query.get('view')||'arrival';
+    const light=query.get('light') as LightPreset;
+    if(lights.includes(light))app.setLight(light,false);
     app.visit(view,true);
     const load=async()=>{
-      try { await app!.load(); }
+      try {
+        await app!.load();
+        if(query.get('tour')==='1')app!.startTour();
+        else if(/^[1-7]$/.test(query.get('plan')??''))ui.openPlan(Number(query.get('plan')));
+      }
       catch(error) {
         if(error instanceof DOMException&&error.name==='AbortError')return;
         showFatal('A part of the city is missing.','One of the local scene files could not be loaded. Check the static server, then try again.',()=>{

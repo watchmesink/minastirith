@@ -1,0 +1,1710 @@
+{
+  "settings": {
+    "revision": "3019.21",
+    "quality": "balanced",
+    "samples": 8,
+    "native": [
+      2560,
+      1440
+    ],
+    "control": [
+      1401,
+      788
+    ],
+    "adaptive": [
+      1280,
+      720
+    ]
+  },
+  "browser": "158.0.8127.109",
+  "patch": [
+    448,
+    256
+  ],
+  "warmup": 9,
+  "panFrames": 21,
+  "slideFrames": 17,
+  "pans": {
+    "trials": 36,
+    "improved": 36,
+    "means": {
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 6.63512,
+        "temporal": 2.31791,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 6.44643,
+        "rms": 10.94514,
+        "over18": 8.57532,
+        "laplacian": 3.76364,
+        "temporal": 2.52734,
+        "errorChange": 2.4378
+      },
+      "adaptive": {
+        "mae": 5.68145,
+        "rms": 9.94104,
+        "over18": 6.62196,
+        "laplacian": 4.96749,
+        "temporal": 2.1125,
+        "errorChange": 2.13551
+      }
+    }
+  },
+  "slides": {
+    "trials": 18,
+    "improved": 16,
+    "means": {
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 6.7315,
+        "temporal": 6.20435,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 7.34145,
+        "rms": 12.92508,
+        "over18": 10.05172,
+        "laplacian": 3.76936,
+        "temporal": 4.84335,
+        "errorChange": 5.57724
+      },
+      "adaptive": {
+        "mae": 6.99208,
+        "rms": 12.62243,
+        "over18": 9.11991,
+        "laplacian": 4.56086,
+        "temporal": 4.91784,
+        "errorChange": 5.33356
+      }
+    }
+  },
+  "records": [
+    {
+      "id": "arrival",
+      "kind": "pan",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 7.92737,
+        "temporal": 3.03924,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 8.74935,
+        "rms": 13.94324,
+        "over18": 13.28713,
+        "laplacian": 4.42901,
+        "temporal": 3.22267,
+        "errorChange": 3.46743
+      },
+      "adaptive": {
+        "mae": 7.64067,
+        "rms": 12.50555,
+        "over18": 10.12914,
+        "laplacian": 6.06933,
+        "temporal": 2.67699,
+        "errorChange": 3.07783
+      }
+    },
+    {
+      "id": "arrival",
+      "kind": "pan",
+      "dx": 0,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 7.79676,
+        "temporal": 3.02875,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 8.15871,
+        "rms": 12.82382,
+        "over18": 11.84766,
+        "laplacian": 4.25429,
+        "temporal": 3.35014,
+        "errorChange": 3.55893
+      },
+      "adaptive": {
+        "mae": 7.45782,
+        "rms": 12.25305,
+        "over18": 9.5621,
+        "laplacian": 6.04588,
+        "temporal": 2.67888,
+        "errorChange": 3.06332
+      }
+    },
+    {
+      "id": "arrival",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 7.79196,
+        "temporal": 2.66426,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 8.3129,
+        "rms": 13.3007,
+        "over18": 12.13992,
+        "laplacian": 4.32598,
+        "temporal": 2.86885,
+        "errorChange": 3.39597
+      },
+      "adaptive": {
+        "mae": 7.24941,
+        "rms": 11.9938,
+        "over18": 9.09549,
+        "laplacian": 5.95737,
+        "temporal": 2.31239,
+        "errorChange": 3.02363
+      }
+    },
+    {
+      "id": "arrival",
+      "kind": "pan",
+      "dx": 3,
+      "dy": 2,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.04894,
+        "temporal": 2.66227,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 8.4392,
+        "rms": 13.29225,
+        "over18": 12.52505,
+        "laplacian": 4.35996,
+        "temporal": 2.97677,
+        "errorChange": 3.59981
+      },
+      "adaptive": {
+        "mae": 7.52649,
+        "rms": 12.26468,
+        "over18": 9.82977,
+        "laplacian": 5.88726,
+        "temporal": 2.24102,
+        "errorChange": 3.16265
+      }
+    },
+    {
+      "id": "arrival",
+      "kind": "slide",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 7.76783,
+        "temporal": 5.03045,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 8.86156,
+        "rms": 14.12567,
+        "over18": 13.75596,
+        "laplacian": 4.00654,
+        "temporal": 3.75946,
+        "errorChange": 5.10904
+      },
+      "adaptive": {
+        "mae": 8.69172,
+        "rms": 14.36597,
+        "over18": 12.81468,
+        "laplacian": 5.25904,
+        "temporal": 3.60192,
+        "errorChange": 4.89924
+      }
+    },
+    {
+      "id": "arrival",
+      "kind": "slide",
+      "dx": 4,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.01505,
+        "temporal": 12.00234,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 9.24966,
+        "rms": 14.73027,
+        "over18": 14.50078,
+        "laplacian": 4.245,
+        "temporal": 7.79859,
+        "errorChange": 10.12548
+      },
+      "adaptive": {
+        "mae": 8.80703,
+        "rms": 14.4275,
+        "over18": 12.98765,
+        "laplacian": 5.489,
+        "temporal": 8.67753,
+        "errorChange": 9.99246
+      }
+    },
+    {
+      "id": "gate",
+      "kind": "pan",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.2149,
+        "temporal": 2.42311,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 7.44863,
+        "rms": 12.45073,
+        "over18": 11.71417,
+        "laplacian": 4.79256,
+        "temporal": 2.72473,
+        "errorChange": 2.37593
+      },
+      "adaptive": {
+        "mae": 6.18045,
+        "rms": 10.25538,
+        "over18": 7.86046,
+        "laplacian": 6.26035,
+        "temporal": 2.33063,
+        "errorChange": 2.07116
+      }
+    },
+    {
+      "id": "gate",
+      "kind": "pan",
+      "dx": 0,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.28062,
+        "temporal": 2.43216,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 7.31464,
+        "rms": 12.14794,
+        "over18": 11.42061,
+        "laplacian": 4.74304,
+        "temporal": 2.80347,
+        "errorChange": 2.47308
+      },
+      "adaptive": {
+        "mae": 6.19345,
+        "rms": 10.39056,
+        "over18": 7.88757,
+        "laplacian": 6.36504,
+        "temporal": 2.35347,
+        "errorChange": 2.09939
+      }
+    },
+    {
+      "id": "gate",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.35659,
+        "temporal": 2.05229,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 7.51232,
+        "rms": 12.59289,
+        "over18": 11.80917,
+        "laplacian": 4.86388,
+        "temporal": 2.38126,
+        "errorChange": 2.41123
+      },
+      "adaptive": {
+        "mae": 6.14077,
+        "rms": 10.25449,
+        "over18": 7.86565,
+        "laplacian": 6.34725,
+        "temporal": 1.99718,
+        "errorChange": 2.09663
+      }
+    },
+    {
+      "id": "gate",
+      "kind": "pan",
+      "dx": 3,
+      "dy": 2,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.10879,
+        "temporal": 1.98629,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 7.2283,
+        "rms": 12.05759,
+        "over18": 11.05656,
+        "laplacian": 4.70261,
+        "temporal": 2.34925,
+        "errorChange": 2.49854
+      },
+      "adaptive": {
+        "mae": 6.10194,
+        "rms": 10.17603,
+        "over18": 7.69695,
+        "laplacian": 6.03441,
+        "temporal": 1.88067,
+        "errorChange": 2.16651
+      }
+    },
+    {
+      "id": "gate",
+      "kind": "slide",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.58061,
+        "temporal": 4.53601,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 8.20887,
+        "rms": 14.30876,
+        "over18": 13.01377,
+        "laplacian": 4.55354,
+        "temporal": 3.47096,
+        "errorChange": 4.22544
+      },
+      "adaptive": {
+        "mae": 7.47535,
+        "rms": 12.85343,
+        "over18": 10.9761,
+        "laplacian": 5.72285,
+        "temporal": 3.44659,
+        "errorChange": 4.07254
+      }
+    },
+    {
+      "id": "gate",
+      "kind": "slide",
+      "dx": 4,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.43984,
+        "temporal": 10.4299,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 8.24338,
+        "rms": 14.44264,
+        "over18": 12.97516,
+        "laplacian": 4.54608,
+        "temporal": 7.9209,
+        "errorChange": 7.77865
+      },
+      "adaptive": {
+        "mae": 7.64867,
+        "rms": 13.25248,
+        "over18": 11.31472,
+        "laplacian": 5.60119,
+        "temporal": 8.64365,
+        "errorChange": 7.64269
+      }
+    },
+    {
+      "id": "tenements",
+      "kind": "pan",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.67813,
+        "temporal": 2.10568,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.79744,
+        "rms": 9.55468,
+        "over18": 6.62268,
+        "laplacian": 3.09475,
+        "temporal": 2.20731,
+        "errorChange": 1.64904
+      },
+      "adaptive": {
+        "mae": 5.17047,
+        "rms": 8.88491,
+        "over18": 5.02833,
+        "laplacian": 3.8479,
+        "temporal": 1.99146,
+        "errorChange": 1.46724
+      }
+    },
+    {
+      "id": "tenements",
+      "kind": "pan",
+      "dx": 0,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.68867,
+        "temporal": 2.11431,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.69574,
+        "rms": 9.31542,
+        "over18": 6.37723,
+        "laplacian": 3.01787,
+        "temporal": 2.26178,
+        "errorChange": 1.67123
+      },
+      "adaptive": {
+        "mae": 5.14504,
+        "rms": 8.84802,
+        "over18": 4.95342,
+        "laplacian": 3.85772,
+        "temporal": 2.00606,
+        "errorChange": 1.45493
+      }
+    },
+    {
+      "id": "tenements",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.82178,
+        "temporal": 1.74663,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.95344,
+        "rms": 9.76851,
+        "over18": 6.7506,
+        "laplacian": 3.14415,
+        "temporal": 1.88394,
+        "errorChange": 1.67392
+      },
+      "adaptive": {
+        "mae": 5.36401,
+        "rms": 9.09845,
+        "over18": 5.12845,
+        "laplacian": 3.91433,
+        "temporal": 1.65771,
+        "errorChange": 1.47174
+      }
+    },
+    {
+      "id": "tenements",
+      "kind": "pan",
+      "dx": 3,
+      "dy": 2,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.65738,
+        "temporal": 1.61449,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.73719,
+        "rms": 9.19826,
+        "over18": 6.09764,
+        "laplacian": 2.99798,
+        "temporal": 1.71486,
+        "errorChange": 1.68689
+      },
+      "adaptive": {
+        "mae": 5.292,
+        "rms": 8.78036,
+        "over18": 4.97808,
+        "laplacian": 3.70803,
+        "temporal": 1.44469,
+        "errorChange": 1.49912
+      }
+    },
+    {
+      "id": "tenements",
+      "kind": "slide",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.95432,
+        "temporal": 3.56523,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 6.32553,
+        "rms": 10.9462,
+        "over18": 7.12862,
+        "laplacian": 3.13631,
+        "temporal": 2.81087,
+        "errorChange": 3.29094
+      },
+      "adaptive": {
+        "mae": 5.9791,
+        "rms": 10.42781,
+        "over18": 6.24622,
+        "laplacian": 3.63185,
+        "temporal": 2.54151,
+        "errorChange": 2.96453
+      }
+    },
+    {
+      "id": "tenements",
+      "kind": "slide",
+      "dx": 4,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 6.02124,
+        "temporal": 7.28504,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 6.40799,
+        "rms": 11.00454,
+        "over18": 7.7314,
+        "laplacian": 3.27047,
+        "temporal": 5.55972,
+        "errorChange": 5.716
+      },
+      "adaptive": {
+        "mae": 6.4365,
+        "rms": 11.15835,
+        "over18": 7.75179,
+        "laplacian": 3.6399,
+        "temporal": 5.54037,
+        "errorChange": 5.36731
+      }
+    },
+    {
+      "id": "tree",
+      "kind": "pan",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 7.26735,
+        "temporal": 2.5118,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 6.53878,
+        "rms": 11.2574,
+        "over18": 7.50244,
+        "laplacian": 3.89863,
+        "temporal": 2.75451,
+        "errorChange": 2.45875
+      },
+      "adaptive": {
+        "mae": 5.81486,
+        "rms": 10.15686,
+        "over18": 6.07672,
+        "laplacian": 4.82503,
+        "temporal": 2.31306,
+        "errorChange": 2.08401
+      }
+    },
+    {
+      "id": "tree",
+      "kind": "pan",
+      "dx": 0,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 7.39941,
+        "temporal": 2.54903,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 6.55796,
+        "rms": 11.36853,
+        "over18": 7.56247,
+        "laplacian": 3.94619,
+        "temporal": 2.81601,
+        "errorChange": 2.51644
+      },
+      "adaptive": {
+        "mae": 5.88309,
+        "rms": 10.31017,
+        "over18": 6.23641,
+        "laplacian": 4.93709,
+        "temporal": 2.34475,
+        "errorChange": 2.1118
+      }
+    },
+    {
+      "id": "tree",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 7.47907,
+        "temporal": 2.19193,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 6.66015,
+        "rms": 11.67451,
+        "over18": 7.75148,
+        "laplacian": 4.05091,
+        "temporal": 2.37318,
+        "errorChange": 2.46753
+      },
+      "adaptive": {
+        "mae": 5.8676,
+        "rms": 10.30602,
+        "over18": 6.26932,
+        "laplacian": 4.95717,
+        "temporal": 1.99214,
+        "errorChange": 2.12945
+      }
+    },
+    {
+      "id": "tree",
+      "kind": "pan",
+      "dx": 3,
+      "dy": 2,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 7.16186,
+        "temporal": 2.10885,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 6.35316,
+        "rms": 11.15739,
+        "over18": 7.31374,
+        "laplacian": 3.88411,
+        "temporal": 2.3212,
+        "errorChange": 2.5089
+      },
+      "adaptive": {
+        "mae": 5.64528,
+        "rms": 9.97454,
+        "over18": 5.86052,
+        "laplacian": 4.66693,
+        "temporal": 1.83812,
+        "errorChange": 2.14418
+      }
+    },
+    {
+      "id": "tree",
+      "kind": "slide",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 7.74154,
+        "temporal": 3.6669,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 8.03334,
+        "rms": 15.07324,
+        "over18": 9.76643,
+        "laplacian": 4.69488,
+        "temporal": 4.60729,
+        "errorChange": 4.92425
+      },
+      "adaptive": {
+        "mae": 7.83843,
+        "rms": 14.88394,
+        "over18": 9.39997,
+        "laplacian": 4.9862,
+        "temporal": 3.9211,
+        "errorChange": 4.24625
+      }
+    },
+    {
+      "id": "tree",
+      "kind": "slide",
+      "dx": 4,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 7.63379,
+        "temporal": 7.06621,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 8.73538,
+        "rms": 16.3467,
+        "over18": 11.08401,
+        "laplacian": 5.37513,
+        "temporal": 7.83233,
+        "errorChange": 8.17644
+      },
+      "adaptive": {
+        "mae": 8.36097,
+        "rms": 16.77181,
+        "over18": 10.33713,
+        "laplacian": 5.95457,
+        "temporal": 8.39745,
+        "errorChange": 8.47522
+      }
+    },
+    {
+      "id": "watch",
+      "kind": "pan",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.90597,
+        "temporal": 2.367,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.83038,
+        "rms": 10.46559,
+        "over18": 5.71771,
+        "laplacian": 3.47234,
+        "temporal": 2.54098,
+        "errorChange": 2.14524
+      },
+      "adaptive": {
+        "mae": 5.08375,
+        "rms": 9.49647,
+        "over18": 4.40303,
+        "laplacian": 4.64221,
+        "temporal": 2.24752,
+        "errorChange": 1.91122
+      }
+    },
+    {
+      "id": "watch",
+      "kind": "pan",
+      "dx": 0,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.94125,
+        "temporal": 2.39262,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.60408,
+        "rms": 9.99753,
+        "over18": 5.55955,
+        "laplacian": 3.43529,
+        "temporal": 2.62907,
+        "errorChange": 2.22789
+      },
+      "adaptive": {
+        "mae": 5.06219,
+        "rms": 9.53786,
+        "over18": 4.56745,
+        "laplacian": 4.7094,
+        "temporal": 2.26649,
+        "errorChange": 1.95249
+      }
+    },
+    {
+      "id": "watch",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 6.08074,
+        "temporal": 2.01827,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.79946,
+        "rms": 10.45547,
+        "over18": 5.80622,
+        "laplacian": 3.53108,
+        "temporal": 2.19377,
+        "errorChange": 2.22614
+      },
+      "adaptive": {
+        "mae": 5.0444,
+        "rms": 9.4763,
+        "over18": 4.43396,
+        "laplacian": 4.77641,
+        "temporal": 1.90719,
+        "errorChange": 1.98569
+      }
+    },
+    {
+      "id": "watch",
+      "kind": "pan",
+      "dx": 3,
+      "dy": 2,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.94566,
+        "temporal": 1.88224,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.60832,
+        "rms": 10.12693,
+        "over18": 5.60598,
+        "laplacian": 3.42223,
+        "temporal": 2.12075,
+        "errorChange": 2.25866
+      },
+      "adaptive": {
+        "mae": 4.95884,
+        "rms": 9.40697,
+        "over18": 4.32551,
+        "laplacian": 4.51622,
+        "temporal": 1.74972,
+        "errorChange": 2.01187
+      }
+    },
+    {
+      "id": "watch",
+      "kind": "slide",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 6.01201,
+        "temporal": 4.06496,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 6.42557,
+        "rms": 12.26785,
+        "over18": 6.65403,
+        "laplacian": 3.41357,
+        "temporal": 3.34795,
+        "errorChange": 3.92667
+      },
+      "adaptive": {
+        "mae": 5.97366,
+        "rms": 11.68849,
+        "over18": 5.83761,
+        "laplacian": 4.10625,
+        "temporal": 3.15142,
+        "errorChange": 3.60351
+      }
+    },
+    {
+      "id": "watch",
+      "kind": "slide",
+      "dx": 4,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.87572,
+        "temporal": 8.18554,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 6.17818,
+        "rms": 11.84291,
+        "over18": 6.15698,
+        "laplacian": 3.40507,
+        "temporal": 6.13444,
+        "errorChange": 6.42437
+      },
+      "adaptive": {
+        "mae": 5.91626,
+        "rms": 11.70649,
+        "over18": 5.69144,
+        "laplacian": 4.02104,
+        "temporal": 6.52024,
+        "errorChange": 6.17196
+      }
+    },
+    {
+      "id": "front",
+      "kind": "pan",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 9.89406,
+        "temporal": 3.38411,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 10.85862,
+        "rms": 16.61439,
+        "over18": 17.46556,
+        "laplacian": 5.18398,
+        "temporal": 3.63076,
+        "errorChange": 4.07069
+      },
+      "adaptive": {
+        "mae": 9.62374,
+        "rms": 15.19567,
+        "over18": 13.90381,
+        "laplacian": 7.35363,
+        "temporal": 2.94641,
+        "errorChange": 3.62817
+      }
+    },
+    {
+      "id": "front",
+      "kind": "pan",
+      "dx": 0,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 9.84374,
+        "temporal": 3.4114,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 10.55026,
+        "rms": 15.96335,
+        "over18": 16.94877,
+        "laplacian": 4.99263,
+        "temporal": 3.77129,
+        "errorChange": 4.2201
+      },
+      "adaptive": {
+        "mae": 9.70805,
+        "rms": 15.32308,
+        "over18": 14.24388,
+        "laplacian": 7.47068,
+        "temporal": 2.93613,
+        "errorChange": 3.65328
+      }
+    },
+    {
+      "id": "front",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 9.94051,
+        "temporal": 3.10029,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 10.84475,
+        "rms": 16.60228,
+        "over18": 17.41554,
+        "laplacian": 5.17387,
+        "temporal": 3.3722,
+        "errorChange": 4.12309
+      },
+      "adaptive": {
+        "mae": 9.51362,
+        "rms": 15.09486,
+        "over18": 13.61025,
+        "laplacian": 7.37519,
+        "temporal": 2.62401,
+        "errorChange": 3.66389
+      }
+    },
+    {
+      "id": "front",
+      "kind": "pan",
+      "dx": 3,
+      "dy": 2,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 9.86361,
+        "temporal": 3.06226,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 10.50697,
+        "rms": 15.94717,
+        "over18": 16.78175,
+        "laplacian": 4.99197,
+        "temporal": 3.41321,
+        "errorChange": 4.20513
+      },
+      "adaptive": {
+        "mae": 9.41338,
+        "rms": 14.84709,
+        "over18": 13.46133,
+        "laplacian": 6.97712,
+        "temporal": 2.55333,
+        "errorChange": 3.71634
+      }
+    },
+    {
+      "id": "front",
+      "kind": "slide",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 10.08735,
+        "temporal": 6.17818,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 11.44856,
+        "rms": 18.05359,
+        "over18": 18.39225,
+        "laplacian": 4.7201,
+        "temporal": 4.26761,
+        "errorChange": 6.49275
+      },
+      "adaptive": {
+        "mae": 11.06482,
+        "rms": 17.99885,
+        "over18": 17.0883,
+        "laplacian": 6.39362,
+        "temporal": 3.94561,
+        "errorChange": 6.1098
+      }
+    },
+    {
+      "id": "front",
+      "kind": "slide",
+      "dx": 4,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 10.08828,
+        "temporal": 14.03605,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 11.76225,
+        "rms": 18.62943,
+        "over18": 19.28118,
+        "laplacian": 4.62391,
+        "temporal": 7.95562,
+        "errorChange": 12.09995
+      },
+      "adaptive": {
+        "mae": 11.28217,
+        "rms": 18.27397,
+        "over18": 17.69096,
+        "laplacian": 6.1238,
+        "temporal": 8.99894,
+        "errorChange": 11.78882
+      }
+    },
+    {
+      "id": "high-ledge",
+      "kind": "pan",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.41465,
+        "temporal": 2.96223,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 8.26287,
+        "rms": 13.82717,
+        "over18": 12.00735,
+        "laplacian": 4.68654,
+        "temporal": 3.20331,
+        "errorChange": 3.30971
+      },
+      "adaptive": {
+        "mae": 7.14545,
+        "rms": 12.26979,
+        "over18": 9.28741,
+        "laplacian": 6.53905,
+        "temporal": 2.71364,
+        "errorChange": 2.97122
+      }
+    },
+    {
+      "id": "high-ledge",
+      "kind": "pan",
+      "dx": 0,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.56446,
+        "temporal": 3.00854,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 8.06824,
+        "rms": 13.31823,
+        "over18": 11.67339,
+        "laplacian": 4.66264,
+        "temporal": 3.3671,
+        "errorChange": 3.483
+      },
+      "adaptive": {
+        "mae": 7.2991,
+        "rms": 12.50684,
+        "over18": 9.6413,
+        "laplacian": 6.72648,
+        "temporal": 2.7456,
+        "errorChange": 3.04002
+      }
+    },
+    {
+      "id": "high-ledge",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.59303,
+        "temporal": 2.6533,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 8.31061,
+        "rms": 13.90855,
+        "over18": 12.14298,
+        "laplacian": 4.73666,
+        "temporal": 2.90536,
+        "errorChange": 3.3714
+      },
+      "adaptive": {
+        "mae": 7.12801,
+        "rms": 12.301,
+        "over18": 9.39867,
+        "laplacian": 6.70459,
+        "temporal": 2.39443,
+        "errorChange": 3.05348
+      }
+    },
+    {
+      "id": "high-ledge",
+      "kind": "pan",
+      "dx": 3,
+      "dy": 2,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.2553,
+        "temporal": 2.51809,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 7.79334,
+        "rms": 12.93491,
+        "over18": 11.01868,
+        "laplacian": 4.51053,
+        "temporal": 2.84279,
+        "errorChange": 3.34707
+      },
+      "adaptive": {
+        "mae": 6.91094,
+        "rms": 11.81673,
+        "over18": 8.66691,
+        "laplacian": 6.12517,
+        "temporal": 2.25216,
+        "errorChange": 2.99242
+      }
+    },
+    {
+      "id": "high-ledge",
+      "kind": "slide",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.4552,
+        "temporal": 4.0264,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 8.53042,
+        "rms": 14.58598,
+        "over18": 12.5299,
+        "laplacian": 4.44889,
+        "temporal": 3.48012,
+        "errorChange": 4.34446
+      },
+      "adaptive": {
+        "mae": 7.91358,
+        "rms": 13.85527,
+        "over18": 11.01906,
+        "laplacian": 5.86352,
+        "temporal": 3.22695,
+        "errorChange": 4.07774
+      }
+    },
+    {
+      "id": "high-ledge",
+      "kind": "slide",
+      "dx": 4,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.29645,
+        "temporal": 7.63813,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 9.2379,
+        "rms": 15.26286,
+        "over18": 13.6036,
+        "laplacian": 4.06344,
+        "temporal": 5.08814,
+        "errorChange": 7.10857
+      },
+      "adaptive": {
+        "mae": 8.78931,
+        "rms": 14.63679,
+        "over18": 12.25784,
+        "laplacian": 5.11664,
+        "temporal": 5.45359,
+        "errorChange": 6.99646
+      }
+    },
+    {
+      "id": "throne",
+      "kind": "pan",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.24901,
+        "temporal": 1.90103,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 2.74353,
+        "rms": 5.56735,
+        "over18": 1.59946,
+        "laplacian": 2.34887,
+        "temporal": 1.98342,
+        "errorChange": 1.06607
+      },
+      "adaptive": {
+        "mae": 2.3491,
+        "rms": 5.59293,
+        "over18": 1.03571,
+        "laplacian": 2.89359,
+        "temporal": 1.86839,
+        "errorChange": 0.94254
+      }
+    },
+    {
+      "id": "throne",
+      "kind": "pan",
+      "dx": 0,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.20779,
+        "temporal": 1.90455,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 2.71155,
+        "rms": 5.54446,
+        "over18": 1.52172,
+        "laplacian": 2.37305,
+        "temporal": 2.03268,
+        "errorChange": 1.0953
+      },
+      "adaptive": {
+        "mae": 2.33808,
+        "rms": 5.04092,
+        "over18": 1.01952,
+        "laplacian": 2.91496,
+        "temporal": 1.86489,
+        "errorChange": 0.94487
+      }
+    },
+    {
+      "id": "throne",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.28131,
+        "temporal": 1.50645,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 2.77198,
+        "rms": 5.73879,
+        "over18": 1.68958,
+        "laplacian": 2.37493,
+        "temporal": 1.62412,
+        "errorChange": 1.07859
+      },
+      "adaptive": {
+        "mae": 2.22817,
+        "rms": 4.80811,
+        "over18": 0.9404,
+        "laplacian": 2.90851,
+        "temporal": 1.48461,
+        "errorChange": 0.9378
+      }
+    },
+    {
+      "id": "throne",
+      "kind": "pan",
+      "dx": 3,
+      "dy": 2,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.19523,
+        "temporal": 1.34888,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 2.61577,
+        "rms": 5.39644,
+        "over18": 1.36203,
+        "laplacian": 2.32633,
+        "temporal": 1.47603,
+        "errorChange": 1.13783
+      },
+      "adaptive": {
+        "mae": 2.22482,
+        "rms": 4.964,
+        "over18": 0.9249,
+        "laplacian": 2.78187,
+        "temporal": 1.29895,
+        "errorChange": 0.96065
+      }
+    },
+    {
+      "id": "throne",
+      "kind": "slide",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.1669,
+        "temporal": 2.40261,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 3.14003,
+        "rms": 6.50463,
+        "over18": 2.45647,
+        "laplacian": 2.41527,
+        "temporal": 2.19594,
+        "errorChange": 1.78132
+      },
+      "adaptive": {
+        "mae": 2.83114,
+        "rms": 6.24702,
+        "over18": 1.66365,
+        "laplacian": 2.75745,
+        "temporal": 2.04282,
+        "errorChange": 1.58419
+      }
+    },
+    {
+      "id": "throne",
+      "kind": "slide",
+      "dx": 4,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.19503,
+        "temporal": 3.35212,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 3.70618,
+        "rms": 6.90287,
+        "over18": 2.70264,
+        "laplacian": 2.39938,
+        "temporal": 3.13294,
+        "errorChange": 2.7142
+      },
+      "adaptive": {
+        "mae": 3.85793,
+        "rms": 7.82378,
+        "over18": 3.14493,
+        "laplacian": 2.75979,
+        "temporal": 3.10944,
+        "errorChange": 2.56117
+      }
+    },
+    {
+      "id": "riverbank",
+      "kind": "pan",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.07149,
+        "temporal": 1.91799,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 2.53192,
+        "rms": 5.99969,
+        "over18": 2.66541,
+        "laplacian": 2.21595,
+        "temporal": 1.97933,
+        "errorChange": 0.96522
+      },
+      "adaptive": {
+        "mae": 2.29461,
+        "rms": 5.47449,
+        "over18": 1.99666,
+        "laplacian": 2.47331,
+        "temporal": 1.79421,
+        "errorChange": 0.81692
+      }
+    },
+    {
+      "id": "riverbank",
+      "kind": "pan",
+      "dx": 0,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.00575,
+        "temporal": 1.95603,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 2.76056,
+        "rms": 6.63925,
+        "over18": 3.30554,
+        "laplacian": 2.18122,
+        "temporal": 1.97455,
+        "errorChange": 1.01707
+      },
+      "adaptive": {
+        "mae": 2.52521,
+        "rms": 6.11635,
+        "over18": 2.65587,
+        "laplacian": 2.46217,
+        "temporal": 1.79585,
+        "errorChange": 0.86733
+      }
+    },
+    {
+      "id": "riverbank",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.08738,
+        "temporal": 1.58381,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 2.89641,
+        "rms": 6.93058,
+        "over18": 3.6372,
+        "laplacian": 2.22567,
+        "temporal": 1.58032,
+        "errorChange": 1.00553
+      },
+      "adaptive": {
+        "mae": 2.64054,
+        "rms": 6.42188,
+        "over18": 2.89513,
+        "laplacian": 2.49274,
+        "temporal": 1.40965,
+        "errorChange": 0.86324
+      }
+    },
+    {
+      "id": "riverbank",
+      "kind": "pan",
+      "dx": 3,
+      "dy": 2,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 2.84393,
+        "temporal": 1.33446,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 2.54388,
+        "rms": 6.14321,
+        "over18": 3.00861,
+        "laplacian": 2.13945,
+        "temporal": 1.33311,
+        "errorChange": 0.99348
+      },
+      "adaptive": {
+        "mae": 2.36677,
+        "rms": 5.73307,
+        "over18": 2.52047,
+        "laplacian": 2.30534,
+        "temporal": 1.13775,
+        "errorChange": 0.84146
+      }
+    },
+    {
+      "id": "riverbank",
+      "kind": "slide",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.02621,
+        "temporal": 3.55781,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 3.3398,
+        "rms": 7.6671,
+        "over18": 3.5705,
+        "laplacian": 2.31425,
+        "temporal": 3.226,
+        "errorChange": 2.4282
+      },
+      "adaptive": {
+        "mae": 3.0379,
+        "rms": 7.43514,
+        "over18": 2.91331,
+        "laplacian": 2.46409,
+        "temporal": 3.22791,
+        "errorChange": 2.31811
+      }
+    },
+    {
+      "id": "riverbank",
+      "kind": "slide",
+      "dx": 4,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 2.80962,
+        "temporal": 4.65448,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 4.31155,
+        "rms": 9.95614,
+        "over18": 5.62729,
+        "laplacian": 2.21665,
+        "temporal": 4.59149,
+        "errorChange": 3.72364
+      },
+      "adaptive": {
+        "mae": 3.95291,
+        "rms": 9.39665,
+        "over18": 5.02303,
+        "laplacian": 2.20467,
+        "temporal": 4.07411,
+        "errorChange": 3.13205
+      }
+    }
+  ],
+  "errors": []
+}

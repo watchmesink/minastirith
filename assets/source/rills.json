@@ -1,0 +1,5 @@
+[
+  {"z0": -1420, "slope": 0.276, "phase": 0, "start": -1080, "foot": -184, "rise": 34, "width": 2.7, "outlet":[10125,10350,10400,1546,0.62]},
+  {"z0": 856, "slope": 0.38, "phase": 1, "start": -661, "foot": -529, "rise": 38, "width": 2},
+  {"z0": 1925, "slope": 0.488, "phase": 2, "start": -551, "foot": -71, "rise": 71, "width": 2.36}
+]

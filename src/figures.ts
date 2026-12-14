@@ -1,17 +1,28 @@
 import * as THREE from 'three';
+import { axleHalf } from './track';
+import { animalJoints } from './limbs';
+import { drapery } from './headwear';
+import { pinions } from './pinions';
+import { grip, nail } from './grip';
+import { tailor } from './tailoring';
+import { bridle, iris, saddle } from './bridle';
+import type { Portrait, Portraits } from './portraits';
 import type { Vec3 } from './types';
 
 const skin=0xc99772, hair=0x39271f, leather=0x493326, oak=0x80552f, iron=0x393d42;
 const linen=0xe3d3b2, steel=0x9aadb8, umber=0x724728, sable=0x242b34;
-const uniform:Record<string,number>={guard:sable,soldier:0x475967,rider:0x665d49,
+const uniform:Record<string,number>={citadel:0x181a1d,guard:sable,soldier:0x475967,rider:0x665d49,
+  artisan:0x91684b,porter:0x746656,matron:0x815849,clerk:0x455461,
   merchant:0xa86c43,potter:0x936449,farmer:0x8c784c,customer:0x6a8276,child:0xb29067,citizen:0x95836b};
 
 // (height, half width, half depth, forward offset, lateral offset). All
 // sections stand in metres. The joint code and pivot travel with each vertex.
 type Section=[number,number,number,number?,number?];
-const enum Part { Body=0, Leg, Arm, Head, Wheel, Wing, Hoof, Chest, Tail, Work, Forearm }
+const enum Part { Body=0, Leg, Arm, Head, Wheel, Wing, Hoof, Chest, Tail, Work, Forearm, Mantle, Mounted, MountedHead, Driver, DriverHead, Rein, DriverRein }
 
-export function figure(kind:string, detail:boolean):THREE.BufferGeometry {
+export function figure(kind:string, detail:boolean, portraits?:Portraits):THREE.BufferGeometry {
+  const covered=kind==='wain';
+  if(covered)kind='cart';
   const pos:number[]=[], col:number[]=[], rig:number[]=[], index:number[]=[];
   let pivot:Vec3=[0,0,0], part=0;
   const joint=(code:number,x=0,y=0,z=0)=>{part=code;pivot=[x,y,z];};
@@ -19,24 +30,60 @@ export function figure(kind:string, detail:boolean):THREE.BufferGeometry {
   function vertex(x:number,y:number,z:number,color:number,dyed=false) {
     pigment.setHex(color);
     pos.push(x,y,z);
-    col.push(pigment.r,pigment.g,pigment.b,dyed?1:color===skin?2:color===hair?3:0);
+    col.push(pigment.r,pigment.g,pigment.b,dyed?1:color===skin||color===nail?2:color===hair?3:color===steel?4:color===iron?5:color===iris?8:color===leather?9:0);
     rig.push(...pivot,part);
   }
-  function section(color:number, rows:Section[], sides=8, dyed=false) {
+  const smooth:{at:number,normal:THREE.BufferAttribute|THREE.InterleavedBufferAttribute}[]=[];
+  function study(key:Portrait,rise:number,offset:number,beast=false){
+    const mesh=portraits!.get(key);
+    const p=mesh.getAttribute('position'),rgb=mesh.getAttribute('color'),start=pos.length/3;
+    const limbs=beast?animalJoints(mesh,key):undefined;
+    smooth.push({at:start,normal:mesh.getAttribute('normal')});
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),h=p.getY(i),z=p.getZ(i);
+      const anchor=limbs?.[i];
+      if(anchor)joint(anchor.side?Part.Hoof*anchor.side:Part.Tail,anchor.x,anchor.y,offset+anchor.z);
+      else if(beast)joint(Part.Body);
+      // Correct the few millimetres introduced by simplifying a hoof.
+      const sole=anchor?anchor.ground*(1-THREE.MathUtils.smoothstep(h/anchor.y,.2,.8)):0;
+      pigment.setRGB(rgb.getX(i),rgb.getY(i),rgb.getZ(i)).convertSRGBToLinear();
+      pos.push(x,h+rise-sole,z+offset);
+      // The eighths select strips in the atlas. The upper bits still
+      // distinguish the skin shading model from horn, hair and metal.
+      col.push(pigment.r,pigment.g,pigment.b,beast?7:key==='clean'?6:key==='bearded'?6.125:6.25);
+      rig.push(...pivot,part);
+    }
+    for(let i=0;i<mesh.index!.count;i++)index.push(start+mesh.index!.getX(i));
+  }
+  function section(color:number, rows:Section[], sides=8, dyed=false, folds=0) {
     const start=pos.length/3;
     for(let i=0;i<rows.length;i++){
       const [y,rx,rz,z=0,x=0]=rows[i];
       for(let j=0;j<sides;j++){
         const angle=Math.PI*2*j/sides;
-        vertex(x+rx*Math.cos(angle),y,z+rz*Math.sin(angle),color,dyed);
+        const wave=folds*angle+y*.69+.54*Math.sin(3*angle+y*.82);
+        const drape=folds?(.073*Math.cos(wave)+.018*Math.sin(2*wave))*(1.1-.51*i/rows.length):0;
+        vertex(x+rx*(1+drape)*Math.cos(angle),y+drape*.072,z+rz*(1+drape)*Math.sin(angle),color,dyed);
         if(i>0){
           const a=start+(i-1)*sides+j,b=start+(i-1)*sides+(j+1)%sides;
           index.push(a,a+sides,b,b,a+sides,b+sides);
         }
       }
     }
-    const last=start+(rows.length-1)*sides;
-    for(let i=1;i<sides-1;i++)index.push(start,start+i,start+i+1,last,last+i+1,last+i);
+    // Cut edges of hems and collars have independent normals. A fan
+    // sharing its first vertex with the side would pull one fold inward.
+    for(const top of [false,true]){
+      const row=rows[top?rows.length-1:0],ring=top?start+(rows.length-1)*sides:start;
+      const centre=pos.length/3;
+      vertex(row[4]??0,row[0],row[3]??0,color,dyed);
+      for(let i=0;i<sides;i++){
+        const k=3*(ring+i);
+        vertex(pos[k],pos[k+1],pos[k+2],color,dyed);
+        const a=centre+i+1,b=centre+(i+1)%sides+1;
+        if(top)index.push(centre,b,a);
+        else index.push(centre,a,b);
+      }
+    }
   }
   function oval(color:number,x:number,y:number,z:number,rx:number,ry:number,rz:number,sides=8) {
     section(color,[[-1,.24],[-.55,.86],[.1,1],[.64,.8],[1,.22]].map(([h,r])=>
@@ -62,131 +109,388 @@ export function figure(kind:string, detail:boolean):THREE.BufferGeometry {
     }
   }
 
+  const hats=drapery(vertex,()=>pos.length/3,index);
+  const {cloak,seam,bentSleeve,palm,purse,apron}=tailor(vertex,oval,()=>pos.length/3,index);
+
   function person(seat?:[number,number]){
+    const first=rig.length;
     const c=uniform[kind]??uniform.farmer;
-    const soldier=kind==='guard'||kind==='soldier';
-    const worker=kind==='potter'||kind==='merchant'||kind==='customer';
+    const ceremonial=kind==='citadel';
+    const soldier=ceremonial||kind==='guard'||kind==='soldier';
+    const gown=kind==='matron'||kind==='customer';
+    const worker=kind==='potter'||kind==='merchant'||gown;
+    const mantle=soldier||kind==='customer'||kind==='porter'||kind==='clerk';
+    const hem=soldier?.514:worker?.19:kind==='clerk'?.291:kind==='porter'?.531:kind==='artisan'?.608:.674;
     const [rise,z]=seat??[0,0];
     const y=rise;
-    joint(seat?Part.Body:Part.Chest);
-    section(c,[[y+.71,.212,.157,z],[y+.96,.16,.122,z],[y+1.24,.197,.133,z+.008],
+    joint(seat?Part.Body:Part.Chest,0,seat?0:.8);
+    if(detail&&!seat){
+      // Taper at the belt, let the cloth fall over the hips. Keep the
+      // embroidery clear of the heavier lateral folds of the tunic.
+      const wide=hem<.4;
+      const drape:Section[]=wide?[[hem,.274,.232,-.025],[hem+.063,.27,.223,-.022],
+        [.391,.259,.219,-.016],[.462,.249,.213,-.014],[.544,.245,.20,-.009],[.676,.224,.18,-.008]]:
+        [[hem,.241,.185,z+.012],[hem+.048,.237,.18,z+.012]];
+      section(c,[...drape,[.783,.208,.16,z],[.899,.193,.143,z],[.984,.154,.111,z]],44,!soldier,11);
+      if(soldier)for(const h of [hem+.012,hem+.037])
+        section(0x8d8876,[[h,.244,.187,z+.012],[h+.006,.243,.186,z+.012]],44,false,11);
+      section(c,[[.967,.164,.123],[1.005,.181,.132],[1.042,.187,.138],[1.071,.17,.129],
+        [1.112,.178,.132],[1.19,.19,.134,.003],[1.27,.203,.135,.003],[1.36,.219,.118],
+        [1.409,soldier?.165:.137,.093],[1.442,soldier?.101:.079,.068]],32,!soldier,soldier?0:8);
+    }else if(detail){
+      // The riding tunic bunches at the belt and parts over the saddle.
+      section(c,[[y+.716,.252,.206,z-.033],[y+.762,.236,.191,z-.02],[y+.811,.207,.151,z],
+        [y+.868,.219,.157,z-.013],[y+.924,.185,.14,z],[y+.977,.158,.118,z],[y+1.013,.184,.144,z],
+        [y+1.083,.183,.132,z],[y+1.227,.196,.144,z+.006],[y+1.329,.224,.13,z+.022],
+        [y+1.358,.221,.117,z],[y+1.416,.169,.093,z],[y+1.448,.097,.096,z]],29,true,8);
+      const wrap=kind==='rider'?0x39474b:0xbba27b;
+      section(wrap,[[y+1.322,.241,.136,z+.004],[y+1.341,.251,.148,z+.004],[y+1.354,.246,.151,z],
+        [y+1.392,.213,.15,z],[y+1.42,.17,.14,z],[y+1.431,.136,.131,z],
+        [y+1.446,.111,.123,z],[y+1.463,.1,.115,z+.004],[y+1.472,.081,.101,z+.01]],40,true,8);
+      section(wrap,[[y+1.397,.154,.114,z+.009],[y+1.421,.151,.141,z+.008],[y+1.434,.139,.143,z+.007],
+        [y+1.449,.115,.127,z+.006],[y+1.464,.103,.12,z+.006],[y+1.473,.083,.107,z+.008]],36,true,5);
+      if(kind==='rider'){
+        cloak(0x37404a,true,y,z,true);
+        section(0x404d51,[[y+1.21,.074,.066,z-.194],[y+1.243,.132,.096,z-.189],
+          [y+1.316,.187,.107,z-.15],[y+1.383,.181,.111,z-.12],[y+1.406,.15,.099,z-.095],
+          [y+1.434,.131,.102,z-.078],[y+1.451,.109,.105,z-.033]],36,true,8);
+      }
+      for(const s of [-1,1]){
+        rod(leather,[s*.044,y+1.014,z+.149],[s*.031,y+1.323,z+.157],.009);
+        for(const k of [1.048,1.114,1.181,1.248,1.315])oval(0xbca275,s*.036,y+k,z+.162,.009,.011,.009);
+      }
+      oval(0x836334,0,y+1.35,z+.158,.034,.034,.008,16);
+      oval(0xd1ad6a,0,y+1.35,z+.164,.031,.031,.006,16);
+      oval(0x493929,0,y+1.35,z+.167,.024,.024,.005,16);
+      oval(0xb88e48,0,y+1.35,z+.17,.017,.017,.006,12);
+      for(let j=0;j<8;j++){
+        const t=j*Math.PI/4;
+        oval(0xdac38b,.024*Math.sin(t),y+1.35+.024*Math.cos(t),z+.17,.003,.003,.003,6);
+      }
+    }else section(c,[[seat?y+.71:hem,hem<.4?.251:.216,hem<.4?.205:.157,z],[y+.96,.16,.122,z],[y+1.24,.197,.133,z+.008],
       [y+1.37,.237,.119,z],[y+1.445,.1,.093,z]],detail?10:5,!soldier);
     if(detail){
-      if(!seat&&['merchant','customer','potter'].includes(kind)){
-        section(c,[[.19,.259,.214,-.029],[.64,.232,.174,-.013],[.96,.171,.133]],12,true);
+      section(leather,[[y+.949,.185,.15,z],[y+.958,.185,.153,z],[y+.994,.18,.15,z],[y+1.001,.179,.145,z]],22);
+      for(const side of [-1,1]){
+        for(let j=0;j<3;j++)oval(0xb89565,side*(.073+j*.035),y+.977,z+.143-j*.025,.006,.006,.005,5);
+        section(leather,[[y+.93,.022,.015,z+.129,side*.099],[y+1.013,.019,.014,z+.12,side*.099]],7);
       }
-      section(leather,[[y+.94,.177,.142,z],[y+1.006,.17,.135,z]],10);
-      oval(0xb5904e,0,y+.975,z+.143,.047,.034,.012,6);
-      if(!seat)oval(leather,-.185,y+.892,z+.036,.076,.094,.084,6);
-      if(kind==='potter'||kind==='merchant'){
-        section(0x916a4d,[[.54,.212,.052,.129],[.97,.162,.026,.13],[1.27,.12,.028,.131]],8);
-      }
-      if(kind==='guard'||kind==='customer'||kind==='soldier'){
-        section(soldier?sable:0x5e493a,[[y+.37,.316,.098,z-.193],[y+.92,.245,.093,z-.16],
-          [y+1.36,.259,.1,z-.081],[y+1.446,.122,.092,z-.04]],9,!soldier);
-      }
-      section(soldier?steel:linen,[[y+1.336,.204,.149,z],[y+1.396,.23,.139,z],[y+1.458,.096,.105,z]],10);
-      if(!seat&&!soldier){
-        // Folded collar, stitched centre seam and contrasting rolled hem.
-        section(0xbba983,[[1.39,.214,.15,z],[1.417,.201,.135,z],[1.451,.111,.106,z]],10,true);
-        rod(leather,[0,1.187,.151],[0,1.37,.151],.005,.014,4);
-        for(let i=0;i<3;i++)
-          rod(0xe4d2ab,[-.032,1.214+i*.042,.155],[.032,1.238+i*.042,.151],.005,.006,4);
-        const hem=worker?.207:.726,w=worker?.264:.216,d=worker?.219:.159;
-        section(0x5c5342,[[hem,w,d,worker?-.028:0],[hem+.037,w,d,worker?-.028:0]],10,true);
+      oval(0xb5904e,0,y+.975,z+.154,.038,.033,.009,12);
+      oval(iron,0,y+.975,z+.161,.03,.022,.006,12);
+      oval(0xc3a272,0,y+.975,z+.166,.013,.014,.006,8);
+      if(!seat)purse(leather);
+      if(kind==='potter'||kind==='merchant')apron(kind==='potter');
+      if(mantle){
+        joint(Part.Mantle,0,y+1.395,z);
+        cloak(soldier?0x20242c:kind==='clerk'?0x4d5665:0x5e493a,!soldier,y,z,false);
+        joint(Part.Chest,0,.8);
       }
       if(soldier){
-        rod(linen,[0,y+1.061,z+.14],[0,y+1.27,z+.15],.012,.009);
-        for(const side of [-1,1])for(let i=0;i<3;i++)
-          rod(linen,[0,y+1.11+i*.052,z+.144],[side*(.077-.014*i),y+1.183+i*.046,z+.147],.009,.004,4);
+        section(iron,[[y+1.334,.203,.141,z],[y+1.379,.224,.134,z],[y+1.45,.095,.099,z]],18);
+        section(steel,[[y+1.36,.198,.144,z],[y+1.374,.202,.145,z],[y+1.414,.16,.128,z],
+          [y+1.456,.098,.098,z],[y+1.472,.096,.099,z]],20);
+        section(iron,[[y+1.432,.14,.117,z],[y+1.439,.13,.115,z]],20);
+        for(const side of [-1,1]){
+          oval(iron,side*.156,y+1.356,z+.102,.03,.029,.019,10);
+          oval(steel,side*.156,y+1.356,z+.115,.021,.021,.011,10);
+        }
+      }
+      if(!seat&&!soldier){
+        // Folded collar, stitched centre seam and contrasting rolled hem.
+        hats.collar(kind,mantle);
+        // Bound edge of the linen shirt shows in the front slit.
+        if(['citizen','farmer','child'].includes(kind))for(const side of [-1,1]){
+          rod(0x64412b,[side*.008,1.164,.145],[side*.027,1.304,.138],.007,.009,6);
+          rod(0xc3aa76,[side*.013,1.17,.15],[side*.033,1.301,.144],.0017,.0032,6);
+          for(let i=0;i<4;i++)rod(leather,[side*(.009+i*.004),1.179+i*.029,.152],
+            [-side*(.016+i*.004),1.201+i*.029,.152],.0027,.0025,5);
+        }
+        const wide=hem<.4,w=wide?.278:.246,d=wide?.236:.19;
+        for(const [dy,depth] of [[.012,.006],[.027,.018]])section(kind==='clerk'?0x987342:0x524534,
+          [[hem+dy,w,d,wide?-.025:.012],[hem+dy+depth,w-.001,d-.002,wide?-.025:.012]],44,true,11);
+        if(['artisan','porter','matron'].includes(kind)){
+          oval(0xb79c69,-.112,1.365,.192,.022,.022,.009,12);
+          oval(0x395654,-.112,1.365,.198,.014,.014,.007,12);
+        }
+      }
+      if(ceremonial){
+        // The flowering tree, silver crown and seven points are stitched
+        // into the surcoat, following the curvature of the breast.
+        const ivory=0xf0efdf;
+        function stitch(x:number,h:number):Vec3{
+          const depth=.137+.018*(h-1.054)/.282;
+          return [x,y+h,z+depth*Math.sqrt(1-x*x/.043)+.004];
+        }
+        const line=(u:number,v:number,x:number,h:number,w=.0039)=>{
+          rod(ivory,stitch(u,v),stitch(x,h),w,w*.71,5);
+        };
+        line(0,1.048,0,1.23,.0082);
+        line(0,1.20,0,1.261);
+        for(const side of [-1,1]){
+          for(let i=0;i<3;i++){
+            line(0,1.141+i*.034,side*(.087-.017*i),1.177+i*.038,.0051);
+            line(side*(.039-.008*i),1.16+i*.034,side*(.048-.011*i),1.213+i*.028,.0038);
+            line(0,1.073,side*(.018+i*.019),1.038+i*.006,.0042);
+            for(let j=0;j<3;j++){
+              const x=side*(.086-.017*i-.018*j);
+              oval(ivory,...stitch(x,1.184+i*.037+.015*j),.006,.006,.005,4);
+            }
+          }
+          line(-.033,1.275,.033,1.275);
+          line(side*.028,1.276,side*.034,1.302);
+          line(side*.03,1.28,0,1.296);
+          line(0,1.275,0,1.305,.004);
+        }
+        for(let j=-3;j<=3;j++){
+          const x=.116*Math.sin(j*.412),yy=1.25+.076*Math.cos(j*.412);
+          for(let k=0;k<4;k++){
+            const dx=.011*Math.cos(k*.7854),dy=.011*Math.sin(k*.7854);
+            line(x-dx,yy-dy,x+dx,yy+dy,.0029);
+          }
+        }
       }
     }
     joint(Part.Head,0,y+1.42,z);
-    if(detail){
-      section(skin,[[y+1.384,.068,.071,z],[y+1.482,.065,.071,z],
-        [y+1.488,.038,.049,z+.079],[y+1.52,.077,.089,z+.038],
-        [y+1.584,.101,.114,z+.018],[y+1.621,.101,.111,z+.014],
-        [y+1.642,.102,.116,z+.014],[y+1.691,.096,.108,z],[y+1.74,.06,.076,z]],12);
+    if(detail&&portraits){
+      const face=gown?'braided':(['merchant','farmer','artisan','potter','guard','cart'].includes(kind)?'bearded':'clean');
+      section(skin,[[y+1.4,.067,.067,z],[y+1.479,.048,.052,z+.009],[y+1.52,.045,.046,z+.019]],16);
+      study(face,y,z);
     }else{
       section(skin,[[y+1.39,.068,.071,z],[y+1.49,.07,.07,z+.012],[y+1.51,.074,.09,z+.038],
-        [y+1.607,.101,.116,z+.015],[y+1.696,.096,.108,z],[y+1.74,.06,.076,z]],5);
-    }
-    section(soldier?steel:hair,[[y+1.559,.114,.091,z-.037],[y+1.659,.115,.132,z-.005],
-      [y+1.731,.103,.112,z],[y+1.769,.036,.053,z]],detail?10:5);
-    if(detail){
-      section(skin,[[y+1.568,.017,.016,z+.131],[y+1.576,.02,.026,z+.133],
-        [y+1.61,.012,.021,z+.12],[y+1.642,.009,.014,z+.117]],7);
-      for(const side of [-1,1]){
-        oval(skin,side*.098,y+1.59,z,.019,.032,.02,5);
-        oval(0xe5d2b9,side*.039,y+1.615,z+.115,.019,.006,.008,6);
-        oval(0x352820,side*.037,y+1.615,z+.121,.007,.0065,.005,5);
-        if(!soldier&&kind!=='customer'){
-          oval(hair,side*.094,y+1.621,z+.013,.018,.046,.023,6);
-          oval(hair,side*.079,y+1.573,z-.058,.037,.086,.041,6);
+        [y+1.607,.097,.106,z+.015],[y+1.696,.096,.108,z],[y+1.74,.06,.076,z]],detail?12:5);
+      section(soldier?steel:hair,[[y+1.559,.098,.09,z-.036],[y+1.659,.102,.116,z],
+        [y+1.72,.089,.108,z],[y+1.749,.035,.052,z]],detail?10:5);
+      if(detail){
+        section(skin,[[y+1.568,.018,.021,z+.124],[y+1.581,.016,.024,z+.125],[y+1.63,.01,.013,z+.115]],7);
+        for(const side of [-1,1]){
+          oval(skin,side*.096,y+1.59,z,.017,.032,.018,6);
+          oval(hair,side*.037,y+1.615,z+.113,.011,.003,.004,7);
+          rod(hair,[side*.021,y+1.634,z+.116],[side*.065,y+1.63,z+.096],.004,.003,5);
         }
-        rod(hair,[side*.021,y+1.638,z+.126],[side*.068,y+1.634,z+.098],.005,.004,4);
+        oval(0x945d48,0,y+1.54,z+.126,.02,.004,.005,8);
       }
-      rod(0x875544,[-.024,y+1.54,z+.129],[.024,y+1.54,z+.129],.004);
-      if(kind==='citizen'||kind==='merchant'){
-        for(const x of [-.055,0,.055])
-          oval(hair,x,y+1.669,z+.103-Math.abs(x)*.32,.038,.032,.029,6);
-      }
-      if(kind==='merchant'||kind==='farmer')
-        section(0x5d4031,[[y+1.428,.042,.04,z+.076],[y+1.516,.085,.098,z+.04],[y+1.546,.095,.104,z+.029]],8);
+    }
+    if(detail){
       if(soldier){
-        section(steel,[[y+1.641,.133,.154,z],[y+1.74,.119,.132,z],[y+1.873,.022,.035,z]],10);
-        section(iron,[[y+1.641,.14,.157,z],[y+1.664,.139,.157,z]],10);
-        for(const side of [-1,1])oval(steel,side*.103,y+1.576,z+.032,.018,.095,.055,6);
+        const height=ceremonial?1.918:1.82;
+        const casque:Section[]=[[y+1.641,.124,.143,z],[y+1.711,.117,.13,z],
+          [y+1.766,.098,.106,z],[y+(height+1.77)*.5,.058,.067,z-.007],
+          [y+height,.012,.017,z-.023]];
+        section(steel,casque,24);
+        for(let k=0;k<8;k++){
+          const a=k*Math.PI/4;
+          const ridge=casque.map(([h,w,d,p]):Vec3=>[Math.sin(a)*w,h,p!+Math.cos(a)*d]);
+          for(let j=1;j<ridge.length;j++)rod(k%2?iron:steel,ridge[j-1],ridge[j],k%2?.0023:.0052,k%2?.0025:.004,6);
+        }
+        section(iron,[[y+1.641,.134,.148,z],[y+1.67,.132,.148,z]],16);
+        section(steel,[[y+1.668,.135,.15,z],[y+1.68,.133,.15,z]],16);
+        for(const side of [-1,1]){
+          section(steel,[[y+1.48,.013,.016,z+.071,side*.072],[y+1.53,.022,.057,z+.054,side*.089],
+            [y+1.606,.018,.067,z+.037,side*.104],[y+1.665,.02,.076,z+.023,side*.109]],9);
+          for(let i=0;i<6;i++){
+            const a=side*(i+.42)*.38;
+            oval(steel,.133*Math.sin(a),y+1.656,z+.148*Math.cos(a),.005,.005,.005,6);
+          }
+          if(!ceremonial)continue;
+          // White sea-bird pinions above the cheek pieces (Book V.1).
+          oval(steel,side*.127,y+1.678,z+.007,.028,.049,.053,9);
+          pinions(side,y,z,(...args)=>{
+            vertex(...args);col[col.length-1]=10;
+          },()=>pos.length/3,index);
+        }
       }else if(kind==='farmer'||kind==='cart'){
-        section(0xc9a55e,[[y+1.683,.254,.251,z],[y+1.712,.236,.241,z],
-          [y+1.728,.134,.15,z],[y+1.82,.095,.11,z]],12);
+        hats.harvest(y,z);
+      }else if(kind==='porter'){
+        // Folded hood resting against the back of the neck, clear of the face.
+        section(0x72523c,[[1.202,.083,.062,z-.204],[1.35,.176,.13,z-.15],
+          [1.451,.159,.132,z-.123],[1.499,.134,.111,z-.1]],32,true,7);
       }else if(kind==='customer'){
-        section(linen,[[y+1.357,.178,.1,z-.112],[y+1.508,.138,.109,z-.078],
-          [y+1.664,.127,.144,z-.022],[y+1.736,.116,.127,z-.026],[y+1.783,.065,.079,z-.034]],10,true);
-        section(0xb89c6d,[[y+1.669,.131,.148,z-.022],[y+1.694,.13,.149,z-.025]],10,true);
+        hats.veil(y,z);
       }else if(kind==='merchant'||kind==='citizen'){
-        section(kind==='merchant'?0x832e27:0x654e3b,[[y+1.675,.114,.14,z],[y+1.753,.145,.143,z],
-          [y+1.806,.081,.087,z-.038,.028]],9,true);
+        hats.wool(y,z,kind==='merchant');
       }
     }
     for(const side of [-1,1]){
       const x=.102*side;
       joint(seat?0:side*Part.Leg,x,.8,0);
       if(!seat){
-        section(0x46403a,[[.095,.055,.061,.014,x],[.33,.072,.077,-.012,x],
-          [.46,.068,.076,.025,x],[.839,.102,.107,0,x]],detail?7:4);
+        // The closed lining hides the knee under a full-length robe.
+        // Keep a little overlap inside the moving hem at the top of the boot.
+        if(hem>.4)section(0x46403a,[[.095,.055,.061,.014,x],[.33,.072,.077,-.012,x],
+          [.374,.068,.073,.002,x],[.406,.066,.073,.011,x],[.429,.067,.074,.017,x],
+          [.46,.068,.076,.025,x],[hem+.11,.085,.087,0,x]],detail?10:5);
         if(detail){
-          section(leather,[[.055,.066,.073,0,x],[.17,.063,.078,-.01,x],[.353,.081,.086,0,x]],7);
-          section(leather,[[.012,.071,.133,.047,x],[.064,.074,.144,.051,x],[.133,.06,.081,0,x]],8);
+          section(leather,[[.055,.066,.073,0,x],[.135,.067,.081,-.007,x],[.17,.06,.075,-.01,x],
+            [.197,.069,.079,-.01,x],[.225,.064,.078,-.009,x],[.33,.079,.088,-.008,x],[.383,.083,.091,.005,x]],12);
+          for(const h of [.16,.198,.338,.364]) {
+            const r=h>.3?.084:.07;
+            section(h<.3?0x3a281d:leather,[[h,r,r+.011,h<.3?-.01:0,x],[h+.018,r+.003,r+.014,h<.3?-.01:0,x]],12);
+          }
+          section(0x211c18,[[0,.064,.132,.048,x],[.008,.07,.143,.05,x],[.019,.071,.144,.05,x]],18);
+          section(0x785030,[[.017,.072,.145,.05,x],[.022,.072,.145,.05,x],[.027,.069,.14,.05,x]],18);
+          section(leather,[[.022,.068,.14,.049,x],[.041,.069,.141,.049,x],
+            [.059,.066,.135,.046,x],[.071,.063,.12,.035,x],[.078,.062,.098,.017,x],
+            [.095,.067,.084,.003,x],[.106,.068,.085,.001,x],[.132,.061,.077,0,x]],18);
+        }else{
+          section(leather,[[0,.069,.134,.05,x],[.078,.067,.123,.044,x],
+            [.172,.063,.075,0,x],[.381,.078,.091,0,x]],6);
         }
+      }else if(detail&&kind==='rider'){
+        const p=(a:number,h:number,d:number):Vec3=>[side*a,y+h,z+d];
+        // Inner thigh against the saddle, heel low, ball of the foot
+        // over the tread. The leather follows the calf and narrows at the ankle.
+        seam(0x4e4537,[[p(.126,.854,.005),.126,.115],[p(.19,.806,.051),.122,.11],
+          [p(.232,.763,.087),.111,.11],[p(.269,.721,.129),.104,.107],
+          [p(.293,.685,.162),.102,.106],[p(.313,.645,.197),.096,.102],
+          [p(.331,.598,.237),.088,.1],[p(.339,.568,.254),.083,.092],
+          [p(.342,.549,.263),.085,.094],[p(.346,.521,.268),.079,.086],
+          [p(.347,.495,.268),.078,.079],[p(.346,.47,.263),.073,.075],
+          [p(.345,.447,.26),.071,.073],[p(.345,.42,.244),.064,.066]],18,4,true);
+        const calf:Section[]=[
+          [.074,.06,.066,.15],[.139,.065,.072,.157],[.154,.07,.077,.161],
+          [.164,.065,.074,.163],[.181,.068,.076,.166],[.201,.065,.075,.17],
+          [.283,.075,.084,.185],[.369,.079,.09,.215],[.414,.079,.088,.239],
+          [.443,.083,.091,.245],[.463,.083,.093,.252],[.472,.075,.081,.252]
+        ].map(([h,w,d,b])=>[y+h,w,d,z+b,.347*side]);
+        section(leather,calf,16);
+        section(0x2e211c,[[y+.399,.081,.091,z+.229,side*.347],[y+.451,.088,.097,z+.246,side*.347],
+          [y+.457,.086,.096,z+.247,side*.347]],16);
+        for(const [h,r,d] of [[.195,.069,.17],[.409,.085,.231],[.443,.089,.246]]){
+          section(0x6c482e,[[y+h,r,r+.01,z+d,side*.347],[y+h+.011,r+.002,r+.012,z+d+.004,side*.347]],16);
+          oval(0x93724a,...p(.347+r,h+.006,d+.014),.004,.007,.007,7);
+        }
+        section(0x271e19,[[y+.034,.068,.139,z+.209,side*.347],[y+.052,.071,.146,z+.212,side*.347]],14);
+        section(leather,[[y+.051,.069,.145,z+.212,side*.347],[y+.083,.066,.143,z+.216,side*.347],
+          [y+.113,.064,.111,z+.187,side*.347],[y+.148,.058,.076,z+.152,side*.347]],16);
+        for(const k of [-1,1]){
+          seam(iron,[[p(.352,.223,.3),.009],[p(.348+k*.053,.201,.295),.009],
+            [p(.348+k*.076,.148,.285),.009],[p(.348+k*.083,.093,.267),.009],
+            [p(.348+k*.084,.038,.245),.009],[p(.348+k*.068,.026,.245),.009]],8,0,false,[0,0,1]);
+        }
+        rod(iron,p(.274,.026,.245),p(.422,.026,.245),.012,.012,9);
+        oval(0x63442f,...p(.352,.223,.3),.021,.021,.022,9);
       }else{
         const sx=side*(kind==='rider'?.353:.16);
-        rod(iron,[x,y+.83,z],[sx,y+.5,z+.265],.108,.081);
-        rod(leather,[sx,y+.52,z+.265],[sx,y+.116,z+.156],.092,.061);
-        if(detail)oval(leather,sx,y+.099,z+.227,.073,.072,.151);
+        const knee:Vec3=[sx,y+.5,z+.265];
+        rod(0x504236,[x,y+.83,z],knee,.112,.074,detail?12:5);
+        rod(leather,[sx,y+.52,z+.265],[sx,y+.116,z+.156],.092,.061,detail?12:5);
+        if(detail){
+          oval(0x594c3b,...knee,.081,.093,.087);
+          oval(leather,sx,y+.099,z+.227,.073,.072,.151);
+          for(const f of [.42,.46]){
+            rod(0x68442a,[sx,y+f,z+.245],[sx,y+f+.035,z+.254],.096,.101,12);
+          }
+        }
       }
       const shoulder:Vec3=[side*.202,y+1.329,z];
       joint(seat?0:side*(worker?Part.Work:Part.Arm),...shoulder);
       const elbow:Vec3=[side*.261,y+1.061,z+(seat||kind==='potter'?.204:.062)];
       const hand:Vec3=seat?[side*.135,y+1.053,z+.503]:
-        kind==='potter'?[side*.117,1.18,.534]:[side*.265,.821,.145];
-      rod(c,shoulder,elbow,.092,.073,detail?8:4,!soldier);
-      if(!seat&&kind!=='potter')joint(side*Part.Forearm,...shoulder);
-      rod(soldier?steel:c,elbow,hand,.077,.045,detail?7:4,!soldier);
-      if(detail){
-        oval(skin,...hand,.044,.069,.042,7);
-        oval(skin,hand[0]-side*.031,hand[1]+.006,hand[2]+.024,.019,.039,.023,5);
-        joint(seat?0:side*(worker?Part.Work:Part.Arm),...shoulder);
-        section(soldier?steel:c,[[y+1.27,.086,.093,z,side*.202],[y+1.351,.09,.092,z,side*.202],
-          [y+1.409,.049,.062,z,side*.192]],7,!soldier);
-
+        kind==='potter'?[side*.143,1.247,.508]:[side*.265,.821,.145];
+      const fitted=detail&&!soldier&&!seat&&kind!=='potter';
+      const bent=detail&&!!(seat||kind==='potter');
+      if(bent)bentSleeve(c,side,y,z,kind==='potter',hand);
+      else if(fitted){
+        // Model each sleeve in one uninterrupted sweep. The rig bends a
+        // band of vertices about the elbow, including the folds in the cuff.
+        joint(side*Part.Forearm,...shoulder);
+        const rings:Section[]=[
+          [.846,.046,.048,.137,side*.265],[.878,.053,.053,.125,side*.266],
+          [.897,.064,.065,.12,side*.266],[.912,.061,.061,.115,side*.266],
+          [.957,.073,.072,.099,side*.264],[.979,.067,.071,.092,side*.262],
+          [1.007,.075,.077,.081,side*.263],[1.029,.081,.076,.074,side*.264],
+          [1.051,.075,.074,.067,side*.264],[1.084,.082,.078,.057,side*.258],
+          [1.103,.078,.074,.053,side*.255],[1.135,.086,.082,.044,side*.248],
+          [1.18,.084,.087,.034,side*.24],[1.245,.088,.093,.018,side*.225],
+          [1.286,.095,.101,.011,side*.212],[1.33,.098,.102,.002,side*.198],
+          [1.372,.083,.091,0,side*.183],[1.388,.067,.069,0,side*.166],
+          [1.397,.04,.041,0,side*.145]];
+        section(c,rings,20,true,5);
+        section(0x725945,[[.839,.051,.052,.139,side*.265],[.851,.052,.053,.137,side*.265],
+          [.883,.057,.058,.125,side*.266]],18,true,4);
+        section(linen,[[.825,.042,.043,.144,side*.265],[.852,.047,.048,.134,side*.265]],16,true,5);
+      }else{
+        rod(c,shoulder,elbow,.079,.068,detail?12:4,!soldier);
+        if(detail){
+          const cuff:Vec3=[elbow[0]-.018*side,elbow[1]+.081,elbow[2]-(elbow[2]-z)*.31];
+          rod(c,cuff,elbow,.079,.075,11,!soldier);
+          if(soldier)rod(iron,cuff,[cuff[0]+side*.004,cuff[1]-.014,cuff[2]+.004],.08,.081,12);
+        }
+        if(!seat&&kind!=='potter')joint(side*Part.Forearm,...shoulder);
+        rod(soldier?iron:c,elbow,hand,.068,.044,detail?10:4,!soldier);
       }
+      if(detail&&soldier){
+        const along=(t:number):Vec3=>[elbow[0]+t*(hand[0]-elbow[0]),elbow[1]+t*(hand[1]-elbow[1]),
+          elbow[2]+t*(hand[2]-elbow[2])];
+        rod(steel,along(.052),along(.82),.073,.047,14);
+        for(const h of [.06,.163,.703,.81]){
+          const r=.078-.031*h;
+          rod(h===.06||h===.81?iron:steel,along(h),along(h+.036),r,r,14);
+        }
+        oval(iron,...elbow,.074,.079,.072,10);
+      }
+      if(detail){
+        const glove=soldier||kind==='rider'?leather:skin;
+        if(seat){
+          const [x,h,d]=hand;
+          oval(glove,x+side*.003,h,d-.006,.037,.048,.048,12);
+          // Knuckles turn under the palm around the reins.
+          for(let i=0;i<4;i++){
+            const f=h+.024-i*.02,q=d+.024-.002*i*i;
+            const r=.0113-.00046*i;
+            seam(glove,[[[x+side*.026,f,q-.019],r+.004],[[x+side*.017,f,q+.01],r+.002],
+              [[x,f-.002,q+.02],r+.001],[[x-side*.019,f-.004,q+.018],r],
+              [[x-side*.031,f-.007,q+.009],r],[[x-side*.026,f-.007,q-.002],r*.7]],8,0,false,[0,1,0]);
+          }
+          seam(glove,[[[x-side*.017,h+.025,d-.024],.021],[[x-side*.031,h+.031,d-.006],.018],
+            [[x-side*.034,h+.028,d+.017],.015],[[x-side*.019,h+.018,d+.032],.013],
+            [[x-side*.012,h+.014,d+.034],.008]],10,0,false,[0,1,0]);
+          if(kind==='rider'){
+            joint(Part.Rein);
+            seam(leather,[[[x,h+.02,d+.01],.005,.011],[[x,h-.049,d+.016],.005,.011],
+              [[side*.146,1.686,.511],.005,.011],[[side*.169,1.642,.653],.005,.011],
+              [[side*.181,1.571,.878],.005,.011],[[side*.154,1.524,1.08],.005,.011],
+              [[side*.093,1.511,1.302],.005,.011]]);
+          }
+        }else if(kind==='potter')grip(seam,glove,side);
+        else palm(glove,side,hand);
+        joint(seat?0:side*(worker?Part.Work:Part.Arm),...shoulder);
+        if(soldier){
+          section(iron,[[y+1.231,.086,.099,z+.024,side*.222],[y+1.332,.092,.102,z+.003,side*.203],
+            [y+1.381,.07,.075,z,side*.192]],14);
+          for(let j=0;j<3;j++){
+            const h=y+1.248+.042*j,u=side*(.218-.009*j),d=z+.016-.007*j;
+            section(steel,[[h,.094,.105,d,u],[h+.011,.095,.107,d,u],[h+.051,.087,.099,d,u],
+              [h+.084,.061,.077,d,u],[h+.095,.034,.037,d,u]],14);
+            oval(0x977e56,u+side*.041,h+.018,d+.092,.006,.007,.007,5);
+          }
+        }
+      }
+    }
+    if(seat)for(let i=first+3;i<rig.length;i+=4){
+      if(rig[i]===Part.Body)rig[i]=kind==='rider'?Part.Mounted:Part.Driver;
+      if(rig[i]===Part.Head)rig[i]=kind==='rider'?Part.MountedHead:Part.DriverHead;
     }
   }
 
   function animal(z:number,coat:number){
     const horse=['horse','rider','cart'].includes(kind);
     joint(0);
+    if(detail&&portraits){
+      study(horse?'horse':kind==='dog'?'dog':kind==='goat'?'goat':'cow',0,z,true);
+      joint(0);
+      if(horse)bridle(z,kind!=='horse',oval,seam);
+      if(horse&&kind!=='horse'){
+        if(kind==='rider'){
+          saddle(vertex,()=>pos.length/3,index,seam);
+          section(0x593625,[[1.354,.25,.338,z-.051],[1.427,.282,.366,z-.061],
+            [1.487,.255,.371,z-.055],[1.518,.213,.329,z-.052],[1.533,.183,.294,z-.061]],32);
+        }else for(const side of [-1,1]){
+          rod(leather,[side*.29,1.17,z+.19],[side*.164,1.503,z+.19],.026);
+        }
+      }
+      return;
+    }
     section(coat,[[.78,.16,.55,z],[.88,.275,.722,z],[1.17,.351,.886,z],
       [1.435,.265,.796,z],[1.51,.13,.69,z]],detail?12:6,true);
     if(detail){
@@ -231,37 +535,122 @@ export function figure(kind:string, detail:boolean):THREE.BufferGeometry {
       joint(end*side*Part.Hoof,x,.989,zz);
       section(coat,[[.075,.045,.054,zz,x],[.196,.051,.056,zz-.034,x],
         [.533,.076,.082,zz+end*.081,x],[.831,.108,.103,zz,x],[1.15,.151,.16,zz,x]],detail?7:4,true);
-      if(detail)section(iron,[[.01,.082,.103,zz+.026,x],[.12,.065,.067,zz,x]],7);
+      section(iron,[[0,.082,.103,zz+.026,x],[.12,.065,.067,zz,x]],detail?7:4);
+    }
+  }
+
+  function tilt(){
+    // Four bent ash hoops under a linen tilt. The sheet sags between
+    // hoops and hangs lower at its loose rear hem. Both ends stay open.
+    const around=detail?24:8, along=detail?18:6;
+    const canopy=(u:number,v:number):Vec3=>{
+      const angle=Math.PI*u, rise=Math.sin(angle);
+      const sag=Math.sin(v*3*Math.PI)**2;
+      const billow=.027*Math.sin(16*angle+2*v)*sag;
+      return [Math.cos(angle)*(.868+.035*sag+billow),1.282+rise*(1.443-.086*sag+billow)-.029*v,
+        -2.916+v*1.889+.026*Math.sin(angle*11+1.6*v)*rise];
+    };
+    for(const inside of [false,true]){
+      const base=pos.length/3;
+      for(let j=0;j<=along;j++){
+        for(let k=0;k<=around;k++){
+          const i=base+j*(around+1)+k, next=i+around+1;
+          vertex(...canopy(k/around,j/along),inside?0x69533b:(j===0||j===along?0xb09978:linen),true);
+          if(j<along&&k<around){
+            if(inside)index.push(i,next,i+1,next,next+1,i+1);
+            else index.push(i,i+1,next,next,i+1,next+1);
+          }
+        }
+      }
+    }
+    if(!detail)return;
+    for(let j=0;j<=3;j++){
+      for(let k=0;k<around;k++){
+        rod(j===0||j===3?oak:leather,canopy(k/around,j/3),canopy((k+1)/around,j/3),.028,.027,5);
+      }
+      for(const side of [-1,1]){
+        const z=-2.915+j*.63;
+        rod(leather,[.89*side,1.306,z],[.848*side,.839,z-.133],.021);
+        rod(oak,[.804*side,.716,z],[.804*side,1.363,z],.058,.061,5);
+        oval(iron,.846*side,.915,z,.031,.036,.036,6);
+      }
     }
   }
 
   function wagon(){
     animal(1.6,0x775031);
     joint(0);
+    const rear=covered?-2.91:-2.69;
     for(const side of [-1,1]){
-      rod(oak,[side*.48,1,-1.7],[side*.48,1,1.94],.06,.06,4);
+      rod(oak,[side*.48,1,rear],[side*.48,1,1.94],.06,.06,4);
       for(let j=0;j<3;j++)
-        rod(oak,[side*.74,.87+j*.167,-2.69],[side*.74,.87+j*.167,-.33],.113,.113,4);
-      const x=side*.895;
-      joint(Part.Wheel,x,.55,-1.5);
-      const rim=(a:number):Vec3=>[x,.55+.516*Math.cos(a),-1.5+.516*Math.sin(a)];
-      const count=detail?20:8;
-      for(let i=0;i<count;i++){
-        const a=Math.PI*2*i/count;
-        rod(iron,rim(a),rim(a+Math.PI*2/count),.048,.048,5);
-        if(i%2===0)rod(oak,[x,.55,-1.5],rim(a),.034,.024,4);
+        rod(oak,[side*.74,.87+j*.167,rear],[side*.74,.87+j*.167,-.33],.113,.113,4);
+      if(detail){
+        // Collar, traces and reins run from the horse to the driver's hands.
+        rod(leather,[side*.18,1.487,1.96],[side*.39,1.181,2.05],.057);
+        rod(leather,[side*.39,1.181,2.05],[side*.452,1.04,1.773],.05);
+        rod(leather,[side*.452,1.04,1.773],[side*.48,.921,-.47],.024);
+        joint(Part.DriverRein);
+        seam(leather,[[[side*.093,1.511,2.902],.005,.011],[[side*.198,1.485,2.391],.005,.011],
+          [[side*.306,1.493,1.54],.005,.011],[[side*.225,1.503,.54],.005,.011],
+          [[side*.135,1.583,-.116],.005,.011],[[side*.135,1.636,-.144],.005,.011]]);
+        joint(Part.Body);
       }
     }
-    joint(0);
-    rod(iron,[-1,.55,-1.5],[1,.55,-1.5],.105);
+    for(const z of covered?[-2.41,-.795]:[-1.5]){
+      joint(0);
+      rod(iron,[-1.02,.55,z],[1.02,.55,z],.093);
+      for(const side of [-1,1]){
+        const x=side*axleHalf;
+        rod(oak,[side*.56,.55,z],[side*.56,.81,z],.125);
+        joint(Part.Wheel,x,.55,z);
+        // A closed tyre with a measured rolling radius, independent of
+        // spoke count. Both hubs remain centred on the common axle.
+        const count=detail?48:16;
+        const rim=(a:number,r:number):Vec3=>[x,.55+r*Math.cos(a),z+r*Math.sin(a)];
+        const ring=(color:number,profile:[number,number][])=>{
+          const start=pos.length/3;
+          for(const [u,r] of profile){
+            for(let i=0;i<count;i++){
+              const point=rim(i*Math.PI*2/count,r);
+              vertex(point[0]+u,point[1],point[2],color);
+            }
+          }
+          for(let j=1;j<profile.length;j++)for(let i=0;i<count;i++){
+            const k=start+(j-1)*count;
+            const a=k+i,b=k+(i+1)%count;
+            index.push(a,b,a+count,b,b+count,a+count);
+          }
+        };
+        ring(iron,[[-.043,.531],[-.043,.546],[-.039,.55],[.039,.55],[.043,.546],[.043,.531]]);
+        ring(oak,[[.039,.535],[.039,.481],[.034,.474],[-.034,.474],[-.039,.481],[-.039,.535]]);
+        rod(oak,[x-.094,.55,z],[x+.094,.55,z],.128,.128,detail?16:8);
+        if(detail){
+          rod(iron,[x+side*.089,.55,z],[x+side*.103,.55,z],.129,.128,16);
+          rod(0x957451,[x+side*.101,.55,z],[x+side*.116,.55,z],.066,.062,8);
+        }
+        const spokes=detail?12:8;
+        for(let i=0;i<spokes;i++){
+          const a=i*Math.PI*2/spokes;
+          rod(oak,rim(a,.108),rim(a,.494),.036,.023,detail?7:4);
+          if(detail){
+            const [u,v,w]=rim(a,.504);
+            rod(iron,[u+side*.036,v,w],[u+side*.046,v,w],.011,.008,6);
+          }
+        }
+        joint(0);
+      }
+    }
     for(let j=0;j<6;j++){
       const x=(j-2.5)*.24;
-      rod(oak,[x,.809,-2.7],[x,.809,-.31],.161,.161,4);
+      rod(oak,[x,.809,rear],[x,.809,-.31],.161,.161,4);
     }
-    for(const z of [-2.64,-.39])for(let j=0;j<3;j++)
+    for(const z of [rear+.05,-.39])for(let j=0;j<3;j++)
       rod(oak,[-.74,.87+.167*j,z],[.74,.87+.167*j,z],.112,.112,4);
-    for(const x of [-.32,.32])for(const z of [-2.1,-1.39])
+    for(const x of [-.32,.32])for(const z of [-2.17,-1.43])
       oval(0xbba478,x,1.253,z,.315,.366,.38,detail?9:5);
+    if(covered)tilt();
+    rod(oak,[-.74,1.21,-.718],[.74,1.21,-.718],.169,.169,4);
     person([.562,-.646]);
   }
   if(kind==='cart')wagon();
@@ -283,6 +672,12 @@ export function figure(kind:string, detail:boolean):THREE.BufferGeometry {
   geo.setAttribute('pigment',new THREE.Float32BufferAttribute(col,4));
   geo.setAttribute('joint',new THREE.Float32BufferAttribute(rig,4));
   geo.computeVertexNormals();
+  const normals=geo.getAttribute('normal');
+  for(const source of smooth)for(let i=0;i<source.normal.count;i++){
+    const n=source.normal;
+    normals.setXYZ(source.at+i,n.getX(i),n.getY(i),n.getZ(i));
+  }
+  if(detail&&portraits&&['cow','goat','dog'].includes(kind))return geo;
   // Scale authored proportions and their joint pivots together.
   const scale:Vec3=kind==='child'?[.82,.79,.82]:kind==='dog'?[.41,.4,.48]:
     kind==='goat'?[.63,.61,.58]:kind==='cow'?[1.23,.84,1]:[1,1,1];

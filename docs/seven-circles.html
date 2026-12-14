@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Семь кругов Минас-Тирита. Интерактивная проверка Цитадели, жилых улиц и видов на Андуин по книге и планам Толкина.">
+  <meta name="theme-color" content="#101c1c">
+  <title>Минас-Тирит · Семь кругов Белого города</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="seven-circles.css">
+  <script defer src="seven-circles-data.js"></script>
+  <script defer src="seven-circles.js"></script>
+</head>
+<body id="top">
+  <svg width="0" height="0" aria-hidden="true" class="symbols">
+    <symbol id="i-tree" viewBox="0 0 56 72"><path d="M28 62V24m0 28L14 39m14 6 15-13M28 37 16 24m12 8 11-12M28 27l-6-9m6 5 5-9M14 39l-6-2m6 2-2-8M43 32l7-3m-7 3 1-8M16 24l-7-2m7 2-1-8M39 20l7-3M22 18l-7-5m18 1 5-6M28 62l-9 4m9-4 10 4M22 58l-4 3m16-3 5 3"/><path d="m10 8 1.3 2.5L14 11l-2 2 .4 3-2.4-1.4L7.6 16 8 13l-2-2 2.7-.5L10 8Zm36 0 1.3 2.5L50 11l-2 2 .4 3-2.4-1.4L43.6 16 44 13l-2-2 2.7-.5L46 8ZM28 3l1 2 2 .3-1.5 1.5.4 2.2L28 8l-1.9 1 .4-2.2L25 5.3l2-.3 1-2Z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 32 24"><path d="M1 12h29m-8-8 8 8-8 8"/></symbol>
+    <symbol id="leap" viewBox="0 0 24 24"><path d="M4 20 20 4M6 4h14v14"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="play" viewBox="0 0 22 22"><path fill="currentColor" stroke="none" d="m6 3 13 8-13 8Z"/></symbol>
+    <symbol id="diamond" viewBox="0 0 40 40"><path d="m20 1 7 19-7 19-7-19Zm0 0v38M1 20h38"/></symbol>
+  </svg>
+  <a class="skip" href="#citadel">Перейти к плану Цитадели</a>
+  <header class="hero">
+    <img class="backdrop" id="cover" src="comparisons/3019.21/watch.webp" alt="Белая башня, дома верхних кругов и долина Андуина с плеча горы" width="1920" height="1200" fetchpriority="high">
+    <div class="mast wrap">
+      <a class="brand" href="#top" aria-label="Белый город, к началу">
+        <svg aria-hidden="true"><use href="#i-tree"/></svg><span>Белый город</span>
+      </a>
+      <nav aria-label="Содержание">
+        <a href="#citadel">Цитадель</a>
+        <a href="#levels">Жилые круги</a>
+        <a href="#compare">Сравнение</a>
+        <a href="#sources">Источники</a>
+      </nav>
+      <a class="goto" href="../?view=arrival" data-scene>Открыть город <svg><use href="#leap"/></svg></a>
+    </div>
+    <div class="cover-text wrap">
+      <div class="kicker"><span></span> Гондор <i></i> Март 3019 года</div>
+      <h1>Минас-Тирит</h1>
+      <p>Семь кругов Белого города по страницам «Возвращения короля», картам и&nbsp;эскизам Дж.&nbsp;Р.&nbsp;Р.&nbsp;Толкина.</p>
+      <div class="actions">
+        <a href="../?tour=1&amp;hud=off" data-scene class="cta"><svg><use href="#play"/></svg> Полёт над городом</a>
+        <a href="#citadel" class="goto">Изучить план <svg><use href="#arrow"/></svg></a>
+      </div>
+    </div>
+    <div class="cover-bottom wrap">
+      <a href="#overview" class="down"><svg><use href="#arrow"/></svg> С плеча Миндоллуина</a>
+      <a href="#compare" class="down compare-jump"><svg><use href="#arrow"/></svg> Сравнить</a>
+      <div class="switch" id="sun" role="group" aria-label="Свет над Цитаделью">
+        <button type="button" data-mode="morning" aria-pressed="false">Утро</button>
+        <button type="button" data-mode="daylight" aria-pressed="true">День</button>
+        <button type="button" data-mode="evening" aria-pressed="false">Вечер</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="overview" class="paper">
+      <div class="wrap opening">
+        <figure>
+          <a class="zoom" href="comparisons/3019.21/vertical-high-ledge.webp">
+            <img src="comparisons/3019.21/vertical-high-ledge.webp" alt="Минас-Тирит между уступами горы и полями, вид с высоты 427 метров" width="1152" height="2592" loading="lazy">
+          </a>
+          <figcaption>С уступа над городом · <a data-scene href="../?view=high-ledge">К точке съёмки</a></figcaption>
+        </figure>
+        <div class="prose">
+          <div class="kicker"><span></span> Книга V, глава 1</div>
+          <h2>Семь стен<br>на отроге горы</h2>
+          <p class="lead">Великие ворота смотрят на восток. Дальше путь к вершине петляет, и у каждых следующих ворот дорога меняет направление.</p>
+          <p>Внизу, за тёмной стеной, уместились целые кварталы ремесленников и торговцев. Выше улицы сужаются, а каменный мыс разрезает кольца со второго по шестое. В скале пробиты пять сводчатых проходов.</p>
+          <p>Толкин указал обе высоты. От ворот до верхней площадки семьсот футов. Ещё пятьдесят морских саженей приходится на Белую башню. Ширину террас и линии крыш можно проверить на <a href="#profile">разрезе модели</a>.</p>
+          <dl class="measure">
+            <div><dt>До двора</dt><dd>213,36 <em>м</em></dd></div>
+            <div><dt>Высота башни</dt><dd>91,44 <em>м</em></dd></div>
+          </dl>
+          <a class="goto ruled" data-scene href="../?view=front">Увидеть со стороны ворот <svg><use href="#leap"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="citadel" class="night">
+      <div class="wrap section">
+        <div class="section-top">
+          <div>
+            <div class="kicker"><span></span> Седьмой круг</div>
+            <h2>Цитадель</h2>
+          </div>
+          <p>От восточных ворот взгляд идёт через фонтан и Древо к Белой башне. За башней находится Королевский дом, к северу от неё — Меретронд. Расположение этих зданий уточняет <a href="#sketch">описание авторского эскиза</a>.</p>
+        </div>
+        <div class="survey">
+          <div class="aerial">
+            <div class="plate" id="plate" role="group" aria-label="План верхнего круга. Выберите здание">
+              <img src="comparisons/3019.21/seventh-plan.webp" alt="Цитадель строго сверху. Север вверху, ворота и каменный мыс справа" width="1920" height="1200" loading="lazy">
+              <svg id="leaders" viewBox="0 0 1920 1200" aria-hidden="true"></svg>
+              <span class="north" aria-label="Север"><b>С</b><svg><use href="#diamond"/></svg></span>
+            </div>
+            <div class="plate-key">
+              <div class="mark-options">
+                <button type="button" id="scheme" aria-pressed="false" aria-controls="plate scheme-note"><span></span> Связи зданий</button>
+                <button type="button" id="towers" aria-pressed="false" aria-controls="plate"><span></span> Семь башен стены</button>
+              </div>
+              <a class="goto" data-scene href="../?plan=7">Полный план <svg><use href="#leap"/></svg></a>
+            </div>
+            <p class="scheme-note" id="scheme-note" hidden>Линии показывают взаимное положение зданий по <a href="https://www.el-hobbit.com/en/info/ver/26526/the-kings-house">описанию Кристофера Толкина</a>. На плане от оси башни до центра Королевского дома 50,6 м, до центра Меретронда 39,2 м. Оба расстояния взяты из модели.</p>
+          </div>
+          <div class="site">
+            <div class="pick">
+              <button type="button" id="site-back" aria-label="Предыдущее место"><svg><use href="#prev"/></svg></button>
+              <select id="sites" aria-label="Место в Цитадели"></select>
+              <button type="button" id="site-next" aria-label="Следующее место"><svg><use href="#next"/></svg></button>
+            </div>
+            <a class="zoom" id="site-photo" href="comparisons/3019.21/throne.webp">
+              <img id="site-image" src="comparisons/3019.21/throne.webp" alt="Зал королей под Белой башней" width="1920" height="1200" loading="lazy">
+            </a>
+            <div aria-live="polite">
+              <div class="note" id="site-source"></div>
+              <p id="site-text"></p>
+              <a href="../?view=throne" id="site-link" class="goto" data-scene>Войти в сцену <svg><use href="#leap"/></svg></a>
+            </div>
+          </div>
+        </div>
+        <div class="footnote">Выберите номер на виде сверху. Контуры 17 групп зданий, размеры дворов и положение дверей принадлежат реконструкции. Белая башня стоит отдельно от семи башен стены.</div>
+      </div>
+    </section>
+
+    <section id="windows" class="paper">
+      <div class="wrap section">
+        <div class="section-top">
+          <div>
+            <div class="kicker"><span></span> Из северной комнаты</div>
+            <h2>За глубоким<br>подоконником</h2>
+          </div>
+          <p>Пиппин встаёт на скамью, чтобы разглядеть далёкий изгиб Андуина. Эту деталь из первой главы можно проверить в модели. Для каждого окна взяты девять направлений к воде. Снизу вид закрывает камень. С высоты скамьи все 27 лучей проходят над стеной и берегом.</p>
+        </div>
+        <div class="triptych">
+          <figure>
+            <a class="zoom" href="comparisons/3019.21/north-room.webp"><img src="comparisons/3019.21/north-room.webp" alt="Стол, постели и три северных окна с занавесями" width="1920" height="1200" loading="lazy"></a>
+            <figcaption>Комната · <a data-scene href="../?view=north-room">Войти</a></figcaption>
+          </figure>
+          <figure>
+            <a class="zoom" href="comparisons/3019.21/north-window.webp"><img src="comparisons/3019.21/north-window.webp" alt="Утренняя дымка за оконным проёмом" width="1920" height="1200" loading="lazy"></a>
+            <figcaption>У окна · <a data-scene href="../?view=north-window">Посмотреть в окно</a></figcaption>
+          </figure>
+          <figure>
+            <a class="zoom" href="comparisons/3019.21/9x-north-window.webp"><img src="comparisons/3019.21/9x-north-window.webp" alt="Линия дальней воды за холмами и стеной Раммас Эхор" width="1920" height="1200" loading="lazy"></a>
+            <figcaption>Изгиб реки днём · увеличение 9×</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="levels" class="paper">
+      <div class="wrap section lined">
+        <div class="section-top">
+          <div>
+            <div class="kicker"><span></span> От ворот до лечебницы</div>
+            <h2>Жилые круги</h2>
+          </div>
+          <p>Из книги известны улицы, арки, большие каменные дома и заброшенные усадьбы. Для отдельных зданий пришлось выбрать ширину фасада, число этажей и сторону входа. План каждого круга открывается прямо в сцене.</p>
+        </div>
+        <div class="district">
+          <a class="zoom" id="street-photo" href="comparisons/3019.21/tenements.webp">
+            <img id="street" src="comparisons/3019.21/tenements.webp" alt="Деревянные лестницы и высокие дома первого круга" width="1920" height="1200" loading="lazy">
+          </a>
+          <div>
+            <div role="group" class="levels" id="rings" aria-label="Выбрать жилой круг"></div>
+            <div aria-live="polite">
+              <h3 id="street-name">Первый круг</h3>
+              <p id="street-text"></p>
+              <dl class="numbers" id="figures"></dl>
+              <div class="destinations">
+                <a class="goto ruled" data-scene href="../?plan=1" id="district-link">Открыть план <svg><use href="#leap"/></svg></a>
+                <a class="goto" data-scene href="../?view=tenements" id="street-link">На улицу <svg><use href="#leap"/></svg></a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="parcels" id="plots">
+          <div class="parcel-lead">
+            <h3>Дом за домом</h3>
+            <p>Выберите крышу на плане или адрес в списке. Контур показывает стены выбранного дома, линия ведёт от улицы к двери. Номера введены для сверки модели.</p>
+          </div>
+          <div class="parcel-work">
+            <figure>
+              <div class="parcel-view">
+                <svg id="plot-map" viewBox="-48 -30 96 60" role="img" aria-labelledby="map-title">
+                  <title id="map-title">Крыши квартала</title>
+                  <image id="roof-sheet" x="-564" y="-336" width="900" height="672"/>
+                  <g id="plot-shapes"></g>
+                  <g class="approach" pointer-events="none">
+                    <path/><circle r=".61"/><circle r=".35"/>
+                  </g>
+                </svg>
+                <div class="position" aria-hidden="true">
+                  <svg viewBox="-346 -346 692 692">
+                    <image id="plan-sheet" x="-564" y="-336" width="900" height="672"/>
+                    <circle id="locator" r="29"/>
+                  </svg>
+                </div>
+                <span class="plot-north" aria-label="Север"><b>С</b><svg><use href="#diamond"/></svg></span>
+                <span class="scale" aria-hidden="true">10 м</span>
+              </div>
+              <figcaption id="map-caption"></figcaption>
+            </figure>
+            <div class="parcel-info">
+              <div class="pick">
+                <button type="button" id="plot-back" aria-label="Предыдущий дом"><svg><use href="#prev"/></svg></button>
+                <select id="plot-select" aria-label="Адрес в городе"></select>
+                <button type="button" id="plot-next" aria-label="Следующий дом"><svg><use href="#next"/></svg></button>
+              </div>
+              <div aria-live="polite">
+                <p id="plot-note"></p>
+                <dl id="plot-values" class="numbers"></dl>
+                <div class="destinations">
+                  <a class="goto ruled" data-scene id="front-link" href="../?view=house-294">К двери <svg><use href="#leap"/></svg></a>
+                  <a class="goto" data-scene id="roof-link" href="../?view=house-294-roof">Над крышей <svg><use href="#leap"/></svg></a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <details class="parcel-method">
+            <summary>Как проверены зазоры</summary>
+            <p>Во всех шести жилых кругах обмерены 792 дома и 14 пустующих усадеб. Контур обмера охватывает даже выступающие части крыш, флигелей и лестниц. Для соседних домов одного круга сравниваются их проекции сверху. Для стен, опор, рельефа и других сооружений учитывается также высота каждого участка, от цоколя до верхней точки.</p>
+            <p>Знак ≥ означает нижнюю границу зазора. Для удалённых сооружений расчёт ограничен 40 см. Примыкание крыш измеряется отдельно от свободной ширины улиц. <a href="validation/plan-3019.21.json">Результаты по адресам</a></p>
+          </details>
+        </div>
+        <div class="population" id="population">
+          <div>
+            <h3>Сколько человек здесь поместится?</h3>
+            <p>На двух нижних уровнях 408 домов выросли в высоту. В них появилось 556 этажей, 125 флигелей и 46 наружных лестниц. Во всех шести кругах учтены 792 жилых дома. Цитадель, служебные корпуса и 14 пустых усадеб исключены из расчёта.</p>
+            <details>
+              <summary>Из чего складывается площадь</summary>
+              <p>Общая площадь этажей — 282&nbsp;804,46&nbsp;м². Для жилья оставлено 35&nbsp;% первого этажа и 90&nbsp;% верхних. Из этой площади 80&nbsp;% считаются полезными, а 94&nbsp;% из них — заселёнными. Получается 166&nbsp;282,62&nbsp;м². Это оценка вместимости при заданных допущениях. У Толкина нет переписи по домам.</p>
+            </details>
+          </div>
+          <div class="estimate">
+            <div class="result"><output id="residents" for="area">25 582</output><span>жителей</span></div>
+            <label for="area">Жилая площадь на человека <strong id="per-head">6,5 м²</strong></label>
+            <input type="range" min="5.5" max="12" step=".1" value="6.5" id="area">
+            <div class="range-ends"><span>5,5 м²</span><button id="base" type="button">Вернуть 6,5 м²</button><span>12 м²</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="paper" id="profile">
+      <div class="wrap section lined">
+        <div class="section-top">
+          <div>
+            <div class="kicker"><span></span> От равнины до шпиля</div>
+            <h2>Город в разрезе</h2>
+          </div>
+          <p>Разрез проходит через Белую башню с севера на юг. Масштаб по высоте и ширине одинаков. Нажмите на террасу или выберите номер круга, чтобы рассмотреть дома и стены вблизи.</p>
+        </div>
+        <div class="cut-layout">
+          <figure>
+            <div class="cut-overview">
+              <img id="cut-image" src="comparisons/3019.21/section.webp" alt="Ступенчатый разрез города с домами на шести террасах и башней в центре верхнего двора" width="5376" height="2592" loading="lazy">
+              <span class="cardinal">Север</span><span class="cardinal">Юг</span>
+              <svg id="cut-lines" viewBox="-336 -312 672 324" aria-hidden="true"></svg>
+              <div class="cut-scale">100 м</div>
+            </div>
+            <figcaption>Вид на восток. Охрой выделены жилые кварталы. Тёмный контур проходит по срезу стен и крыш. За ним видны фасады в пределах 60 м. Штриховка условно заполняет холм до уровня улиц.</figcaption>
+          </figure>
+          <div class="cut-inset">
+            <div id="cut-level" class="levels" role="group" aria-label="Выбрать круг на разрезе"></div>
+            <div class="cut-sides" role="group" aria-label="Сторона города">
+              <button type="button" value="-1" aria-pressed="true">Север</button>
+              <button type="button" value="1" aria-pressed="false">Юг</button>
+            </div>
+            <svg id="cut-detail" role="img" aria-labelledby="cut-caption" viewBox="-336 -54 112 63">
+              <title id="cut-caption">Застройка первого круга</title>
+              <image x="-336" y="-312" width="672" height="324"/>
+            </svg>
+            <dl class="numbers" aria-live="polite">
+              <div><dt>Отметка улицы</dt><dd id="cut-up"></dd></div>
+              <div><dt id="cut-kind">Ширина по радиусу</dt><dd id="cut-reach"></dd></div>
+            </dl>
+            <a data-scene class="goto ruled" id="cut-link" href="../?plan=1">К плану круга <svg><use href="#leap"/></svg></a>
+          </div>
+        </div>
+        <details class="breadth">
+          <summary>Почему диаметр города в модели равен 632 м?</summary>
+          <div class="breadth-text">
+            <p>Толкин указал высоту, а ширину можно только оценить. В этой версии сохранены радиусы прежних террас, для части из них использовались пропорции экранизации. При радиусе внешней стены 316 м первый круг получает 72 м по радиусу. В этой полосе помещаются несколько рядов домов, улицы и дворы. Вместимость рассчитана <a href="#population">по площади этажей</a>.</p>
+            <div class="breadth-chart" aria-label="Три оценки поперечника в одном масштабе">
+              <div>Эта модель <strong>632 м</strong><i style="width:31.6%"></i></div>
+              <div><a href="https://tolkiengateway.net/wiki/Talk%3AMinas_Tirith">К. У. Фонстад</a> <strong>≈ 945 м</strong><i style="width:47.244%"></i></div>
+              <div><a href="https://www.tolkien-study.org/index.php/article-collection/211-minas-thirith-acantharia">Акантари</a> <strong>от 2 000 м</strong><i style="width:100%"></i></div>
+            </div>
+            <p>Фонстад сравнила два рисунка, приняв диаметр башни около 150 футов. Акантари сопоставляет город с историческими поселениями. У этих оценок разные основания. Расширение города при той же высоте потребовало бы нового плана кварталов и дорог.</p>
+            <p>Диаметр отсчитан между осями стен. Линия разреза смещена на 11 м к западу от центра и проходит через ось Белой башни. Поэтому на ней между осями стен 631,62 м. Лицевая кладка и башни выступают за эти пределы.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="compare" class="night">
+      <div class="wrap section">
+        <div class="section-top">
+          <div>
+            <div class="kicker"><span></span> Две версии <i></i> 25 точек</div>
+            <h2>Один ракурс</h2>
+          </div>
+          <p>Потяните границу или выделите её клавишей Tab и нажимайте стрелки. В каждой паре одинаковы положение и направление камеры, угол обзора, режим света и разрешение 1920 × 1200.</p>
+        </div>
+        <div class="compare-top">
+          <div class="pick">
+            <button type="button" id="pair-back" aria-label="Предыдущая пара"><svg><use href="#prev"/></svg></button>
+            <select id="pairs" aria-label="Выберите ракурс для сравнения"></select>
+            <button type="button" id="pair-next" aria-label="Следующая пара"><svg><use href="#next"/></svg></button>
+          </div>
+          <a id="pair-link" class="goto" data-scene href="../?view=seventh-plan">К точке съёмки <svg><use href="#leap"/></svg></a>
+        </div>
+        <div id="pair" class="pair">
+          <img id="after" src="comparisons/3019.21/seventh-plan.webp" alt="Верхний круг в новой версии" width="1920" height="1200" loading="lazy">
+          <img id="before" src="comparisons/3019.21/before-seventh-plan.webp" alt="Верхний круг в предыдущей версии" width="1920" height="1200" loading="lazy">
+          <span class="earlier">3019.20</span><span class="later">3019.21</span>
+          <span class="divider"><span><svg><use href="#prev"/></svg><svg><use href="#next"/></svg></span></span>
+          <input type="range" id="divider" min="0" max="100" value="44" aria-label="Доля кадра с прежней версией">
+        </div>
+        <div class="pair-caption">
+          <p id="pair-note" aria-live="polite"></p>
+          <span class="raw"><a id="raw-before" href="comparisons/3019.21/before-seventh-plan.webp">Было</a><span> / </span><a id="raw-after" href="comparisons/3019.21/seventh-plan.webp">Стало</a></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="light" class="night">
+      <div class="wrap section lined">
+        <div class="section-top">
+          <div>
+            <div class="kicker"><span></span> До осады</div>
+            <h2>Двор у фонтана</h2>
+          </div>
+          <p>Белое Древо ещё сухое. Ветви нависают над водой, вокруг остался зелёный дёрн. В книге есть и газон, и белое мощение. Точный рисунок дорожек неизвестен. Здесь оставлен единый овал с низкой каменной кромкой.</p>
+        </div>
+        <div class="triptych">
+          <figure>
+            <a class="zoom" href="comparisons/3019.21/morning-tree.webp"><img width="1920" height="1200" loading="lazy" alt="Старая кора на Древе в утреннем свете" src="comparisons/3019.21/morning-tree.webp"></a>
+            <figcaption>Утро · <a data-scene href="../?view=tree&amp;light=morning">Во двор</a></figcaption>
+          </figure>
+          <figure>
+            <a class="zoom" href="comparisons/3019.21/tree.webp"><img width="1920" height="1200" loading="lazy" alt="Контровой свет за ветвями и отражение в бассейне" src="comparisons/3019.21/tree.webp"></a>
+            <figcaption>День · <a data-scene href="../?view=tree&amp;light=daylight">Во двор</a></figcaption>
+          </figure>
+          <figure>
+            <a class="zoom" href="comparisons/3019.21/evening-tree.webp"><img width="1920" height="1200" loading="lazy" alt="Свет низкого солнца над верхней стеной" src="comparisons/3019.21/evening-tree.webp"></a>
+            <figcaption>Вечер · <a data-scene href="../?view=tree&amp;light=evening">Во двор</a></figcaption>
+          </figure>
+        </div>
+        <p class="footnote">Каждый кадр снят в интерактивной сцене. На ветвях и камне видны тени, в воде — отражение двора. Горизонтальный блик меняется, когда солнце уходит за стену или за ветви.</p>
+      </div>
+    </section>
+
+    <section class="paper" id="river">
+      <div class="wrap section">
+        <div class="section-top">
+          <div>
+            <div class="kicker"><span></span> Пеленнор и Андуин</div>
+            <h2>Пять лиг до реки</h2>
+          </div>
+          <p>С каменного сиденья над воротами можно разглядеть руины Осгилиата. В книге дано примерное расстояние до реки. Здесь оно принято за 24&nbsp;км. Мост к марту 3019 года уже разрушен. Вид обломков и число утраченных пролётов — гипотеза.</p>
+        </div>
+        <div class="land">
+          <figure>
+            <a class="zoom" href="comparisons/3019.21/9x-five-leagues.webp"><img src="comparisons/3019.21/9x-five-leagues.webp" alt="Форты на переднем плане и два берега разрушенного города" width="1920" height="1200" loading="lazy"></a>
+            <figcaption>С мыса, 9× · <a data-scene href="../?view=five-leagues&amp;light=daylight">Взгляд на восток</a></figcaption>
+          </figure>
+          <figure>
+            <a class="zoom" href="comparisons/3019.21/osgiliath.webp"><img src="comparisons/3019.21/osgiliath.webp" alt="Разорванные арки моста и отражения на Андуине" width="1920" height="1200" loading="lazy"></a>
+            <figcaption>У самой воды · <a data-scene href="../?view=osgiliath">К мосту</a></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="paper" id="sources">
+      <div class="wrap section lined">
+        <div class="section-top">
+          <div>
+            <div class="kicker"><span></span> Основания реконструкции</div>
+            <h2>Источники</h2>
+          </div>
+          <p>Сначала проверялись главы книги, затем авторские планы и карты. Визуальные работы и кино помогли выбрать свет, масштаб деталей и ракурсы. Точных адресов всех домов источники не дают.</p>
+        </div>
+        <ol class="readings">
+          <li><div><strong>Дж. Р. Р. Толкин. «Возвращение короля»</strong><p>Книга V, главы 1, 4, 7 и 8. Книга VI, главы 5 и 6. Маршрут через ворота, высоты, жильё, башня, лечебница и усыпальницы.</p></div><a class="goto" href="https://www.tolkien-study.org/index.php/article-collection/211-minas-thirith-acantharia">Разбор Акантари <svg><use href="#leap"/></svg></a></li>
+          <li id="sketch"><div><strong>Эскиз Цитадели и комментарий Кристофера Толкина</strong><p><i>Sauron Defeated</i>, часть I, глава VII, с.&nbsp;67. По <a href="https://www.el-hobbit.com/en/info/ver/26526/the-kings-house">описанию Кристофера</a> сверены взаимное положение главных зданий и семь башен стены. Открытой копии листа, пригодной для точного обмера, найти не удалось.</p></div><a class="goto" href="https://tai.tolkienists.org/tai/441/">Карточка эскиза <svg><use href="#leap"/></svg></a></li>
+          <li><div><strong>Планы города, карты и история рисунков</strong><p><i>The Art of The Lord of the Rings</i>, рисунки 105, 106, 110, 111 и 154. Учтены различия между ранними эскизами и окончательным текстом. <a href="https://www.tolkienestate.com/painting/maps/">Карты Tolkien Estate</a> помогли восстановить направление течения Андуина.</p></div><a class="goto" href="https://www.hammondandscull.com/addenda/Tolkien_art_list_revised_July_2020.pdf#page=15">Хэммонд и Скалл <svg><use href="#leap"/></svg></a></li>
+        </ol>
+        <nav class="notes" aria-label="Материалы проверки">
+          <a href="SOURCES-3019.21.md">Сводка по источникам</a>
+          <a href="validation/plan-3019.21.json">Обмеры построек</a>
+          <a href="validation/views-3019.21.json">Параметры камер</a>
+          <a href="RENDERER-3019.21.md">Как сняты кадры</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+  <footer class="night">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="Белый город, к началу"><svg aria-hidden="true"><use href="#i-tree"/></svg> Белый город</a>
+      <small>Минас-Тирит &nbsp; · &nbsp; 3019.21</small>
+      <a class="goto" href="../?view=watch" data-scene>Открыть город <svg><use href="#leap"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="loupe" aria-label="Увеличенный снимок">
+    <form method="dialog"><button type="submit" aria-label="Закрыть снимок" autofocus>×</button></form>
+    <img id="enlarged" alt="">
+  </dialog>
+</body>
+</html>

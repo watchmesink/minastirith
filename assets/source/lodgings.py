@@ -2,7 +2,7 @@
 from math import pi
 
 from circles import HEIGHTS, radial
-from street import herb_pot
+from street import herb_pot, lantern
 
 INN = (279.8, 0, 9.0)
 STABLE_ANGLE = -1.90
@@ -41,11 +41,7 @@ def lodging(Batch, facade, roof, w, d, h, levels, bays, hip=True):
 def hanging_lamp(b,x,y,z):
     b.box((x,y,z+.45),(.085,.095,1.05),'metal')
     b.tube((x,y-.5,z+.87),(x,y,z+.87),.038,.038,'metal',5)
-    b.tube((x,y-.91,z+.87),(x,y-.46,z+.87),.145,.205,'lamp',6)
-    b.tube((x,y-.46,z+.87),(x,y-.32,z+.87),.26,.07,'metal',6)
-    b.tube((x,y-.96,z+.87),(x,y-.9,z+.87),.165,.19,'metal',6)
-    for dx in (-.136,.136):
-        b.tube((x+dx,y-.91,z+.87),(x+dx*1.35,y-.46,z+.87),.02,.024,'metal',5)
+    lantern(b,x,y-.685,z+.87,.215)
 
 
 def guesthouse(Batch, facade, roof):

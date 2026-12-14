@@ -8,14 +8,27 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build",
-    "standalone": "node scripts/standalone.mjs",
+    "build": "tsc --noEmit && vite build && npm run atlas",
+    "standalone": "node scripts/standalone.mjs && node scripts/standalone-atlas.mjs",
+    "atlas": "node scripts/standalone-atlas.mjs",
+    "portable": "npm run standalone && python3 scripts/portable.py",
     "preview": "vite preview --host 127.0.0.1",
+    "survey": "python3 scripts/survey.py",
     "assets": "python3 scripts/build-assets.py",
+    "assets:clouds": "node scripts/horizon-clouds.mjs",
+    "assets:scans": "node scripts/prepare-scans.mjs && node scripts/sward.mjs && node scripts/joinery-maps.mjs && node scripts/branches.mjs && node scripts/woodland.mjs && node scripts/portraits.mjs && npm run assets:optimize",
+    "views:capture": "node scripts/capture-views.mjs final all",
+    "film": "node scripts/render-film.mjs",
     "assets:optimize": "node scripts/optimize-assets.mjs",
     "test": "vitest run",
     "test:browser": "playwright test",
-    "benchmark": "node scripts/benchmark.mjs"
+    "test:offline": "node scripts/check-standalone.mjs",
+    "test:engines": "node scripts/check-engines.mjs",
+    "benchmark": "node scripts/benchmark.mjs",
+    "test:ground": "node scripts/check-ground.mjs",
+    "test:visibility": "node scripts/check-visibility.mjs",
+    "test:motion": "node scripts/steadiness.mjs",
+    "test:reconstruction": "node scripts/check-reconstruction.mjs"
   },
   "dependencies": {
     "three": "0.180.0"

@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # share of the residential stock, net occupied square metres per person.
 SCENARIOS = dict(spacious=(.75, .25, .80, .90, 12),
                  mixed=(.80, .35, .90, .94, 9),
+                 tenements=(.80, .35, .90, .94, 6.5),
                  crowded=(.83, .50, .95, .97, 6))
 
 
@@ -17,6 +18,11 @@ def stock(houses):
         w, d, storeys, *_ = house['kit']
         base += w*d
         upper += w*d*(storeys-1)
+        wing = house.get('wing')
+        if wing:
+            area = wing['width'] * wing['depth']
+            base += area
+            upper += area * (wing['floors'] - 1)
     return dict(buildings=len(houses), footprint=round(base, 2), gross=round(base+upper, 2))
 
 
@@ -41,14 +47,11 @@ def estimate(houses):
                                netPerPerson=round(net/people, 2),
                                missingNet=round(missing),
                                extraSimilarBuildings=math.ceil(missing*len(houses)/net))
-    candidates = [h for h in houses if h['level'] < 2 and h['kit'][2] <= 4]
-    efficiency, _, upper, occupied, _ = SCENARIOS['mixed']
-    additional = stock(candidates)['footprint'] * efficiency * upper * occupied
-    example = dict(buildings=len(candidates), extraOccupiedNet=round(additional, 2),
-                   capacityAt6_5=round((net + additional) / 6.5),
-                   capacityAt9=round((net + additional) / 9),
-                   remainingAt30000=round(30000*6.5-net-additional))
-    return dict(stock=totals, circles=circles, scenarios=scenarios, targets=targets, oneExtraStorey=example)
+    extensions = dict(raised=sum(bool(h.get('addedFloors') or h.get('raised')) for h in houses),
+                      addedFloors=sum(h.get('addedFloors',int(bool(h.get('raised')))) for h in houses),
+                      courtyardWings=sum('wing' in h for h in houses),
+                      outsideStairs=sum(bool(h.get('stairs')) for h in houses))
+    return dict(stock=totals, circles=circles, scenarios=scenarios, targets=targets, extensions=extensions)
 
 
 if __name__ == '__main__':

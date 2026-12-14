@@ -1,0 +1,412 @@
+{
+  "Minas-Tirith.mp4": {
+    "width": 3840,
+    "height": 2160,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "iec61966-2-1",
+    "color_primaries": "bt709",
+    "r_frame_rate": "24/1",
+    "duration": "96.000000",
+    "nb_frames": "2304",
+    "seekableChapters": 16,
+    "minLuma": 64.0675636574074,
+    "maxLuma": 147.10368441358025,
+    "minContrast": 27.424458892277208,
+    "repeats": 0,
+    "maxJump": 6.572579089506172,
+    "maxJumpAtFrame": 1499,
+    "colourReference": {
+      "grid": [
+        16,
+        9
+      ],
+      "meanAbsoluteRgb": 0.3631,
+      "shots": [
+        {
+          "view": "brook",
+          "frame": 72,
+          "meanAbsoluteRgb": 0.575,
+          "channelBias": [
+            0.5634,
+            0.1536,
+            0.7569
+          ],
+          "maxCellChannel": 1.7986
+        },
+        {
+          "view": "arrival",
+          "frame": 228,
+          "meanAbsoluteRgb": 0.3465,
+          "channelBias": [
+            0.2966,
+            0.162,
+            0.3546
+          ],
+          "maxCellChannel": 1.0347
+        },
+        {
+          "view": "track",
+          "frame": 372,
+          "meanAbsoluteRgb": 0.5239,
+          "channelBias": [
+            0.495,
+            -0.1541,
+            0.6861
+          ],
+          "maxCellChannel": 1.5347
+        },
+        {
+          "view": "gate",
+          "frame": 504,
+          "meanAbsoluteRgb": 0.3765,
+          "channelBias": [
+            0.3735,
+            0.1011,
+            0.442
+          ],
+          "maxCellChannel": 1.0833
+        },
+        {
+          "view": "tenements",
+          "frame": 636,
+          "meanAbsoluteRgb": 0.2664,
+          "channelBias": [
+            0.159,
+            0.088,
+            0.1547
+          ],
+          "maxCellChannel": 0.8056
+        },
+        {
+          "view": "paved-way",
+          "frame": 756,
+          "meanAbsoluteRgb": 0.376,
+          "channelBias": [
+            0.4293,
+            0.1818,
+            0.3909
+          ],
+          "maxCellChannel": 1.0139
+        },
+        {
+          "view": "potters",
+          "frame": 876,
+          "meanAbsoluteRgb": 0.2812,
+          "channelBias": [
+            0.1583,
+            0.1516,
+            0.2042
+          ],
+          "maxCellChannel": 0.7986
+        },
+        {
+          "view": "terraces",
+          "frame": 1008,
+          "meanAbsoluteRgb": 0.3156,
+          "channelBias": [
+            0.2347,
+            0.0041,
+            0.3257
+          ],
+          "maxCellChannel": 1.0139
+        },
+        {
+          "view": "ridge",
+          "frame": 1152,
+          "meanAbsoluteRgb": 0.3335,
+          "channelBias": [
+            0.2774,
+            -0.0384,
+            0.3329
+          ],
+          "maxCellChannel": 1.0903
+        },
+        {
+          "view": "seventh-gate",
+          "frame": 1284,
+          "meanAbsoluteRgb": 0.3412,
+          "channelBias": [
+            0.3192,
+            -0.0821,
+            0.3397
+          ],
+          "maxCellChannel": 1.0486
+        },
+        {
+          "view": "tree",
+          "frame": 1416,
+          "meanAbsoluteRgb": 0.2858,
+          "channelBias": [
+            0.1626,
+            0.0885,
+            0.2403
+          ],
+          "maxCellChannel": 0.8194
+        },
+        {
+          "view": "throne",
+          "frame": 1560,
+          "meanAbsoluteRgb": 0.3683,
+          "channelBias": [
+            0.3942,
+            0.0366,
+            0.4086
+          ],
+          "maxCellChannel": 1.2917
+        },
+        {
+          "view": "watch",
+          "frame": 1716,
+          "meanAbsoluteRgb": 0.307,
+          "channelBias": [
+            0.2198,
+            0.0969,
+            0.2858
+          ],
+          "maxCellChannel": 0.9792
+        },
+        {
+          "view": "high-ledge",
+          "frame": 1884,
+          "meanAbsoluteRgb": 0.2733,
+          "channelBias": [
+            0.0507,
+            0.028,
+            0.0471
+          ],
+          "maxCellChannel": 0.7639
+        },
+        {
+          "view": "riverbank",
+          "frame": 2040,
+          "meanAbsoluteRgb": 0.4914,
+          "channelBias": [
+            0.4865,
+            0.1085,
+            0.6091
+          ],
+          "maxCellChannel": 1.6458
+        },
+        {
+          "view": "afterglow",
+          "frame": 2208,
+          "meanAbsoluteRgb": 0.3483,
+          "channelBias": [
+            0.3222,
+            -0.0628,
+            0.4152
+          ],
+          "maxCellChannel": 1.0139
+        }
+      ]
+    }
+  },
+  "Minas-Tirith-1080p.mp4": {
+    "width": 1920,
+    "height": 1080,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "iec61966-2-1",
+    "color_primaries": "bt709",
+    "r_frame_rate": "24/1",
+    "duration": "96.000000",
+    "nb_frames": "2304",
+    "seekableChapters": 16,
+    "minLuma": 64.14448302469135,
+    "maxLuma": 147.246768904321,
+    "minContrast": 27.40922672010814,
+    "repeats": 0,
+    "maxJump": 6.601707175925926,
+    "maxJumpAtFrame": 1499,
+    "meanLumaDifference": 0.268540914820709,
+    "maxFrameLumaDifference": 0.4790702160493827,
+    "colourReference": {
+      "grid": [
+        16,
+        9
+      ],
+      "meanAbsoluteRgb": 0.3945,
+      "shots": [
+        {
+          "view": "brook",
+          "frame": 72,
+          "meanAbsoluteRgb": 0.6283,
+          "channelBias": [
+            0.6419,
+            0.1583,
+            0.8413
+          ],
+          "maxCellChannel": 1.8403
+        },
+        {
+          "view": "arrival",
+          "frame": 228,
+          "meanAbsoluteRgb": 0.3916,
+          "channelBias": [
+            0.3779,
+            0.1766,
+            0.4464
+          ],
+          "maxCellChannel": 1.1458
+        },
+        {
+          "view": "track",
+          "frame": 372,
+          "meanAbsoluteRgb": 0.5464,
+          "channelBias": [
+            0.5035,
+            -0.1901,
+            0.7212
+          ],
+          "maxCellChannel": 1.5486
+        },
+        {
+          "view": "gate",
+          "frame": 504,
+          "meanAbsoluteRgb": 0.4311,
+          "channelBias": [
+            0.4556,
+            0.0992,
+            0.5267
+          ],
+          "maxCellChannel": 1.2708
+        },
+        {
+          "view": "tenements",
+          "frame": 636,
+          "meanAbsoluteRgb": 0.2818,
+          "channelBias": [
+            0.2161,
+            0.0523,
+            0.2089
+          ],
+          "maxCellChannel": 0.8889
+        },
+        {
+          "view": "paved-way",
+          "frame": 756,
+          "meanAbsoluteRgb": 0.4413,
+          "channelBias": [
+            0.5362,
+            0.1936,
+            0.4972
+          ],
+          "maxCellChannel": 1.2153
+        },
+        {
+          "view": "potters",
+          "frame": 876,
+          "meanAbsoluteRgb": 0.3196,
+          "channelBias": [
+            0.2479,
+            0.1435,
+            0.3085
+          ],
+          "maxCellChannel": 0.9236
+        },
+        {
+          "view": "terraces",
+          "frame": 1008,
+          "meanAbsoluteRgb": 0.3325,
+          "channelBias": [
+            0.2682,
+            -0.05,
+            0.3695
+          ],
+          "maxCellChannel": 1.0903
+        },
+        {
+          "view": "ridge",
+          "frame": 1152,
+          "meanAbsoluteRgb": 0.3653,
+          "channelBias": [
+            0.3436,
+            -0.0585,
+            0.4036
+          ],
+          "maxCellChannel": 1.1736
+        },
+        {
+          "view": "seventh-gate",
+          "frame": 1284,
+          "meanAbsoluteRgb": 0.3496,
+          "channelBias": [
+            0.3205,
+            -0.0888,
+            0.3584
+          ],
+          "maxCellChannel": 1.0625
+        },
+        {
+          "view": "tree",
+          "frame": 1416,
+          "meanAbsoluteRgb": 0.313,
+          "channelBias": [
+            0.2181,
+            0.0862,
+            0.3077
+          ],
+          "maxCellChannel": 0.9861
+        },
+        {
+          "view": "throne",
+          "frame": 1560,
+          "meanAbsoluteRgb": 0.408,
+          "channelBias": [
+            0.4568,
+            0.0673,
+            0.4812
+          ],
+          "maxCellChannel": 1.4583
+        },
+        {
+          "view": "watch",
+          "frame": 1716,
+          "meanAbsoluteRgb": 0.3371,
+          "channelBias": [
+            0.2794,
+            0.0851,
+            0.3623
+          ],
+          "maxCellChannel": 1.0208
+        },
+        {
+          "view": "high-ledge",
+          "frame": 1884,
+          "meanAbsoluteRgb": 0.2839,
+          "channelBias": [
+            0.0549,
+            -0.0625,
+            0.0409
+          ],
+          "maxCellChannel": 0.9306
+        },
+        {
+          "view": "riverbank",
+          "frame": 2040,
+          "meanAbsoluteRgb": 0.5212,
+          "channelBias": [
+            0.5467,
+            0.1098,
+            0.6672
+          ],
+          "maxCellChannel": 1.7083
+        },
+        {
+          "view": "afterglow",
+          "frame": 2208,
+          "meanAbsoluteRgb": 0.361,
+          "channelBias": [
+            0.3415,
+            -0.0571,
+            0.4404
+          ],
+          "maxCellChannel": 0.9792
+        }
+      ]
+    }
+  }
+}

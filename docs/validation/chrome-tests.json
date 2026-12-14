@@ -1,7 +1,7 @@
 {
   "config": {
-    "configFile": "/Users/Gleb.Melnikov/Projects/minastirith/minas-tirith/playwright.config.ts",
-    "rootDir": "/Users/Gleb.Melnikov/Projects/minastirith/minas-tirith/tests/browser",
+    "configFile": "./playwright.config.ts",
+    "rootDir": "./tests/browser",
     "forbidOnly": false,
     "fullyParallel": false,
     "globalSetup": null,
@@ -33,7 +33,7 @@
     "quiet": false,
     "projects": [
       {
-        "outputDir": "/Users/Gleb.Melnikov/Projects/minastirith/minas-tirith/test-results",
+        "outputDir": "./test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -41,7 +41,7 @@
         },
         "id": "",
         "name": "",
-        "testDir": "/Users/Gleb.Melnikov/Projects/minastirith/minas-tirith/tests/browser",
+        "testDir": "./tests/browser",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -57,6 +57,588 @@
     "webServer": null
   },
   "suites": [
+    {
+      "title": "arris.spec.ts",
+      "file": "arris.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "a dressed block keeps the original lime and a 31 mm edge after stretching",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2196,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:13:35.811Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f263c1d9e75e6037f849-ae2fdda79e312cb9e0df",
+          "file": "arris.spec.ts",
+          "line": 5,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "cinema.spec.ts",
+      "file": "cinema.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "renders the motion pass, resolves at rest and exports a clean PNG",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 31842,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:13:40.082Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "db38e78971a4e4a27c38-91880f02b2a7086fc5bc",
+          "file": "cinema.spec.ts",
+          "line": 13,
+          "column": 1
+        },
+        {
+          "title": "keeps authored portrait framing, light overrides and saved optics",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 34840,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "Expect \"poll toBeCloseTo\"",
+                      "duration": 100
+                    }
+                  ],
+                  "startTime": "2026-12-14T19:14:11.967Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "db38e78971a4e4a27c38-4e5ff7ba88d23ea8381a",
+          "file": "cinema.spec.ts",
+          "line": 52,
+          "column": 1
+        },
+        {
+          "title": "orders every camera safely and uses the recommended light of each shot",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 25042,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:14:46.923Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "db38e78971a4e4a27c38-b3c530aab21a86bbcbb6",
+          "file": "cinema.spec.ts",
+          "line": 76,
+          "column": 1
+        },
+        {
+          "title": "keeps the exported streams above all terrain, including road verges and the west bank",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17633,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:15:12.147Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "db38e78971a4e4a27c38-9fd65d2103f6f872fa20",
+          "file": "cinema.spec.ts",
+          "line": 95,
+          "column": 1
+        },
+        {
+          "title": "matches refracted depths to the exported gravel on both shores of Anduin",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16864,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:15:29.867Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "db38e78971a4e4a27c38-c63fe22e8ff1f284eb0f",
+          "file": "cinema.spec.ts",
+          "line": 125,
+          "column": 1
+        },
+        {
+          "title": "pauses the tour at the current frame and gives control back at the same camera",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 23066,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:15:46.877Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "db38e78971a4e4a27c38-672256c897635ed78e55",
+          "file": "cinema.spec.ts",
+          "line": 161,
+          "column": 1
+        },
+        {
+          "title": "loads the high ledge on direct entry and releases focus and geometry when leaving",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16994,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:16:10.023Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "db38e78971a4e4a27c38-48a3a298a81630185069",
+          "file": "cinema.spec.ts",
+          "line": 190,
+          "column": 1
+        },
+        {
+          "title": "reflects the hall in the marble and releases its probe on exit",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 18167,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:16:27.190Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "db38e78971a4e4a27c38-ce4ed5cc02b9fae65fc8",
+          "file": "cinema.spec.ts",
+          "line": 219,
+          "column": 1
+        },
+        {
+          "title": "keeps the close orbit inside the tower and reuses its cube safely in the hall",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 23029,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:16:45.428Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "db38e78971a4e4a27c38-60568d9f93cb5af38008",
+          "file": "cinema.spec.ts",
+          "line": 237,
+          "column": 1
+        },
+        {
+          "title": "integrates one instant, then resumes the street without skipping steps",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17834,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:17:08.557Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "db38e78971a4e4a27c38-deb53bcf923534f19e84",
+          "file": "cinema.spec.ts",
+          "line": 266,
+          "column": 1
+        },
+        {
+          "title": "reflects the market canopy in the glaze and reuses the six views until light changes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 19933,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:17:26.430Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "db38e78971a4e4a27c38-efa34ab08209a4aa452f",
+          "file": "cinema.spec.ts",
+          "line": 324,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "counters.spec.ts",
+      "file": "counters.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "hands and sleeves clear all nine street counters during a complete gesture",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5759,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:17:46.981Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1204163edd1d520af81-5161b98c483e459f2d6e",
+          "file": "counters.spec.ts",
+          "line": 11,
+          "column": 1
+        },
+        {
+          "title": "both potters maintain the same contact patch throughout the turn",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 885,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:17:52.823Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f1204163edd1d520af81-2d52a171bdaa956cc53b",
+          "file": "counters.spec.ts",
+          "line": 65,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "depth.spec.ts",
+      "file": "depth.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "keeps the same valley, shadows and pool with or without EXT_clip_control",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 39718,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:17:53.832Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a73a5b0bd4945be4633-45599f6de2514c1f874f",
+          "file": "depth.spec.ts",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "title": "does not cache a white placeholder at the first transition to the river at dusk",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17701,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:18:33.595Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2a73a5b0bd4945be4633-0830d92cdd9e08a4d508",
+          "file": "depth.spec.ts",
+          "line": 56,
+          "column": 1
+        }
+      ]
+    },
     {
       "title": "exploration.spec.ts",
       "file": "exploration.spec.ts",
@@ -79,12 +661,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 7445,
+                  "duration": 25572,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-11T20:18:05.664Z",
+                  "startTime": "2026-12-14T19:18:51.502Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -113,12 +695,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6215,
+                  "duration": 21120,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-11T20:18:13.947Z",
+                  "startTime": "2026-12-14T19:19:17.121Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -128,7 +710,7 @@
           ],
           "id": "b9b4b397a1d4a5f1d1d3-0ac8ad213e725a450bf3",
           "file": "exploration.spec.ts",
-          "line": 45,
+          "line": 46,
           "column": 1
         },
         {
@@ -147,7 +729,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 5586,
+                  "duration": 32687,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -155,14 +737,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toEqual\"",
-                      "duration": 113
+                      "duration": 34
                     },
                     {
                       "title": "Expect \"poll toEqual\"",
-                      "duration": 5
+                      "duration": 24
                     }
                   ],
-                  "startTime": "2026-12-11T20:18:20.169Z",
+                  "startTime": "2026-12-14T19:19:38.434Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -172,7 +754,7 @@
           ],
           "id": "b9b4b397a1d4a5f1d1d3-96df654959ac6ac03f2f",
           "file": "exploration.spec.ts",
-          "line": 72,
+          "line": 81,
           "column": 1
         },
         {
@@ -191,12 +773,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3684,
+                  "duration": 17667,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-11T20:18:25.764Z",
+                  "startTime": "2026-12-14T19:20:11.199Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -206,7 +788,7 @@
           ],
           "id": "b9b4b397a1d4a5f1d1d3-df3fc6be51c112637359",
           "file": "exploration.spec.ts",
-          "line": 88,
+          "line": 97,
           "column": 1
         },
         {
@@ -225,12 +807,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3633,
+                  "duration": 19066,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-11T20:18:29.456Z",
+                  "startTime": "2026-12-14T19:20:29.048Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -240,7 +822,7 @@
           ],
           "id": "b9b4b397a1d4a5f1d1d3-af0f5b96ee40abc28353",
           "file": "exploration.spec.ts",
-          "line": 96,
+          "line": 105,
           "column": 1
         },
         {
@@ -259,12 +841,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3741,
+                  "duration": 20036,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-11T20:18:33.097Z",
+                  "startTime": "2026-12-14T19:20:48.201Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -274,7 +856,7 @@
           ],
           "id": "b9b4b397a1d4a5f1d1d3-8f2ff1cd91aaaced46dd",
           "file": "exploration.spec.ts",
-          "line": 111,
+          "line": 120,
           "column": 1
         },
         {
@@ -293,12 +875,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4119,
+                  "duration": 18035,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-11T20:18:36.845Z",
+                  "startTime": "2026-12-14T19:21:08.312Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -308,7 +890,7 @@
           ],
           "id": "b9b4b397a1d4a5f1d1d3-6d70d9e4d33157e7d4e4",
           "file": "exploration.spec.ts",
-          "line": 127,
+          "line": 136,
           "column": 1
         },
         {
@@ -327,12 +909,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 7389,
+                  "duration": 32100,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-11T20:18:40.974Z",
+                  "startTime": "2026-12-14T19:21:26.421Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -342,7 +924,7 @@
           ],
           "id": "b9b4b397a1d4a5f1d1d3-db5daf34ac1f49147c62",
           "file": "exploration.spec.ts",
-          "line": 145,
+          "line": 154,
           "column": 1
         },
         {
@@ -361,12 +943,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1486,
+                  "duration": 2086,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-11T20:18:48.374Z",
+                  "startTime": "2026-12-14T19:21:58.587Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -376,7 +958,625 @@
           ],
           "id": "b9b4b397a1d4a5f1d1d3-40f038bbffb8272e0070",
           "file": "exploration.spec.ts",
-          "line": 172,
+          "line": 181,
+          "column": 1
+        },
+        {
+          "title": "presents the city and allows flight while optional high ground is delayed",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 22375,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:22:00.706Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b9b4b397a1d4a5f1d1d3-2c6888d85566e48b73aa",
+          "file": "exploration.spec.ts",
+          "line": 187,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "plates.spec.ts",
+      "file": "plates.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the local atlas, plan and housing estimate work at phone and desktop widths",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6345,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:22:23.288Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3dd1a18bdfa45f12ccc6-2bbf43c56f26fe7166f9",
+          "file": "plates.spec.ts",
+          "line": 21,
+          "column": 1
+        },
+        {
+          "title": "all 25 matched camera pairs decode, align and remain operable by keyboard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6805,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:22:29.662Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3dd1a18bdfa45f12ccc6-cb4ba5aa4177ab9b9a59",
+          "file": "plates.spec.ts",
+          "line": 80,
+          "column": 1
+        },
+        {
+          "title": "matches every door and roof URL to its address on the orthographic plate",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4164,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:22:36.480Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3dd1a18bdfa45f12ccc6-f0dc4f189b8508ea1701",
+          "file": "plates.spec.ts",
+          "line": 119,
+          "column": 1
+        },
+        {
+          "title": "reads seven storey datums from the section at the White Tower",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4688,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:22:40.655Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3dd1a18bdfa45f12ccc6-1484e3f1a2f64e06de9a",
+          "file": "plates.spec.ts",
+          "line": 170,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "riding.spec.ts",
+      "file": "riding.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the actual GPU pose keeps both ends of the reins attached throughout a stride",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1298,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:22:45.395Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ade8aa06caacd051c5ff-f3f93979661b20c50f58",
+          "file": "riding.spec.ts",
+          "line": 10,
+          "column": 1
+        },
+        {
+          "title": "four separate hooves or paws stay planted through stance at both detail levels",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5138,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:22:46.706Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ade8aa06caacd051c5ff-04779c557e22b111118d",
+          "file": "riding.spec.ts",
+          "line": 62,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "shutter.spec.ts",
+      "file": "shutter.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "develops a variable HDR exposure once, then dissolves the finished print",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1559,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:22:51.871Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8b604ce2e80464aef791-db72377dba75ce3d57da",
+          "file": "shutter.spec.ts",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "title": "cloud cover attenuates the HDR sun and its horizontal streak together",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1570,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:22:53.443Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8b604ce2e80464aef791-59fb17acbcb5bb52f7b5",
+          "file": "shutter.spec.ts",
+          "line": 27,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "steps.spec.ts",
+      "file": "steps.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the planted foot holds its ground on streets, ascents and descents",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3840,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:22:55.037Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4e26b0a726fab6cf18bf-727bec643742797745e6",
+          "file": "steps.spec.ts",
+          "line": 6,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "survey.spec.ts",
+      "file": "survey.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "reaches the hall of feasts from its actual footprint and returns to the correct circle",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 22728,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:22:58.914Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "123bb71b4ab148fc4f34-0c60e18e1868ddf94952",
+          "file": "survey.spec.ts",
+          "line": 18,
+          "column": 1
+        },
+        {
+          "title": "browses plots, vacant courts and roof views in portrait, with stable URL fragments",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 22848,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:23:21.649Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "123bb71b4ab148fc4f34-a3871af5124ef289af75",
+          "file": "survey.spec.ts",
+          "line": 55,
+          "column": 1
+        },
+        {
+          "title": "zooms optically from the eastern seat and resets on release, blur and navigation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 18764,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "Expect \"poll toBe\"",
+                      "duration": 470
+                    },
+                    {
+                      "title": "Expect \"poll toEqual\"",
+                      "duration": 529
+                    },
+                    {
+                      "title": "Expect \"poll toBe\"",
+                      "duration": 527
+                    },
+                    {
+                      "title": "Expect \"poll toBe\"",
+                      "duration": 32
+                    }
+                  ],
+                  "startTime": "2026-12-14T19:23:44.557Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "123bb71b4ab148fc4f34-2a6508cfb80f218ff9b9",
+          "file": "survey.spec.ts",
+          "line": 89,
+          "column": 1
+        },
+        {
+          "title": "separates map pins on every circle and keeps the seat and the north windows reachable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 21041,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:24:03.425Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "123bb71b4ab148fc4f34-6644dda2763ba494859f",
+          "file": "survey.spec.ts",
+          "line": 119,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "traffic-space.spec.ts",
+      "file": "traffic-space.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the timetable envelopes contain both animated meshes including sleeves, capes and wheels",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 25062,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:24:24.584Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "02d09b399c0ac56651a2-9f00c01ca8abbeba2e0d",
+          "file": "traffic-space.spec.ts",
+          "line": 11,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "woods.spec.ts",
+      "file": "woods.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "roots flowers in the eastern glades and integrates light through the leaves only there",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 33387,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-14T19:24:49.677Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0918d0fbba5cb89d6ff8-3b5491c53a7d81ea6999",
+          "file": "woods.spec.ts",
+          "line": 4,
           "column": 1
         }
       ]
@@ -384,9 +1584,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-11T20:18:05.212Z",
-    "duration": 47080.086,
-    "expected": 9,
+    "startTime": "2026-12-14T19:13:33.190Z",
+    "duration": 741123.137,
+    "expected": 41,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0
