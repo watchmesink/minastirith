@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Минас-Тирит · Семь кругов</title>
+  <title>Minas Tirith · The Seven Circles</title>
   <link rel="icon" href="@icon@">
   <style>@style@</style>
 </head>
@@ -16,7 +16,7 @@
   <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
 </defs></svg>
 <header id="top">
-  <img class="cover" src="@cover@" alt="Белая башня над Цитаделью и поля до Андуина">
+  <img class="cover" src="@cover@" alt="The White Tower above the Citadel and the fields stretching to the Anduin">
   <div class="mast">
     <a class="brand" href="#top">
       <svg viewBox="-25 -29 50 58" aria-hidden="true">
@@ -29,22 +29,22 @@
           <circle cx="-22" cy="-9" r="1.32"/><circle cx="22" cy="-9" r="1.32"/>
         </g>
       </svg>
-      Семь кругов
+      Seven Circles
     </a>
-    <nav aria-label="Разделы">
-      <a href="#chapters">Главы</a><a href="#stills">Кадры</a>
-      <a href="Seven-Circles.html">Атлас <svg aria-hidden="true"><use href="#outside"/></svg></a>
+    <nav aria-label="Sections">
+      <a href="#chapters">Chapters</a><a href="#stills">Stills</a>
+      <a href="Seven-Circles.html">Atlas <svg aria-hidden="true"><use href="#outside"/></svg></a>
     </nav>
   </div>
   <div class="intro">
-    <div class="label">Гондор <span></span> Март 3019 года</div>
-    <h1>Минас-Тирит</h1>
+    <div class="label">Gondor <span></span> March 3019</div>
+    <h1>Minas Tirith</h1>
     <div class="actions">
       <button id="play" class="primary">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 1 11 7-11 7Z" stroke="none" fill="currentColor"/></svg>
-        Смотреть фильм <small id="runtime"></small>
+        Play film <small id="runtime"></small>
       </button>
-      <a class="outline" href="Minas-Tirith.html?view=watch&amp;light=daylight">Открыть в 3D
+      <a class="outline" href="Minas-Tirith.html?view=watch&amp;light=daylight">Explore in 3D
         <svg aria-hidden="true"><use href="#outside"/></svg></a>
     </div>
   </div>
@@ -52,32 +52,32 @@
 <main>
   <section id="chapters" aria-labelledby="chapters-title">
     <div class="heading">
-      <h2 id="chapters-title">Главы фильма</h2>
+      <h2 id="chapters-title">Film chapters</h2>
       <div class="controls">
-        <span class="label">4K · 24 кадр/с · Без звука</span>
-        <button id="back" class="circle" aria-label="Предыдущие главы"><svg aria-hidden="true" class="left"><use href="#arrow"/></svg></button>
-        <button id="on" class="circle" aria-label="Следующие главы"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <span class="label">4K · 24 fps · Silent</span>
+        <button id="back" class="circle" aria-label="Previous chapters"><svg aria-hidden="true" class="left"><use href="#arrow"/></svg></button>
+        <button id="on" class="circle" aria-label="Next chapters"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
       </div>
     </div>
     <div id="strip"></div>
   </section>
   <section id="stills" aria-labelledby="stills-title">
-    <div class="heading"><h2 id="stills-title">Кадры</h2>
-      <div id="categories" role="group" aria-label="Серия кадров"></div>
+    <div class="heading"><h2 id="stills-title">Stills</h2>
+      <div id="categories" role="group" aria-label="Photograph series"></div>
     </div>
     <div id="photos"></div>
   </section>
 </main>
 <footer>
-  <a href="Seven-Circles.html?scheme=1&amp;site=merethrond#citadel">План Цитадели</a>
-  <a href="Seven-Circles.html#profile">Разрез города</a>
-  <a href="Seven-Circles.html?plot=house-294#plots">Жилые кварталы</a>
-  <a href="#top">Наверх ↑</a>
+  <a href="Seven-Circles.html?scheme=1&amp;site=merethrond#citadel">Citadel plan</a>
+  <a href="Seven-Circles.html#profile">City section</a>
+  <a href="Seven-Circles.html?plot=house-294#plots">Housing</a>
+  <a href="#top">Back to top ↑</a>
 </footer>
 <dialog id="screen" aria-labelledby="name">
   <div class="cap">
     <div class="caption"><div class="label" id="number"></div><h2 id="name"></h2></div>
-    <button class="circle" id="close" autofocus aria-label="Закрыть"><svg aria-hidden="true"><use href="#exit"/></svg></button>
+    <button class="circle" id="close" autofocus aria-label="Close"><svg aria-hidden="true"><use href="#exit"/></svg></button>
   </div>
   <div class="projection">
     <video id="film" playsinline controls preload="none" hidden></video>
@@ -86,16 +86,16 @@
   </div>
   <div class="tools">
     <div class="controls">
-      <button class="circle" id="previous" aria-label="Назад"><svg class="left" aria-hidden="true"><use href="#arrow"/></svg></button>
-      <button class="circle" id="next" aria-label="Вперёд"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-      <div class="pair" id="sizes" role="group" aria-label="Разрешение фильма">
+      <button class="circle" id="previous" aria-label="Previous"><svg class="left" aria-hidden="true"><use href="#arrow"/></svg></button>
+      <button class="circle" id="next" aria-label="Next"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <div class="pair" id="sizes" role="group" aria-label="Film resolution">
         <button aria-pressed="true">4K</button><button aria-pressed="false">1080p</button>
       </div>
       <button class="outline" id="zoom" hidden>100%</button>
     </div>
     <div class="controls">
-      <a class="outline" id="download" download><svg aria-hidden="true"><use href="#save"/></svg><span>Сохранить</span></a>
-      <a class="primary" id="visit">Место в 3D <svg aria-hidden="true"><use href="#outside"/></svg></a>
+      <a class="outline" id="download" download><svg aria-hidden="true"><use href="#save"/></svg><span>Save</span></a>
+      <a class="primary" id="visit">Visit in 3D <svg aria-hidden="true"><use href="#outside"/></svg></a>
     </div>
   </div>
 </dialog>

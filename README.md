@@ -1,12 +1,22 @@
 # Minas Tirith
 
+[**Visit Minas Tirith**](https://watchmesink.github.io/minastirith/) · [Open the 3D city](https://watchmesink.github.io/minastirith/city/) · [Guided flight](https://watchmesink.github.io/minastirith/city/?tour=1&hud=off) · [Interactive atlas](https://watchmesink.github.io/minastirith/city/Seven-Circles.html) · [Offline viewer, original film and posters](https://github.com/watchmesink/minastirith/releases/latest)
+
 **3019.21 · Early March, before the siege.** Explore the seven circles, follow the road to the Citadel and look out across the Pelennor. A custom WebGL 2 rendering pipeline uses Three.js for scene traversal, GPU resources and draws. The city, crops, river, vegetation, figures and interior lighting are local assets. The viewer runs without an account or a backend.
 
-[![The Citadel and the Pelennor seen from the west](docs/comparisons/3019.21/watch.webp)](docs/seven-circles.html)
+[![The Citadel and the Pelennor seen from the west](docs/comparisons/3019.21/watch.webp)](https://watchmesink.github.io/minastirith/)
 
-[Illustrated survey](docs/seven-circles.html) · [Sources and interpretation](docs/SOURCES-3019.21.md) · [Rendering and performance](docs/RENDERER-3019.21.md) · [Measurements](docs/validation/plan-3019.21.json) · [Credits and licences](THIRD-PARTY-NOTICES.md)
+[Landscape posters](https://watchmesink.github.io/minastirith/?series=posters#stills) · [Cinema stills](https://watchmesink.github.io/minastirith/?series=cinema#stills) · [Clean 6K wallpapers](https://watchmesink.github.io/minastirith/?series=wallpapers#stills) · [All 28 widescreen PNGs](https://github.com/watchmesink/minastirith/releases/download/v3019.21/Minas-Tirith-widescreen.zip)
+
+[Illustrated survey](https://watchmesink.github.io/minastirith/city/Seven-Circles.html) · [Sources and interpretation](docs/SOURCES-3019.21.md) · [Rendering and performance](docs/RENDERER-3019.21.md) · [Measurements](docs/validation/plan-3019.21.json) · [Credits and licences](THIRD-PARTY-NOTICES.md)
 
 ## Start here
+
+The [online exhibition](https://watchmesink.github.io/minastirith/) opens on the Citadel. Choose **Explore in 3D** for the interactive model, **Play film** for the 96-second movie, or **Stills** for the photographs. The film and photographs link back to the corresponding camera and time of day. The page loads the 3D assets only after you enter the city.
+
+Download the [offline edition](https://github.com/watchmesink/minastirith/releases/tag/v3019.21) to use the project without a server. For the complete exhibition, extract the viewer and album ZIPs into the same parent folder, put both MP4s beside `Gallery.html` inside `Minas-Tirith/` and open the gallery. The viewer ZIP also works on its own.
+
+### Local development
 
 Use a desktop browser with WebGL 2 and hardware acceleration. For development, install Node.js 22.12 or later. The runtime assets are already built. Run these commands in the repository root.
 
@@ -32,7 +42,7 @@ npm run preview
 
 Serve the contents of `dist/` under any static path. Keep the directory structure and the file names. Serve `.glb` and `.bin` as binary data and `.wasm` as `application/wasm`. The collision index is a gzip file the viewer decompresses. Leave its bytes intact and omit a second `Content-Encoding: gzip` header. Relative URLs allow deployment under a prefix. When updating a site, replace the matching assets and manifest together.
 
-For a portable copy run `npm run standalone`. Double-click `dist/Minas-Tirith.html` in Chrome. It includes the scene, shaders, textures, fonts and decoders. Allow more memory and initial loading time for the single file. `dist/Seven-Circles.html` is the illustrated companion. Keep both files together so that links from the survey can open the 3D model at the correct address. With Python 3 available, `npm run portable` produces a verified `dist/Minas-Tirith-offline.zip` containing both files, notices and a [quick guide in Russian](docs/START-RU.txt). Vite clears `dist/` when rebuilding. Save any exported videos you want to keep elsewhere.
+For a portable copy run `npm run standalone`. Double-click `dist/Minas-Tirith.html` in Chrome. It includes the scene, shaders, textures, fonts and decoders. Allow more memory and initial loading time for the single file. `dist/Seven-Circles.html` is the illustrated companion. Keep both files together so that links from the survey can open the 3D model at the correct address. With Python 3 available, `npm run portable` produces a verified `dist/Minas-Tirith-offline.zip` containing both files, notices and a [quick guide](docs/START.txt). Vite clears `dist/` when rebuilding. Save any exported videos you want to keep elsewhere.
 
 ## Explore
 
@@ -106,7 +116,7 @@ MINAS_OUT=output/photos MINAS_WIDTH=1920 MINAS_HEIGHT=1200 MINAS_QUALITY=high np
 MINAS_WIDTH=3840 MINAS_HEIGHT=2160 MINAS_SHUTTER=8 npm run film
 ```
 
-The MP4 carries a seekable chapter for each shot, including the first-circle housing and the seventh gate. To make a smaller copy with the same access points and verify both prints, follow the [film export instructions](docs/RENDERER-3019.21.md#экранный-маршрут-и-фильм). The [film check](scripts/check-film.py) tests timestamps, keyframes, chapter intervals and decoded images.
+The MP4 carries a seekable chapter for each shot, including the first-circle housing and the seventh gate. To make a smaller copy with the same access points and verify both prints, follow the [film export instructions](docs/RENDERER-3019.21.md#the-camera-tour-and-the-film). The [film check](scripts/check-film.py) tests timestamps, keyframes, chapter intervals and decoded images.
 
 `P` holds the current pose, water, smoke and cloth while the renderer takes a fresh set of samples. The catalogue uses this same shutter. `MINAS_MOMENT` selects the time in seconds within the 9,216-second street cycle. The default is 2.5 seconds, except on the east approach where 31 seconds puts the nearest horse and walker fully in frame. `MINAS_HUD=on` records a live screenshot with controls.
 
@@ -116,22 +126,46 @@ To check the standalone and served viewer with two other engines, run `npx playw
 
 ### Offline film and print album
 
-The optional **Семь кругов.html** page lets you start any chapter of the film, switch between the two movie sizes in place and inspect full-resolution photographs. While paused, use the arrows to see each shot at the instant shown in its thumbnail. During playback the arrows seek to the beginning of the dissolve. The location link opens the live viewer at the corresponding named camera and time of day. The album is separate from the smaller viewer-only ZIP. It embeds its cover, previews and font. Keep the two MP4s, two standalone HTMLs and the folders `Кадры` and `Постеры` beside it.
+The optional **Gallery.html** page lets you start any chapter of the film, switch between the two movie sizes in place and inspect full-resolution photographs. While paused, use the arrows to see each shot at the instant shown in its thumbnail. During playback the arrows seek to the beginning of the dissolve. The location link opens the live viewer at the corresponding named camera and time of day. The album is separate from the smaller viewer-only ZIP. It embeds its cover, previews and font. Keep the two MP4s, two standalone HTMLs and the folders `Stills` and `Posters` beside it.
 
-After creating the portable ZIP, both films and the corresponding `dist/Minas-Tirith.json`, run the following from the project root. Keep the development server running for the first command. The first step captures 24 landscape images, three tall views and six posters. [The builder](scripts/album/build.mjs) checks each image against its capture data, matches the chapter offsets to both movies, reads the thumbnails from the 1080p print and copies the full-size files into the album.
+After creating the portable ZIP, both films and the corresponding `dist/Minas-Tirith.json`, run the following from the project root. Keep the development server running for the first command. The first step captures 54 original views and typesets seven landscape posters. [The builder](scripts/album/build.mjs) checks each image against its capture data, matches the chapter offsets to both movies, reads the thumbnails from the 1080p print and copies the full-size files into the album.
 
 ```sh
 MINAS_URL=http://127.0.0.1:5173/ node scripts/album/capture.mjs output/album
 python3 -m zipfile -e dist/Minas-Tirith-offline.zip output/album
 node scripts/album/build.mjs dist/Minas-Tirith.json output/album/stills output/album/posters output/album/Minas-Tirith
 node scripts/album/check.mjs output/album/Minas-Tirith
+python3 scripts/album/package.py output/album/Minas-Tirith
 ```
+
+| Series | Count | Pixel dimensions |
+| --- | ---: | --- |
+| Numbered posters | 7 | 6000 × 3375 |
+| Cinema stills | 14 | 5160 × 2160 |
+| Wallpapers without lettering | 7 | 6000 × 3375 |
+| City, Citadel and Countryside | 24 | 3840 × 2160 |
+| Portraits | 3 | 1920 × 4320 |
+| Tall posters | 6 | 2016 × 6000 |
+
+The [poster script](scripts/album/posters.mjs) places the title, White Tree and caption on the seven 6K renders. The wallpapers retain the original pixels. The cinema stills are separate camera exposures at 2.39:1. The [packager](scripts/album/package.py) verifies the PNG sizes and archive entries, then writes a 28-image widescreen ZIP and a complete 61-image album ZIP. Movies and the offline viewer are distributed separately.
 
 To measure whether a change affects the finished photographs, run `scripts/album/capture.mjs` once for each build with separate output folders. [The comparison](scripts/album/compare.mjs) verifies the camera, light, animation time and render size before it checks the file hashes and counts changed RGB pixels.
 
 ```sh
 node scripts/album/compare.mjs output/reference output/repeat output/plates.json
 ```
+
+## GitHub Pages
+
+With the unpacked exhibition above and FFmpeg on the path, build a static site in a new directory. Its parent must already exist.
+
+```sh
+npm run pages -- output/album/Minas-Tirith output/site
+```
+
+[The site builder](scripts/pages.mjs) keeps the film and photographs at the root and builds the WebGL viewer and atlas in `city/`. It generates responsive covers, preview images, full-resolution WebP photographs and chaptered MP4 streams at 1080p and 720p. To reuse previously encoded streams, pass a third directory containing `film-1080p.mp4` and `film-720p.mp4`. Both files must match the gallery’s frame counts, chapter titles and timings.
+
+Only the generated site tree, including `.nojekyll`, belongs at the root of `gh-pages`. The branch is independent of `main`. Keep the lossless prints, offline builds and higher-bitrate movies in the release. The site uses relative asset URLs under `/minastirith/`. Social previews, repository links and downloads use the project URLs defined in the builder.
 
 ## Troubleshooting
 

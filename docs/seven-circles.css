@@ -392,6 +392,10 @@ footer .wrap { padding-block: 42px }
   footer .wrap { flex-wrap: wrap; padding: 30px 0 }
 }
 @media (max-width:399px) {
+  .cover-bottom { gap: 12px }
+  .switch { gap: clamp(9px, 3vw, 12px) }
+  .switch,.down { font-size: 13px }
+  .down svg { width: 18px }
   .actions { flex-wrap: wrap; gap: 14px }
   .actions .goto svg { display: none }
   .cta,.actions .goto { font-size: 13px }
@@ -404,6 +408,9 @@ footer .wrap { padding-block: 42px }
   .readings li { display: block }
   .readings li::before { display: block; margin-bottom: 10px }
   .readings li>a { margin-top: 16px }
+}
+@media (max-width:349px) {
+  .down svg { display: none }
 }
 @media (prefers-reduced-motion:reduce) {
   :root { scroll-behavior: auto }

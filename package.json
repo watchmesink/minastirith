@@ -11,6 +11,7 @@
     "build": "tsc --noEmit && vite build && npm run atlas",
     "standalone": "node scripts/standalone.mjs && node scripts/standalone-atlas.mjs",
     "atlas": "node scripts/standalone-atlas.mjs",
+    "pages": "tsc --noEmit && node scripts/pages.mjs",
     "portable": "npm run standalone && python3 scripts/portable.py",
     "preview": "vite preview --host 127.0.0.1",
     "survey": "python3 scripts/survey.py",

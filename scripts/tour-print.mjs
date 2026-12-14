@@ -4,14 +4,8 @@ import { execFileSync } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-const titles={
-  brook:'Ручей у дороги в Харлонд', arrival:'Белый город', track:'Дорога через сады',
-  gate:'Великие ворота', tenements:'Жилые этажи первого круга', 'paved-way':'Подъём к третьим воротам',
-  potters:'Гончарный ряд', terraces:'Семь кругов', ridge:'Дорога к Рат Динен',
-  'seventh-gate':'Седьмые ворота', tree:'Белое Древо', throne:'Зал королей',
-  watch:'Над Цитаделью', 'high-ledge':'С уступа Миндоллуина', riverbank:'Берег Андуина',
-  afterglow:'Последний свет'
-};
+import manifest from '../public/scene-manifest.json' with {type:'json'};
+const titles=Object.fromEntries(manifest.viewpoints.map(({id,title})=>[id,title]));
 
 export async function finishPrint(raw,mp4,plan){
   const {fps,shots,frames,config}=plan;
@@ -20,7 +14,7 @@ export async function finishPrint(raw,mp4,plan){
     if(!titles[view])throw Error('Missing chapter name for '+view);
     return ['[CHAPTER]','TIMEBASE=1/'+fps,'START='+first,'END='+(first+count),'title='+titles[view]].join('\n');
   });
-  await writeFile(meta,[';FFMETADATA1','title=Минас-Тирит · Семь кругов',...chapters,''].join('\n'));
+  await writeFile(meta,[';FFMETADATA1','title=Minas Tirith · The Seven Circles',...chapters,''].join('\n'));
   // Annex B has no container timestamps. The shutter owns the time base,
   // even when a hardware encoder put the display refresh rate in its SPS.
   const scale=fps*1000;

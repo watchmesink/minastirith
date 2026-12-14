@@ -8,13 +8,14 @@
   const query=new URLSearchParams(location.search);
   const local = location.protocol === 'file:';
   const asset=window.sevenCircles.asset;
-  const viewer = asset ? (local?'./Minas-Tirith.html':'./') : local ? '../dist/Minas-Tirith.html' : '../';
+  const viewer = asset ? (local?'./Minas-Tirith.html':'./') :
+    local ? '../dist/Minas-Tirith.html' : document.body.dataset.viewer||'../';
   const label = n => String(n+1).padStart(2,'0');
-  const quantity = value => Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(value);
-  const metre = n => quantity(n)+' м';
+  const quantity = value => Intl.NumberFormat('en-GB',{maximumFractionDigits:2}).format(value);
+  const metre = n => quantity(n)+' m';
   const pictures = id => asset ? asset(id) : here+id+'.webp';
   for(const a of document.querySelectorAll('[data-scene]')){
-    if(local||asset)a.href=viewer+a.search;
+    if(local||asset||document.body.dataset.viewer)a.href=viewer+a.search;
   }
   function picture(id,name,alt,link) {
     const img=byId(id);
@@ -46,26 +47,26 @@
   };
 
   const places=[
-    ['Белая башня','throne','Книга V, глава 1 · Эскиз',
-      'Башня поднимается над Залом королей. Внутри тринадцать ступеней ведут к трону под мраморным навесом. Чёрное кресло Наместника стоит внизу.'],
-    ['Королевский дом','kings-house','Комментарий к эскизу Цитадели',
-      'Резиденция расположена к западу от зала, ближе к горе. Глубина дома, его крылья и соединительные галереи выбраны для реконструкции.'],
-    ['Меретронд','merethrond','Комментарий к эскизу Цитадели',
-      'Большой пиршественный зал помещён к северу от Белой башни. Форма портика и тёмная двускатная кровля предположительны.'],
-    ['Двор фонтана','tree','Книга V, глава 1',
-      'Чаша фонтана и сухое Древо лежат на оси между воротами и башней. У Древа несут службу стражи. Размеры и овальная форма газона выбраны для модели.'],
-    ['Седьмые ворота','seventh-gate','Книга V, глава 1 · Эскиз',
-      'Верхние ворота выходят на восток. Над аркой вырезана голова в короне. Вплотную к воротам подходит одна из семи башен стены.'],
-    ['Северный дом','north-room','Книга V, глава 1',
-      'Лестница в пятьдесят ступеней ведёт к комнате с двумя постелями. Окна смотрят на север. Адрес дома выбран так, чтобы со скамьи открывался вид на реку.'],
-    ['Помещения стражи','mess','Книга V, глава 1 · Место условно',
-      'В книге у стражи есть своя трапезная. В этой версии она выходит в северный переулок. План помещения и его отделка реконструированы.'],
-    ['Южная галерея','cloister','Архитектурная гипотеза',
-      'На южной стороне двора оставлены крытые переходы между корпусами. Источники не указывают точное назначение зданий на этом участке.'],
-    ['Северный переулок','north-way','Книга V, глава 1',
-      'Узкий путь несколько раз поворачивает между высокими домами. Восстановлен характер прохода, а точные места поворотов продиктованы контурами соседних зданий.'],
-    ['Северная дверь','stores','Книга V, глава 1',
-      'У северной двери начинается спуск к кладовым. Нижний коридор освещён, в стене устроены раздаточные окна. Глубина коридора и число окон в книге не заданы.']
+    ['White Tower','throne','Book V, chapter 1 · Sketch',
+      'The White Tower rises over the Hall of the Kings. Inside, thirteen steps lead to the throne under a marble canopy. The Steward’s black chair stands below.'],
+    ['King’s House','kings-house','Commentary on the Citadel sketch',
+      'The residence stands west of the hall, towards the mountain. Its depth, wings and connecting galleries are inferred.'],
+    ['Merethrond','merethrond','Commentary on the Citadel sketch',
+      'The great feast hall stands north of the White Tower. The shape of its portico and the dark gabled roof are conjectural.'],
+    ['Court of the Fountain','tree','Book V, chapter 1',
+      'The fountain basin and the dead Tree lie between the gate and the tower. Guards keep watch beside the Tree. The model supplies the size and oval shape of the lawn.'],
+    ['Seventh Gate','seventh-gate','Book V, chapter 1 · Sketch',
+      'The upper gate faces east. A crowned head is carved above the arch. One of the seven wall towers stands beside the gate.'],
+    ['Northern house','north-room','Book V, chapter 1',
+      'Fifty steps lead to a room with two beds. The windows face north. From the bench in this house, a visitor can see the bend in the river.'],
+    ['Guard quarters','mess','Book V, chapter 1 · Inferred location',
+      'The guards have their own mess in the book. Here it opens onto a northern lane. The layout and finishes are reconstructed.'],
+    ['South gallery','cloister','Architectural interpretation',
+      'Covered passages link the buildings south of the court. The sources leave their exact purpose open.'],
+    ['Northern lane','north-way','Book V, chapter 1',
+      'A narrow route turns several times between tall houses. The positions of the turns follow the walls of the buildings in this model.'],
+    ['North door','stores','Book V, chapter 1',
+      'A stair descends from the north door to the stores. A lit passage below has serving windows. The book gives neither a depth nor a window count.']
   ];
   const plate=byId('plate');
   const svg=byId('leaders');
@@ -76,7 +77,7 @@
   }
   // Relate the landmarks in the published description, using the same
   // projection as the photo. These lines are not streets or boundaries.
-  const names=['Белая\nбашня','Королевский\nдом','Меретронд','Фонтан','Ворота'];
+  const names=['White\nTower','King’s\nHouse','Merethrond','Fountain','Gate'];
   const axes=document.createElementNS(svg.namespaceURI,'path');
   axes.setAttribute('class','axes');
   axes.setAttribute('d','M'+[1,0,3,4].map(i=>stations[i].join(' ')).join('L')+
@@ -121,7 +122,7 @@
   const visit=picker('sites','site-back','site-next',places.map(p=>p[0]),i=>{
     if(i>=names.length)showRelations(false);
     const [title,snap,source,text]=places[i];
-    picture('site-image',snap,i?title:'Зал королей под Белой башней','site-photo');
+    picture('site-image',snap,i?title:'The Hall of the Kings under the White Tower','site-photo');
     byId('site-source').textContent=source;
     byId('site-text').textContent=text;
     byId('site-link').href=viewer+'?view='+snap;
@@ -141,25 +142,25 @@
   if(landmark>=0)visit(landmark);
 
   const districts=[
-    ['Фонарщики и гостевой дом','tenements','Восток',
-      'Четыре неполных ряда домов разделены улицами и проходами во дворы. В глубине кварталов помещаются 106 флигелей. С улицы к верхним комнатам ведут 43 наружные лестницы.'],
-    ['Поворот на юг','second-gate','Юго-восток',
-      'От Великих ворот путь к следующим воротам уходит на юг. На втором круге 96 домов образуют наружный ряд и 43 — внутренний. Во дворах 19 флигелей и три наружные лестницы.'],
-    ['Торговая улица','market','Северо-восток',
-      'Путь уходит на север, через скалу. В наружном ряду стоят 69 домов, во внутреннем — 28. Девять прилавков заняли расширение улицы. Местоположение рынка предположительно.'],
-    ['Южные мастерские','fourth-street','Юго-восток',
-      'Узкая застройка следует изгибу стены. С внешней стороны от улицы стоят 62 дома, с внутренней — 22. Лестницы и крытые галереи чередуются с высокими фасадами.'],
-    ['У плеча горы','fifth-street','Северо-восток',
-      'В наружном ряду 51 дом, во внутреннем — 13. В этом круге крыльца ближе всего подходят к оси главной улицы. На высоте пятой стены к горе отходит гребень с усыпальницами.'],
-    ['Дома Врачевания','healing','Юго-восток',
-      'На юге за стеной лечебницы виден сад. К западу расположена дверь на путь к усыпальницам. Над жилой улицей, по другую сторону проезда, стоят 17 служебных корпусов.']
+    ['Lampwrights and the guesthouse','tenements','East',
+      'Streets and paths into courtyards divide four partial rows of houses. Behind the street fronts are 106 wings. From the street, 43 external stairs lead to upper rooms.'],
+    ['The turn south','second-gate','South-east',
+      'From the Great Gate the next stage of the climb leads south. The second circle has 96 houses in the outer row and 43 in the inner row. The courtyards contain 19 wings and three outdoor stairs.'],
+    ['Market Street','market','North-east',
+      'The route turns north through the rock. The outer row has 69 houses and the inner row 28. Nine stalls occupy a widening in the street. The market location is conjectural.'],
+    ['Southern workshops','fourth-street','South-east',
+      'Narrow plots follow the curve of the wall. The street has 62 houses on the outside and 22 on the inside. Stairs and covered galleries break up the tall façades.'],
+    ['At the mountain shoulder','fifth-street','North-east',
+      'There are 51 houses in the outer row and 13 in the inner one. Porches here come closest to the centre line of the main street. The ridge carrying the tombs meets the mountain at the height of the fifth wall.'],
+    ['Houses of Healing','healing','South-east',
+      'A garden lies behind the enclosure wall to the south. The door to the tombs lies to the west. Across the road 17 service buildings stand above the residential street.']
   ];
   const roman=['I','II','III','IV','V','VI'];
   const keys=levels.map((_,i)=>{
     const key=document.createElement('button');
     key.type='button';
     key.textContent=roman[i];
-    key.setAttribute('aria-label','Круг '+roman[i]);
+    key.setAttribute('aria-label','Circle '+roman[i]);
     key.onclick=()=>district(i);
     byId('rings').append(key);
     return key;
@@ -173,8 +174,8 @@
     const list=byId('figures');
     list.replaceChildren();
     for(const [term,value] of [
-      ['Жилых домов',homes],['Этажей',lo+'–'+hi],['Пустых усадеб',vacant],
-      ['Отметка улицы',metre(up)],['Радиус стены',metre(radius)],['Ворота',direction]
+      ['Houses',homes],['Storeys',lo+'–'+hi],['Vacant estates',vacant],
+      ['Street level',metre(up)],['Wall radius',metre(radius)],['Gate',direction]
     ]){
       const box=document.createElement('div');
       const dt=document.createElement('dt'),dd=document.createElement('dd');
@@ -183,7 +184,7 @@
       box.append(dt,dd);
       list.append(box);
     }
-    picture('street',view,title+'. Круг '+roman[i],'street-photo');
+    picture('street',view,title+'. Circle '+roman[i],'street-photo');
     byId('district-link').href=viewer+'?plan='+(i+1);
     byId('street-link').href=viewer+'?view='+view;
     if(chooseHouse)pickAddress(representative(i),false);
@@ -196,16 +197,16 @@
   const map=byId('plot-map');
   const overlays=byId('plot-shapes');
   const ns='http://www.w3.org/2000/svg';
-  const gap=n=>'≥ '+quantity(Math.floor(n*1000+1e-8)/10)+' см';
-  const titleFor=p=>(p.court?'Усадьба ':'Дом ')+p.id.split('-')[1];
+  const gap=n=>'≥ '+quantity(Math.floor(n*1000+1e-8)/10)+' cm';
+  const titleFor=p=>(p.court?'Estate ':'House ')+p.id.split('-')[1];
   function representative(i){
-    if(!i)return 293; // The second entrance shown in the I circle comparison.
+    if(!i)return 293; // The second entrance shown in the first circle comparison.
     const withWing=plots.findIndex(p=>p.level===i+1&&p.wing);
     return withWing>=0?withWing:plots.findIndex(p=>p.level===i+1&&p.floors>=4);
   }
   for(const key of ['roof-sheet','plan-sheet'])byId(key).setAttribute('href',pictures('roofs'));
   for(const [index,p] of plots.entries()){
-    const option=new Option(titleFor(p)+' · '+roman[p.level-1]+' круг',p.id);
+    const option=new Option(titleFor(p)+' · Circle '+roman[p.level-1],p.id);
     catalogue.add(option);
   }
   function rectPath(u,v,w,h){
@@ -243,7 +244,7 @@
     map.setAttribute('viewBox',[x-48,z-30,96,60].join(' '));
     byId('locator').setAttribute('cx',x);
     byId('locator').setAttribute('cy',z);
-    byId('map-title').textContent=titleFor(p)+'. Крыши квартала и подход с улицы';
+    byId('map-title').textContent=titleFor(p)+'. Rooftops and access from the street';
     const [u,v,a,b]=p.entry;
     const [line,start,end]=map.querySelector('.approach').children;
     line.setAttribute('d','M'+u+' '+v+'L'+a+' '+b);
@@ -257,18 +258,18 @@
     pieces.append(footprint(p,index,true));
     overlays.replaceChildren(pieces);
     const wing=p.wing?.[2];
-    const room=p.court?'Пустующая усадьба с арочным въездом и двумя крыльями. В расчёт жилой площади не входит.':
-      p.wing?'Флигель занимает часть двора. Его '+wing+' '+(wing===1?'этаж учтён':wing<5?'этажа учтены':'этажей учтены')+' отдельно.':
-      p.stair?'С улицы можно подняться по наружной лестнице к отдельной двери верхнего этажа.':
-      p.raised?'В доме '+(p.raised===1?'добавлен один жилой этаж.':'добавлены два жилых этажа.')+' Контур двора сохранён.':
-      'Дверь выходит на улицу. На плане показан путь от середины проезда до порога.';
+    const room=p.court?'Vacant estate with an arched entrance and two wings. Its floor area is excluded from the housing estimate.':
+      p.wing?'A wing occupies part of the courtyard. Its '+wing+' '+(wing===1?'storey is counted':'storeys are counted')+' separately.':
+      p.stair?'An outside stair rises from the street to a separate upper-floor door.':
+      p.raised?'This house '+(p.raised===1?'gained one residential storey.':'gained two residential storeys.')+' The courtyard footprint is unchanged.':
+      'The door faces the street. The line runs from the centre of the roadway to the threshold.';
     byId('plot-note').textContent=room;
-    byId('map-caption').textContent=titleFor(p)+' · '+roman[p.level-1]+' круг · Улица на отметке '+metre(levels[p.level-1][4]);
+    byId('map-caption').textContent=titleFor(p)+' · Circle '+roman[p.level-1]+' · Street elevation '+metre(levels[p.level-1][4]);
     const list=byId('plot-values');
     list.replaceChildren();
     for(const [name,value] of [
-      ['Фасад',metre(w)],['Глубина',metre(d)],['Высота',metre(p.height)],
-      ['Этажей',p.floors||'—'],['До соседей',gap(p.neighbour)],['До сооружений',gap(p.fixed)]
+      ['Frontage',metre(w)],['Depth',metre(d)],['Height',metre(p.height)],
+      ['Storeys',p.floors||'—'],['Nearest house',gap(p.neighbour)],['Structure gap',gap(p.fixed)]
     ]){
       const term=document.createElement('dt'),number=document.createElement('dd');
       term.textContent=name;number.textContent=value;
@@ -293,7 +294,7 @@
   function count(){
     const a=area.valueAsNumber;
     byId('residents').value=quantity(Math.round(net/a));
-    byId('per-head').textContent=quantity(a)+' м²';
+    byId('per-head').textContent=quantity(a)+' m²';
     area.setAttribute('aria-valuetext',byId('per-head').textContent);
   }
   area.oninput=count;
@@ -317,7 +318,7 @@
     const button=document.createElement('button');
     button.type='button';
     button.textContent=name;
-    button.setAttribute('aria-label','Разрез круга '+name);
+    button.setAttribute('aria-label','Section through circle '+name);
     button.onclick=()=>showCut(i);
     byId('cut-level').append(button);
     return button;
@@ -331,7 +332,7 @@
     const [radius,up,half]=cut.rings[index];
     const next=cut.rings[index+1];
     const full=!next;
-    const name=cuts[index]+' круг';
+    const name='Circle '+cuts[index];
     tierButtons.forEach((button,i)=>button.setAttribute('aria-pressed',i===index));
     for(const b of sides){
       b.disabled=full;
@@ -341,9 +342,9 @@
     const w=full?206:112,h=w*9/16;
     const x=middle-w/2, y=full?-cut.top:-up-h+7;
     detail.setAttribute('viewBox',[x,y,w,h].join(' '));
-    byId('cut-caption').textContent=name+(full?' · Цитадель':side<0?' · Север':' · Юг');
+    byId('cut-caption').textContent=name+(full?' · Citadel':side<0?' · North':' · South');
     byId('cut-up').textContent=metre(up);
-    byId('cut-kind').textContent=full?'Диаметр круга':'Ширина по радиусу';
+    byId('cut-kind').textContent=full?'Circle diameter':'Radial width';
     byId('cut-reach').textContent=metre(full?radius*2:radius-next[0]);
     byId('cut-link').href=viewer+'?plan='+(index+1);
     cutLines.replaceChildren();
@@ -379,37 +380,37 @@
   showCut(Number.isInteger(circle)&&circle>=1&&circle<=cuts.length?circle-1:0);
 
   const frames={
-    'seventh-plan':['План Цитадели','За парадным двором появились жилые корпуса, переулки и крытые переходы. Фонтан и Древо занимают общий газон. Башни отмечают окружность стены с одинаковым угловым шагом.'],
-    watch:['С плеча горы','На западе виден Королевский дом. За белым каменным мысом открывается Пеленнор с дорогами, садами, усадьбами и рекой на горизонте.'],
-    'high-ledge':['С высокого уступа','Между склоном и стенами виден гребень с дорогой к усыпальницам. Изменились очертания галерей, домов и верхней стены.'],
-    arrival:['У подножия Миндоллуина','Над тёмной внешней стеной различимы высокие жилые дома, подъёмы между кругами и светлые башни Цитадели.'],
-    terraces:['Семь кругов','Сравните высоту крыш над первой стеной и глубину улиц у скалы. В нижних кварталах появились дополнительные жилые этажи.'],
-    overhead:['План всего города','Круги I–V подходят к горе с двух сторон. Верхние два замыкаются с запада. Дорога с равнины входит в город с востока.'],
-    front:['Со стороны ворот','Великие ворота стоят на восточной оси. За ними первая улица свободно проходит под остриём скалы.'],
-    approach:['Восточная дорога','У дороги видны посадки, изгороди и отдельный путь для всадников. Над ними поднимается восточный склон горы.'],
-    gate:['Великие ворота','За тёмными башнями виден проход в город. Камень внешней стены отражает небо, траву и деревья перед ней.'],
-    tenements:['Наружные лестницы','Узкие верхние квартиры получили отдельные входы. На деревянных лестницах видны опоры, площадки и ограждения.'],
-    'north-row':['Северный ряд','Из тесного двора к верхнему этажу ведёт второй вход. Один из таких участков на плане первого круга имеет номер 294.'],
-    alley:['Переулок','Каменные фасады обращены к проходу. Свет от верхних этажей и мостовой отражается в узком промежутке между домами.'],
-    guesthouse:['Старый гостевой дом','Жилой корпус выходит на улицу Фонарщиков. Перед ним оставлены место для посетителей и открытая галерея.'],
-    market:['Рыночная улица','Прилавки стоят под полотняными навесами. Место для этой улицы выбрано на третьем круге.'],
-    well:['Колодец','В глубоком проёме между домами видны деревянный ворот и каменный обод. На мостовой читаются отдельные плиты.'],
-    healing:['Дома Врачевания','Сад и палаты расположены на юге шестого круга. Высокая стена отделяет газоны от улицы.'],
-    ward:['Восточная палата','Глубина проёмов и высота подоконника выбраны с учётом вида на долину из самой комнаты.'],
-    palace:['Верхний город','Вокруг башенного комплекса стоят высокие дома. Сквозь разрывы между ними проходят узкие улицы.'],
-    'kings-house':['Королевский дом','Жилые крылья и галереи примыкают к резиденции с западной стороны Зала королей.'],
-    'high-court':['Вход в Зал королей','За арками оставлен проход внутрь. Каменная резьба, тени под сводами и остекление меняются в зависимости от освещения.'],
-    throne:['Зал королей','Свет падает между колоннами на мрамор с инкрустацией. У основания лестницы стоит отдельное кресло Наместника.'],
-    tree:['Двор фонтана','Газон теперь единый. Форма ветвей и корней, положение Древа и отражение в чаше рассчитаны для одного пространства.'],
-    'west-walls':['Западные стены','С этой стороны видна связь с плечом горы, дорога за закрытой дверью и переход к усыпальницам.'],
-    stables:['Стойла и пастбище','Ограждения следуют неровностям склона. За ними продолжаются огороды и поля Пеленнора.'],
-    riverbank:['Берег Андуина','В старой версии с этой точки берег не различим. Теперь в просветах травы видна галька, а рябь дробит отражения низкого неба и деревьев.']
+    'seventh-plan':['Plan of the Citadel','Living quarters, narrow lanes and covered passages fill the space beyond the court. The fountain and Tree share a lawn. Seven towers are evenly spaced around the wall.'],
+    watch:['From the mountain shoulder','The King’s House stands to the west. Beyond the pale stone prow, the roads, orchards and estates of the Pelennor lead the eye to the river on the horizon.'],
+    'high-ledge':['From the high ledge','The ridge with the road to the tombs lies between the slope and the walls. Compare the outlines of the galleries, houses and upper wall.'],
+    arrival:['At the foot of Mindolluin','Tall houses, ramps between the circles and the pale towers of the Citadel rise above the dark outer wall.'],
+    terraces:['The seven circles','Compare the roofline above the first wall and the depth of the streets against the rock. Additional storeys rise over the lower wards.'],
+    overhead:['City plan','Circles I–V reach the mountain on either side. The two upper circles close on the west. The road from the plain enters from the east.'],
+    front:['Facing the gates','The Great Gate stands on the eastern axis. Just inside, the first street passes beneath the tip of the rock.'],
+    approach:['The eastern road','Hedges, planting and a separate track for riders line the road. The eastern face of the mountain rises behind them.'],
+    gate:['The Great Gate','The entrance runs between the dark towers. The stone of the outer wall reflects the sky, grass and trees.'],
+    tenements:['External stairs','Narrow upper dwellings have separate entrances. Look for the wooden supports, landings and railings.'],
+    'north-row':['The northern row','A second entrance leads from the narrow yard to the upper floor. Find one example at plot 294 on the first circle plan.'],
+    alley:['The alley','Stone façades face the passage. Light bounces between the upper floors and paving in the narrow gap between the houses.'],
+    guesthouse:['The old guesthouse','The residential wing faces Lampwrights’ Street. An open gallery and a forecourt make room for visitors.'],
+    market:['The market','Canvas awnings shelter the stalls. This reconstruction places the market in the third circle.'],
+    well:['The well','A timber windlass and stone rim stand in a deep opening between the houses. Individual paving slabs are visible underfoot.'],
+    healing:['Houses of Healing','The garden and wards stand in the southern part of the sixth circle. A tall wall separates the lawns from the street.'],
+    ward:['The eastern ward','The depth of the window openings and height of the sill allow a view of the valley from inside the room.'],
+    palace:['The upper city','Tall houses stand around the base of the tower. Narrow streets pass through the gaps between them.'],
+    'kings-house':['King’s House','Residential wings and galleries flank the residence on the west side of the Hall of the Kings.'],
+    'high-court':['Entrance to the Hall of the Kings','The arches open onto a passage into the hall. Carved stone, vaulted shadows and glazing respond to the light.'],
+    throne:['Hall of the Kings','Light falls between the columns onto inlaid marble. The Steward has a separate chair at the foot of the stairs.'],
+    tree:['Court of the Fountain','A single lawn surrounds the pool. The shape and position of the roots and branches match the reflection of the Tree in the water.'],
+    'west-walls':['The western walls','This view shows the mountain shoulder, the road behind the closed door and the approach to the tombs.'],
+    stables:['Stables and pasture','The fences follow the slope. Vegetable gardens and the fields of the Pelennor stretch beyond.'],
+    riverbank:['Banks of the Anduin','The bank was out of view in the old scene. Pebbles now show between the grasses and ripples break up reflections of the low sky and trees.']
   };
   const pairs=Object.keys(frames).filter(id=>paired.includes(id));
   picker('pairs','pair-back','pair-next',pairs.map(id=>frames[id][0]),i=>{
     const key=pairs[i], [title,note]=frames[key];
-    picture('before','before-'+key,title+'. Версия 3019.20','raw-before');
-    picture('after',key,title+'. Версия 3019.21','raw-after');
+    picture('before','before-'+key,title+'. Revision 3019.20','raw-before');
+    picture('after',key,title+'. Revision 3019.21','raw-after');
     byId('pair-link').href=viewer+'?view='+key;
     byId('pair-note').textContent=note;
   });
@@ -417,7 +418,7 @@
   function divide(){
     const value=line.valueAsNumber;
     byId('pair').style.setProperty('--at',value+'%');
-    line.setAttribute('aria-valuetext','Было '+value+' %, стало '+(100-value)+' %');
+    line.setAttribute('aria-valuetext','Before '+value+'%, after '+(100-value)+'%');
     byId('pair').classList.toggle('one',value<16);
     byId('pair').classList.toggle('two',value>84);
   }

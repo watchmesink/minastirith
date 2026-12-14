@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto';
 import { readFile,writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { scenes,times } from './places.mjs';
+import { existsSync } from 'node:fs';
+import { scenes,times,posters,panoramas } from './places.mjs';
 
 // Compare two runs of capture.mjs. A different camera, lens or moment
 // would make a pixel difference ambiguous, so check the records first.
@@ -39,7 +40,7 @@ async function compare(folder,prefix,views){
     const [width,height]=a.viewport;
     const raw=await Promise.all(pair.map(path=>readFile(join(path,'final-'+name))));
     const [before,after]=raw.map(hash);
-    const record={name,width,height,before,after,changed:0,overThree:0,meanError:0,maxError:0};
+    const record={folder,name,width,height,before,after,changed:0,overThree:0,meanError:0,maxError:0};
     for(const bytes of raw)assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[width,height]);
     if(before===after)totals.identicalPNGs++;
     else{
@@ -70,6 +71,15 @@ for(const light of Object.keys(times)){
   await compare('posters',light+'-',['high-ledge','watch']);
 }
 assert.equal(plates.length,33);
+// The original 33-image control has no panorama or 6K directories.
+// A new pair of complete captures also checks the 21 additional exposures.
+if([repeat,reference].every(dir=>existsSync(join(dir,'prints')))){
+  for(const light of Object.keys(times)){
+    await compare('prints',light+'-',posters.filter(row=>row[1]===light).map(row=>row[2]));
+    await compare('panorama',light+'-',panoramas.filter(row=>row[0]===light).map(row=>row[1]));
+  }
+  assert.equal(plates.length,54);
+}
 await writeFile(output,JSON.stringify({
   method:'PNG SHA-256, then 8-bit RGB. Counts are pixels with any channel over the stated threshold. Mean error is per channel.',
   matched:settings,totals,plates,

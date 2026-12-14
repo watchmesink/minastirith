@@ -421,7 +421,7 @@ export class CityPlanDialog {
     get('plan-roof').hidden=!house;
     const link=get<HTMLAnchorElement>('plan-atlas');
     link.href=atlas+(house?'?plot='+houseId(this.selected)+'#plots':k===6?'#citadel':'?circle='+this.level+'#levels');
-    link.textContent=(house?'Plot measurements':k===6?'Citadel survey':'Circle survey')+' · RU ↗';
+    link.textContent=(house?'Plot measurements':k===6?'Citadel survey':'Circle survey')+' ↗';
     const stats=k===6?
       [['7','Wall towers'],['91.44 m','White Tower']]:
       [[String(count.length),'Houses'],[String(empty),'Silent courts'],[fmt.format(count.reduce((s,h)=>s+floorArea(h),0))+' m²','Gross floors']];

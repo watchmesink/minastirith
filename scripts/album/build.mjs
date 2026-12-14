@@ -1,21 +1,20 @@
-// Add the photographic prints and a screening room to an unpacked offline viewer.
+// Prepare the film and photographs. The viewer can be unpacked separately.
 // The album only embeds small proofs. Full prints, movies and the two HTMLs stay
 // independent, so selecting one item never makes the browser load the others.
 import { constants } from 'node:fs';
-import { access, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import sharp from 'sharp';
-import { scenes, times } from './places.mjs';
+import { scenes, times, posters, panoramas } from './places.mjs';
 
-const [film,stills,posters,folder]=process.argv.slice(2);
+const [film,stills,tall,folder,wide=dirname(tall||".")]=process.argv.slice(2);
 if(!folder||!film.endsWith('.json'))
-  throw Error('Usage: node scripts/album/build.mjs film.json stills/ posters/ unpacked-folder/');
+  throw Error('Usage: node scripts/album/build.mjs film.json stills/ posters/ unpacked-folder/ [widescreen-source/]');
 const json=async path=>JSON.parse(await readFile(path,'utf8'));
 const source=path=>readFile(new URL(path,import.meta.url),'utf8');
 const dest=resolve(folder);
-for(const name of ['Minas-Tirith.html','Seven-Circles.html','public/fonts/CormorantGaramond-OFL.txt'])
-  await access(join(dest,name));
+await mkdir(dest,{recursive:true});
 const {fps,frames,shots,revision}=await json(film);
 const {viewpoints,revision:scene}=await json('public/scene-manifest.json');
 const cameras=new Set(viewpoints.map(p=>p.id));
@@ -55,31 +54,48 @@ for(const [i,{view,first,title,light,referenceFrame}] of shots.entries()){
   chapters.push({view,title,light,preview,start:first/fps,still:referenceFrame/fps});
 }
 const photos=[];
-async function collect(directory,prefix,group,views,subdir,w,h){
+async function collect(directory,prefix,group,views,subdir,w,h,format=''){
   const {records,errors}=await json(join(directory,`final-${prefix}captures.json`));
   if(errors.length)throw Error('Source capture has errors in '+directory);
   for(const [view,label] of Object.entries(views)){
     const take=records.find(r=>r.view===view);
-    const filename=prefix+view+'.png',file=join(directory,'final-'+filename);
+    const key=prefix+view+'.png',filename=format+key;
+    const file=format==='print-'?join(wide,'typeset',key):join(directory,'final-'+key);
     const original=sharp(file);
     const {width,height}=await original.metadata();
     if(width!==w||height!==h||take?.revision!==scene||!cameras.has(view)||
+        take.renderSize[0]!==w||take.renderSize[1]!==h||take.stage!=='final'||
         !(take.light in times)||take.quality!=='high'||take.samples!==16||take.clipped||take.glError||
         (prefix&&prefix!==take.light+'-'))
       throw Error('Invalid capture or metadata for '+file);
     const path=subdir+'/'+filename;
-    const title=prefix?label+' · '+times[take.light]:label;
-    const preview=await webp(original.resize(w>h?768:420));
+    const title=prefix&&!format?label+' · '+times[take.light]:label;
+    const preview=await webp(original.resize(w/h>2?1000:w>h?768:420));
     photos.push({group,view,title,light:take.light,width,height,path,preview});
     await place(file,path);
   }
 }
+for(const [number,light,view,label] of posters)
+  await collect(join(wide,'prints'),light+'-','Posters',{[view]:number+' · '+label},'Posters',6000,3375,'print-');
+for(const [light,view,label] of panoramas)
+  await collect(join(wide,'panorama'),light+'-','Cinema',{[view]:label},'Stills',5160,2160,'cinema-');
+for(const [,light,view,label] of posters)
+  await collect(join(wide,'prints'),light+'-','Wallpapers',{[view]:label},'Stills',6000,3375,'wallpaper-');
 for(const [group,views] of Object.entries(scenes))
-  await collect(stills,'',group,views,'Кадры',3840,2160);
+  await collect(stills,'',group,views,'Stills',3840,2160);
 for(const light of Object.keys(times))
-  await collect(stills,light+'-','Вертикали',{'high-ledge':'С Миндоллуина'},'Кадры',1920,4320);
+  await collect(stills,light+'-','Portraits',{'high-ledge':'A ledge on Mindolluin'},'Stills',1920,4320);
 for(const view of ['watch','high-ledge'])for(const light of Object.keys(times))
-  await collect(posters,light+'-','Постеры',{[view]:scenes['Цитадель'][view]??scenes['За стенами'][view]},'Постеры',2016,6000);
+  await collect(tall,light+'-','Tall posters',{[view]:scenes.Citadel[view]??scenes.Countryside[view]},'Posters',2016,6000);
+if(photos.length!==61||new Set(photos.map(p=>p.path)).size!==photos.length)
+  throw Error('Incomplete album or conflicting file names');
+await place('public/fonts/CormorantGaramond-OFL.txt','public/fonts/CormorantGaramond-OFL.txt');
+await place('THIRD-PARTY-NOTICES.md','THIRD-PARTY-NOTICES.md');
+await place('docs/START.txt','START.txt');
+for(const name of ['three','meshoptimizer']){
+  const license='public/licenses/'+name+'.txt';
+  await place(license,license);
+}
 for(const [i,print] of prints.entries())await place(print,movies[i]);
 
 const cover=await webp(sharp(join(stills,'final-watch.png')).resize(2560),90);
@@ -90,7 +106,7 @@ const fields={
   icon:'data:image/svg+xml;base64,'+(await readFile('public/favicon.svg')).toString('base64'),
   cover, data:JSON.stringify(data).replaceAll('<','\\u003c'), script:await source('screen.js')
 };
-const target=join(dest,'Семь кругов.html');
+const target=join(dest,'Gallery.html');
 const html=(await source('screen.html')).replace(/@([a-z]+)@/g,(_,key)=>{
   if(!(key in fields))throw Error('Unknown template field '+key);
   return fields[key];

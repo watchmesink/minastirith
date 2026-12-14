@@ -1,104 +1,104 @@
-# Как получено изображение · 3019.21
+# How the image is made · 3019.21
 
-[Открыть атлас](./seven-circles.html) · [Сверить архитектуру с источниками](./SOURCES-3019.21.md) · [Обмеры](./validation/plan-3019.21.json) · [Положения камер](./validation/views-3019.21.json)
+[Open the atlas](./seven-circles.html) · [Check the architecture against the sources](./SOURCES-3019.21.md) · [Measurements](./validation/plan-3019.21.json) · [Camera positions](./validation/views-3019.21.json)
 
-Каждая фотография города в атласе снята в работающей сцене. Виды из верхнего двора, с северной скамьи, от ворот и с Андуина используют одну геометрию. При перелёте между точками сохраняются масштаб, стороны света, положение скал и направление реки. Размеры сцены заданы в метрах.
+Every city photograph in the atlas was taken inside the running scene. The upper court, northern bench, gate and Anduin belong to the same geometry. Scale, compass directions, rocks and the course of the river stay consistent as the camera travels between them. The unit of distance is one metre.
 
-Ориентиром для проверки мелких деталей на уровне глаз послужила [лесная сцена Forest Lake](https://krasnotsvetov.github.io/ai-agents-render-samples/spruce-forest/?scene=forest-lake). На [дороге к городу](./comparisons/3019.21/track.webp) видны колеи, гравий, травинки между следами колёс и тени от нескольких ярусов ветвей. У [ручья](./comparisons/3019.21/brook.webp) можно сопоставить отражение арки с её силуэтом и рассмотреть дно на малой глубине. На [вечернем берегу](./comparisons/3019.21/riverbank.webp) трава и галька должны сохранять читаемый контур в светлой воде. Это визуальные сопоставления. У сцен разные климат, рельеф, положение солнца и камеры.
+[Forest Lake](https://krasnotsvetov.github.io/ai-agents-render-samples/spruce-forest/?scene=forest-lake) served as a visual reference for small details at eye level. On the [road to the city](./comparisons/3019.21/track.webp), look for wheel tracks, gravel, grass between ruts and shadows from several layers of branches. At the [stream](./comparisons/3019.21/brook.webp), compare the reflected arch with its silhouette and look for the bed beneath the shallows. On the [evening riverbank](./comparisons/3019.21/riverbank.webp), the edges of grass and pebbles should remain legible against bright water. These are visual comparisons across different climates, terrain, solar angles and cameras.
 
-## Из чего складывается кадр
+## Building a frame
 
-1. [CityRenderer](../src/renderer/city-renderer.ts) задаёт последовательность проходов GPU. Он управляет глубиной, тенями, отражениями, накоплением экспозиций и оптикой. Three.js отвечает за доступ к WebGL 2, камеры, граф сцены, загрузку glTF и отправку геометрии на видеокарту. Поверх стандартной модели отражения GGX работают шейдеры проекта. [Точки подключения и материалы](../src/renderer/lighting.ts).
-2. Если драйвер поддерживает обратную глубину, дальние поверхности занимают область около нуля в текстуре с плавающей точкой. Это сокращает дрожание берегов и кладки на расстоянии многих километров. Для обычной глубины предусмотрен [второй вариант вычислений](../src/renderer/depth.ts). Ближняя плоскость камеры остаётся у наблюдателя.
-3. [Карты теней](../src/renderer/secondary.ts) охватывают город, ближайшие 82 м и долину. Пять проекций долины помещаются в одну текстуру. Дополнительные участки уточняют переправы и пристань. Фильтр учитывает наклон поверхности, расстояние до преграды и ширину полутени. Положение солнца согласовано с небом. [Облачность](../src/renderer/clouds.ts) ослабляет как прямое освещение полей, так и свет вдоль луча камеры.
-4. [Предварительный расчёт отражённого света](../scripts/irradiance.mjs) проходит два отражения от статических поверхностей для утреннего, дневного и вечернего солнца. [Решётка города](../scripts/city-light.mjs) имеет шаг 2,1 м. [Четыре более подробных объёма](../scripts/hall-light.mjs) уточняют зал, северную комнату, палату и верх башни. Динамические источники и тени фигур добавляются при показе. В узких проходах [экранная окклюзия](../src/occlusion.ts) усиливает контакт камня с землёй.
-5. Камень получает раздельный рельеф кладки, швов и потёков. На дереве учитываются направление доски, торец и шляпки крепежа. Блеск металла зависит от угла взгляда, шероховатости и окисления. [Известняк](../src/renderer/limestone.glsl), [мрамор](../src/renderer/marble.glsl), [дерево](../src/renderer/joinery.glsl), [медь](../src/renderer/copper.glsl), [мощение](../src/renderer/paving.glsl).
-6. Для поверхности воды и наиболее заметных стёкол вычисляется дополнительный вид из зеркальной камеры с отсечением за плоскостью отражения. В Зале королей пол отражает интерьер, в чаше фонтана видны Древо и фасады. [Вода и пол](../src/renderer/secondary.ts) · [Окна](../src/renderer/glass.ts) · [Зеркальная проекция](../src/renderer/mirror-view.ts). Дальний Андуин использует [угловой профиль](../scripts/river-light.mjs) реальных берегов, руин, пристаней и деревьев. На ближнем плане учитываются преломление, дно, глубина воды, рябь и пена.
-7. [Воздушная перспектива](../src/renderer/atmospheric-path.glsl) учитывает высоту наблюдателя и цели. Между ними интегрируется плотность атмосферы, включая отдельные приземные слои на склоне и у реки. Утром они гуще. Глубина резкости зависит от поля зрения и дистанции до объекта.
+1. [CityRenderer](../src/renderer/city-renderer.ts) schedules the GPU passes for depth, shadows, reflections, exposure accumulation and lens effects. Three.js provides WebGL 2 access, cameras, scene traversal, glTF loading and draw submission. [Material and lighting hooks](../src/renderer/lighting.ts) add the project’s shaders to the GGX reflection model.
+2. On drivers with reversed depth, distant surfaces map near zero in a floating-point texture. This reduces flicker on shores and masonry kilometres away. A [conventional depth path](../src/renderer/depth.ts) covers other drivers. The near plane stays close to the observer.
+3. [Shadow maps](../src/renderer/secondary.ts) cover the city, the nearest 82 m and the valley. Five valley projections share a texture. Additional regions refine the crossing and harbour. Filtering accounts for surface slope, blocker distance and penumbra width. The sun matches the sky. [Clouds](../src/renderer/clouds.ts) attenuate both direct sunlight on fields and light along the camera ray.
+4. The [indirect light bake](../scripts/irradiance.mjs) traces two bounces from static surfaces for morning, daylight and evening. The [city grid](../scripts/city-light.mjs) has a 2.1 m pitch. [Four finer volumes](../scripts/hall-light.mjs) cover the hall, north room, healing ward and tower top. Moving lights and figure shadows are added at runtime. In narrow passages, [screen-space occlusion](../src/occlusion.ts) grounds the stonework.
+5. Stone block faces, joints and streaks have separate relief. The wood shader follows planks, end grain and fastener heads. Metal highlights depend on viewing angle, roughness and oxidation. See [limestone](../src/renderer/limestone.glsl), [marble](../src/renderer/marble.glsl), [joinery](../src/renderer/joinery.glsl), [copper](../src/renderer/copper.glsl) and [paving](../src/renderer/paving.glsl).
+6. Water and prominent glass surfaces receive a second view from a reflected camera, clipped at the mirror plane. The Hall of the Kings reflects in the floor. The Tree and surrounding buildings reflect in the fountain. See [water and floor](../src/renderer/secondary.ts), [windows](../src/renderer/glass.ts) and [mirror projection](../src/renderer/mirror-view.ts). The distant Anduin uses an [angular profile](../scripts/river-light.mjs) of the actual banks, ruins, quays and trees. Near water also accounts for refraction, bed, depth, ripples and foam.
+7. [Aerial perspective](../src/renderer/atmospheric-path.glsl) depends on the elevations of both eye and target. The shader integrates air density between them, including separate low layers on the slope and beside the river. They thicken in the morning. Depth of field follows the angle of view and subject distance.
 
-### Свет в долине и под деревьями
+### Light in the valley and under the trees
 
-Высокое небо использует панораму, а дальние кучевые облака строятся из [поля плотности](../scripts/cloud-volume.glsl). [Программа расчёта](../scripts/horizon-clouds.mjs) проходит сквозь объём вдоль лучей взгляда и света. Она записывает прозрачность и три варианта освещения горизонта, а также проекции облачного покрова на долину. [Шейдер облаков](../src/renderer/clouds.ts) использует положение солнца и высоту точки над местностью. Та же освещённость влияет на ореол у солнечного диска, отражения и воздух перед дальними объектами. При полёте меняется угловое положение облаков относительно наблюдателя. За пределами центральной области смещение плавно ограничено. Погода во времени не моделируется.
+The upper sky uses a panorama. Distant cumulus clouds come from a [density field](../scripts/cloud-volume.glsl). A [precomputation pass](../scripts/horizon-clouds.mjs) traces view and light rays through the volume. It stores transmittance and three lighting variants for the horizon, along with projections of cloud cover over the valley. The [cloud shader](../src/renderer/clouds.ts) uses the sun’s position and height above the ground. The same lighting informs the solar halo, reflections and air in front of distant objects. As the observer flies, the apparent direction of the clouds changes. Parallax tapers off outside the central area. The weather itself is static.
 
-[Карта леса](../src/ithilien.ts) одна для дальнего вида, отдельных деревьев и приземного слоя воздуха. В Итилиэне [проход освещения](../src/occlusion.ts) на первых 41 м видимого луча проверяет просветы между ветвями по карте глубины со стороны солнца. У ближайшей поверхности интегрирование заканчивается. В движении достаточно девяти отсчётов, в неподвижном кадре используются 24 или 32. [Проверка буфера](../tests/browser/woods.spec.ts) ищет в нём отдельно свет, тень и полутень, затем переносит камеру на другой берег и обратно. При выходе из рощи рассеяние под кронами отключается. В Low этот проход пропускается.
+The [forest map](../src/ithilien.ts) is shared by the distant landscape, individual trees and near-ground air. In Ithilien a [lighting pass](../src/occlusion.ts) samples gaps in the canopy along the first 41 m of the visible ray using a depth map from the sun. Integration ends at the nearest surface. The pass uses nine samples in motion and 24 or 32 at rest. A [buffer check](../tests/browser/woods.spec.ts) looks separately for light, shadow and penumbra before moving the camera to the opposite bank and back. Canopy scattering switches off outside the grove. Low quality skips this pass.
 
-## Полёт и неподвижная камера
+## Flight and a stationary camera
 
-По умолчанию включены Balanced и адаптивный режим. При движении часть лучей рассчитывается на уменьшенной сетке. [Реконструкция кадра](../src/renderer/resolve.glsl) проецирует видимую поверхность в предыдущую камеру. Знаковая глубина отделяет подвижные фигуры. На границах перекрытий проверяются параллакс и расхождение глубин, а яркость ограничена локальным окружением. Цвет и история сохраняются в разрешении экрана.
+Balanced and adaptive resolution are on by default. In motion, some rays are evaluated on a smaller grid. The [resolve shader](../src/renderer/resolve.glsl) projects the visible surface into the previous camera. Signed depth identifies moving figures. At occlusion edges the shader tests parallax and depth disagreement, then bounds brightness using the local neighbourhood. Colour and history stay at output resolution.
 
-При устойчивой нехватке времени на кадр уменьшается только разрешение основной сцены в движении. Первый шаг восстановления наступает после нескольких быстрых серий. Через 145 мс после затухания камеры начинается накопление в полном выбранном разрешении. В режиме Balanced сходятся восемь подвыборок, в High — шестнадцать. Для этого нужны плавающие цветовые буферы. В Performance и на устройствах без подходящего расширения используется одна выборка.
+When frames repeatedly miss the time budget, only the moving scene drops in resolution. The first step back up follows several fast batches. Accumulation at the full selected resolution begins 145 ms after camera motion subsides. Balanced converges over eight samples and High over sixteen. Both need floating-point colour buffers. Performance and devices without the required extension use a single sample.
 
-| Режим | Начальный масштаб в движении | Геометрия жилых кварталов | Одновременный предел |
+| Mode | Initial scale in motion | Detailed housing geometry | Concurrent limit |
 | --- | ---: | ---: | ---: |
-| Performance | 72 % | Дальний вариант | 0 подробных кварталов |
-| Balanced | 76 % | 24 МиБ | 5 кварталов |
-| High | 88 % | 42 МиБ | 8 кварталов |
+| Performance | 72% | Distant mesh | 0 detailed districts |
+| Balanced | 76% | 24 MiB | 5 districts |
+| High | 88% | 42 MiB | 8 districts |
 
-Это отдельный лимит распакованных вершин и индексов подробной жилой застройки. Для всего браузера также нужны модель города, ландшафт, материалы, фигуры, индекс столкновений и буферы видеокарты. Стартовая сцена остаётся на месте при выгрузке кварталов. Из двадцати секторов [загрузчик](../src/assets.ts) выбирает ближайшие по расстоянию до дуги. Смена происходит с плавным переходом. Зал и горная тропа подгружаются независимо.
+These limits cover decoded vertex and index data for detailed housing. The browser also holds the base city, landscape, materials, figures, collision index and GPU buffers. Unloading a district leaves the base scene in place. The [loader](../src/assets.ts) selects the nearest of 20 sectors by distance to their arcs. Detail fades in and out. The hall and mountain trail load independently.
 
-Для полёта вдоль стен и сквозь арки собрана отдельная [модель столкновений](./validation/collision-index.json) из 5 835 060 треугольников. Дерево из 1 048 575 узлов сужает поиск до граней рядом с камерой. [Загрузчик](../src/collision.ts) проверяет заголовок и заполняет итоговый массив по частям. Из 59 623 012 байт gzip получается 252 005 176 байт в памяти. Сфера камеры движется шагами меньше своего радиуса. [Проверка полёта](../tests/unit/exported-flight.test.ts) проходит по готовому дереву, в том числе через ворота, пять тоннелей и двадцать лестничных маршей в обоих направлениях.
+A separate [collision model](./validation/collision-index.json) of 5,835,060 triangles supports flight along walls and through arches. A tree of 1,048,575 nodes narrows the search to faces near the camera. The [loader](../src/collision.ts) checks the header and fills the final array incrementally. The 59,623,012-byte gzip expands to 252,005,176 bytes in memory. The camera sphere advances in steps smaller than its radius. The [flight test](../tests/unit/exported-flight.test.ts) traverses the finished tree in both directions, including gates, five tunnels and twenty flights of stairs.
 
-Группы геометрии имеют собственные границы для основной камеры и вспомогательных проекций. Деревья, кусты и пасущиеся лошади отбираются [по положению каждого экземпляра](../src/groves.ts). Для отражения могут понадобиться объекты за спиной. При обновлении солнечного света включаются и затеняющие объекты вне кадра. У [ближней растительности](../src/renderer/ground-view.ts) отдельный список видимых экземпляров с сохранением цвета и ориентации. Тени и отражения используют исходную посадку.
+Geometry groups have separate visibility bounds for the main camera and secondary projections. Trees, shrubs and grazing horses are tested [per instance](../src/groves.ts). A reflection can require objects behind the observer. Sunlight updates also include shadow casters outside the frame. [Near vegetation](../src/renderer/ground-view.ts) uses a compact list of visible instances that preserves colour and orientation. Shadows and reflections use the original planting.
 
-У [каждого участка](../src/renderer/draw-cells.ts) статической кладки, дороги или склона есть ограничивающий параллелепипед. [Проверка видимости](../src/renderer/hill.ts) отбрасывает участки за пределами кадра. Под улицами со второго круга по шестой в скалу вписаны два перекрывающихся выпуклых объёма с запасом на неровности и тыльный вырез. Участок скрыт только тогда, когда лучи ко всем восьми углам пересекают один и тот же объём. Смотровые щели, проходы и ворота остаются открыты. Во время пересчёта солнечных теней учитывается вся кладка. Грунт рисуется после непрозрачных зданий. Там, где дорога и почва на большом расстоянии получают одинаковую глубину, видна дорога.
+[Each cell](../src/renderer/draw-cells.ts) of static masonry, road or slope has a bounding box. The [visibility test](../src/renderer/hill.ts) rejects cells outside the frame. Two overlapping convex volumes fit within the rock beneath streets II–VI. They leave room for uneven stone and the cut at the back. A cell is hidden only when rays to all eight corners cross the same volume. Slits, passages and gates stay open. Solar shadow updates use all masonry. Ground draws after opaque buildings. Where the depth of a distant road equals that of the soil, the road wins.
 
-На краю карты [лесополос и засеянных полей](../src/renderer/terrain.glsl) градиенты текстуры вычисляются до проверки, нужна ли тень от рощи. Это удерживает масштаб фильтра на границе карты, в том числе когда за ней оказывается часть группы из четырёх соседних пикселей.
+At the edge of the [grove and crop map](../src/renderer/terrain.glsl), texture gradients are computed before the branch that determines whether a grove shadow is needed. This keeps filtering stable even when part of a four-pixel group falls outside the map.
 
-Если в движении ширина внутреннего кадра не превышает 80 % ширины окна, освещение воздуха и рассеяние в тенях вычисляются до увеличения изображения. При масштабе 50 % один расчёт приходится на четыре выходных пикселя. При большем разрешении эти операции и восстановление деталей объединены в одном проходе.
+When the moving frame is at most 80% of the window width, air lighting and shadow scattering run before upscaling. At 50% scale one calculation covers four output pixels. At larger scales a single pass combines these operations with detail reconstruction.
 
-### Как сохраняются детали в полёте
+### Preserving detail in motion
 
-В Balanced [расположение выборок](../src/renderer/motion-jitter.ts) за восемь кадров покрывает восемь разных строк и столбцов внутри пикселя. Если камера каждый раз сдвигается ровно на половину шага внутренней сетки, два соседних луча могут попасть в одну часть рисунка. Для компенсации рендерер переносит центральный луч в предыдущую камеру и вычитает дробную часть этого смещения. На орбите расстояние измеряется до выбранного объекта. В свободном полёте учитывается поворот камеры без привязки к одной глубине.
+In Balanced the [sample pattern](../src/renderer/motion-jitter.ts) covers eight distinct rows and columns within a pixel over eight frames. If the camera advances by exactly half a grid step each frame, two consecutive rays may hit the same part of a pattern. To compensate, the renderer projects the central ray into the previous camera and subtracts the fractional part of the displacement. Orbit mode measures distance to the chosen subject. Free flight uses camera rotation without assuming a single depth.
 
-Чем ближе луч прошёл к центру пикселя экрана, тем больше его вклад. На силуэте ветви глубина прыгает между деревом и далёким небом. Во время поворота камеры это помогает восстановить тонкий контур. При боковом движении ветка может открыть участок неба, который раньше был закрыт. Чтобы её след не оставался на небе, фильтр умножает смещение от переноса камеры на разность обратных глубин в предыдущей системе координат. Чем больше расходятся проекции, тем слабее учитывается прошлый кадр. Для движущихся людей накопление по одной только камере отключено.
+A ray closer to the centre of an output pixel gets more weight. At a branch silhouette, depth alternates between the tree and the distant sky. During rotation the filter can recover a fine outline. During lateral motion the branch can uncover sky. To suppress trails, the filter multiplies the displacement due to camera translation by the difference in inverse depths in the previous camera space. The farther the projections diverge, the less weight history receives. People in motion do not use camera-only accumulation.
 
-При длительном снижении частоты кадров масштаб в Balanced переходит от 76 % к 65,36 %, затем к 54,72 % по каждой оси. На последней ступени для больших окон задана цель 1280 × 720 по числу пикселей. Масштаб ограничен снизу 45 %. Поэтому в окне 2560 × 1440 сетка опускается до 1280 × 720, а в 3840 × 2160 до 1728 × 972. Размер буфера истории остаётся равным размеру вывода. Эти ограничения действуют только в движении и при включённой адаптации.
+Under sustained load Balanced steps down from 76% to 65.36% and then 54.72% per axis. The final step targets the pixel count of 1280 × 720 for large windows, with a minimum scale of 45%. A 2560 × 1440 window can therefore fall to 1280 × 720, and a 3840 × 2160 window to 1728 × 972. The history buffer stays at output size. These limits apply only while moving with adaptation enabled.
 
-## Свет в объективе
+## Light in the lens
 
-[Экспонометр](../src/renderer/lens.ts) на GPU проверяет глубину в 16 точках видимого диска солнца, считывает логарифмическую яркость в 96 местах и выбирает дистанцию фокусировки по трём рядам измерений. У некоторых крупных планов задана точка фокусировки, пока она рядом с центром кадра. Перекрытие солнца стеной гасит его внутренние отражения в объективе. Светлые участки на воде и металле могут по-прежнему давать горизонтальный блик.
+The GPU [light meter](../src/renderer/lens.ts) tests depth at 16 points on the solar disc, samples logarithmic luminance in 96 places and selects a focus distance from three rows of measurements. Some close views specify a focus point while it remains near the centre of the frame. A wall blocking the sun extinguishes its internal lens reflections. Bright highlights on water and metal can still produce a horizontal streak.
 
-[Анаморфная оптика](../src/renderer/lens.glsl) моделирует эллиптический кружок нерезкости с отношением осей 1,65, светосилу f/2,8, горизонтальное рассеяние ярких бликов, внутренние переотражения и слабое расхождение цветовых каналов по краям. В полёте с адаптацией широкие ореолы [суммируются](../src/renderer/halation.glsl) на сетке первого уровня пирамиды яркости. Преобразование для дисплея и зерно применяются после световых эффектов.
+The [anamorphic lens](../src/renderer/lens.glsl) models an elliptical circle of confusion with a 1.65 axis ratio, an f/2.8 aperture, horizontal scattering from highlights, internal reflections and a small separation of colour channels at the edges. In adaptive flight, broad halos [accumulate](../src/renderer/halation.glsl) at the first level of the luminance pyramid. Display conversion and grain follow the optical effects.
 
-Клавиша **P** запускает отдельную [фотоэкспозицию](../src/engine.ts). Камера, шаг людей и животных, вода, ткань и дым фиксируются в один момент. Сначала обновляются отражения, затем заново набираются смещённые выборки с одинаковым весом в линейном свете. Предыдущий ракурс в фотографию не попадает. При поддержке HDR в High берутся 16 выборок, в Balanced — восемь. В Low и без HDR используется одна. В [проверке](../tests/browser/cinema.spec.ts) два снимка лавки гончара в один момент сравниваются попиксельно, затем та же сцена снимается на другой фазе движения.
+Press **P** for a separate [photographic exposure](../src/engine.ts). The camera, people and animals, water, fabric and smoke freeze at a single instant. Reflections update first. A fresh set of jittered samples then accumulates with equal weight in linear light. The previous view contributes nothing. With HDR, High takes 16 samples and Balanced eight. Low and non-HDR paths take one. A [browser test](../tests/browser/cinema.spec.ts) compares two pictures of the potter’s stall pixel by pixel at the same instant, then captures the same view at a different phase of motion.
 
-Расчёт приближённый. Свет от неподвижных зданий предварительно рассчитан, детальные зеркальные отражения ограничены числом активных плоскостей, а далёкие кроны и люди переходят на облегчённые модели. Материалы повторяются. Фигуры используют общие заготовки и циклы движения. Высокая плотность застройки не означает одновременную симуляцию всех жителей.
+The renderer makes approximations. Light from fixed buildings is precomputed. Only a limited number of mirror planes are active. Distant crowns and figures use lighter models. Materials repeat, and figures share basic shapes and motion cycles. The simulation depicts a subset of the people the city could house.
 
-## Поверхность на близком расстоянии
+## Surfaces at close range
 
-[Детали кровли](../src/renderer/slate.ts) идут вдоль ската каждой грани. Ряды плиток, их кромки и потёки ориентированы по коньку и карнизу. На [стяге](../src/renderer/standard.ts) ширина подгиба, переплетение и затенение тканью соседней складки влияют на яркость при контровом свете. Это должно читаться при приближении к башне.
+[Roof detail](../src/renderer/slate.ts) follows the slope of each face. Courses of slate, edges and run-off align with ridge and eaves. On the [standard](../src/renderer/standard.ts), hem width, weave and the shadow from a neighbouring fold affect brightness in backlight. Approach the tower to see the effect.
 
-Склон Миндоллуина состоит из самой горы, [выходов породы](../assets/source/strata.py), раздельных камней и растений. Чтобы тени на гладко освещённой скале не распадались на полосы, наклон принимающей поверхности считается по производным координат треугольника. Нормаль, меняющаяся по скану мелких трещин, нужна для освещения. Вблизи [минеральный рельеф](../src/renderer/fell.glsl) переходит с основной скалы на камни в одном масштабе. Так можно рассмотреть грань в нескольких метрах от глаза без увеличения разрешения атласа на всей горе.
+Mindolluin combines the main mountain, [outcrops](../assets/source/strata.py), individual stones and plants. To avoid bands of shadow on smooth rock, the slope of the receiving surface comes from derivatives of triangle coordinates. The normal from the fine crack scan controls shading. At close range [mineral relief](../src/renderer/fell.glsl) continues from cliff to stone at the same scale. This preserves detail a few metres from the eye without increasing the texture atlas resolution across the whole mountain.
 
-[Индекс поверхности](../src/ground.ts) находит верхнюю грань в точке посадки, включая наложенные друг на друга пласты. Камни и [травы](../src/fell.ts) развёрнуты по её наклону. [Проверка контакта](../src/stone-contact.ts) переносит три точки стебля в координаты каждого ближайшего валуна и проверяет их по верхней границе его треугольников. Это отсеивает кустики, которые оказались внутри камня. Гибкие концы отдельных листьев могут касаться соседних предметов на ветру.
+A [surface index](../src/ground.ts) finds the upper face at a planting point, including overlapping strata. Stones and [grasses](../src/fell.ts) rotate to match its slope. The [contact test](../src/stone-contact.ts) transforms three points on a stem into each nearby boulder’s coordinates and checks against the upper boundary of its triangles. This removes plants embedded in stone. Flexible leaf tips can touch nearby objects in the wind.
 
-### Грани и стыки
+### Edges and joints
 
-[При подготовке моделей](../scripts/arris.mjs) у общей грани определяются стороны, на которых соседние поверхности образуют выпуклый угол. Внутренние диагонали остаются плоскими. Код сторон и один из 27 тонов побелки занимают общий байт альфа-канала. Исходный цвет сохраняется. [На GPU](../src/renderer/arris.glsl) ширина скругления считается в метрах по производным координат. Для стен она составляет 31 мм, для светлой отделки — 18 мм, для дерева — 6,8 мм, для железа — 3,9 мм. Меняется освещение грани. Сам контур при таком скруглении остаётся полигональным.
+During [mesh preparation](../scripts/arris.mjs), adjacent surfaces identify the convex sides of each face. Internal diagonals stay flat. The edge mask and one of 27 limewash tones share the alpha byte, preserving the original colour. The [GPU](../src/renderer/arris.glsl) derives bevel width in metres from coordinate derivatives. Widths are 31 mm on walls, 18 mm on pale trim, 6.8 mm on wood and 3.9 mm on iron. This affects shading. The outline remains polygonal.
 
-Мощение следует [дуге дороги](../assets/source/ways.py). Один поперечный срез задаёт координаты для обоих соседних участков. На пересечении с главной площадью два следа от телег с каждой стороны сдвигаются вместе с полосой движения. От оси колеса до середины телеги 0,941 м. Та же величина используется в [профиле грунтовой колеи](../src/track.ts), [материале мостовой](../src/renderer/paving.glsl) и [модели экипажа](../src/figures.ts). Мелкие камни лежат на реальной поверхности дороги. Вне привратной площади свет рассеивается на запылённых гранях. Когда несколько камней попадают в один пиксель, шейдер ослабляет общий солнечный блик. Величина поправки зависит от угла и масштаба изображения.
+Paving follows the [road arc](../assets/source/ways.py). A cross-section supplies coordinates for both adjoining segments. Where lanes cross the main square, two wheel marks on either side move with their lane. The distance from a wheel axis to the cart centre is 0.941 m. The [dirt track profile](../src/track.ts), [paving material](../src/renderer/paving.glsl) and [vehicle model](../src/figures.ts) share this value. Loose stones rest on the road surface. Away from the gate square, dusty edges diffuse the light. When several stones share a pixel, the shader reduces the combined sun highlight according to angle and image scale.
 
-На горе линия стока и направление трещин определяют форму желобов и осыпей. [Деление граней](../assets/source/frost.py) продолжается через общие рёбра породы и опорного склона. [Камни осыпи](../src/talus.ts) опираются на этот рельеф. На низких восточных склонах вместо высотного порога используется [карта растительности](../scripts/ithilien.py). Вблизи камеры видны отдельные [изогнутые травинки](../src/herbs.ts), [цветки, листья и стебли](../src/glade.ts).
+On the mountain, drainage and crack direction shape channels and scree. [Subdivision](../assets/source/frost.py) continues across shared edges between the rock and its supporting slope. [Scree stones](../src/talus.ts) sit on the resulting terrain. On the low eastern slopes a [vegetation map](../scripts/ithilien.py) replaces the altitude threshold. Near the camera, individual [curved blades of grass](../src/herbs.ts), [flowers, leaves and stems](../src/glade.ts) become visible.
 
-## Жители и движение по улицам
+## People and street movement
 
-На земле размещено 849 фигур и групп, включая пешеходов, всадников, экипажи и животных. Отдельно летают 40 птиц. У [траекторий](../src/population-path.ts) свои боковые смещения, радиусы разворота и высоты опоры. [Расстановка](../scripts/arrange-traffic.mjs) рассчитывается при подготовке города. Для 232 путей с 19 141 отрезком проверяется общий период 9 216 с. При сближении сравниваются [ориентированные объёмы](../scripts/traffic-space.ts) с запасом на позу и груз. Персонажи повторяют маршрут. Самостоятельного выбора пути у них нет.
+The ground population consists of 849 figures and groups including pedestrians, riders, carts and animals. Forty birds fly separately. Each [path](../src/population-path.ts) has lateral offsets, turning radii and support heights. The [initial arrangement](../scripts/arrange-traffic.mjs) is calculated when preparing the city. Checks cover a common 9,216-second cycle across 232 routes with 19,141 segments. Near encounters use [oriented bounds](../scripts/traffic-space.ts) with allowances for pose and cargo. Characters follow repeating routes with no independent pathfinding.
 
-В лавке отдельно смоделированы [прилавки](../assets/source/street.py), [содержимое лотков](../assets/source/provisions.py) и руки продавцов. При повороте головы меняется направление взгляда, для кожи используются собственные [карты нормалей и отражения](../src/renderer/portraits.glsl). Три исходные модели головы и скан полотна [перечислены в сведениях об ассетах](../THIRD-PARTY-NOTICES.md). [Покрой](../src/tailoring.ts) определяет положение рукавов и фартука. Складки, [переплетение нитей](../src/renderer/linen.glsl) и отделка фартуков читаются при приближении. [Проверки поз](../tests/browser/steps.spec.ts) выполняются во время анимации.
+Each stall has separate [counters](../assets/source/street.py), [produce and wares](../assets/source/provisions.py) and vendors’ hands. Gaze follows head rotation. Skin uses dedicated [normal and reflection maps](../src/renderer/portraits.glsl). The [asset credits](../THIRD-PARTY-NOTICES.md) list three source heads and the linen scan. [Garment construction](../src/tailoring.ts) positions sleeves and apron. Folds, [weave](../src/renderer/linen.glsl) and apron edging become visible up close. [Pose checks](../tests/browser/steps.spec.ts) run during animation.
 
-Для двух гончаров [профиль кувшина](../assets/source/jar.json) одновременно задаёт [геометрию сосуда](../assets/source/ware.py) и [изгиб пальцев](../src/grip.ts). Дно, полая горловина, ручки и волна из ангоба собраны из полигонов. Пальцы скользят вдоль глазури, а разницу роста мастеров компенсирует положение предплечья. У каждого пальца своя длина. По ней шейдер находит сгибы суставов и свободный край ногтя. Сухожилия расходятся от запястья к костяшкам. Рельеф кожи и цвет остаются на месте при поворотах руки и сглаживаются, когда деталь становится меньше пикселя. [Проверка на GPU](../tests/browser/counters.spec.ts) считывает вершины после работы шейдера в 48 фазах для каждого мастера. Для всех девяти лавок отдельно проверяется зазор над прилавками.
+For two potters, the same [jug profile](../assets/source/jar.json) defines both the [vessel geometry](../assets/source/ware.py) and the [curve of the fingers](../src/grip.ts). The base, hollow neck, handles and slip decoration are polygonal. The fingers slide along the glaze. Forearm position compensates for the difference in height between the two potters. Each finger has its own length, which the shader uses to locate joint creases and the nail edge. Tendons fan out from wrist to knuckles. Colour and skin relief follow the turning hand and fade below pixel scale. A [GPU test](../tests/browser/counters.spec.ts) reads vertices after shading at 48 phases per potter. Separate checks cover clearance above all nine counters.
 
-[Отражение на глазури](../src/renderer/workshop.ts) собирается на ближайшем прилавке из шести проекций. В них видны полосатый навес, доски, сосуды и освещённая улица. Перемещение блика учитывает уклон ткани и края стола. Подвижные фигуры исключены из этой карты. Карта обновляется при смене места, геометрии или освещения после остановки. Во время пролёта мимо других прилавков остаётся широкое рассеянное отражение.
+The [glaze reflection](../src/renderer/workshop.ts) at the nearest stall combines six views of the striped awning, boards, vessels and sunlit street. Movement of the highlight accounts for the slope of the cloth and edges of the table. The map excludes moving figures. It refreshes after the camera stops if location, geometry or lighting has changed. A broad, diffuse reflection remains during flight past other counters.
 
-## Как сравнивались две версии
+## Comparing the two versions
 
-[Атлас](./seven-circles.html#compare) даёт 25 пар кадров, снятых при одном размере окна и буфера 1 920 × 1 200. Для каждого ракурса использованы заданные в 3019.21 положение и цель камеры, поле зрения, свет и качество High. Старая сцена собрана из `5544384` и открывается с диска в отдельном контексте Chrome. Таким образом, даже для нового ракурса вроде вида сверху на двор есть сравнимый кадр прежней геометрии.
+The [atlas](./seven-circles.html#compare) presents 25 pairs taken with both viewport and render buffer at 1920 × 1200. Each pair uses the position, target, field of view, lighting and High quality specified in 3019.21. The earlier scene was built from `5544384` and opened from disk in a separate Chrome context. Even new views such as the overhead court therefore have a matching picture of the previous geometry.
 
-[Сборщик атласа](../scripts/plates.mjs) проверяет координаты с допуском 0,01 мм, угол объектива, пресет солнца, фактический размер и наличие данных о столкновениях. Пары хранятся без кадрирования или дополнительной обработки цвета. WebP сжат с потерями. Фаза ходьбы, птицы, ветер и вода могут различаться. Отдельно сохранены 80 положений камеры, 4 портрета, 9 дополнительных кадров при другом солнце и 2 проверки объектива 9×. Для новой версии в каждом случае накоплено 16 подкадров. [Таблица камер и условий](./validation/views-3019.21.json).
+The [atlas builder](../scripts/plates.mjs) checks coordinates to 0.01 mm, lens angle, sun preset, actual resolution and collision readiness. Pairs are kept uncropped with no further colour treatment. WebP compression is lossy. Walking phases, birds, wind and water can differ. The records also include 80 camera positions, four portraits, nine additional lighting views and two checks at 9× magnification. Every new view accumulated 16 subframes. See the [camera and conditions table](./validation/views-3019.21.json).
 
-### Воспроизведение
+### Reproduction
 
-Понадобятся зависимости из [инструкции к проекту](../README.md), установленный Google Chrome и работающий `npm run dev`. Порт берётся из вывода Vite. Снимки занимают несколько сотен мегабайт. Переменная `old` ниже должна указывать на ранее собранный автономный файл 3019.20. Если файла ещё нет, его можно получить во временном каталоге из исходного коммита.
+Install the dependencies in the [project guide](../README.md) and Google Chrome, then start `npm run dev`. Use the port printed by Vite. Captures take several hundred megabytes. Set `old` to a standalone copy of 3019.20. The following commands build it from the previous commit in a temporary directory if needed.
 
 ```sh
 prior=$(mktemp -d)
@@ -107,7 +107,7 @@ git archive 5544384 | tar -xf - -C "$prior"
 old="$prior/dist/Minas-Tirith.html"
 ```
 
-В той же оболочке, в корне текущей версии, выполните следующие команды.
+In the same shell, run the following from the root of the current version.
 
 ```sh
 export MINAS_URL=http://127.0.0.1:5173/
@@ -129,92 +129,92 @@ node scripts/view-catalogue.mjs "$out/main"
 npm run standalone
 ```
 
-При изменениях в городе сначала пересоберите ассеты и выполните `npm run survey`. Кнопки плана и адресов в сборке HTTP открывают `Seven-Circles.html` рядом с `index.html`. При запуске с диска оставьте оба автономных файла рядом.
+After city changes, rebuild the assets and run `npm run survey` first. In the HTTP build, the plan and address links open `Seven-Circles.html` beside `index.html`. For use from disk, keep both standalone files together.
 
-## Память при повторных полётах
+## Memory over repeated flights
 
-Для посадки травы и деревьев, опоры камней и проверки воды [индекс поверхности](../src/ground.ts) хранит 1 692 704 треугольников в 229 слоях на момент посещения уступа. Раньше каждая занятая ячейка имела свой массив. Теперь таблица смещений указывает на начало и конец участка общего буфера. Крупные грани дальних склонов используют общие списки с проверкой прежних границ ячейки. Даже при совпадении двух высот сохраняется порядок обхода.
+By the time the camera reaches the ledge, the [surface index](../src/ground.ts) holds 1,692,704 triangles in 229 layers for grass and tree placement, stone supports and water checks. Each occupied cell used to have its own array. An offset table now points to the start and end of a shared buffer range. Large faces on distant slopes share lists with a check against the original cell bounds. Traversal order is preserved even when two elevations tie.
 
-Размер списков и вспомогательных таблиц составляет 20,93 МиБ. Это не включает вершины и векторы самих граней. Число ссылок на треугольники сократилось с 19 584 249 до 6 391 990. Контрольные суммы совпали по всем проверенным точкам. В выборку из 2 749 603 точек вошли и треугольники дорожного покрытия. Сверялись высота, три компоненты нормали и решение о месте для посадки с учётом воды, тропы и дворов. Среди проб есть точки с отсутствующим покрытием, а также границы поверхностей. [Измерения](./validation/ground-3019.21.json) · [Метод проверки](../scripts/check-ground.mjs).
+Lists and auxiliary tables occupy 20.93 MiB, excluding face vertices and vectors. Triangle references fell from 19,584,249 to 6,391,990. Checksums matched at all 2,749,603 test points, including road surfaces, boundaries and points with no covering surface. Checks included height, three components of the normal and eligibility for planting after accounting for water, paths and yards. See the [measurements](./validation/ground-3019.21.json) and [test method](../scripts/check-ground.mjs).
 
-[Профилировщик](../scripts/profile-memory.mjs) использует отдельный чистый профиль Chrome. В режиме Balanced с окном 2560 × 1440 после каждого 45-секундного маршрута камера возвращается к панораме. Перед замером загружаются необходимые модели, завершается накопление и выполняется сборка мусора. Оба варианта индекса испытаны на одном компьютере.
+The [profiler](../scripts/profile-memory.mjs) uses an isolated, clean Chrome profile. In Balanced at 2560 × 1440, the camera returns to the panorama after each 45-second route. Required models load, accumulation finishes and garbage collection runs before measurement. Both versions ran on the same machine.
 
-| Момент измерения | Куча JavaScript до, МиБ | После, МиБ | Сумма RSS до, МиБ | После, МиБ |
+| Measurement | JS heap before, MiB | After, MiB | Combined RSS before, MiB | After, MiB |
 | --- | ---: | ---: | ---: | ---: |
-| При загрузке | 698 | 37 | 2989 | 2658 |
-| После полёта 1 | 703 | 42 | 2720 | 2882 |
-| После полёта 2 | 703 | 42 | 2665 | 2929 |
-| После полёта 3 | 703 | 42 | 2756 | 2997 |
+| Initial load | 698 | 37 | 2989 | 2658 |
+| Flight 1 | 703 | 42 | 2720 | 2882 |
+| Flight 2 | 703 | 42 | 2665 | 2929 |
+| Flight 3 | 703 | 42 | 2756 | 2997 |
 
-[Прежний индекс](./validation/memory-lists-3019.21.json) · [Компактный индекс](./validation/memory-3019.21.json). Память JavaScript не включает отдельные двоичные буферы. Состав процессов сообщает сам Chrome через протокол DevTools. Для каждого процесса считывается резидентная память (RSS). В сумме общие страницы учитываются несколько раз. Из неё нельзя получить точное число байтов, физически занятых вкладкой или видеокартой.
+[Original index](./validation/memory-lists-3019.21.json) · [Compact index](./validation/memory-3019.21.json). The JavaScript heap excludes separate binary buffers. Chrome reports the process list via the DevTools protocol. Resident set size (RSS) is read per process. The sum counts shared pages more than once, so it cannot give the physical footprint of a tab or GPU.
 
-При последнем замере объём занятой кучи JavaScript уменьшился на 661 МиБ. Счётчик двоичных буферов и внешнего хранилища вырос с 734 до 753 МиБ. После третьего полёта сумма RSS была на 241 МиБ выше у новой сборки. По этому запуску общий выигрыш в физической памяти браузера подтвердить нельзя.
+At the last measurement, used JavaScript heap fell by 661 MiB. Binary buffers and external storage rose from 734 to 753 MiB. After the third flight, combined RSS was 241 MiB higher in the new build. This run gives no evidence of an overall reduction in physical browser memory.
 
-В начале работы Chrome отдельно отметил 753 МиБ двоичных буферов и внешнего хранилища. При последнем возврате на исходную точку счётчик геометрий показал 1073, текстур — 87, программ GPU — 133. За три маршрута подробные жилые кварталы занимали до 23,85 МиБ распакованных вершин и индексов при лимите 24 МиБ.
+At start-up, Chrome separately reported 753 MiB of binary buffers and external storage. After the last return to the starting point the counters showed 1,073 geometries, 87 textures and 133 GPU programs. Over three routes detailed housing peaked at 23.85 MiB of decoded vertices and indices against a 24 MiB budget.
 
-У Великих ворот после перехода в High загружено 3 подробных сектора на 38,35 МиБ. В режиме Low подробных секторов в памяти нет. При возврате в Balanced снова загружены 2 сектора на 22,49 МиБ. После закрытия сцены проверены освобождение загруженных объектов и отсутствие незавершённых запросов кварталов.
+At the Great Gate, switching to High loaded three detailed sectors at 38.35 MiB. Low released all detailed sectors. Returning to Balanced loaded two at 22.49 MiB. The test confirmed that closing the scene freed loaded objects and left no outstanding district requests.
 
-Для повторения проверки достаточно собранной версии по HTTP. Команда `test:ground` сверяет результаты с сохранённой контрольной суммой. Чтобы заменить исходные данные, задайте переменную `MINAS_REFERENCE` с адресом предыдущей сборки на той же геометрии и со старым индексом.
+A built version served over HTTP is sufficient to repeat the checks. `test:ground` checks a stored reference checksum. To regenerate the reference data, set `MINAS_REFERENCE` to the URL of the earlier build with matching geometry and the old index.
 
 ```sh
 npm run test:ground
 MINAS_HEADLESS=1 node scripts/profile-memory.mjs 3 output/memory.json
 ```
 
-Сравнение индексов выше проведено до изменения загрузчика. Для [итоговой версии с предварительной отрисовкой](./validation/memory-flight-3019.21.json) сделаны ещё три полёта. После каждого возвращались к тому же виду. Размер занятой кучи JavaScript после сборки мусора составил 41 / 42 / 42 МиБ, сумма RSS процессов Chrome — 2979 / 3041 / 3099 МиБ. После третьего полёта в памяти оставались 1087 объектов геометрии, 91 текстура и 127 шейдерных программ. Повторно проверены выгрузка подробных кварталов на Low и освобождение сцены при закрытии.
+The index comparison predates changes to the loader. The [final build with pre-rendering](./validation/memory-flight-3019.21.json) completed three further flights, returning to the same view each time. After garbage collection, used heap was 41 / 42 / 42 MiB and combined Chrome RSS was 2979 / 3041 / 3099 MiB. After the third flight 1,087 geometries, 91 textures and 127 shader programs remained. Tests repeated the release of detailed districts on Low and scene disposal on close.
 
-В [более длинном опыте](./validation/memory-extended-3019.21.json) камера прошла маршрут десять раз за один сеанс. С третьего по десятый полёт сумма RSS при возврате к панораме составляла 3104–3117 МиБ. За те же восемь замеров занятая куча JavaScript составляла 42 МиБ, двоичные буферы и внешнее хранилище — 753 МиБ. Число программ GPU за сеанс осталось равным 127. Проверка охватывает повторение одного маршрута и сборку мусора перед замером. При свободном полёте набор загруженных объектов зависит от выбранного места.
+In a [longer trial](./validation/memory-extended-3019.21.json), the camera travelled the same route ten times in one session. At the panorama after flights three through ten, combined RSS ranged from 3104 to 3117 MiB. Across those eight readings the used heap was 42 MiB and binary buffers and external storage were 753 MiB. GPU programs stayed at 127. This test repeats a fixed route with garbage collection before measurement. In free flight the loaded assets depend on where the camera goes.
 
-## Ровность движения и проверка видимости
+## Motion stability and visibility
 
-[Измерение в полёте](./validation/motion-3019.21.json) охватывает 14 мест, в том числе мост, лесную дорогу, многоэтажные дома, тронный зал и берег Андуина. В каждой точке камера дважды снимает одну панораму из 33 кадров. В центре угол поворота даёт сдвиг на один пиксель за кадр. Свет, фаза волн и позы жителей зафиксированы. Первые девять кадров отводятся на заполнение истории. Далее [скрипт](../scripts/steadiness.mjs) сопоставляет центральные участки 352 × 232 пикселя со сдвигом на один столбец. Оба прохода используют сетку 1095 × 684 при выводе 1440 × 900.
+The [flight measurement](./validation/motion-3019.21.json) covers 14 locations including the bridge, forest track, multi-storey housing, throne room and bank of the Anduin. At each location the camera records the same 33-frame pan twice. Rotation moves the centre by one pixel per frame. Light, waves and poses are fixed. The first nine frames build history. The [script](../scripts/steadiness.mjs) then compares central 352 × 232 regions offset by one column. Both passes use a 1095 × 684 grid for 1440 × 900 output.
 
-| Как получен кадр | Средняя абсолютная разница яркости из 255 | Доля пикселей с разницей более 18 | Местный контраст по четырём соседям |
+| Method | Mean absolute brightness difference, out of 255 | Pixels differing by more than 18 | Four-neighbour local contrast |
 | --- | ---: | ---: | ---: |
-| Одна выборка | 6,77 | 8,51 % | 5,34 |
-| С переносом предыдущего кадра | 2,32 | 0,49 % | 6,89 |
+| One sample | 6.77 | 8.51% | 5.34 |
+| Previous frame reprojected | 2.32 | 0.49% | 6.89 |
 
-Чем меньше отклонение после поправки на движение, тем меньше дрожат кромки в этих условиях. Последний столбец показывает, сохранились ли мелкие перепады яркости. Измерение ограничено медленным поворотом и центральной зоной изображения. Вода, флаги и движущиеся люди требуют отдельного визуального контроля.
+Smaller motion-compensated differences indicate steadier edges in these conditions. The last column checks whether fine variations in brightness survive. The measurement covers slow rotation near the centre. Water, flags and walking figures need separate visual review.
 
-[Проверка видимости](./validation/visibility-3019.21.json) охватывает 15 ракурсов и вертикальный вид с Миндоллуина. У каждого четыре направления. [Скрипт](../scripts/check-visibility.mjs) сохраняет время, проекцию и экспозицию. Для каждого направления он сравнивает три версии кадра. Сначала рисуются целые группы, затем остаётся видимая часть растительности. Наконец включается отсечение скрытых участков города и склона. В 64 тройках все каналы RGBA совпали на всех пикселях. На одном кадре удалось исключить до 3 071 241 треугольников, из них для статических поверхностей максимальное сокращение составило 1 548 787.
+The [visibility check](./validation/visibility-3019.21.json) covers 15 views plus a vertical view from Mindolluin, each facing four directions. The [script](../scripts/check-visibility.mjs) fixes time, projection and exposure. It compares three versions in each direction, drawing complete groups first, then visible vegetation only, then culling hidden parts of the city and hillside as well. In all 64 triples, every RGBA channel matched at every pixel. Up to 3,071,241 triangles were removed in a single frame. For static surfaces the maximum reduction was 1,548,787.
 
 ```sh
 MINAS_OUT=docs/validation/motion-3019.21.json npm run test:motion
 npm run test:visibility
 ```
 
-## Сравнение с полноразмерным кадром
+## Comparison with a full-resolution frame
 
-[Проверка реконструкции](../scripts/check-reconstruction.mjs) ставит камеру в девяти местах и принудительно включает самую экономную ступень Balanced при выводе 2560 × 1440. Сравниваются две версии алгоритма движения на одной геометрии. Контрольная версия использует сетку 1401 × 788 и прежний фильтр. Новая версия использует сетку 1280 × 720. Это на 16,5 % меньше первичных выборок. Затраты на тени, отражения, вывод и перенос истории от этого не сокращаются пропорционально.
+The [reconstruction check](../scripts/check-reconstruction.mjs) visits nine locations and forces the lowest Balanced step at 2560 × 1440. Two versions of the motion algorithm use the same geometry. The control uses the previous filter at 1401 × 788. The new path uses 1280 × 720, a reduction of 16.5% in primary samples. Shadow, reflection, output and history costs do not fall proportionally.
 
-В каждой точке камера снимает четыре панорамы по 21 кадру с разными направлениями и скоростью. Эталоном служит тот же поворот в полном разрешении с обычным временным сглаживанием. Ещё два прохода по 17 кадров сдвигают камеру в сторону на один или четыре экранных пикселя за кадр на глубине объекта. Для каждого сравниваемого положения в этих проходах эталон заново накапливает восемь выборок неподвижной камеры в полном разрешении. Позы жителей, волны и освещение в пределах последовательности зафиксированы.
+At each location the camera takes four 21-frame pans at different speeds and directions. The reference is the same pan at full resolution with regular temporal antialiasing. Two further 17-frame runs translate the camera sideways by one or four screen pixels per frame at subject depth. For each comparison position in these runs, a stationary reference accumulates eight fresh samples at full resolution. Figure poses, waves and light stay fixed within each sequence.
 
-| Движение и фильтр | Отклонение яркости из 255 | Доля с ошибкой более 18 | Местный контраст | Изменение ошибки между кадрами |
+| Motion and filter | Brightness error, out of 255 | Error above 18 | Local contrast | Frame-to-frame error change |
 | --- | ---: | ---: | ---: | ---: |
-| Поворот, прежний | 6,45 | 8,58 % | 3,76 | 2,44 |
-| Поворот, новый | 5,68 | 6,62 % | 4,97 | 2,14 |
-| Боковой пролёт, прежний | 7,34 | 10,05 % | 3,77 | 5,58 |
-| Боковой пролёт, новый | 6,99 | 9,12 % | 4,56 | 5,33 |
+| Pan, previous | 6.45 | 8.58% | 3.76 | 2.44 |
+| Pan, new | 5.68 | 6.62% | 4.97 | 2.14 |
+| Lateral flight, previous | 7.34 | 10.05% | 3.77 | 5.58 |
+| Lateral flight, new | 6.99 | 9.12% | 4.56 | 5.33 |
 
-Из первых девяти кадров складывается история. Из участка 448 × 256 в центре исключено по четыре пикселя с каждой стороны. В первом числовом столбце приведены средние абсолютные разности с эталоном, в последнем — средние абсолютные изменения этой ошибки с поправкой на номинальное перемещение. При боковом пролёте сдвиг разный на каждой глубине, поэтому последний показатель зависит и от параллакса. Контраст измеряется относительно четырёх соседей. У соответствующих эталонов он равен 6,64 и 6,73.
+The first nine frames build history. Four pixels are excluded on each side of the central 448 × 256 region. The first numeric column is the mean absolute difference from the reference. The last gives mean absolute changes in that error after nominal motion compensation. Lateral displacement varies with depth, so parallax affects that metric too. Contrast is measured relative to four neighbours. The references give 6.64 and 6.73 respectively.
 
-Средняя ошибка уменьшилась в 36 из 36 поворотов и в 16 из 18 боковых проходов. При быстром боковом движении ошибка выросла у наружных лестниц на 0,03 и в Зале королей на 0,15 из 255. [Все последовательности](./validation/reconstruction-3019.21.json) сохранены по отдельности. Цифры относятся к центральному участку. Быстрый полёт вплотную к листве, люди и блики требуют отдельной визуальной оценки.
+Mean error fell in 36 of 36 pans and 16 of 18 lateral runs. In fast lateral motion it rose by 0.03 at the outside stairs and 0.15 in the Hall of the Kings, out of 255. [Individual sequences](./validation/reconstruction-3019.21.json) are recorded separately. Results describe the central patch. Fast flight close to leaves, people and specular highlights requires additional visual assessment.
 
 ```sh
 MINAS_OUT=docs/validation/reconstruction-3019.21.json npm run test:reconstruction
 ```
 
-## Экранный маршрут и фильм
+## The camera tour and the film
 
-Клавиша **V** запускает [шестнадцать планов](../src/tour.ts). От ручья камера идёт через Пеленнор и Великие ворота к домам с наружными лестницами и к лавке гончара. Через террасы и Седьмые ворота путь ведёт к фонтану и в Зал королей. Заключительные виды сняты над Цитаделью, с горного уступа, с берега и у северной стороны города. Пробел приостанавливает экскурсию. Скобки **[** и **]** выбирают соседний план.
+Press **V** to begin the [sixteen shots](../src/tour.ts). The camera travels from the stream across the Pelennor and through the Great Gate to the houses with outside stairs and the potter’s stall. The terraces and Seventh Gate lead to the fountain and the Hall of the Kings. The closing views look over the Citadel, across the mountain ledge, along the riverbank and towards the north side of the city. Space pauses the tour. Use `[` and `]` to change shots.
 
-[Запись 4K](./validation/tour-3019.21.json) использует те же траектории. Перед началом каждого плана [сценарий записи](../scripts/render-film.mjs) ждёт загрузки квартала. За время экспозиции он восемь раз сдвигает камеру и пересчитывает сцену. [Затвор](../src/renderer/shutter.ts) суммирует свет в линейном пространстве HDR после расчёта бликов и нерезкости. Тональное преобразование выполняется один раз на кадр. При затворе 180° и 24 кадрах в секунду экспозиция составляет 1/48 с. Запись выполнена в режиме High с оптикой и фиксированным масштабом 1×. Из 18 432 выборок получены 2 304 кадра 3840 × 2160. Запись длится 96 с. Контейнер MP4, видео H.264 без звука. При записи 4K задан целевой битрейт 80 Мбит/с. Средний битрейт файла зависит от движения и сложности кадров. В оба файла [встроены русские названия глав](../scripts/tour-print.mjs). По ним можно сразу перейти к наружным лестницам, Седьмым воротам или Залу королей. Начало каждого плана совпадает с опорным кадром. Затраты времени на подготовку видео не определяют скорость интерактивного просмотра.
+The [4K recording](./validation/tour-3019.21.json) uses the same camera paths. Before each shot, the [recording script](../scripts/render-film.mjs) waits for the district to load. It advances the camera and renders the scene eight times per exposure. The [shutter](../src/renderer/shutter.ts) integrates linear HDR light after highlights and defocus. Tone mapping runs once per frame. A 180° shutter at 24 fps gives a 1/48 s exposure. The recording uses High quality, lens effects and a fixed 1× scale. Its 18,432 samples produce 2,304 frames at 3840 × 2160. The silent H.264 film runs for 96 seconds in an MP4 container. The target bitrate for 4K is 80 Mbit/s. The actual average depends on motion and image complexity. Both films carry [English chapter titles](../scripts/tour-print.mjs) with a keyframe at the start of every shot. You can jump directly to the outer stair, the Seventh Gate or the Tower Hall. Offline recording time is independent of interactive playback performance.
 
-[Проверка записей](../scripts/check-film.py) сопоставляет время показа всех кадров с частотой 24 кадра в секунду и проверяет возможность входа в каждую главу. При декодировании двух фильмов проверены и уменьшенные изображения 192 × 108. Одинаковых соседних кадров и одноцветных кадров не обнаружено. [Результаты проверки](./validation/film-3019.21.json).
+The [film check](../scripts/check-film.py) compares presentation timestamps against 24 fps and tests access to each chapter. Both movies also decode to 192 × 108 for inspection. No repeated neighbouring frames or uniform frames were found. See the [verification report](./validation/film-3019.21.json).
 
-В середине каждого из 16 планов [рекордер](../scripts/render-film.mjs) сохраняет цвета до компрессии H.264. Для этого он разбивает исходный кадр на 16 × 9 областей и усредняет каждый канал RGB. При декодировании [контрольный скрипт](../scripts/check-film.py) сравнивает те же области по времени кадра. Средняя абсолютная разница составила 0,36 уровня из 255 для 4K и 0,39 для 1080p. Самое большое среднее отклонение на одном из проверенных кадров — 0,63. Такая проверка помогает заметить общий сдвиг оттенков или экспозиции. Потери резкости мелких деталей она не оценивает.
+Near the middle of each of the 16 shots, the [recorder](../scripts/render-film.mjs) saves a colour reference before H.264 encoding. It averages each RGB channel in a 16 × 9 grid of regions. The [decoder check](../scripts/check-film.py) compares the same regions at the corresponding timestamp. Mean absolute differences were 0.36 out of 255 for 4K and 0.39 for 1080p. The largest mean error on any sampled frame was 0.63. This can reveal an overall colour or exposure shift. It does not measure fine detail loss.
 
-Для повторения нужны Chrome с WebCodecs, FFmpeg, ffprobe, Python 3 с NumPy и работающий сервер разработки. Укажите порт, на котором запущен Vite. Файл по умолчанию сохраняется в `dist/Minas-Tirith.mp4`. Перед следующей сборкой перенесите его из `dist/`.
+To reproduce the recording, use Chrome with WebCodecs, FFmpeg, ffprobe, Python 3 with NumPy and a running development server. Substitute the actual Vite port. The default destination is `dist/Minas-Tirith.mp4`. Move it out of `dist/` before the next build.
 
 ```sh
 MINAS_URL=http://127.0.0.1:5173/ MINAS_WIDTH=3840 MINAS_HEIGHT=2160 MINAS_SHUTTER=8 MINAS_BITRATE=80000000 npm run film
@@ -224,99 +224,100 @@ ffmpeg -i dist/Minas-Tirith.mp4 -map 0:v:0 -map_metadata 0 -map_chapters 0 \
 python3 scripts/check-film.py
 ```
 
-### Альбом «Семь кругов»
+### The Seven Circles album
 
-В папке с фильмом файл **Семь кругов.html** открывает главы и оригиналы фотографий. Обложка снята с плеча Миндоллуина. У каждой главы свой кадр из середины плана, а воспроизведение начинается с его первой отметки. При просмотре на паузе стрелки показывают середину следующего или предыдущего плана, чтобы застывший переход не заслонял выбранную сцену. При смене разрешения между 4K и 1080p сохраняются позиция и пауза. Кнопка «Место в 3D» открывает опорный ракурс выбранной сцены с её освещением. Во время движения камера фильма отходит от этой точки, поэтому кадры могут различаться.
+Open **Gallery.html** beside the films to browse chapters and original photographs. The cover looks over the city from the shoulder of Mindolluin. Chapter previews show a frame near the middle of each shot. Playback starts at its first timestamp. When paused, the arrows show the middle of the adjacent shot to avoid freezing on a dissolve. Switching between 4K and 1080p preserves time and pause state. **Visit in 3D** opens the selected shot’s reference view and lighting. The camera moves away from that reference during the film.
 
-[Набор снимков](../scripts/album/places.mjs) содержит 24 горизонтальных вида 3840 × 2160, три вертикальных 1920 × 4320 и шесть постеров 2016 × 6000. Все они сняты в самой сцене на High с 16 выборками. В альбоме можно сравнить утро, день и вечер, развернуть фотографию, щелчком увеличить её до 100 % и перетащить мышью. Стрелки переключают кадры, Escape закрывает просмотр.
+The [photograph catalogue](../scripts/album/places.mjs) contains 61 images from 54 exposures. Each exposure uses the running scene on High with 16 samples. Seven 6000 × 3375 views appear twice, as numbered landscape posters with lettering and as clean wallpapers. The fourteen 5160 × 2160 Cinema views use a wider projection during rendering. The remaining sets contain 24 landscape views at 3840 × 2160, three portraits at 1920 × 4320 and six tall posters at 2016 × 6000. Open a photograph to compare morning, daylight and evening, click to inspect at 100%, then drag to pan. Arrows change pictures. Escape closes the viewer.
 
-[Проверка альбома](../scripts/album/check.mjs) в Chrome без сети охватывает семь размеров окна, все 33 оригинала, ссылки на камеру и свет, точность переходов по 16 главам и смену разрешения на паузе. [Команды сборки](../README.md#offline-film-and-print-album) рассчитаны на папку с распакованными файлами. Архив с интерактивной сценой и атласом можно использовать отдельно от фильма и альбома.
+The [offline album test](../scripts/album/check.mjs) in Chrome covers seven viewport sizes, all 61 originals, camera and light links, exact chapter entry for 16 shots and resolution changes while paused. The [build instructions](../README.md#offline-film-and-print-album) use a folder of extracted files. The viewer and atlas work independently of the movie and album.
 
-## Производительность
+The [public exhibition](https://watchmesink.github.io/minastirith/) keeps the interactive city under `city/`. It loads previews first and full-size WebP images on demand. The streaming copies use 1080p and 720p. Small screens and connections with data saving enabled start at 720p. The [release](https://github.com/watchmesink/minastirith/releases/tag/v3019.21) contains the lossless PNGs and the two higher-bitrate movie files.
 
-Измерено 14 декабря 2026 года на Apple M2 Max, 64 ГиБ общей памяти, macOS 26.7.3, Chrome 158.0.8127.109 без видимого окна, ANGLE Metal. Режим Balanced, масштаб вывода 1×. Браузер рисует кадр на каждый вызов `requestAnimationFrame`. Время включает подгрузку кварталов и работу планировщика. [Прогон](../scripts/benchmark.mjs) длится 45 секунд, камера проходит 21 контрольную точку. Из замера кадровых интервалов исключены первые 750 мс. Счётчики работы GPU охватывают весь полёт. На каждом размере сделаны два последовательных замера. Для точного сравнения разрешение экрана и окна, масштаб и частота обновления имеют значение.
+## Performance
 
-| Окно и прогон | Кадров в выборке | Среднее, кадр/с | Медиана, кадр/с | Худшая секунда, кадр/с | 95-й процентиль, мс | Самый долгий кадр, мс |
+Measured on 14 December 2026 on an Apple M2 Max with 64 GiB of unified memory, macOS 26.7.3, headless Chrome 158.0.8127.109 and ANGLE Metal. Balanced, 1× output scale. The browser renders once per `requestAnimationFrame` callback. Times include district loading and scheduling. Each [run](../scripts/benchmark.mjs) lasts 45 seconds and passes 21 checkpoints. Frame interval statistics exclude the first 750 ms. GPU work counters span the entire flight. Each viewport ran twice in succession. Screen and window resolution, scaling and refresh rate all matter when comparing results.
+
+| Viewport and run | Frames sampled | Mean fps | Median fps | Lowest one-second fps | 95th percentile, ms | Longest frame, ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [1680 × 1050 · 1](./validation/3019.21/benchmark-chrome-balanced-1.json) | 2113 | 47,70 | 59,88 | 31,94 | 33,4 | 50,1 |
-| [1680 × 1050 · 2](./validation/3019.21/benchmark-chrome-balanced-2.json) | 2130 | 48,12 | 59,88 | 34,43 | 33,4 | 50,1 |
-| [2560 × 1440 · 1](./validation/3019.21-qhd/benchmark-chrome-balanced-1.json) | 1608 | 36,29 | 30,03 | 19,32 | 50,0 | 66,8 |
-| [2560 × 1440 · 2](./validation/3019.21-qhd/benchmark-chrome-balanced-2.json) | 1635 | 36,91 | 30,03 | 26,56 | 49,9 | 50,1 |
+| [1680 × 1050 · 1](./validation/3019.21/benchmark-chrome-balanced-1.json) | 2113 | 47.70 | 59.88 | 31.94 | 33.4 | 50.1 |
+| [1680 × 1050 · 2](./validation/3019.21/benchmark-chrome-balanced-2.json) | 2130 | 48.12 | 59.88 | 34.43 | 33.4 | 50.1 |
+| [2560 × 1440 · 1](./validation/3019.21-qhd/benchmark-chrome-balanced-1.json) | 1608 | 36.29 | 30.03 | 19.32 | 50.0 | 66.8 |
+| [2560 × 1440 · 2](./validation/3019.21-qhd/benchmark-chrome-balanced-2.json) | 1635 | 36.91 | 30.03 | 26.56 | 49.9 | 50.1 |
 
-За время четырёх полётов средняя занятость всех 12 ядер процессора по отдельным прогонам составляла 53,5–64,3 %. Одноминутный показатель системной нагрузки до и после пролётов находился в диапазоне 38–63,6. Показатели относятся ко всему компьютеру, включая браузер. Нагрузка на GPU отдельно не измерялась.
+Across the four flights, average utilisation of all 12 CPU cores ranged from 53.5% to 64.3% per run. One-minute system load before and after the flights ranged from 38 to 63.6. These are whole-machine figures including the browser. GPU utilisation was not measured separately.
 
-Максимум за четыре прогона — 17 164 806 треугольников за кадр с учётом повторного вывода в дополнительные проекции. В наиболее тяжёлой части маршрута одновременно были загружены четыре детализированных квартала. Для более ровного движения оставьте адаптацию включённой. При необходимости снизьте разрешение в настройках.
+The peak was 17,164,806 triangles in a frame including repeated draws for secondary projections. Up to four detailed districts were loaded together in the most demanding part of the route. Leave adaptive resolution enabled for smoother motion. Lower the resolution in settings if necessary.
 
-### Первый полёт
+### The first flight
 
-[Загрузчик](../src/engine.ts) готовит рельеф, жителей и растительность параллельно с декодированием основных текстур. Если подробные модели задерживаются, через четыре секунды они перестают удерживать этот этап. Первому кадру по-прежнему нужны город, материалы и свет. Когда подробная модель загружается, она заменяет дальний рельеф. На это есть [проверка с задержкой одного файла](../tests/browser/exploration.spec.ts). Индекс столкновений готовится отдельно. Пока он загружается, можно осматривать город с орбиты.
+The [loader](../src/engine.ts) prepares terrain, figures and vegetation in parallel with decoding the primary textures. After four seconds, late detailed models stop blocking this stage. The first frame still needs the city, materials and light. The detailed model replaces the distant terrain when it arrives. A [delayed-file test](../tests/browser/exploration.spec.ts) exercises that path. The collision index loads separately. Orbit is available while it loads.
 
-[Пробная отрисовка](../src/renderer/preflight.ts) занимает буфер 8 × 8. Она подготавливает варианты программы для отдельных и повторяющихся объектов, глубины, листвы, брызг, теней и восстановления изображения в движении. Это особенно важно для прилавков на третьем круге и тронного зала, которые при запуске скрыты от камеры. [Загрузчик кварталов](../src/assets.ts) держит по одному материалу каждого типа, чтобы выгрузка дальней улицы не заставляла драйвер заново собирать её программу. Основной кадр с тенями и отражениями проходит до исчезновения заставки. При первом плавном спуске [расстановка травы](../src/ground.ts) и заполнение буфера пастбищ начинаются на разных высотах над местной поверхностью, пока обе группы скрыты.
+A [preflight draw](../src/renderer/preflight.ts) uses an 8 × 8 buffer. It prepares program variants for individual and instanced objects, depth, foliage, spray, shadows and reconstruction in motion. This matters particularly for market stalls on the third circle and the throne room, both hidden at start-up. The [district loader](../src/assets.ts) keeps one material of each type alive so unloading a distant street need not force shader recompilation. The main frame with shadows and reflections completes before the splash screen disappears. On the first smooth descent, [grass placement](../src/ground.ts) and pasture buffer filling start at different heights above the local surface while both sets are still hidden.
 
-В предыдущей сборке 3019.21 с теми же моделями часть этой работы приходилась на начало движения. Ниже приведены самые длинные интервалы между кадрами в двух последовательных полётах. Время подготовки перед полётом не входит в эти интервалы.
+In the earlier 3019.21 build with the same geometry, some of this work happened during the first movements. The table gives the longest intervals between frames in two consecutive flights. It excludes preparation time before the flight.
 
-| Окно | Прогон | До подготовки, мс | С подготовкой, мс | Новые программы к концу полёта |
+| Window | Run | Before preflight, ms | With preflight, ms | New programs at finish |
 | --- | ---: | ---: | ---: | ---: |
-| 1680 × 1050 | 1 | [683,2](./validation/3019.21-startup/benchmark-chrome-balanced-1.json) | [50,1](./validation/3019.21/benchmark-chrome-balanced-1.json) | 0 |
-| 1680 × 1050 | 2 | [116,7](./validation/3019.21-startup/benchmark-chrome-balanced-2.json) | [50,1](./validation/3019.21/benchmark-chrome-balanced-2.json) | 0 |
-| 2560 × 1440 | 1 | [633,3](./validation/3019.21-startup-qhd/benchmark-chrome-balanced-1.json) | [66,8](./validation/3019.21-qhd/benchmark-chrome-balanced-1.json) | 0 |
-| 2560 × 1440 | 2 | [116,8](./validation/3019.21-startup-qhd/benchmark-chrome-balanced-2.json) | [50,1](./validation/3019.21-qhd/benchmark-chrome-balanced-2.json) | 0 |
+| 1680 × 1050 | 1 | [683.2](./validation/3019.21-startup/benchmark-chrome-balanced-1.json) | [50.1](./validation/3019.21/benchmark-chrome-balanced-1.json) | 0 |
+| 1680 × 1050 | 2 | [116.7](./validation/3019.21-startup/benchmark-chrome-balanced-2.json) | [50.1](./validation/3019.21/benchmark-chrome-balanced-2.json) | 0 |
+| 2560 × 1440 | 1 | [633.3](./validation/3019.21-startup-qhd/benchmark-chrome-balanced-1.json) | [66.8](./validation/3019.21-qhd/benchmark-chrome-balanced-1.json) | 0 |
+| 2560 × 1440 | 2 | [116.8](./validation/3019.21-startup-qhd/benchmark-chrome-balanced-2.json) | [50.1](./validation/3019.21-qhd/benchmark-chrome-balanced-2.json) | 0 |
 
-Новые программы подсчитаны по снимкам кэша WebGL в начале и конце каждого маршрута. Временная программа, удалённая по пути, в счётчик не попадёт. При старте всех четырёх замеров подробные слои уже были готовы. Перед первым полётом от открытия страницы до начала отсчёта прошло 8,6–9,2 с, включая паузу в 1,5 с, которую делает сценарий после подготовки навигации. Во время исходных прогонов средняя загрузка процессора составляла 81,5–84,8 %, во время итоговых — 53,5–64,3 %. Часть разницы в длине пауз может объясняться этим. На другой видеокарте набор программ и скорость их сборки могут отличаться.
+Counts use WebGL cache snapshots at the start and end of a route. A transient program released during the flight escapes the count. Detailed layers were ready at the start of all four runs. Before the first flight the time from page open to the start of measurement was 8.6–9.2 seconds, including a 1.5-second pause after navigation was ready. CPU use averaged 81.5–84.8% in the original runs and 53.5–64.3% in the final ones. This may account for some of the difference in stalls. The set of programs and compilation times can differ on other GPUs.
 
 ```sh
 MINAS_WIDTH=2560 MINAS_HEIGHT=1440 MINAS_OUT=docs/validation/3019.21-qhd npm run benchmark -- balanced 2
 MINAS_WIDTH=1680 MINAS_HEIGHT=1050 MINAS_OUT=docs/validation/3019.21 npm run benchmark -- balanced 2
 ```
 
-### Проверка неподвижных кадров
+### Checks on still images
 
-До изменений загрузчика и после них были сняты одни и те же 33 вида на High с 16 выборками в момент 2,5 с. [Проверка](../scripts/album/compare.mjs) сверяет позицию, точку прицеливания, угол поля зрения, режим освещения, масштаб, размер растра и момент экспозиции. В обеих сериях нет отсечения ближней плоскостью и ошибок WebGL. [Результаты по кадрам и SHA-256](./validation/preflight-3019.21.json) относятся к картинке сразу из просмотрщика, до сжатия для видео.
+The same 33 views were taken before and after the loader changes, on High with 16 samples at 2.5 seconds. The [comparison](../scripts/album/compare.mjs) matches position, target, field of view, lighting, scale, render size and exposure time. Both runs reported zero near-plane clipping and WebGL errors. The [per-frame results and SHA-256 values](./validation/preflight-3019.21.json) describe the pictures straight from the viewer, before video compression.
 
-Из 33 файлов PNG полностью совпали 23. Из 296 524 800 пикселей изменились 88 142. Лишь у 9 483 (0,0032 %) разность хотя бы одного канала превысила три деления 8-битной шкалы. Наибольшее локальное расхождение составило 76 делений на дальних кронах за Белой башней в вертикальном виде 2016 × 6000. Во всех видах среднее абсолютное отклонение по кадру осталось меньше 0,0031 деления на канал. Эта проверка сопоставляет два варианта запуска одной модели. Сверка её формы с описанием Толкина приведена [отдельно](./SOURCES-3019.21.md).
+Of 33 PNG files, 23 matched byte for byte. Of 296,524,800 pixels, 88,142 changed. Only 9,483 (0.0032%) differed by more than three 8-bit levels in any channel. The largest local difference was 76 levels on distant treetops behind the White Tower in the 2016 × 6000 portrait. Mean absolute error for each image stayed below 0.0031 levels per channel. This compares two start-up paths for the same model. The [source review](./SOURCES-3019.21.md) checks the architecture against Tolkien’s descriptions.
 
-Чтобы сравнить две серии, снимите их командой `node scripts/album/capture.mjs`, меняя выходной каталог и адрес сборки в `MINAS_URL`. Затем выполните
+Use `node scripts/album/capture.mjs` twice with different output directories and `MINAS_URL` values to compare builds. When both runs contain the widescreen sets, the comparison includes their 21 additional camera exposures. The original 33-image report predates those sets. Lettering is added after capture.
 
 ```sh
 node scripts/album/compare.mjs output/reference output/repeat output/plates.json
 ```
 
-## Что проверено в браузере
+## Browser verification
 
-Перед проверкой в браузере прошли 175 тестов TypeScript в 30 файлах и 146 тестов Python. Они охватывают в том числе ступени, проёмы, стыки со скалой, маршруты, планировку Цитадели и положения домов. Команды для повторения приведены в [README](../README.md#verification-and-capture).
+The preliminary suite passed 175 TypeScript tests across 30 files and 146 Python tests. These cover stairs, openings, junctions with rock, routes, Citadel layout and house placement. See the [README](../README.md#verification-and-capture) for commands.
 
-В [полном прогоне](./validation/chrome-tests.json) Chrome выполнил 41 проверку. В их числе выбор участка по плану и адресу, переход из атласа, все 25 пар изображений, разрез на трёх размерах окна, переключение качества, свободный полёт после захвата мыши, столкновения, режим 9×, анимация, пауза, ввод с клавиатуры, восстановление после ошибок загрузки и полёт при медленной загрузке рельефа.
+The [full Chrome run](./validation/chrome-tests.json) completed 41 checks. They include selecting plots by map and address, entering from the atlas, all 25 comparison pairs, the cross-section at three window sizes, quality switching, free flight with pointer lock, collisions, 9× magnification, animation, pause, keyboard input, recovery after failed loads and flight with delayed terrain.
 
-[Проверка собранного сайта](./validation/production-tests.json) запускает одну сборку в корне локального сервера и во вложенном каталоге. Контролируются адреса текстур и моделей, возврат из автономного атласа, вход и выход из свободного полёта, доступ к индексу столкновений и сообщение при отключённом WebGL. Сценарий запускается из корня репозитория.
+The [production check](./validation/production-tests.json) exercises the same build at the root of a local server and under a nested path. It checks texture and model URLs, return from the standalone atlas, entering and leaving flight, access to the collision index and the message displayed with WebGL disabled. Run these commands from the repository root.
 
 ```sh
 npm run build
 python3 scripts/serve-production-check.py --port 8139
 ```
 
-В другом терминале выполните
+Run the client in a second terminal.
 
 ```sh
 node scripts/check-production.mjs http://127.0.0.1:8139/ http://127.0.0.1:8139/exhibits/minas-tirith/
 ```
 
-[Автономная проверка](./validation/offline-3019.21.json) копирует только два HTML в пустой каталог с пробелом и кириллицей в имени. В новом профиле Chrome с отключённой сетью она проверяет декодирование и контрольные суммы всех 76 иллюстраций, разрез, переход от плана в город, шесть мест в 3D, положение камеры и управление экскурсией. Во время прогона обращений к HTTP и HTTPS не было. У всех четырёх встроенных в атлас документов сверены контрольные суммы SHA-256 с исходными файлами. Ссылки на публикации в интернете требуют подключения при открытии.
+The [offline check](./validation/offline-3019.21.json) copies only the two HTML files into an empty directory with spaces and a non-ASCII character in the name. A new Chrome profile with networking disabled verifies decoding and checksums for all 76 plates, the cross-section, navigation from plan to city, six places in 3D, camera placement and tour controls. No HTTP or HTTPS requests occurred. SHA-256 hashes of all four documents embedded in the atlas matched the sources. Links to publications on the web require a connection when opened.
 
 ```sh
 npm run portable
 npm run test:offline
 ```
 
-Архив включает файлы сцены, атлас, справку о клавишах и лицензии. [Упаковщик](../scripts/portable.py) проверяет CRC каждого файла при чтении архива. Видеозапись и отдельные кадры можно сохранить рядом с архивом.
+The archive contains the scene, atlas, keyboard guide and licences. The [packager](../scripts/portable.py) reads the archive back to verify every file’s CRC. The film and original stills are separate downloads.
 
+### WebKit and Firefox
 
-### WebKit и Firefox
+The [two-engine test](../scripts/check-engines.mjs) visits eight places in each of four configurations, then starts, pauses and exits the tour. All 32 visits completed. WebKit 26.0 used reversed depth and Firefox 141.0 conventional depth. Both supported HDR and accumulated eight samples in every settled frame. A separate check measures water brightness on the first transition from daylight in the city to the river in evening light. Both sky panoramas preload for that transition. If a network interruption prevents loading, a retry refreshes the reflection textures.
 
-[Проверка двух движков](../scripts/check-engines.mjs) открывает восемь мест в каждом из четырёх вариантов, затем запускает, приостанавливает и закрывает экскурсию. Пройдены 32 просмотра. WebKit 26.0 использовал обратную глубину, Firefox 141.0 — обычную. В обоих случаях движок поддерживал HDR и на всех неподвижных кадрах накопил восемь выборок. Отдельно проверена яркость воды при первом переходе от дневного города к вечерней реке. Для этого обе панорамы неба загружаются заранее. Если сеть прервала загрузку, повторная попытка обновляет текстуры отражений.
+The served version uses only its own origin. Firefox opened the local copy offline. Playwright’s offline setting on WebKit blocks even local file navigation, so the test intercepted HTTP and HTTPS instead. File-based runs made no network requests. There were no WebGL errors. Firefox warned about a missing parallel compilation extension and an unused vertex shader output. The [full report](./validation/engines-3019.21.json) covers Playwright browser builds on macOS. Results may differ on other hardware.
 
-Версия с сервера использует только свой адрес. В варианте с файла Firefox работал в автономном режиме. В Playwright режим без сети в WebKit блокирует даже переходы на локальные файлы, поэтому вместо него перехватывались все HTTP- и HTTPS-запросы. Ни одного запроса к сети из файлов не зафиксировано. Ошибок WebGL не было. Firefox вывел предупреждения об отсутствии расширения для параллельной компиляции и о неиспользуемом выходе вершинного шейдера. [Полный протокол](./validation/engines-3019.21.json) относится к сборкам браузеров из Playwright на macOS и не устанавливает совместимость со всеми моделями устройств.
-
-Для повтора используйте свежую автономную сборку и оставьте сервер из предыдущего раздела включённым.
+To repeat the check, use a fresh standalone build and keep the server from the previous section running.
 
 ```sh
 npx playwright install webkit firefox

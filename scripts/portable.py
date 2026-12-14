@@ -8,7 +8,7 @@ DIST = ROOT / 'dist'
 FILES = {
     'Minas-Tirith.html': DIST / 'Minas-Tirith.html',
     'Seven-Circles.html': DIST / 'Seven-Circles.html',
-    'START-RU.txt': ROOT / 'docs/START-RU.txt',
+    'START.txt': ROOT / 'docs/START.txt',
     'THIRD-PARTY-NOTICES.md': ROOT / 'THIRD-PARTY-NOTICES.md',
     'public/licenses/three.txt': ROOT / 'public/licenses/three.txt',
     'public/licenses/meshoptimizer.txt': ROOT / 'public/licenses/meshoptimizer.txt',

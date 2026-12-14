@@ -147,7 +147,7 @@ test('matches every door and roof URL to its address on the orthographic plate',
   await page.locator('#plot-back').click();
   await expect(page.locator('#plot-select')).toHaveValue('estate-14');
   await page.locator('#plot-select').selectOption('estate-01');
-  await expect(page.locator('#plot-values dd').nth(2)).toHaveText('28,07 м');
+  await expect(page.locator('#plot-values dd').nth(2)).toHaveText('28.07 m');
   await expect(page.locator('#roof-link')).toHaveJSProperty('href',offline+'?view=estate-01-roof');
   for(const width of [320,393,810,1090,1360]){
     await page.setViewportSize({width,height:840});

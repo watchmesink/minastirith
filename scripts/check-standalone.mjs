@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
-const folder=await mkdtemp(join(tmpdir(),'Белый город '));
+const folder=await mkdtemp(join(tmpdir(),'The White City · '));
 const args=['--enable-gpu','--ignore-gpu-blocklist'];
 if(process.platform==='darwin')args.push('--use-angle=metal');
 const browser=await chromium.launch({channel:'chrome',headless:true,args});

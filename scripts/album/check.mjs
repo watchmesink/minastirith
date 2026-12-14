@@ -8,7 +8,7 @@ import sharp from 'sharp';
 
 const folder=process.argv[2],saveTo=process.env.OUTPUT_SCREENSHOTS;
 if(!folder)throw Error('Pass the folder containing the album, both movies and the HTMLs.');
-const target=pathToFileURL(join(folder,'Семь кругов.html'));
+const target=pathToFileURL(join(folder,'Gallery.html'));
 const browser=await chromium.launch({channel:'chrome',headless:true});
 const errors=[];
 try{
@@ -37,7 +37,7 @@ try{
   const measure=async width=>{
     const report=await page.evaluate(()=>{
       const body=document.documentElement;
-      const outside=[...document.querySelectorAll('header a,header button,.heading,.tools,footer a,#photos button')].find(el=>{
+      const outside=[...document.querySelectorAll('header a,header button,.heading,.tools,footer a,#categories button,#photos button')].find(el=>{
         const {left,right}=el.getBoundingClientRect();
         return left<-.5||right>body.clientWidth+.5;
       });
@@ -58,7 +58,8 @@ try{
             groups:[...new Set(photos.map(p=>p.group))],photos:photos.length};
   });
   assert.equal(info.chapters.length,16);
-  assert.equal(info.photos,33);
+  assert.equal(info.photos,61);
+  assert.deepEqual(info.groups,['Posters','Cinema','Wallpapers','City','Citadel','Countryside','Portraits','Tall posters']);
   for(const [width,height] of [[320,568],[390,844],[640,360],[834,1112],[1280,800],[1600,960],[2180,920]]){
     await page.setViewportSize({width,height});
     await measure(width);

@@ -1,38 +1,49 @@
-# Сколько человек помещается в нынешнем Минас Тирите
+# Housing capacity of Minas Tirith in 3019.19
 
-> Это **архивная оценка для 3019.19**. В версии 3019.21 изменились конфигурация домов, этажность, флигели и наружные лестницы. См. [обмеры и допущения](SOURCES-3019.21.md), [планы шести жилых кругов](seven-circles.html#levels) и [расчёт по участкам](validation/plan-3019.21.json).
+> **Historical estimate for 3019.19.** Revision 3019.21 changes the house plans, storey counts, wings and external stairs. See the [current assumptions](SOURCES-3019.21.md), [six residential circles](seven-circles.html#levels) and [plot survey](validation/plan-3019.21.json).
 
-**Рабочая оценка составляет 15,7 тысячи жителей.** Если освободить под жильё половину первых этажей, заселить почти все верхние этажи и оставить по 6 м² жилой площади на человека, те же дома вмещают около 27,7 тысячи. В таком городе особенно важны многосемейные дома и общие дворы. Диапазон 25–30 тысяч здесь служит целью проекта. У Толкина нет использованной в этом расчёте переписи города.
+The working estimate was **15,700 residents**. The same buildings could accommodate about 27,700 if half the ground floors and almost all upper floors were occupied as housing, with 6 m² per person. This would require many shared houses and courtyards. The project set a target of 25,000–30,000 residents. Tolkien gives no city census for this calculation.
 
-## Что удалось измерить
+## Measurements
 
-В [плане застройки](../assets/source/house-layout.json) 815 отдельных жилых корпусов на кругах I–VI. Для каждого корпуса я взял ширину, глубину и число этажей из его строительного модуля. Пятна застройки занимают 62 328 м². Сумма площадей этажей по наружным размерам составляет 246 798 м². Средний дом даёт около 303 м² до вычетов. Два варианта детализации одного здания учитываются один раз.
+The [housing plan](../assets/source/house-layout.json) at that revision had 815 individual residential buildings in circles I–VI. Width, depth and storey count came from each building module. The footprints covered 62,328 m². Gross floor area measured to the outer walls totalled 246,798 m², or about 303 m² per building before deductions. Each building counted once across both levels of detail.
 
-Данных о планировках квартир и числе отдельных хозяйств нет. Чердаки, подвалы, казармы, дворцовые помещения, постоялые дворы, фермы и временные посетители не получают условных жителей. Реальная вместимость зависит и от них. Большая площадь дома сама по себе не гарантирует, что в нём можно устроить нужное число комнат с окнами и выходами.
+Apartment plans and the number of separate households are unknown. The estimates assign no occupants to attics, cellars, barracks, palace rooms, inns or farms, and exclude temporary visitors. A large floor area alone does not establish how many rooms can have a window and a way out.
 
-## Расчёт
+## Method
 
-Сначала умножаем площадь первых этажей и площадь верхних этажей на их жилые доли по отдельности. Затем складываем результаты, вычитаем стены, лестницы, проходы и пустующее жильё. Делим остаток на жилую площадь одного человека. Все доли ниже — допущения для проверки чувствительности модели. Их нельзя считать измеренными нормами средневекового Гондора.
+Multiply ground-floor and upper-floor areas by their respective residential shares. Sum them, apply allowances for walls, stairs and passages, subtract vacancies and divide by occupied living area per person. The shares below test the sensitivity of the model. They are hypothetical.
 
-- **Просторное заселение** даёт 9 178 человек. Жильё занимает 25% первых и 80% верхних этажей. Отводим 25% на конструкции и проходы, 10% жилья пустует. На человека приходится 12 м².
-- **Смешанная застройка** даёт 15 695 человек. Жильё занимает 35% первых и 90% верхних этажей. Отводим 20% на конструкции и проходы, 6% жилья пустует. Получается 141 254 м² занятого жилья, или 9 м² на человека.
-- **Плотное заселение** даёт 27 697 человек. Жильё занимает 50% первых и 95% верхних этажей. Отводим 17% на конструкции и проходы, 3% жилья пустует. Получается 166 181 м², или 6 м² на человека.
+| Scenario | Ground floor | Upper floors | Circulation and structure | Vacant | m² per person | Residents |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Spacious | 25% | 80% | 25% | 10% | 12 | 9,178 |
+| Mixed use | 35% | 90% | 20% | 6% | 9 | 15,695 |
+| Dense | 50% | 95% | 17% | 3% | 6 | 27,697 |
 
-В базовом варианте по кругам получается примерно 9 592 жителя в 392 домах первого круга, 2 160 в 143 домах второго, 1 292 в 101 доме третьего, 1 060 в 88 домах четвёртого, 656 в 68 домах пятого и 936 в 23 домах шестого. Числа округлены по отдельности. Первые два круга дают около 75% жилой площади.
+The mixed-use scenario yields 141,254 m² of occupied living space and the dense scenario 166,181 m². With mixed use the first two circles account for about 75% of the occupied area.
 
-Проверить расчёт можно командой `python3 scripts/housing.py` из корня проекта. [Скрипт](../scripts/housing.py) читает текущий экспорт и печатает все три сценария и обе цели. Небольшие расхождения в единицах при сравнении с текстом возникают из-за округления.
+| Circle | Buildings | Estimated residents |
+| --- | ---: | ---: |
+| I | 392 | 9,592 |
+| II | 143 | 2,160 |
+| III | 101 | 1,292 |
+| IV | 88 | 1,060 |
+| V | 68 | 656 |
+| VI | 23 | 936 |
 
-## Как приблизиться к 25–30 тысячам
+Each circle is rounded independently. Run `python3 scripts/housing.py` at the project root to inspect the [calculation](../scripts/housing.py). It reads the current export. For the historical numbers use revision 3019.19.
 
-При сегодняшних 815 домах нужно в среднем 30,7–36,8 человека на корпус. Для проверки масштаба возьмём по пять человек на хозяйство. Тогда городу нужны 5–6 тысяч хозяйств, по 6–7 с небольшим на средний дом. Для сравнения, в исторических расчётах по европейским городам используются коэффициенты порядка 4–5,5 человека на хозяйство или очаг. См. Eltjo Buringh, [The Population of European Cities from 700 to 2000](https://brill.com/downloadpdf/view/journals/rdj/6/1/article-p1_3.pdf#page=8), с. 8. Это ориентир для числа хозяйств. Удельные площади выше выбраны независимо.
+## Testing the target
 
-С базовыми вычетами и сохранением нынешних домов на 25 тысяч жителей останется 5,65 м² на человека, на 30 тысяч — 4,71 м². Если сохранить 9 м², потребуется ещё 83 746 или 128 746 м² занятого жилья, что эквивалентно 484 или 743 дополнительным средним корпусам. Просто заполнить ими улицы означало бы потерять проходы и свободное пространство у ворот.
+With 815 houses the target requires an average of 30.7–36.8 occupants per building. At five people per household this means 5,000–6,000 households, or just over six to seven per building. European historical estimates sometimes use about 4–5.5 people per household or hearth. See Eltjo Buringh, [The Population of European Cities from 700 to 2000](https://brill.com/downloadpdf/view/journals/rdj/6/1/article-p1_3.pdf#page=8), p. 8. This comparison concerns household size. The area assumptions above are independent.
 
-**Я бы начал с варианта на 25 тысяч.**
+With the original stock and mixed-use deductions, 25,000 people would have 5.65 m² each and 30,000 would have 4.71 m² each. Keeping 9 m² would require another 83,746 or 128,746 m² of occupied space. That amounts to 484 or 743 average buildings. Inserting that many new footprints would consume passages and open spaces by the gates.
 
-1. У 384 домов первого и второго кругов сейчас не больше четырёх этажей. Если добавить каждому по одному жилому этажу с теми же вычетами, получится до 22 074 м² дополнительного занятого жилья. Это верхняя оценка до проверки крыш, освещения и проходов. При 6,5 м² на человека получится около 25 100 жителей, при 9 м² — 18 150. Там, где надстройка перекрывает вид на стену, часть площади можно перенести во дворовый флигель.
-2. У торговых домов сделать вход в лавку с улицы и отдельный проход к верхнему жилью. В глубоких корпусах показать лестницы, галереи, несколько дымоходов, бельё и свет из отдельных окон. Для домов у стен проверить, куда выходят окна и как жильцы попадают на улицу. Усадьбы верхних кругов сохранят более редкую застройку.
-3. Для 30 тысяч при тех же 6,5 м² останется найти ещё около 31 700 м² после этих надстроек. Сначала стоит обмерить служебные здания и казармы, затем добавлять флигели там, где есть доступ и дневной свет. Если места мало, разумнее оставить 25 тысяч обычным населением, а более высокую цифру рассматривать как временное переполнение.
-4. Хранить хозяйства, занятия и расписания как данные. Видимых людей создавать возле камеры по потокам из домов к рынку, фонтанам, воротам и мастерским. Вдалеке достаточно дешёвых силуэтов, света и дыма. Сейчас в сцене 614 анимированных объектов вместе с животными и транспортом. Этот счётчик отражает состав уличной сцены, по нему нельзя оценить число жителей.
+The following proposals for 3019.19 start with 25,000 residents.
 
-В этой редакции количество жилых зданий и этажей сохранено. Два новых привратника относятся к обновлению Цитадели.
+1. In the first two circles 384 houses had at most four storeys. One extra residential floor apiece with the same deductions would add up to 22,074 m² of occupied space before checking roofs, daylight and access. That suggests about 25,100 residents at 6.5 m² per person, or 18,150 at 9 m². Where a new storey hides the wall, move some floor area into a courtyard wing.
+2. Give shopkeepers a street entrance and a separate route to the rooms upstairs. In deep houses show stairs, galleries, multiple chimneys, washing and individual lit windows. Check the direction of windows and access to the street near the walls. Keep the estates of the upper circles less dense.
+3. At 6.5 m² per person the additions leave about 31,700 m² to find for a population of 30,000. Measure service buildings and barracks first, then add wings with access and daylight. If space is short, treat 25,000 as the usual population and the higher figure as temporary overcrowding.
+4. Store households, trades and schedules as data. Draw nearby people following routes from houses to the market, fountains, gates and workshops. Distant views can use silhouettes, light and smoke. Revision 3019.19 had 614 animated objects including animals and vehicles. This is a street-scene count, independent of the population estimate.
+
+This revision kept residential building and storey counts unchanged. The two new porters belong to the Citadel revision.

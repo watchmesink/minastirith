@@ -1,6 +1,6 @@
 'use strict';
 const byId=id=>document.getElementById(id);
-const {movies,chapters,photos,duration,times}=JSON.parse(byId('index').textContent);
+const {movies,chapters,photos,duration,times,city}=JSON.parse(byId('index').textContent);
 const screenBox=byId('screen'),stage=byId('stage'),film=byId('film'),picture=byId('print');
 const strip=byId('strip'),zoom=byId('zoom'),widths=byId('sizes'),message=byId('message');
 const pad=n=>String(n).padStart(2,'0');
@@ -8,6 +8,10 @@ const clock=sec=>pad(Math.floor(sec/60))+':'+pad(Math.floor(sec%60));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let movie=false,quality=0,current=0,group=[],pending=null;
 byId('runtime').textContent=clock(duration);
+if(city&&(navigator.connection?.saveData||matchMedia('(max-width: 760px)').matches)){
+  quality=1;
+  for(const [i,choice] of [...widths.children].entries())choice.setAttribute('aria-pressed',String(i===quality));
+}
 
 function tile(item,action){
   const button=document.createElement('button');
@@ -35,15 +39,23 @@ function selectGroup(name){
   group=photos.filter(photo=>photo.group===name);
   byId('photos').classList.toggle('portrait',group[0].height>group[0].width);
   byId('photos').classList.toggle('posters',group[0].height/group[0].width>2.5);
+  byId('photos').classList.toggle('panorama',group[0].width/group[0].height>2.2);
+  byId('photos').classList.toggle('edition',group.length===7);
   byId('photos').replaceChildren(...group.map((photo,i)=>tile(photo,()=>openPrint(i))));
 }
-for(const name of new Set(photos.map(photo=>photo.group))){
+const series=[...new Set(photos.map(photo=>photo.group))];
+const slug=name=>name.toLowerCase().replaceAll(' ','-');
+for(const name of series){
   const button=document.createElement('button');
   button.textContent=name;
-  button.onclick=()=>selectGroup(name);
+  button.onclick=()=>{
+    selectGroup(name);
+    if(city)history.replaceState(null,'','?series='+slug(name)+'#stills');
+  };
   byId('categories').append(button);
 }
-selectGroup(photos[0].group);
+const requested=new URLSearchParams(location.search).get('series');
+selectGroup(series.find(name=>slug(name)===requested)??series[0]);
 chapters.forEach((shot,i)=>strip.append(tile(shot,()=>openFilm(i))));
 function ends(){
   byId('back').disabled=strip.scrollLeft<2;
@@ -65,14 +77,14 @@ function describe(index){
   const list=movie?chapters:group;
   const item=list[index];
   byId('name').textContent=item.title;
-  const section=movie?'Глава':item.group;
+  const section=movie?'Chapter':item.group;
   byId('number').textContent=section+' '+pad(index+1)+' / '+pad(list.length)+'  ·  '+
     (movie?times[item.light]:item.width+' × '+item.height);
-  byId('visit').href='Minas-Tirith.html?view='+item.view+'&light='+item.light;
+  byId('visit').href=(city||'Minas-Tirith.html')+'?view='+item.view+'&light='+item.light;
   const save=byId('download');
   const path=movie?movies[quality]:item.path;
   save.download=path.split('/').pop();
-  save.setAttribute('aria-label',movie?'Сохранить фильм':'Сохранить кадр');
+  save.setAttribute('aria-label',movie?'Save film':'Save image');
   save.href=path;
   byId('previous').disabled=index===0;
   byId('next').disabled=index===list.length-1;
@@ -87,8 +99,11 @@ function present(isFilm,index){
 }
 function problem(){
   if(!screenBox.open)return;
-  message.textContent=movie?'Не удалось открыть фильм. Проверьте оба файла MP4 рядом с альбомом или выберите другое разрешение.':
-    'Не удалось открыть оригинал. Сохраните папки «Кадры» и «Постеры» рядом с альбомом.';
+  message.textContent=city?
+    (movie?'The film could not load. Try another resolution or download a copy below.':
+           'The image could not load. Check your connection and reopen the image.'):
+    movie?'Check that both MP4s are beside Gallery.html, or select the other resolution.':
+    'Keep the Stills and Posters folders beside Gallery.html and reopen the image.';
   message.hidden=false;
 }
 film.onerror=picture.onerror=problem;
@@ -175,7 +190,7 @@ function scale(enlarge,x=stage.clientWidth/2,y=stage.clientHeight/2){
   const W=stage.clientWidth,H=stage.clientHeight;
   const fit=Math.min(W/w,H/h);
   stage.classList.toggle('large',enlarge);
-  zoom.textContent=enlarge?'Вписать':'100%';
+  zoom.textContent=enlarge?'Fit':'100%';
   if(enlarge){
     stage.scrollLeft=(x-W/2)/fit+w/2-x;
     stage.scrollTop=(y-H/2)/fit+h/2-y;
