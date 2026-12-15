@@ -8,7 +8,7 @@
 
 [Landscape posters](https://watchmesink.github.io/minastirith/?series=posters#stills) · [Cinema stills](https://watchmesink.github.io/minastirith/?series=cinema#stills) · [Clean 6K wallpapers](https://watchmesink.github.io/minastirith/?series=wallpapers#stills) · [All 28 widescreen PNGs](https://github.com/watchmesink/minastirith/releases/download/v3019.21/Minas-Tirith-widescreen.zip)
 
-[Illustrated survey](https://watchmesink.github.io/minastirith/city/Seven-Circles.html) · [Sources and interpretation](docs/SOURCES-3019.21.md) · [Rendering and performance](docs/RENDERER-3019.21.md) · [Measurements](docs/validation/plan-3019.21.json) · [Credits and licences](THIRD-PARTY-NOTICES.md)
+[Illustrated survey](https://watchmesink.github.io/minastirith/city/Seven-Circles.html) · [Sources and interpretation](docs/SOURCES-3019.21.md) · [Rendering and performance](docs/RENDERER-3019.21.md) · [Measurements](docs/validation/plan-3019.21.json) · [Credits and licences](THIRD-PARTY-NOTICES.md) · [MIT License](LICENSE)
 
 ## Start here
 
