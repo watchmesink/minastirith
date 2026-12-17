@@ -487,7 +487,8 @@ export class Interface {
       mindolluin:'THE WHITE MOUNTAINS',causeway:'THE RAMMAS ECHOR',osgiliath:'THE RIVER CROSSING',
       harlond:'THE LOWER ANDUIN',orchard:'THE PELENNOR',riverbank:'THE ANDUIN',palace:'THE CITADEL',
       guesthouse:'FIRST CIRCLE · RATH CELERDAIN',messengers:'SIXTH CIRCLE · THE RIDERS’ LODGINGS',
-      'seventh-gate':'SEVENTH CIRCLE · THE CITADEL GATE',prow:'SEVENTH CIRCLE · THE EASTERN BATTLEMENT',
+      'seventh-gate':'SEVENTH CIRCLE · THE CITADEL GATE','prow-passage':'SEVENTH CIRCLE · THE SOUTH POSTERN',
+      prow:'SEVENTH CIRCLE · THE EASTERN BATTLEMENT',
       throne:'SEVENTH CIRCLE · THE TOWER HALL','high-court':'SEVENTH CIRCLE · THE HIGH COURT','kings-house':'SEVENTH CIRCLE · ROYAL RESIDENCE',citadel:'SEVENTH CIRCLE · THE CITADEL',tree:'SEVENTH CIRCLE · THE WHITE TREE',gate:'FIRST CIRCLE · THE GREAT GATE',healing:'SIXTH CIRCLE · SOUTHERN GARDENS',hallows:'THE HALLOWS · RATH DÍNEN','fen-hollen':'SIXTH CIRCLE · FEN HOLLEN',shoulder:'THE HILL OF GUARD · RATH DÍNEN',pelennor:'GONDOR · THE PELENNOR',anduin:'GONDOR · THE VALES OF ANDUIN',alley:'FIRST CIRCLE · RECONSTRUCTED STREET','west-walls':'THE HILL OF GUARD · NORTH','south-walls':'THE HILL OF GUARD · SOUTH',market:'THIRD CIRCLE · MARKET SQUARE',potters:'THIRD CIRCLE · THE WORKSHOPS',fountain:'FIRST CIRCLE · THE GATE AVENUE','paved-way':'SECOND CIRCLE · THE PAVED WAY',approach:'GONDOR · THE ROAD FROM THE EAST',stables:'GONDOR · PELENNOR STABLES'};
     $('view-region').textContent=home?'CIRCLE '+numerals[home.level-1]+' · '+(view.id.endsWith('-roof')?'ROOFLINE':'STREET LEVEL'):regions[view.id]||'GONDOR · THIRD AGE 3019';
 

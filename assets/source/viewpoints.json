@@ -323,6 +323,24 @@
     "category": "landmark"
   },
   {
+    "id": "prow-passage",
+    "title": "The Prow Passage",
+    "subtitle": "From the Court of the Fountain to the eastern battlement",
+    "position": [
+      68.4,
+      215.28,
+      16.635
+    ],
+    "target": [
+      83.44,
+      215.68,
+      20.84
+    ],
+    "fov": 55,
+    "reference": "reconstruction",
+    "category": "landmark"
+  },
+  {
     "id": "prow",
     "title": "The Prow of the Citadel",
     "subtitle": "The eastward battlement above the Great Gate",

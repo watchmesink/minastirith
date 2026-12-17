@@ -31,6 +31,7 @@ North is up on the [annotated plan](./seven-circles.html?scheme=1&site=merethron
 | Landmark | (X, Z) | Evidence and interpretation |
 | --- | --- | --- |
 | Seventh Gate | (84, 0) | V.1. The gate faces east. The climb makes two turns. A crowned head in relief stands over the arch. The crown draws on the [1958 letter to Rhona Beare](https://www.tolkienestate.com/letters/letter-to-a-reader-rhona-beare-oct-1958/). |
+| Prow passage | (81.4, 20.33) | The route from the court to the eastern battlement is inferred. A postern south of the Seventh Gate lets the watch pass under the wall walk and skirt the cutting. The gate tower occupies the north side. |
 | Fountain and old Tree | (42, 0) and (36, 0) | V.1. White paving, water, turf and a withered tree leaning over the water. A single stone-edged lawn with semi-axes of 11.42 and 8.39 m leaves room to pass. The text gives no basis for four quarters divided by paths. |
 | Hall of the Kings and White Tower | (−20, 0) and (−11, 0) | V.1 and the sketch. The group occupies the middle of the Citadel. The geometric centre falls in the hall. The tower rises above its eastern part. |
 | King’s House | (−61.6, 0) | West of the central group in the sketch. Depth, wings, roofing and galleries are inferred. |

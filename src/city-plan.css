@@ -42,6 +42,7 @@
 .plan-tunnel { stroke-dasharray:3 4 }
 .plan-climb,.plan-lane { stroke:var(--copper); stroke-width:1.8 }
 .plan-lane { stroke-dasharray:2 4 }
+.plan-lane[data-site]:is(:hover,.selected) { stroke:#ffe8ab; stroke-width:3 }
 .plan-climb.covered { stroke-dasharray:3 3 }
 .plan-bridges { fill:#93aba6c4; stroke:#f2d496; stroke-width:.65 }
 .plan-steps { stroke:#c6a581; stroke-width:3; stroke-dasharray:.85 1.6 }

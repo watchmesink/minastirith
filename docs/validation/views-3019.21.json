@@ -367,6 +367,32 @@
       "collisionReady": true
     },
     {
+      "view": "prow-passage",
+      "position": [
+        68.4,
+        215.27999999999997,
+        16.635000000000012
+      ],
+      "target": [
+        83.44,
+        215.67999999999998,
+        20.84000000000001
+      ],
+      "fov": 55,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
       "view": "prow",
       "position": [
         360.0000000000002,

@@ -12,11 +12,13 @@ rail, spur_width, lamp), as in architecture.py, so the module stays independent
 of the exporter. World metres: +X east, +Y up, -Z north.
 """
 from city_plan import place
+from circles import RADII, WALL_T, radial
 
 import math
 from tracery import wheel
 import upper_way
 import palatine
+import posterns
 
 PI = math.pi
 TAU = PI*2
@@ -50,6 +52,12 @@ TOWER_BASE = COURT_Y      # on the inner side of the seventh wall (HoME IX, Many
 PROW_END = 241.0          # where the side parapets turn to the pointed tip
 PROW_TIP = 247.14         # sill over the vertical arris at X=247
 PROW_SECTIONS = (145, 200, 232)
+# The north shoulder is occupied by the gate tower. Use two bays of
+# the south curtain for the watch, clear of the main gate's open leaves.
+WALL_BAYS = round(RADII[6]*TAU/3.5)
+POSTERN_ANGLE = 6*TAU/WALL_BAYS
+POSTERN_HALF, POSTERN_SPRING = 2.06, 3.12
+COURT_FLOOR, PROW_FLOOR = COURT_Y+.25, COURT_Y+.07
 
 
 class ApproachPath:
@@ -657,6 +665,90 @@ def gate_sill(b):
             facing(b,[p,u,v,q],'paving',(83,COURT_Y+9,0))
         if c[1]==HALF:break
         a=c
+
+
+def prow_walk():
+    """From the inlaid ring by the fountain, through the postern and
+    along the south of the cutting to the raised central strip. The
+    watch, paving borders and visitor's plan all use this centreline."""
+    def bend(a,b,c):
+        for i in range(1,9):
+            t=i/8
+            yield tuple((1-t)**2*u+2*t*(1-t)*v+t*t*w for u,v,w in zip(a,b,c))
+
+    def court(r):
+        return radial(r,POSTERN_ANGLE,COURT_FLOOR)
+
+    def deck(x,z):
+        return x,PROW_FLOOR,z
+
+    start=(38.5+19.28*1.063*math.cos(.54),COURT_FLOOR,19.28*.926*math.sin(.54))
+    mouth=radial(RADII[6],POSTERN_ANGLE,PROW_FLOOR)
+    points=[start,*bend(start,court(68),court(75)),court(COURT_RADIUS),mouth]
+    points.extend(bend(mouth,radial(94,POSTERN_ANGLE,PROW_FLOOR),deck(102,18.1)))
+    points.extend(bend(points[-1],deck(118,10.5),deck(126,10.5)))
+    points.extend(bend(points[-1],deck(132,10.5),deck(136.5,5.25)))
+    points.extend(bend(points[-1],deck(141,0),deck(147,0)))
+    points.append(deck(PROW_END,0))
+    return [(x,y+(.02 if x>HAIRPIN_X+.7 and z<=3 else 0),z) for x,y,z in points]
+
+
+def prow_postern(kit,b,solid):
+    """Dress both mouths of the passage beneath the uninterrupted wall walk."""
+    r=RADII[6]
+    yaw=PI/2-POSTERN_ANGLE
+    def at(u,y,d):
+        return kit.transform((u,y,d),(0,COURT_Y,0),yaw)
+
+    # The court is 18 cm above the deck. Carry the flags right through
+    # the curved reveal, lapping both floors just beneath their surfaces.
+    width=POSTERN_HALF+.24
+    sill=[(COURT_RADIUS-.15,.247),(COURT_RADIUS,.25),(r,.07),(r+.1,.066)]
+    for batch in (b,solid):
+        for (a,y),(c,h) in zip(sill,sill[1:]):
+            batch.quad(at(-width,y,a),at(-width,h,c),at(width,h,c),at(width,y,a),'paving')
+    for s,wall in ((-1,r-WALL_T),(1,r)):
+        radius=wall*POSTERN_HALF/(r-WALL_T)
+        out=(s*math.cos(POSTERN_ANGLE),s*math.sin(POSTERN_ANGLE))
+        posterns.arch_stones(b,at,radius,POSTERN_SPRING,wall,s,6)
+        b.arch(at(0,0,wall+s*.09),2*(radius+.36),POSTERN_SPRING,.116,.409,yaw,'marble',24)
+        solid.arch(at(0,0,wall+s*.11),2*radius,POSTERN_SPRING,.47,.42,yaw,'trim',18)
+        for side in (-1,1):
+            # Engaged shafts, a projecting spring course and a lantern
+            # on each side. Leave room for two guards carrying spears.
+            u=side*(radius+.235)
+            shaft=kit.Batch()
+            palatine.shaft(shaft,0,0,.068 if s>0 else .239,POSTERN_SPRING)
+            for batch in (b,solid):
+                batch.box(at(u,1.56,wall),(.474,3.12,.353),'stone',yaw)
+                batch.append(shaft,at(u,0,wall+s*.249),yaw)
+                batch.box(at(u,POSTERN_SPRING-.071,wall+s*.148),(.721,.155,.793),'marble',yaw)
+                _lantern(batch,at(side*(radius+.938),3.291,wall-s*.072),out,.766)
+        # A star distinguishes this small gate from the crowned arch.
+        boss=POSTERN_SPRING+radius+.92
+        b.tube(at(0,boss,wall-s*.04),at(0,boss,wall+s*.15),.487,.414,'trim',24)
+        b.tube(at(0,boss,wall+s*.15),at(0,boss,wall+s*.184),.359,.359,'metal',24)
+        _star(b,at(0,boss,wall+s*.199),out,.313,'gold')
+
+    # Match the depth bias of the underlying flags at grazing angles.
+    # The raised strip on the axis covers the ends where the paths join.
+    path=prow_walk()
+    previous=None
+    for i,(x,y,z) in enumerate(path[:-1]):
+        x0,_,z0=path[max(i-1,0)]
+        x1,_,z1=path[i+1]
+        a=math.atan2(z1-z0,x1-x0)
+        floor=PROW_FLOOR if x>r else y
+        row=[(x-d*math.sin(a),floor+.004,z+d*math.cos(a))
+             for d in (-1.68,-1.51,1.51,1.68)]
+        if previous:
+            for j in (0,2):
+                b.quad(previous[j],previous[j+1],row[j+1],row[j],'paving',(.31,.408,.454,1.))
+        previous=row
+    for x,z in ((102,18.1),(126,10.5)):
+        for s in (-1,1):
+            for batch in (b,solid):
+                batch.append(kit.lamp,(x,PROW_FLOOR,z+s*3.1))
 
 
 def prow_battlement(kit):

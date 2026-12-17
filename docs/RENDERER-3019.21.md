@@ -96,7 +96,7 @@ The [glaze reflection](../src/renderer/workshop.ts) at the nearest stall combine
 
 The [atlas](./seven-circles.html#compare) presents 25 pairs taken with both viewport and render buffer at 1920 × 1200. Each pair uses the position, target, field of view, lighting and High quality specified in 3019.21. The earlier scene was built from `5544384` and opened from disk in a separate Chrome context. Even new views such as the overhead court therefore have a matching picture of the previous geometry.
 
-The [atlas builder](../scripts/plates.mjs) checks coordinates to 0.01 mm, lens angle, light preset, actual resolution and collision readiness. Pairs are kept uncropped with no further colour treatment. WebP compression is lossy. Walking phases, birds, wind and water can differ. The records also include 80 camera positions, four portraits, eleven additional lighting views and two checks at 9× magnification. Every new view accumulated 16 subframes. See the [camera and conditions table](./validation/views-3019.21.json).
+The [atlas builder](../scripts/plates.mjs) checks coordinates to 0.01 mm, lens angle, light preset, actual resolution and collision readiness. Pairs are kept uncropped with no further colour treatment. WebP compression is lossy. Walking phases, birds, wind and water can differ. The records also include 81 camera positions, four portraits, eleven additional lighting views and two checks at 9× magnification. Every new view accumulated 16 subframes. See the [camera and conditions table](./validation/views-3019.21.json).
 
 ### Reproduction
 

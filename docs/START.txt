@@ -16,6 +16,7 @@ The Hill of Guard   The city seen from a ledge on Mindolluin
 Above the Citadel   The upper circles against the Pelennor
 The Seventh Circle  The Citadel in plan, north at the top
 The White Tree      The fountain, the old Tree and the guards
+The Prow Passage    Follow the guards through the arch to the battlement
 The Tower Hall      The throne, the Steward’s chair and the marble floor
 The Outer Stair     Upper homes and outdoor stairs in the first circle
 

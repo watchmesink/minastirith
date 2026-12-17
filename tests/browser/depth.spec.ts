@@ -6,6 +6,8 @@ test('night keeps a cool sky, a visible moon and warm windows, then returns to d
   await page.goto('/?view=watch&light=night&hud=off');
   const capture=async()=>{
     await page.waitForFunction(()=>window.__MINAS__?.detailReady&&window.__MINAS__.readyToCapture);
+    // The scene can finish accumulating while the loading screen still fades.
+    await expect(page.locator('#loading')).toBeHidden();
     expect(await page.evaluate(()=>window.__MINAS__!.renderer.getContext().getError())).toBe(0);
     return sharp(await page.screenshot()).removeAlpha().raw().toBuffer();
   };
@@ -46,6 +48,7 @@ test('keeps the same valley, shadows and pool with or without EXT_clip_control',
         const a=window.__MINAS__;
         return a?.currentView.id===id&&a.detailReady&&a.readyToCapture;
       },view);
+      await expect(page.locator('#loading')).toBeHidden();
       const state=await page.evaluate(()=>{
         const a=window.__MINAS__!,gl=a.renderer.getContext();
         return {supported:!!gl.getExtension('EXT_clip_control'),reversed:a.camera.reversedDepth,

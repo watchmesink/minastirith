@@ -111,7 +111,8 @@ def gather(layout,works,tower,record,surface):
                 vacant=[plot(p,len(layout)+i) for i,p in enumerate(wards.plan()[1])],
                 tiers=ring,sites=sites,wards=wards6,spur=c.SPUR_SECTIONS,
                 towers=[[round(p['position'][0],2),round(p['position'][2],2),p['radius']] for p in record['towers']],
-                lane=record['royalPrecinct']['northLane'])
+                lane=record['royalPrecinct']['northLane'],
+                prowWalk=[[round(x,3),round(z,3)] for x,_,z in citadel.prow_walk()])
 
 
 def save(data):
