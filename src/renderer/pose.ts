@@ -1,4 +1,5 @@
 import clay from '../../assets/source/jar.json' with {type:'json'};
+import { stature } from '../stature';
 
 /** Fourth component of the gait. Riders share their mount's clock,
  * wheels use road speed, and stationary workers have their own gestures. */
@@ -27,7 +28,7 @@ export function cadence(kind:string,speed:number,scale:number):[number,number]{
     const length=strides[kind]*Math.min(1,Math.sqrt(v/(kind==='goat'?.58:1.33)));
     return [2*Math.PI*v/length,length];
   }
-  const velocity=speed/(scale*(kind==='child'?.79:1));
+  const velocity=speed/(scale*(kind==='child'?stature.child:1));
   const reach=Math.min(1,Math.sqrt(velocity/1.32));
   return [Math.PI*velocity/(reach*stepMetres),reach];
 }
@@ -39,6 +40,15 @@ export const rigGLSL=`        attribute vec4 joint;
         attribute vec4 gait;
         uniform float lifeTime;
         mat2 turn(float a) { return mat2(cos(a),sin(a),-sin(a),cos(a)); }
+        const float hipY=${stature.hip}, kneeY=${stature.knee}, ankleY=${stature.ankle};
+        const float shoulderY=${stature.shoulder}, elbowY=${stature.elbow}, neckY=${stature.neck};
+        // Pivots scale with the wearer. Seated figures include the
+        // saddle or box height and use an unscaled portrait.
+        float wearerScale(float part){
+          if(part==1.||part==7.)return joint.y/hipY;
+          if(part==2.||part==9.||part==10.)return joint.y/shoulderY;
+          return part==3.?joint.y/neckY:1.;
+        }
         struct StepFrame {vec2 hip;vec2 hinge;vec2 ankle;mat2 sole;};
         StepFrame walkingLeg(float phase,float stride,float side){
           // Signed progress along a stride. On the planted half, translate
@@ -48,21 +58,27 @@ export const rigGLSL=`        attribute vec4 joint;
           float swing=clamp((cycle-.526)/.474,0.,1.);
           float advance=.526-2.*cycle+2.*swing*swing*(3.-2.*swing);
           float arc=sin(swing*3.14159265);
-          float height=gait.z*.123*arc*arc;
-          float rollFoot=gait.z*.258*arc*sin(swing*6.2831853);
+          float height=gait.z*.09*arc*arc;
+          float rollFoot=gait.z*.225*arc*sin(swing*6.2831853);
 
           // Two bones in the sagittal plane. Use the same ankle datum
           // and heel for a short walker, scaled by the actual hip pivot.
           float slope=costume.w;
           float run=sqrt(max(0.,1.-slope*slope));
           mat2 pavement=mat2(run,-slope,slope,run);
-          vec2 hip=vec2(.8-(.066+.182*abs(slope))*stride*stride,0.);
-          vec2 ankle=pavement*vec2(.116+height,gait.z*advance*${stepMetres});
+          vec2 hip=vec2(hipY-(.059+.264*abs(slope))*stride*stride,0.);
+          vec2 ankle=pavement*vec2(ankleY+height,gait.z*advance*${stepMetres});
           vec2 direction=ankle-hip;
           float span=max(.01,length(direction));
           direction/=span;
-          const float thigh=.384, shin=.300;
-          float along=.5*(span+(thigh*thigh-shin*shin)/span);
+          const float thigh=hipY-kneeY, shin=kneeY-ankleY;
+          // On a slope the downhill ankle can be beyond full extension.
+          // Ease the hip towards the planted foot before the knee locks.
+          const float reach=thigh+shin-.001, ease=.014;
+          float follow=clamp(.5+.5*(span-reach)/ease,0.,1.);
+          float lengthSolved=mix(span,reach,follow)-ease*follow*(1.-follow);
+          hip+=direction*(span-lengthSolved);
+          float along=.5*(lengthSolved+(thigh*thigh-shin*shin)/lengthSolved);
           float flex=sqrt(max(0.,thigh*thigh-along*along));
           vec2 hinge=hip+direction*along+vec2(direction.y,-direction.x)*flex;
           return StepFrame(hip,hinge,ankle,pavement*turn(rollFoot));
@@ -78,15 +94,17 @@ export const rigGLSL=`        attribute vec4 joint;
         float skirt(float h,float x,float z,float phase,float stride,bool cloak){
           float l=insideFold(walkingLeg(phase,stride,-1.),h);
           float r=insideFold(walkingLeg(phase,stride, 1.),h);
-          float leg=mix(l,r,smoothstep(-.118,.118,x));
-          float pull=1.-smoothstep(.534,.844,h);
+          float leg=mix(l,r,smoothstep(-.082,.082,x));
+          float pull=1.-smoothstep(hipY-.188,hipY+.036,h);
           float depth=cloak?-.271:z;
           // Ease the surface over the kneecap. Keep the cloth spanning
           // the opening between both legs instead of clinging to each.
-          float f=clamp(depth*6.,-1.,1.);
-          float movement=leg*.67+f*(abs(l-r)*.217+abs(leg)*.29);
-          // The stiffer cloth at the knee spreads its motion up the thigh.
-          movement*=1.-.43*smoothstep(.226,.493,h);
+          float f=clamp(depth*8.,-1.,1.);
+          float gap=.194+.176*(1.-smoothstep(.0,.09,abs(x)));
+          float movement=leg*.76+f*(abs(l-r)*gap+abs(leg)*.22);
+          // Leave slack below the knee, tracking the thigh more closely
+          // where the fabric would otherwise cut across the raised leg.
+          movement*=mix(.68,.864,smoothstep(kneeY-.12,kneeY+.1,h));
           if(cloak)movement=min(0.,movement)*1.14;
           return movement*pull;
         }
@@ -104,22 +122,30 @@ export const poseGLSL=`
         vec3 local=position-joint.xyz;
         if(part==1. && gait.z>0.){
           StepFrame solved=walkingLeg(phase,stride,side);
-          float scaleLeg=joint.y/.8;
+          float scaleLeg=wearerScale(part);
           vec2 hip=solved.hip,hinge=solved.hinge,ankle=solved.ankle;
           vec2 hi=normalize(hip-hinge),lo=normalize(hinge-ankle);
           mat2 upper=mat2(hi,vec2(-hi.y,hi.x));
           mat2 lower=mat2(lo,vec2(-lo.y,lo.x));
           mat2 shoe=solved.sole;
           vec2 rest=position.yz/scaleLeg;
-          float heel=1.-smoothstep(.095,.19,rest.x);
-          float top=smoothstep(.348,.476,rest.x);
-          vec2 thighPoint=hip+upper*(rest-vec2(.8,0.));
-          vec2 shinPoint=ankle+lower*(rest-vec2(.116,0.));
-          vec2 sole=ankle+shoe*(rest-vec2(.116,0.));
+          float heel=1.-smoothstep(ankleY-.012,ankleY+.075,rest.x);
+          float top=smoothstep(kneeY-.069,kneeY+.069,rest.x);
+          vec2 thighPoint=hip+upper*(rest-vec2(hipY,0.));
+          vec2 shinPoint=ankle+lower*(rest-vec2(ankleY,0.));
+          vec2 sole=ankle+shoe*(rest-vec2(ankleY,0.));
           vec2 point=mix(mix(shinPoint,thighPoint,top),sole,heel);
           local.yz=point*scaleLeg-joint.yz;
           vec2 faced=objectNormal.yz;
           objectNormal.yz=mix(mix(lower*faced,upper*faced,top),shoe*faced,heel);
+        }else if(part==1.){
+          // Shift a little weight onto one foot at rest. The stance is
+          // fixed per actor, so a change of gaze cannot slide either foot.
+          float size=wearerScale(part);
+          float foot=1.-smoothstep(ankleY,hipY,position.y/size);
+          float stance=fract(gait.x*1.721);
+          yaw=-side*foot*(.083+.103*stance);
+          if(gait.w!=4.)local.z+=side*foot*size*.089*(stance-.5);
         }else if(part==6. && gait.z>0.){
           // Four-beat walk to diagonal trot. In stance the hoof moves
           // backwards by the exact distance covered by the body. A
@@ -159,9 +185,9 @@ export const poseGLSL=`
           vec2 n=objectNormal.yz;
           objectNormal.yz=mix(n,mix(hoof*n,turnLeg*n,bone),skin);
         }else if(part==2. || part==9. || part==10.) {
-          pitch=-side*stride*.265+.025*sin(idle);
+          pitch=-side*stride*.291+.025*sin(idle);
           float reach=smoothstep(.22,.96,sin(idle*.77+side+gait.x*.27));
-          float bend=-.09-.13*stride*side;
+          float bend=-.135-.119*stride*side;
           if(gait.z==0.) {
             if(gait.w==2.) {
               pitch=-.019+.049*sin(idle*1.29+side);
@@ -169,40 +195,53 @@ export const poseGLSL=`
             } else if(gait.w==5.) {
               // The trader is immediately behind the counter. Bend
               // the elbow before reaching out across the high tray.
-              pitch=-.131-.416*reach;
-              bend=-1.379-.21*reach;
-              yaw=-side*(.072+.174*reach);
+              pitch=-.356-.262*reach;
+              bend=-1.357-.154*reach;
+              yaw=side*(.058+.158*reach);
             } else if(gait.w==1.) {
-              pitch=-.051-.48*reach;
-              bend=-.426-1.036*reach;
-              yaw=-side*.231*reach;
+              pitch=-.157-.405*reach;
+              bend=-.34-1.073*reach;
+              yaw=side*.19*reach;
             } else if(gait.w==3.) {
-              pitch=-.09-.25*reach;
+              pitch=-.123-.336*reach;
               bend=-.19-1.08*reach;
-              yaw=-side*.51*reach;
+              yaw=side*.23*reach;
             } else if(gait.w==4.){
-              pitch=.13+.011*sin(idle);
+              pitch=.011*sin(idle);
               bend=-.045;
-            } else pitch=-.16*reach;
+            } else pitch=.024*sin(idle+side)-.077*reach;
           }
           if(part==10.){
-            float size=joint.y/1.329;
-            vec2 elbow=vec2(-.268,.062)*size;
-            bend*=1.-smoothstep(-.326,-.209,local.y/size);
+            float size=wearerScale(part);
+            vec2 elbow=vec2(elbowY-shoulderY,${stature.elbowZ})*size;
+            bend*=1.-smoothstep(-.058,.058,(local.y-elbow.x)/size);
             local.yz=elbow+turn(bend)*(local.yz-elbow);
             objectNormal.yz=turn(bend)*objectNormal.yz;
           }
         }else if(part==3. || part==13. || part==15.) {
-          local.x*=.94+.13*fract(gait.x*1.721);
-          local.y*=.96+.08*fract(gait.x*.75);
+          // Keep the scan and its headdress registered in atlas space.
+          // Fit them together about the crown, blending into the neck.
+          float unit=wearerScale(part);
+          bool young=unit<.9;
+          float h=local.y/unit;
+          // A shorter child has a larger head relative to the body.
+          float youth=young?1.-smoothstep(.65,.97,length(instanceMatrix[1].xyz)):0.;
+          float size=(young?1.066+.114*youth:.927)+.034*(fract(gait.x*.75)-.5);
+          // The scan ends in a flat cut. Bury it within the collar
+          // even when a bowed head exposes the nape.
+          float join=smoothstep(.032,.086,h+.054*smoothstep(.077,.123,local.z/unit));
+          local.xz*=size;
+          local.x*=.969+.062*fract(gait.x*1.721);
+          float lift=young?.021+(h-.071)*(size-1.):(h-.309)*(size-1.)+.004;
+          local.y+=unit*mix(-.024,lift,join);
           yaw=sin(idle*.56)*(gait.w==4.?.086:.211);
           if(gait.w==3.)yaw+=.12*sin(idle*.93);
           pitch=.046*sin(idle*1.17)+(gait.w==2.?.22:0.);
         }else if(part==7.){
           // The moving knee carries the cloth. Advance each half of
           // long skirts independently, with some overlap across the pleats.
-          float size=joint.y/.8;
-          if(gait.z>0.&&position.y<.852*size){
+          float size=wearerScale(part);
+          if(gait.z>0.&&position.y<(hipY+.04)*size){
             vec3 rest=position/size;
             float fall=max(0.,.92-rest.y);
             float shift=fall*stride;
@@ -220,14 +259,12 @@ export const poseGLSL=`
         }else if(part==11.) {
           float hem=smoothstep(.1,1.24,-local.y);
           local.z+=hem*(.024*sin(idle*1.38+local.y*3.1+local.x*4.)-.105*gait.z);
-          if(gait.z>0.&&position.y<.852)
+          if(gait.z>0.&&position.y<hipY+.04)
             local.z+=skirt(position.y-.039*stride*stride,position.x,position.z,phase,stride,true);
           local.x+=hem*(.018*sin(idle*.92+local.y*1.8)+.04*stride);
-          bob=.006*sin(idle)-.039*stride*stride;
         }else if(part==8.) {
           roll=sin(idle)*.14*smoothstep(.03,.35,-local.y);
         }
-        if(part==2. || part==3. || part==7. || part==9. || part==10.) bob=.006*sin(idle)-.039*stride*stride;
         if(part>=12.) {
           // Keep both hands close to the reins. The rider follows the
           // gait from the saddle and the driver absorbs the axle bounce.
@@ -240,13 +277,6 @@ export const poseGLSL=`
           bob=(.009+.023*riding)*weight*sin(seatTime*2.);
           local.x+=weight*(.012*sin(seatTime)+.006*sin(idle*.71));
           local.z+=weight*(.012*cos(2.*seatTime)+(.014+.045*smoothstep(1.63,2.24,position.y))*riding);
-        }
-        if((part>=2.&&part<=3.)||part==7.||(part>=9.&&part<12.)){
-          float lean=1.-step(3.5,gait.w);
-          float shift=lean*(.019*sin(idle*.914)+.031*stride);
-          float upper=smoothstep(.75,1.44,position.y);
-          local.x+=upper*shift;
-          local.z+=upper*lean*(.008*cos(idle*.742)+.014*gait.z);
         }
         if(gait.w<0.&&(part==0.||part==16.||part==17.)){
           // The mount carries the bit, bridle and forward end of both
@@ -263,6 +293,21 @@ export const poseGLSL=`
         mat2 rx=turn(pitch), ry=turn(yaw), rz=turn(roll);
         local.yz=rx*local.yz; local.xz=ry*local.xz; local.xy=rz*local.xy;
         objectNormal.yz=rx*objectNormal.yz; objectNormal.xz=ry*objectNormal.xz; objectNormal.xy=rz*objectNormal.xy;
+        if((part>=2.&&part<=3.)||part==7.||(part>=9.&&part<12.)){
+          float size=wearerScale(part);
+          bob=size*(.006*sin(idle)-.039*stride*stride);
+          // Carry the shoulders (and the arms attached to them) over
+          // the planted foot. Let the chest turn against the leading leg.
+          float upper=part==7.||part==11.?smoothstep(.74,1.39,position.y/size):1.;
+          float lean=upper*size*(1.-step(3.5,gait.w));
+          if(gait.z>0.&&part!=3.){
+            mat2 twist=turn(.081*upper*stride);
+            local.xz=twist*(local.xz+joint.xz)-joint.xz;
+            objectNormal.xz=twist*objectNormal.xz;
+          }
+          local.x+=lean*(.011*sin(idle*.914)+.019*gait.z*cos(phase));
+          local.z+=lean*(.008*cos(idle*.742)+.023*gait.z);
+        }
         // The clay stays on its board in metre units even for differently
         // sized workers. Let the elbow absorb the reach. The fingers can
         // slide along the circumference but cannot pass through the jar.

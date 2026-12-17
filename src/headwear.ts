@@ -48,6 +48,24 @@ export function drapery(vertex:Vertex,count:()=>number,index:number[]){
     },65);
   }
 
+  // The smaller face sits lower under the band. Cut the back high and
+  // round to enclose the hair, tapering into the nape behind the ears.
+  function bonnet(){
+    const wool:Fabric=[0x845341,true],hem:Fabric=[0x543529],thread:Fabric=[0xcdab78];
+    turn(0,0,[
+      [1618,74,89,-6],[1615,94,108,-6],[1616,102,117,-6,0,0,hem],
+      [1619,104,121,-6],[1622,105,122,-6,0,0,thread],[1625,105,122,-6],
+      [1642,105,121,-8],[1645,104,121,-8,0,0,hem],[1648,107,123,-8],
+      [1663,107,122,-11],[1682,104,119,-15],[1706,93,106,-19,3],
+      [1722,77,87,-23,6],[1734,57,65,-27,8],[1741,34,41,-29,9],[1745,0,0,-31,10]
+    ],wool,(a,i,h,x,z)=>{
+      const f=Math.max(0,(1681-h)/66);
+      const fold=i<8?.007:.023;
+      const tuck=fold*(sin(a*8+h*.016)+cos(a*5)*.51);
+      return [x*tuck,(z*.174+x*.044)*f+1.6*sin(a*3),z*tuck];
+    },49);
+  }
+
   function harvest(y:number,z:number){
     const straw:Fabric=[0xd0ad69],reed:Fabric=[0xa27842],cord:Fabric=[0x725333];
     turn(y,z,[
@@ -94,9 +112,7 @@ export function drapery(vertex:Vertex,count:()=>number,index:number[]){
   /** Turn the falling folds over both shoulder caps. A tight elliptical
    * section intersects the sleeves when either arm reaches across a stall.
    * Below the neck the superellipse follows the chest and the two deltoids. */
-  function collar(kind:string,mantle:boolean){
-    const long=kind==='matron'||kind==='artisan'||kind==='porter';
-    const drape=mantle||long;
+  function collar(kind:string,drape:boolean){
     if(!drape){
       // Tradespeople use a folded neckcloth that leaves the arms free.
       // The front corner hangs over the lacing of the linen shirt.
@@ -112,15 +128,19 @@ export function drapery(vertex:Vertex,count:()=>number,index:number[]){
         const f=.018*sin(a*7+h*.084)+.022*sin(a*4-h*.031);
         const lapel=Math.max(0,cos(a+.279));
         const dip=Math.max(0,Math.min(1,(1458-h)/37));
-        return [x*f,5.6*sin(a*2+.026*h)+2*sin(a*5)-dip*(104*lapel**7+7*cos(a*3)),z*f+34*dip*lapel];
+        return [x*f,5.6*sin(a*2+.026*h)+2*sin(a*5)-dip*(104*lapel**7+7*cos(a*3)),z*f+12*dip*lapel];
       },47);
       return;
     }
+    const long=kind==='matron'||kind==='artisan'||kind==='porter';
     const base=kind==='matron'?0x988978:kind==='artisan'?0x984b2a:kind==='porter'?0x85634a:
       kind==='clerk'?0x56606c:0x725f48;
     const linen:Fabric=[base,true],welt:Fabric=[0x685b48,true],thread:Fabric=[long?0xd2ad67:0xae9473];
     const fall=kind==='artisan'?.82:kind==='clerk'?.44:long?1:.67;
     const rows:Row[]=[
+      // Return the underside of the hem into the shoulder. It is
+      // visible under the raised edge when the arm swings forward.
+      [1383,197,107,6,0,0,welt],[1393-117*fall,258+53*fall,135+42*fall,10,0,0,welt],
       [1381-117*fall,282+57*fall,147+48*fall,11,0,0,welt],
       [1378-117*fall,290+57*fall,154+48*fall,11,0,0,welt],
       [1381-117*fall,296+57*fall,158+48*fall,11],
@@ -139,18 +159,18 @@ export function drapery(vertex:Vertex,count:()=>number,index:number[]){
       [1474,109,105,7],[1477,105,100,7,0,0,thread],[1478,85,74,5],[1463,66,57,4]);
     turn(0,0,rows,linen,(a,i,h,x,z)=>{
       const across=sin(a),front=cos(a),f=Math.max(0,Math.min(1,(1448-h)/59));
-      const loosen=f*(.82+fall*.18);
+      const loosen=f*(.82+fall*.18)*(1-.44*across*across);
       const ripples=.043*cos(a*8+.027*h+.83*sin(a*3))+.016*sin(14*a+.05*h);
       const roll=.016*sin(2*a+h*.093)+.006*cos(7*a-h*.033);
       // The fold ends lower over the chest. The facing follows the edge
       // continuously so the narrow contrasting stripe cannot float over it.
-      const fringe=(i<6?1:Math.max(0,Math.min(1,(1416-h)/(28+104*fall))));
+      const fringe=i===0?0:i<8?1:Math.max(0,Math.min(1,(1416-h)/(28+104*fall)));
       const height=fringe*(-55*front*front-13*front+9*sin(4*a)+8*across-
         (1.-fall)*(28+13*across*across)+4*sin(9*a+2*sin(a*4)));
-      return [x*(.169*f*front*front+.053*fringe*(1-fall)+loosen*ripples+roll),
+      return [x*(.231*f*front*front+.053*fringe*(1-fall)+loosen*ripples+roll),
         height+2.9*sin(a*3+h*.029)+4.2*cos(2*a+.021*h)-fringe*(long?55:37)*Math.max(0,cos(a+.672))**6,
-        z*(.316*f*across*across+loosen*ripples+roll+Math.max(0,-front)*.09*f)];
+        z*(.419*f*across*across+loosen*ripples+roll+Math.max(0,-front)*.09*f)];
     },53);
   }
-  return {wool,veil,harvest,collar};
+  return {wool,bonnet,veil,harvest,collar};
 }

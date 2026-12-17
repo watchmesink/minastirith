@@ -5,6 +5,7 @@ import { drapery } from './headwear';
 import { pinions } from './pinions';
 import { grip, nail } from './grip';
 import { tailor } from './tailoring';
+import { fitClothes, stature } from './stature';
 import { bridle, iris, saddle } from './bridle';
 import type { Portrait, Portraits } from './portraits';
 import type { Vec3 } from './types';
@@ -18,7 +19,7 @@ const uniform:Record<string,number>={citadel:0x181a1d,guard:sable,soldier:0x4759
 // (height, half width, half depth, forward offset, lateral offset). All
 // sections stand in metres. The joint code and pivot travel with each vertex.
 type Section=[number,number,number,number?,number?];
-const enum Part { Body=0, Leg, Arm, Head, Wheel, Wing, Hoof, Chest, Tail, Work, Forearm, Mantle, Mounted, MountedHead, Driver, DriverHead, Rein, DriverRein }
+export const enum Part { Body=0, Leg, Arm, Head, Wheel, Wing, Hoof, Chest, Tail, Work, Forearm, Mantle, Mounted, MountedHead, Driver, DriverHead, Rein, DriverRein }
 
 export function figure(kind:string, detail:boolean, portraits?:Portraits):THREE.BufferGeometry {
   const covered=kind==='wain';
@@ -47,7 +48,11 @@ export function figure(kind:string, detail:boolean, portraits?:Portraits):THREE.
       // Correct the few millimetres introduced by simplifying a hoof.
       const sole=anchor?anchor.ground*(1-THREE.MathUtils.smoothstep(h/anchor.y,.2,.8)):0;
       pigment.setRGB(rgb.getX(i),rgb.getY(i),rgb.getZ(i)).convertSRGBToLinear();
-      pos.push(x,h+rise-sole,z+offset);
+      if(kind==='child'){
+        // Gather the braid under a close wool cap, above the painted brow.
+        const tuck=THREE.MathUtils.smoothstep(h,1.605,1.751);
+        pos.push(x*(1-.38*tuck),h-.058*tuck,z*(1-.35*tuck));
+      }else pos.push(x,h+rise-sole,z+offset);
       // The eighths select strips in the atlas. The upper bits still
       // distinguish the skin shading model from horn, hair and metal.
       col.push(pigment.r,pigment.g,pigment.b,beast?7:key==='clean'?6:key==='bearded'?6.125:6.25);
@@ -113,30 +118,37 @@ export function figure(kind:string, detail:boolean, portraits?:Portraits):THREE.
   const {cloak,seam,bentSleeve,palm,purse,apron}=tailor(vertex,oval,()=>pos.length/3,index);
 
   function person(seat?:[number,number]){
-    const first=rig.length;
+    const first=rig.length,clothes=pos.length;
     const c=uniform[kind]??uniform.farmer;
     const ceremonial=kind==='citadel';
     const soldier=ceremonial||kind==='guard'||kind==='soldier';
     const gown=kind==='matron'||kind==='customer';
+    const child=kind==='child';
+    const span=soldier?.194:gown?.162:child?.165:kind==='clerk'?.171:
+      ['porter','farmer','potter'].includes(kind)?.19:.181;
     const worker=kind==='potter'||kind==='merchant'||gown;
     const mantle=soldier||kind==='customer'||kind==='porter'||kind==='clerk';
-    const hem=soldier?.514:worker?.19:kind==='clerk'?.291:kind==='porter'?.531:kind==='artisan'?.608:.674;
-    const [rise,z]=seat??[0,0];
-    const y=rise;
-    joint(seat?Part.Body:Part.Chest,0,seat?0:.8);
+    const cape=mantle||gown||kind==='artisan';
+    const straw=kind==='farmer'||kind==='cart';
+    const cap=kind==='merchant'||kind==='citizen';
+    const headdress=cap||child||kind==='customer'||straw||soldier;
+    const helmTop=ceremonial?1.918:1.82;
+    const hem=soldier?.514:worker?.17:kind==='clerk'?.239:kind==='porter'?.531:kind==='artisan'?.577:child?.603:.64;
+    const [y,z]=seat??[0,0];
+    joint(seat?Part.Body:Part.Chest,0,seat?0:stature.hip);
     if(detail&&!seat){
       // Taper at the belt, let the cloth fall over the hips. Keep the
       // embroidery clear of the heavier lateral folds of the tunic.
       const wide=hem<.4;
       const drape:Section[]=wide?[[hem,.274,.232,-.025],[hem+.063,.27,.223,-.022],
         [.391,.259,.219,-.016],[.462,.249,.213,-.014],[.544,.245,.20,-.009],[.676,.224,.18,-.008]]:
-        [[hem,.241,.185,z+.012],[hem+.048,.237,.18,z+.012]];
-      section(c,[...drape,[.783,.208,.16,z],[.899,.193,.143,z],[.984,.154,.111,z]],44,!soldier,11);
+        [[hem,.225,.178,z+.009],[hem+.048,.224,.175,z+.009]];
+      section(c,[...drape,[.783,.211,.16,z],[.899,.196,.143,z],[.984,.158,.118,z]],44,!soldier,11);
       if(soldier)for(const h of [hem+.012,hem+.037])
-        section(0x8d8876,[[h,.244,.187,z+.012],[h+.006,.243,.186,z+.012]],44,false,11);
-      section(c,[[.967,.164,.123],[1.005,.181,.132],[1.042,.187,.138],[1.071,.17,.129],
-        [1.112,.178,.132],[1.19,.19,.134,.003],[1.27,.203,.135,.003],[1.36,.219,.118],
-        [1.409,soldier?.165:.137,.093],[1.442,soldier?.101:.079,.068]],32,!soldier,soldier?0:8);
+        section(0x8d8876,[[h,.229,.181,z+.009],[h+.006,.228,.18,z+.009]],44,false,11);
+      section(c,[[.967,.156,.118],[1.002,.16,.12],[1.024,.185,.134],[1.044,.19,.137],[1.073,.176,.129],
+        [1.112,.181,.132],[1.19,.194,.139,.003],[1.27,.212,.14,.003],[1.339,.225,.126],
+        [1.382,.201,.106],[1.416,.149,.092],[1.451,.089,.073]],32,!soldier,soldier?0:8);
     }else if(detail){
       // The riding tunic bunches at the belt and parts over the saddle.
       section(c,[[y+.716,.252,.206,z-.033],[y+.762,.236,.191,z-.02],[y+.811,.207,.151,z],
@@ -167,10 +179,15 @@ export function figure(kind:string, detail:boolean, portraits?:Portraits):THREE.
         const t=j*Math.PI/4;
         oval(0xdac38b,.024*Math.sin(t),y+1.35+.024*Math.cos(t),z+.17,.003,.003,.003,6);
       }
-    }else section(c,[[seat?y+.71:hem,hem<.4?.251:.216,hem<.4?.205:.157,z],[y+.96,.16,.122,z],[y+1.24,.197,.133,z+.008],
-      [y+1.37,.237,.119,z],[y+1.445,.1,.093,z]],detail?10:5,!soldier);
+    }else section(c,[[seat?y+.71:hem,hem<.4?.27:.229,hem<.4?.24:.196,z],[y+.81,.219,.18,z],
+      [y+.979,.178,.147,z],[y+1.24,.207,.149,z+.006],[y+1.356,.224,.13,z],[y+1.445,.1,.09,z]],6,!soldier);
+    if(mantle){
+      joint(Part.Mantle,0,y+1.395,z);
+      cloak(soldier?0x20242c:kind==='clerk'?0x4d5665:0x5e493a,!soldier,y,z,false,!detail);
+      joint(Part.Chest,0,stature.hip);
+    }
     if(detail){
-      section(leather,[[y+.949,.185,.15,z],[y+.958,.185,.153,z],[y+.994,.18,.15,z],[y+1.001,.179,.145,z]],22);
+      section(leather,[[y+.949,.19,.15,z],[y+.958,.19,.153,z],[y+.994,.184,.15,z],[y+1.001,.183,.145,z]],24);
       for(const side of [-1,1]){
         for(let j=0;j<3;j++)oval(0xb89565,side*(.073+j*.035),y+.977,z+.143-j*.025,.006,.006,.005,5);
         section(leather,[[y+.93,.022,.015,z+.129,side*.099],[y+1.013,.019,.014,z+.12,side*.099]],7);
@@ -178,13 +195,8 @@ export function figure(kind:string, detail:boolean, portraits?:Portraits):THREE.
       oval(0xb5904e,0,y+.975,z+.154,.038,.033,.009,12);
       oval(iron,0,y+.975,z+.161,.03,.022,.006,12);
       oval(0xc3a272,0,y+.975,z+.166,.013,.014,.006,8);
-      if(!seat)purse(leather);
+      if(!seat&&!child&&!soldier&&!worker)purse(leather);
       if(kind==='potter'||kind==='merchant')apron(kind==='potter');
-      if(mantle){
-        joint(Part.Mantle,0,y+1.395,z);
-        cloak(soldier?0x20242c:kind==='clerk'?0x4d5665:0x5e493a,!soldier,y,z,false);
-        joint(Part.Chest,0,.8);
-      }
       if(soldier){
         section(iron,[[y+1.334,.203,.141,z],[y+1.379,.224,.134,z],[y+1.45,.095,.099,z]],18);
         section(steel,[[y+1.36,.198,.144,z],[y+1.374,.202,.145,z],[y+1.414,.16,.128,z],
@@ -197,7 +209,7 @@ export function figure(kind:string, detail:boolean, portraits?:Portraits):THREE.
       }
       if(!seat&&!soldier){
         // Folded collar, stitched centre seam and contrasting rolled hem.
-        hats.collar(kind,mantle);
+        hats.collar(kind,cape);
         // Bound edge of the linen shirt shows in the front slit.
         if(['citizen','farmer','child'].includes(kind))for(const side of [-1,1]){
           rod(0x64412b,[side*.008,1.164,.145],[side*.027,1.304,.138],.007,.009,6);
@@ -205,12 +217,17 @@ export function figure(kind:string, detail:boolean, portraits?:Portraits):THREE.
           for(let i=0;i<4;i++)rod(leather,[side*(.009+i*.004),1.179+i*.029,.152],
             [-side*(.016+i*.004),1.201+i*.029,.152],.0027,.0025,5);
         }
-        const wide=hem<.4,w=wide?.278:.246,d=wide?.236:.19;
+        const wide=hem<.4,w=wide?.278:.229,d=wide?.236:.182;
         for(const [dy,depth] of [[.012,.006],[.027,.018]])section(kind==='clerk'?0x987342:0x524534,
-          [[hem+dy,w,d,wide?-.025:.012],[hem+dy+depth,w-.001,d-.002,wide?-.025:.012]],44,true,11);
+          [[hem+dy,w,d,wide?-.025:.009],[hem+dy+depth,w-.001,d-.002,wide?-.025:.009]],44,true,11);
         if(['artisan','porter','matron'].includes(kind)){
           oval(0xb79c69,-.112,1.365,.192,.022,.022,.009,12);
           oval(0x395654,-.112,1.365,.198,.014,.014,.007,12);
+        }
+        if(kind==='porter'){
+          // A folded hood rests on the shoulders when the head turns.
+          section(0x72523c,[[1.232,.057,.046,-.186],[1.287,.127,.089,-.171],
+            [1.367,.154,.12,-.147],[1.426,.129,.114,-.115],[1.465,.094,.088,-.079]],32,true,7);
         }
       }
       if(ceremonial){
@@ -250,32 +267,44 @@ export function figure(kind:string, detail:boolean, portraits?:Portraits):THREE.
         }
       }
     }
-    joint(Part.Head,0,y+1.42,z);
+    fitClothes(pos,clothes,span,y,z);
+    joint(Part.Head,0,y+stature.neck,z);
     if(detail&&portraits){
-      const face=gown?'braided':(['merchant','farmer','artisan','potter','guard','cart'].includes(kind)?'bearded':'clean');
-      section(skin,[[y+1.4,.067,.067,z],[y+1.479,.048,.052,z+.009],[y+1.52,.045,.046,z+.019]],16);
+      const face=gown||child?'braided':(['merchant','farmer','artisan','potter','guard','cart'].includes(kind)?'bearded':'clean');
+      section(skin,[[y+1.391,.079,.077,z],[y+1.445,.064,.066,z+.002],
+        [y+1.481,.054,.058,z+.009],[y+1.52,.045,.046,z+.019]],16);
       study(face,y,z);
+    }else if(!detail){
+      // Retain the silhouette of the cap or helmet at street distance.
+      section(skin,[[y+1.391,.065,.069,z],[y+1.493,.062,.076,z+.035],
+        [y+1.565,.091,.119,z+.029],[y+1.657,.081,.098,z+.012]],6);
+      const tint=soldier?steel:straw?0xd0ad69:kind==='customer'?linen:
+        kind==='merchant'?0x963f32:child?0x845341:cap?0x84674d:hair;
+      section(tint,[[y+1.563,.074,.073,z-.036],[y+1.643,soldier?.134:headdress?.11:.099,soldier?.163:.135,z],
+        [y+1.708,soldier?.115:.098,.119,z],[y+(soldier?helmTop:headdress?1.767:1.741),soldier?.016:.044,.048,z]],6,cap||child);
+      if(straw)section(tint,[[y+1.65,.226,.255,z],[y+1.67,.118,.137,z]],8);
     }else{
-      section(skin,[[y+1.39,.068,.071,z],[y+1.49,.07,.07,z+.012],[y+1.51,.074,.09,z+.038],
-        [y+1.607,.097,.106,z+.015],[y+1.696,.096,.108,z],[y+1.74,.06,.076,z]],detail?12:5);
-      section(soldier?steel:hair,[[y+1.559,.098,.09,z-.036],[y+1.659,.102,.116,z],
-        [y+1.72,.089,.108,z],[y+1.749,.035,.052,z]],detail?10:5);
-      if(detail){
-        section(skin,[[y+1.568,.018,.021,z+.124],[y+1.581,.016,.024,z+.125],[y+1.63,.01,.013,z+.115]],7);
-        for(const side of [-1,1]){
-          oval(skin,side*.096,y+1.59,z,.017,.032,.018,6);
-          oval(hair,side*.037,y+1.615,z+.113,.011,.003,.004,7);
-          rod(hair,[side*.021,y+1.634,z+.116],[side*.065,y+1.63,z+.096],.004,.003,5);
-        }
-        oval(0x945d48,0,y+1.54,z+.126,.02,.004,.005,8);
+      section(skin,[[y+1.39,.067,.068,z],[y+1.477,.054,.06,z+.012],[y+1.493,.052,.056,z+.066],
+        [y+1.528,.07,.086,z+.039],[y+1.568,.079,.095,z+.033],[y+1.61,.083,.096,z+.027],
+        [y+1.652,.083,.098,z+.017],[y+1.701,.068,.074,z+.012]],16);
+      const crown:Section[]=headdress?[[y+1.662,.086,.102,z-.006],[y+1.7,.062,.074,z-.011]]:
+        [[y+1.658,.094,.113,z+.012],[y+1.696,.084,.103,z+.011],
+          [y+1.726,.059,.071,z+.006],[y+1.741,.021,.029,z+.006]];
+      section(hair,[[y+1.541,.048,.045,z-.037],[y+1.593,.086,.061,z-.025],
+        [y+1.626,.092,.084,z-.008],...crown],16);
+      section(skin,[[y+1.568,.016,.019,z+.124],[y+1.581,.014,.022,z+.125],[y+1.63,.008,.013,z+.114]],7);
+      for(const side of [-1,1]){
+        oval(skin,side*.083,y+1.59,z,.014,.029,.017,7);
+        oval(hair,side*.034,y+1.61,z+.114,.011,.004,.004,7);
+        rod(hair,[side*.017,y+1.628,z+.118],[side*.058,y+1.626,z+.092],.004,.003,5);
       }
+      oval(0x945d48,0,y+1.54,z+.126,.02,.004,.005,8);
     }
     if(detail){
       if(soldier){
-        const height=ceremonial?1.918:1.82;
         const casque:Section[]=[[y+1.641,.124,.143,z],[y+1.711,.117,.13,z],
-          [y+1.766,.098,.106,z],[y+(height+1.77)*.5,.058,.067,z-.007],
-          [y+height,.012,.017,z-.023]];
+          [y+1.766,.098,.106,z],[y+(helmTop+1.77)*.5,.058,.067,z-.007],
+          [y+helmTop,.012,.017,z-.023]];
         section(steel,casque,24);
         for(let k=0;k<8;k++){
           const a=k*Math.PI/4;
@@ -298,42 +327,44 @@ export function figure(kind:string, detail:boolean, portraits?:Portraits):THREE.
             vertex(...args);col[col.length-1]=10;
           },()=>pos.length/3,index);
         }
-      }else if(kind==='farmer'||kind==='cart'){
+      }else if(straw){
         hats.harvest(y,z);
-      }else if(kind==='porter'){
-        // Folded hood resting against the back of the neck, clear of the face.
-        section(0x72523c,[[1.202,.083,.062,z-.204],[1.35,.176,.13,z-.15],
-          [1.451,.159,.132,z-.123],[1.499,.134,.111,z-.1]],32,true,7);
       }else if(kind==='customer'){
         hats.veil(y,z);
-      }else if(kind==='merchant'||kind==='citizen'){
+      }else if(child){
+        hats.bonnet();
+      }else if(cap){
         hats.wool(y,z,kind==='merchant');
       }
     }
     for(const side of [-1,1]){
-      const x=.102*side;
-      joint(seat?0:side*Part.Leg,x,.8,0);
+      const x=(seat?.102:child?.078:.087)*side;
+      joint(seat?0:side*Part.Leg,x,stature.hip,0);
       if(!seat){
-        // The closed lining hides the knee under a full-length robe.
-        // Keep a little overlap inside the moving hem at the top of the boot.
-        if(hem>.4)section(0x46403a,[[.095,.055,.061,.014,x],[.33,.072,.077,-.012,x],
-          [.374,.068,.073,.002,x],[.406,.066,.073,.011,x],[.429,.067,.074,.017,x],
-          [.46,.068,.076,.025,x],[hem+.11,.085,.087,0,x]],detail?10:5);
+        // The breeches taper into the boot, narrow behind the knee and
+        // flare again over the thigh. Long robes hide everything above it.
+        const k=stature.knee;
+        if(hem>.4)section(0x46403a,detail?[[.32,.058,.066,-.006,x],[.397,.062,.07,0,x],
+          [k-.038,.054,.062,.006,x],[k,.057,.066,.012,x],[k+.036,.061,.071,.011,x],
+          [Math.max(hem+.021,k+.074),.068,.078,.006,x],[hem+.094,.05,.05,0,x]]:
+          [[.36,.047,.054,0,x],[k,.057,.068,.012,x],[hem+.035,.068,.078,.006,x],
+            [hem+.094,.05,.05,0,x]],detail?12:5);
         if(detail){
-          section(leather,[[.055,.066,.073,0,x],[.135,.067,.081,-.007,x],[.17,.06,.075,-.01,x],
-            [.197,.069,.079,-.01,x],[.225,.064,.078,-.009,x],[.33,.079,.088,-.008,x],[.383,.083,.091,.005,x]],12);
-          for(const h of [.16,.198,.338,.364]) {
-            const r=h>.3?.084:.07;
-            section(h<.3?0x3a281d:leather,[[h,r,r+.011,h<.3?-.01:0,x],[h+.018,r+.003,r+.014,h<.3?-.01:0,x]],12);
+          section(leather,[[.056,.05,.067,0,x],[.119,.05,.066,-.005,x],[.152,.046,.061,-.008,x],
+            [.183,.052,.065,-.009,x],[.207,.048,.064,-.01,x],[.263,.059,.071,-.014,x],
+            [.322,.067,.077,-.011,x],[.363,.065,.074,-.005,x],[.393,.066,.073,0,x]],12);
+          for(const h of [.154,.19,.353,.38]) {
+            const r=h>.3?.069:.054,d=h>.3?-.003:-.009;
+            section(h<.3?0x3a281d:leather,[[h,r,r+.011,d,x],[h+.014,r+.001,r+.012,d,x]],12);
           }
-          section(0x211c18,[[0,.064,.132,.048,x],[.008,.07,.143,.05,x],[.019,.071,.144,.05,x]],18);
-          section(0x785030,[[.017,.072,.145,.05,x],[.022,.072,.145,.05,x],[.027,.069,.14,.05,x]],18);
-          section(leather,[[.022,.068,.14,.049,x],[.041,.069,.141,.049,x],
-            [.059,.066,.135,.046,x],[.071,.063,.12,.035,x],[.078,.062,.098,.017,x],
-            [.095,.067,.084,.003,x],[.106,.068,.085,.001,x],[.132,.061,.077,0,x]],18);
+          section(0x211c18,[[0,.052,.129,.054,x],[.009,.057,.137,.054,x],[.017,.057,.137,.054,x]],18);
+          section(0x785030,[[.016,.058,.138,.054,x],[.022,.058,.138,.054,x],[.025,.055,.135,.054,x]],18);
+          section(leather,[[.021,.054,.134,.054,x],[.042,.055,.132,.054,x],
+            [.057,.052,.121,.046,x],[.067,.05,.105,.034,x],[.079,.049,.089,.018,x],
+            [.098,.05,.075,.004,x],[.119,.048,.067,0,x],[.132,.047,.061,-.004,x]],18);
         }else{
-          section(leather,[[0,.069,.134,.05,x],[.078,.067,.123,.044,x],
-            [.172,.063,.075,0,x],[.381,.078,.091,0,x]],6);
+          section(leather,[[0,.056,.136,.054,x],[.063,.055,.121,.048,x],
+            [.141,.047,.066,-.007,x],[.393,.068,.075,0,x]],6);
         }
       }else if(detail&&kind==='rider'){
         const p=(a:number,h:number,d:number):Vec3=>[side*a,y+h,z+d];
@@ -382,52 +413,65 @@ export function figure(kind:string, detail:boolean, portraits?:Portraits):THREE.
           }
         }
       }
-      const shoulder:Vec3=[side*.202,y+1.329,z];
+      const shoulder:Vec3=[side*span,y+stature.shoulder,z];
       joint(seat?0:side*(worker?Part.Work:Part.Arm),...shoulder);
-      const elbow:Vec3=[side*.261,y+1.061,z+(seat||kind==='potter'?.204:.062)];
+      const reaching=!!seat||kind==='potter';
+      const elbow:Vec3=reaching?[side*.232,y+1.088,z+.204]:
+        [side*(span+.034),y+stature.elbow,z+stature.elbowZ];
+      const wrist=span+(gown?.057:.046);
       const hand:Vec3=seat?[side*.135,y+1.053,z+.503]:
-        kind==='potter'?[side*.143,1.247,.508]:[side*.265,.821,.145];
-      const fitted=detail&&!soldier&&!seat&&kind!=='potter';
-      const bent=detail&&!!(seat||kind==='potter');
-      if(bent)bentSleeve(c,side,y,z,kind==='potter',hand);
-      else if(fitted){
+        kind==='potter'?[side*.143,1.247,.508]:[side*wrist,stature.wrist,stature.wristZ];
+      if(!detail&&!reaching){
+        joint(side*Part.Forearm,...shoulder);
+        section(c,[[hand[1],.037,.041,hand[2],hand[0]],[elbow[1],.057,.063,elbow[2],elbow[0]],
+          [1.315,.072,.077,0,side*(span+.01)],[1.393,.043,.057,0,side*(span-.028)]],5,!soldier);
+        const [u,h,d]=hand;
+        rod(soldier?leather:skin,[u,h+.009,d],[u,h-.148,d+.01],.03,.021,4);
+      }else if(detail&&reaching)bentSleeve(c,side,y,z,kind==='potter',hand);
+      else if(detail&&!soldier){
         // Model each sleeve in one uninterrupted sweep. The rig bends a
         // band of vertices about the elbow, including the folds in the cuff.
         joint(side*Part.Forearm,...shoulder);
-        const rings:Section[]=[
-          [.846,.046,.048,.137,side*.265],[.878,.053,.053,.125,side*.266],
-          [.897,.064,.065,.12,side*.266],[.912,.061,.061,.115,side*.266],
-          [.957,.073,.072,.099,side*.264],[.979,.067,.071,.092,side*.262],
-          [1.007,.075,.077,.081,side*.263],[1.029,.081,.076,.074,side*.264],
-          [1.051,.075,.074,.067,side*.264],[1.084,.082,.078,.057,side*.258],
-          [1.103,.078,.074,.053,side*.255],[1.135,.086,.082,.044,side*.248],
-          [1.18,.084,.087,.034,side*.24],[1.245,.088,.093,.018,side*.225],
-          [1.286,.095,.101,.011,side*.212],[1.33,.098,.102,.002,side*.198],
-          [1.372,.083,.091,0,side*.183],[1.388,.067,.069,0,side*.166],
-          [1.397,.04,.041,0,side*.145]];
+        const fullness=span/.181;
+        const ring=(h:number,r:number,d:number,f:number,u:number):Section=>{
+          // Leave space under the cape for the sleeve to rotate forward.
+          const inset=cape?.024*THREE.MathUtils.smoothstep(h,1.281,1.393):0;
+          return [h-inset,r*fullness,d*fullness,f,side*u];
+        };
+        const rings=[
+          ring(.846,.039,.043,.019,wrist),ring(.875,.044,.047,.014,wrist),
+          ring(.893,.05,.052,.01,wrist),ring(.904,.047,.051,.008,wrist),
+          ring(.945,.054,.058,0,wrist-.002),ring(.963,.052,.057,-.004,wrist-.003),
+          ring(1.002,.061,.065,-.011,span+.039),ring(1.034,.062,.066,-.017,span+.037),
+          ring(1.059,.057,.061,-.022,span+.035),ring(stature.elbow,.059,.064,stature.elbowZ,span+.034),
+          ring(1.098,.056,.06,-.022,span+.033),ring(1.129,.061,.066,-.02,span+.032),
+          ring(1.174,.061,.067,-.017,span+.026),ring(1.232,.064,.071,-.012,span+.017),
+          ring(1.283,.066,.074,-.007,span+.009),ring(1.328,.066,.075,-.003,span),
+          ring(1.364,.06,.068,0,span-.011),ring(1.388,.051,.058,0,span-.023),
+          ring(1.404,.031,.044,0,span-.052)];
         section(c,rings,20,true,5);
-        section(0x725945,[[.839,.051,.052,.139,side*.265],[.851,.052,.053,.137,side*.265],
-          [.883,.057,.058,.125,side*.266]],18,true,4);
-        section(linen,[[.825,.042,.043,.144,side*.265],[.852,.047,.048,.134,side*.265]],16,true,5);
+        section(0x725945,[ring(.839,.042,.046,.02,wrist),ring(.851,.044,.048,.018,wrist),
+          ring(.879,.049,.053,.013,wrist)],20,true,5);
+        section(linen,[ring(.824,.035,.039,.023,wrist),ring(.858,.039,.043,.017,wrist)],16,true,5);
       }else{
-        rod(c,shoulder,elbow,.079,.068,detail?12:4,!soldier);
+        rod(c,shoulder,elbow,.069,.056,detail?12:5,!soldier);
         if(detail){
-          const cuff:Vec3=[elbow[0]-.018*side,elbow[1]+.081,elbow[2]-(elbow[2]-z)*.31];
-          rod(c,cuff,elbow,.079,.075,11,!soldier);
-          if(soldier)rod(iron,cuff,[cuff[0]+side*.004,cuff[1]-.014,cuff[2]+.004],.08,.081,12);
+          const cuff:Vec3=[elbow[0]-.009*side,elbow[1]+.081,elbow[2]+.006];
+          rod(c,cuff,elbow,.066,.059,11);
+          rod(iron,cuff,[cuff[0]+side*.002,cuff[1]-.014,cuff[2]-.001],.068,.068,12);
         }
-        if(!seat&&kind!=='potter')joint(side*Part.Forearm,...shoulder);
-        rod(soldier?iron:c,elbow,hand,.068,.044,detail?10:4,!soldier);
+        if(!reaching)joint(side*Part.Forearm,...shoulder);
+        rod(soldier?iron:c,elbow,hand,.057,.037,detail?10:5,!soldier);
       }
       if(detail&&soldier){
         const along=(t:number):Vec3=>[elbow[0]+t*(hand[0]-elbow[0]),elbow[1]+t*(hand[1]-elbow[1]),
           elbow[2]+t*(hand[2]-elbow[2])];
-        rod(steel,along(.052),along(.82),.073,.047,14);
+        rod(steel,along(.052),along(.82),.063,.043,14);
         for(const h of [.06,.163,.703,.81]){
-          const r=.078-.031*h;
+          const r=.067-.026*h;
           rod(h===.06||h===.81?iron:steel,along(h),along(h+.036),r,r,14);
         }
-        oval(iron,...elbow,.074,.079,.072,10);
+        oval(iron,...elbow,.064,.067,.063,10);
       }
       if(detail){
         const glove=soldier||kind==='rider'?leather:skin;
@@ -456,13 +500,13 @@ export function figure(kind:string, detail:boolean, portraits?:Portraits):THREE.
         else palm(glove,side,hand);
         joint(seat?0:side*(worker?Part.Work:Part.Arm),...shoulder);
         if(soldier){
-          section(iron,[[y+1.231,.086,.099,z+.024,side*.222],[y+1.332,.092,.102,z+.003,side*.203],
-            [y+1.381,.07,.075,z,side*.192]],14);
+          section(iron,[[1.224,.072,.082,-.011,side*.215],[1.321,.074,.083,-.002,side*.198],
+            [1.38,.054,.06,0,side*.171]],14);
           for(let j=0;j<3;j++){
-            const h=y+1.248+.042*j,u=side*(.218-.009*j),d=z+.016-.007*j;
-            section(steel,[[h,.094,.105,d,u],[h+.011,.095,.107,d,u],[h+.051,.087,.099,d,u],
-              [h+.084,.061,.077,d,u],[h+.095,.034,.037,d,u]],14);
-            oval(0x977e56,u+side*.041,h+.018,d+.092,.006,.007,.007,5);
+            const h=1.234+.041*j,u=side*(.214-.009*j),d=-.01+.004*j;
+            section(steel,[[h,.082,.092,d,u],[h+.011,.083,.094,d,u],[h+.051,.077,.088,d,u],
+              [h+.083,.055,.067,d,u-side*.01],[h+.091,.029,.035,d,u-side*.022]],14);
+            oval(0x977e56,u+side*.035,h+.018,d+.081,.006,.007,.007,5);
           }
         }
       }
@@ -679,7 +723,7 @@ export function figure(kind:string, detail:boolean, portraits?:Portraits):THREE.
   }
   if(detail&&portraits&&['cow','goat','dog'].includes(kind))return geo;
   // Scale authored proportions and their joint pivots together.
-  const scale:Vec3=kind==='child'?[.82,.79,.82]:kind==='dog'?[.41,.4,.48]:
+  const scale:Vec3=kind==='child'?[stature.child,stature.child,stature.child]:kind==='dog'?[.41,.4,.48]:
     kind==='goat'?[.63,.61,.58]:kind==='cow'?[1.23,.84,1]:[1,1,1];
   geo.scale(...scale);
   const joints=geo.getAttribute('joint');
