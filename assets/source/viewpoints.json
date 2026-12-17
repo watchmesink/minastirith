@@ -4,18 +4,81 @@
     "title": "The White City",
     "subtitle": "Minas Tirith, at the foot of Mindolluin",
     "position": [
-      815,
-      390,
-      705
+      640,
+      154,
+      703
     ],
     "target": [
-      15,
-      132,
+      22,
+      116,
+      -12
+    ],
+    "fov": 34,
+    "reference": "ROTK-V.1",
+    "category": "panorama",
+    "portrait": {
+      "position": [
+        815,
+        165,
+        1187
+      ],
+      "target": [
+        27,
+        132,
+        -7
+      ],
+      "fov": 56
+    }
+  },
+  {
+    "id": "watch",
+    "title": "Above the Citadel",
+    "subtitle": "From the shoulder of Mindolluin to the Anduin",
+    "position": [
+      -219,
+      292,
+      -234
+    ],
+    "target": [
+      72,
+      205,
+      -22
+    ],
+    "fov": 45,
+    "reference": "ROTK-V.1",
+    "category": "panorama",
+    "portrait": {
+      "position": [
+        -302,
+        366,
+        -225
+      ],
+      "target": [
+        57,
+        135,
+        -41
+      ],
+      "fov": 75
+    }
+  },
+  {
+    "id": "afterglow",
+    "title": "The Last Light",
+    "subtitle": "Sunset beside the Tower of Ecthelion",
+    "position": [
+      115,
+      235,
+      -685
+    ],
+    "target": [
+      0,
+      206,
       0
     ],
-    "fov": 29,
-    "reference": "film-arrival",
-    "category": "panorama"
+    "fov": 36,
+    "reference": "ROTK-V.1",
+    "category": "panorama",
+    "light": "evening"
   },
   {
     "id": "mindolluin",
@@ -40,53 +103,68 @@
     "title": "The Road from the East",
     "subtitle": "Seven walls against the mountain",
     "position": [
-      1500,
-      30,
-      -430
+      1234,
+      5,
+      -113.56
     ],
     "target": [
-      0,
-      100,
+      8,
+      139,
       0
     ],
     "fov": 26,
-    "reference": "film-arrival-amc",
-    "category": "panorama"
+    "reference": "ROTK-V.1",
+    "category": "panorama",
+    "light": "morning"
   },
   {
     "id": "gate",
     "title": "The Great Gate",
     "subtitle": "The threshold of Gondor",
     "position": [
-      382,
-      16,
-      37
+      393,
+      8,
+      22
     ],
     "target": [
-      311,
-      13,
+      313,
+      16,
       0
     ],
-    "fov": 54,
-    "reference": "film-arrival",
-    "category": "landmark"
+    "fov": 48,
+    "reference": "ROTK-V.4",
+    "category": "landmark",
+    "light": "morning",
+    "portrait": {
+      "position": [
+        404,
+        9,
+        18
+      ],
+      "target": [
+        313,
+        25,
+        0
+      ],
+      "fov": 63
+    }
   },
   {
     "id": "terraces",
     "title": "The Seven Circles",
     "subtitle": "A city rising through seven walled levels",
     "position": [
-      300,
-      140,
-      260
+      335,
+      137,
+      281
     ],
     "target": [
-      60,
-      100,
-      10
+      39,
+      115,
+      12
     ],
-    "fov": 50,
-    "reference": "weta-003",
+    "fov": 52,
+    "reference": "ROTK-V.1",
     "category": "landmark"
   },
   {
@@ -94,18 +172,19 @@
     "title": "The Court of the Fountain",
     "subtitle": "Beneath the Tower of Ecthelion",
     "position": [
-      73,
-      225,
-      10
+      67,
+      219.3,
+      -15
     ],
     "target": [
-      -12,
-      244,
+      -20,
+      251,
       0
     ],
-    "fov": 56,
+    "fov": 72,
     "reference": "ROTK-V.1",
-    "category": "landmark"
+    "category": "landmark",
+    "light": "morning"
   },
   {
     "id": "palace",
@@ -123,25 +202,27 @@
     ],
     "fov": 41,
     "reference": "reconstruction",
-    "category": "panorama"
+    "category": "panorama",
+    "light": "morning"
   },
   {
     "id": "high-court",
     "title": "The Hall of the Kings",
     "subtitle": "The great stair and the doors of the Tower",
     "position": [
-      31,
-      216.25,
-      -8.6
+      34.6,
+      217.62,
+      -10.6
     ],
     "target": [
-      1.5,
-      226,
+      0,
+      229,
       0
     ],
-    "fov": 64,
+    "fov": 62,
     "reference": "ROTK-V.1",
-    "category": "landmark"
+    "category": "landmark",
+    "light": "morning"
   },
   {
     "id": "throne",
@@ -166,59 +247,85 @@
     "title": "The King’s House",
     "subtitle": "The royal residence west of the White Tower",
     "position": [
-      -42,
-      234,
-      37
+      -44.21,
+      227.4,
+      35.72
     ],
     "target": [
-      -61,
-      223,
-      0
+      -59,
+      222.36,
+      -2
     ],
-    "fov": 56,
+    "fov": 49,
     "reference": "reconstruction",
-    "category": "landmark"
+    "category": "landmark",
+    "portrait": {
+      "position": [
+        -46.3,
+        231.1,
+        42.6
+      ],
+      "target": [
+        -63,
+        222.8,
+        -1
+      ],
+      "fov": 71
+    }
   },
   {
     "id": "tree",
     "title": "The White Tree",
     "subtitle": "The old tree, still waiting for the King",
     "position": [
-      50,
-      217,
-      14
+      43.65,
+      216.22,
+      -14.96
     ],
     "target": [
-      36,
-      219,
-      0
+      37.58,
+      218.46,
+      0.05
     ],
-    "fov": 52,
-    "reference": "ROTK-VI.5",
-    "category": "landmark"
+    "fov": 51.5,
+    "reference": "ROTK-V.1",
+    "category": "landmark",
+    "portrait": {
+      "position": [
+        45.3,
+        217.986,
+        -15.39
+      ],
+      "target": [
+        37.58,
+        218.59,
+        0.56
+      ],
+      "fov": 70
+    }
   },
   {
     "id": "seventh-gate",
     "title": "The Seventh Gate",
-    "subtitle": "Up the long lamp-lit slope through the rock",
+    "subtitle": "The crowned keystone at the head of the lamp-lit ascent",
     "position": [
-      152,
-      226,
-      24
+      127,
+      217.54,
+      -0.93
     ],
     "target": [
-      92,
-      219,
-      0
+      99,
+      224.7,
+      0.12
     ],
-    "fov": 52,
+    "fov": 55,
     "reference": "ROTK-V.1",
     "category": "landmark"
   },
   {
     "id": "prow",
     "title": "The Prow of the Citadel",
-    "subtitle": "A battlement seven hundred feet above the Gate",
+    "subtitle": "The eastward battlement above the Great Gate",
     "position": [
       360,
       250,
@@ -238,36 +345,62 @@
     "title": "The Houses of Healing",
     "subtitle": "Quiet gardens of the sixth circle",
     "position": [
-      41,
-      199,
-      159
+      55,
+      201,
+      143
     ],
     "target": [
-      -31,
-      181,
-      103
+      6,
+      182,
+      109
     ],
-    "fov": 52,
+    "fov": 50,
     "reference": "ROTK-V.8",
-    "category": "landmark"
+    "category": "landmark",
+    "portrait": {
+      "position": [
+        75,
+        207,
+        154
+      ],
+      "target": [
+        22,
+        183,
+        107
+      ],
+      "fov": 77
+    }
   },
   {
     "id": "hallows",
     "title": "Rath Dínen",
     "subtitle": "The Silent Street beneath the precipice",
     "position": [
-      -262,
-      163.5,
-      0.0
+      -284,
+      152.53,
+      4.51
     ],
     "target": [
-      -372,
-      157.0,
-      1.0
+      -376,
+      155.65,
+      -1
     ],
-    "fov": 62,
-    "reference": "ROTK-V.1",
-    "category": "landmark"
+    "fov": 69,
+    "reference": "ROTK-V.7",
+    "category": "landmark",
+    "portrait": {
+      "position": [
+        -282,
+        152.55,
+        3.8
+      ],
+      "target": [
+        -332,
+        156.65,
+        -0.92
+      ],
+      "fov": 80
+    }
   },
   {
     "id": "fen-hollen",
@@ -303,59 +436,135 @@
     ],
     "fov": 44,
     "reference": "ROTK-V.1",
-    "category": "panorama"
+    "category": "panorama",
+    "portrait": {
+      "position": [
+        -97,
+        290,
+        -1068
+      ],
+      "target": [
+        -167,
+        142,
+        -38
+      ],
+      "fov": 65
+    }
   },
   {
     "id": "west-walls",
     "title": "The Western Walls",
     "subtitle": "The north flank of the Hill of Guard",
     "position": [
-      -513,
-      269,
-      -430
+      -512,
+      276,
+      -447
     ],
     "target": [
-      -171,
-      91,
-      -106
+      -151,
+      118,
+      -89
     ],
-    "fov": 43,
+    "fov": 46,
     "reference": "reconstruction",
-    "category": "panorama"
+    "category": "panorama",
+    "portrait": {
+      "position": [
+        -623,
+        308,
+        -532
+      ],
+      "target": [
+        -127,
+        95,
+        -58
+      ],
+      "fov": 73
+    }
   },
   {
     "id": "south-walls",
     "title": "The Southern Ramparts",
     "subtitle": "Where the terraces meet the ridge",
     "position": [
-      -436,
-      236,
-      401
+      -448,
+      251,
+      428
     ],
     "target": [
-      -162,
-      82,
-      114
+      -148,
+      115,
+      123
     ],
-    "fov": 47,
+    "fov": 50,
     "reference": "reconstruction",
-    "category": "panorama"
+    "category": "panorama",
+    "portrait": {
+      "position": [
+        -552,
+        268,
+        529
+      ],
+      "target": [
+        -138,
+        97,
+        102
+      ],
+      "fov": 76
+    }
+  },
+  {
+    "id": "orchard",
+    "title": "Through the Orchards",
+    "subtitle": "A cart track across the Pelennor",
+    "position": [
+      811,
+      2.33,
+      269.364
+    ],
+    "target": [
+      15,
+      101,
+      0
+    ],
+    "fov": 43,
+    "reference": "ROTK-V.1",
+    "category": "landscape"
+  },
+  {
+    "id": "riverbank",
+    "title": "The Great River",
+    "subtitle": "Evening among the reeds of the western bank",
+    "position": [
+      18671.14,
+      -2.4,
+      -11025
+    ],
+    "target": [
+      18763.4,
+      4,
+      -10832
+    ],
+    "fov": 58,
+    "reference": "ROTK-V.1",
+    "category": "landscape",
+    "light": "evening"
   },
   {
     "id": "pelennor",
     "title": "The Pelennor Fields",
     "subtitle": "Farmlands between the mountain and the river",
     "position": [
-      1050,
-      660,
-      -1600
+      -690,
+      1610,
+      -2320
     ],
     "target": [
-      3380,
-      8,
-      -550
+      3150,
+      35,
+      2520
     ],
-    "fov": 56,
+    "fov": 57,
     "reference": "tolkien-1948",
     "category": "landscape"
   },
@@ -364,17 +573,84 @@
     "title": "The Great River",
     "subtitle": "Anduin, flowing past the ruins of Osgiliath",
     "position": [
-      4490,
-      370,
-      -990
+      17820,
+      396,
+      -14549.5
     ],
     "target": [
-      5570,
-      2,
-      -1820
+      18791,
+      5,
+      -15501.5
     ],
-    "fov": 55,
+    "fov": 47,
     "reference": "tolkien-1948",
+    "category": "landscape"
+  },
+  {
+    "id": "causeway",
+    "title": "The Causeway Forts",
+    "subtitle": "The road through the north-eastern gate of the Rammas Echor",
+    "position": [
+      14813,
+      14,
+      -12640
+    ],
+    "target": [
+      14895,
+      10,
+      -12691
+    ],
+    "fov": 42,
+    "reference": "ROTK-V.1",
+    "category": "landscape",
+    "portrait": {
+      "position": [
+        14793,
+        13,
+        -12629
+      ],
+      "target": [
+        14885,
+        9,
+        -12684
+      ],
+      "fov": 70
+    }
+  },
+  {
+    "id": "osgiliath",
+    "title": "Osgiliath",
+    "subtitle": "The last bridge, broken between the two ruined banks",
+    "position": [
+      18843,
+      26,
+      -15545.5
+    ],
+    "target": [
+      18751,
+      1,
+      -15433.5
+    ],
+    "fov": 47,
+    "reference": "FOTR-II.2",
+    "category": "landscape"
+  },
+  {
+    "id": "harlond",
+    "title": "The Harlond",
+    "subtitle": "River barges and stone landings south of the City",
+    "position": [
+      3302.0,
+      44,
+      4468.8
+    ],
+    "target": [
+      3153.0,
+      1,
+      4433.8
+    ],
+    "fov": 43,
+    "reference": "ROTK-V.1",
     "category": "landscape"
   },
   {
@@ -393,7 +669,20 @@
     ],
     "fov": 44,
     "reference": "ROTK-V.1",
-    "category": "survey"
+    "category": "survey",
+    "portrait": {
+      "position": [
+        0,
+        1075,
+        0.1
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "fov": 75
+    }
   },
   {
     "id": "front",
@@ -410,8 +699,9 @@
       0
     ],
     "fov": 43,
-    "reference": "weta-003",
-    "category": "survey"
+    "reference": "ROTK-V.1",
+    "category": "survey",
+    "light": "morning"
   },
   {
     "id": "alley",
@@ -454,54 +744,99 @@
     "title": "The Potters’ Row",
     "subtitle": "At the stalls of the third circle",
     "position": [
-      191.827,
-      72.83,
-      55.161
+      194.39441,
+      72.863,
+      57.95181
     ],
     "target": [
-      195.606,
-      72.62,
-      62.011
+      200.63877,
+      71.4032,
+      68.09463
     ],
-    "fov": 62,
+    "fov": 32.5,
     "reference": "reconstruction",
-    "category": "street"
+    "category": "street",
+    "subject": [
+      195.98565,
+      72.491,
+      60.53649
+    ],
+    "portrait": {
+      "position": [
+        194.39441,
+        72.863,
+        57.95181
+      ],
+      "target": [
+        200.63877,
+        71.4032,
+        68.09463
+      ],
+      "fov": 39
+    }
   },
   {
     "id": "fountain",
     "title": "The Fountain Square",
     "subtitle": "Just within the Great Gate",
     "position": [
-      290,
-      1.8,
-      1.8
+      277.2,
+      2.12,
+      -3.54
     ],
     "target": [
-      281,
-      1.49,
-      -4.9
+      283.89,
+      1.28,
+      -7.79
     ],
-    "fov": 58,
+    "fov": 54,
     "reference": "reconstruction",
-    "category": "street"
+    "category": "street",
+    "portrait": {
+      "position": [
+        277.2,
+        2.12,
+        -3.54
+      ],
+      "target": [
+        284.2976,
+        1.32,
+        -7.0674
+      ],
+      "fov": 81
+    }
   },
   {
     "id": "paved-way",
     "title": "The Paved Way",
     "subtitle": "A ramp against the wall to the third gate",
     "position": [
-      262,
-      82,
-      -150
+      146.97,
+      80.55,
+      -187.27
     ],
     "target": [
-      160,
-      76,
-      -119
+      149.3,
+      72.1,
+      -151.63
     ],
-    "fov": 54,
+    "fov": 53,
     "reference": "ROTK-V.1",
-    "category": "street"
+    "category": "street",
+    "light": "morning",
+    "portrait": {
+      "position": [
+        147.6,
+        79.26,
+        -185.2
+      ],
+      "target": [
+        154.5,
+        70.8,
+        -149.4
+      ],
+      "fov": 79
+    }
   },
   {
     "id": "stables",
@@ -520,5 +855,1227 @@
     "fov": 50,
     "reference": "reconstruction",
     "category": "landmark"
+  },
+  {
+    "id": "guesthouse",
+    "title": "The Old Guesthouse",
+    "subtitle": "A pillared porch on Rath Celerdain, the Lampwrights’ Street",
+    "position": [
+      279.7,
+      3.45,
+      -2.1
+    ],
+    "target": [
+      279.8,
+      4.82,
+      16.3
+    ],
+    "fov": 66,
+    "reference": "ROTK-V.1",
+    "category": "street"
+  },
+  {
+    "id": "messengers",
+    "title": "The Errand-riders’ Stables",
+    "subtitle": "The riders’ lodgings below the Citadel, in the sixth circle",
+    "position": [
+      -40.42,
+      181.1,
+      -104.05
+    ],
+    "target": [
+      -30.7,
+      180.8,
+      -92.1
+    ],
+    "fov": 57,
+    "reference": "ROTK-V.1",
+    "category": "landmark"
+  },
+  {
+    "id": "townlands",
+    "title": "The Townlands",
+    "subtitle": "A farmhouse, raised garner, byre, drying kiln and fold",
+    "position": [
+      799,
+      4.48,
+      336
+    ],
+    "target": [
+      739,
+      12.94,
+      311
+    ],
+    "fov": 37,
+    "category": "landscape",
+    "reference": "ROTK-V.1",
+    "portrait": {
+      "position": [
+        808,
+        6.1,
+        343
+      ],
+      "target": [
+        728,
+        15,
+        307
+      ],
+      "fov": 53
+    }
+  },
+  {
+    "id": "brook",
+    "title": "A Rill of the Pelennor",
+    "subtitle": "Beneath the road to the Harlond, the water runs east to Anduin",
+    "position": [
+      751,
+      0.75,
+      1055.4
+    ],
+    "target": [
+      724,
+      4.41,
+      1035.6
+    ],
+    "fov": 45,
+    "category": "landscape",
+    "light": "morning",
+    "reference": "ROTK-V.1",
+    "portrait": {
+      "position": [
+        747,
+        0.54,
+        1052
+      ],
+      "target": [
+        723,
+        4.35,
+        1037
+      ],
+      "fov": 70
+    }
+  },
+  {
+    "id": "south-road",
+    "title": "The South Road",
+    "subtitle": "Covered wains and riders outside the Great Gate",
+    "position": [
+      369,
+      4.22,
+      154
+    ],
+    "target": [
+      352,
+      6.92,
+      101
+    ],
+    "fov": 28,
+    "category": "landscape",
+    "light": "morning",
+    "reference": "ROTK-V.1",
+    "portrait": {
+      "position": [
+        369,
+        4.72,
+        154
+      ],
+      "target": [
+        352,
+        7.3,
+        101
+      ],
+      "fov": 52
+    }
+  },
+  {
+    "id": "tenements",
+    "title": "The Outer Stair",
+    "subtitle": "Upper dwellings above the shops of the first circle",
+    "position": [
+      246.1472,
+      2.56,
+      81.5201
+    ],
+    "target": [
+      258.57,
+      3.3,
+      71.59
+    ],
+    "fov": 57,
+    "category": "street",
+    "reference": "reconstruction",
+    "portrait": {
+      "position": [
+        246.1472,
+        2.56,
+        81.5201
+      ],
+      "target": [
+        261.8293,
+        5.28,
+        78.6988
+      ],
+      "fov": 73
+    }
+  },
+  {
+    "id": "vaults",
+    "title": "The West Arcades",
+    "subtitle": "A sheltered lane below the storehouses",
+    "position": [
+      -162.71,
+      38,
+      -158.28
+    ],
+    "target": [
+      -178.55,
+      41.03,
+      -140.18
+    ],
+    "fov": 71,
+    "category": "street",
+    "reference": "reconstruction",
+    "portrait": {
+      "position": [
+        -162.71,
+        38,
+        -158.28
+      ],
+      "target": [
+        -178.55,
+        41.03,
+        -140.18
+      ],
+      "fov": 86
+    }
+  },
+  {
+    "id": "track",
+    "title": "The Orchard Lane",
+    "subtitle": "A glimpse of the Tower of Ecthelion through the trees",
+    "position": [
+      1090,
+      4.924,
+      456.163
+    ],
+    "target": [
+      1069,
+      4.614,
+      446.763
+    ],
+    "fov": 53,
+    "category": "landscape",
+    "reference": "ROTK-V.1"
+  },
+  {
+    "id": "ridge",
+    "title": "The High Spur",
+    "subtitle": "The road to Rath Dínen, seen from the slopes of Mindolluin",
+    "position": [
+      -636,
+      494,
+      -137
+    ],
+    "target": [
+      -24,
+      87,
+      -46
+    ],
+    "fov": 49,
+    "category": "panorama",
+    "reference": "ROTK-V.1",
+    "portrait": {
+      "position": [
+        -681,
+        539,
+        -593
+      ],
+      "target": [
+        17,
+        167,
+        -32
+      ],
+      "fov": 59
+    }
+  },
+  {
+    "id": "ascent",
+    "title": "The Forgotten Way",
+    "subtitle": "An old climb from the southern foot of Mindolluin",
+    "position": [
+      -1060,
+      259.295,
+      1184
+    ],
+    "target": [
+      -1070,
+      266.031,
+      1168
+    ],
+    "fov": 64,
+    "category": "street",
+    "reference": "ROTK-VI.5",
+    "light": "morning"
+  },
+  {
+    "id": "high-field",
+    "title": "The High Hallow",
+    "subtitle": "Looking over the edge of the mountain towards the Tower",
+    "position": [
+      -1332,
+      1030.85,
+      477
+    ],
+    "target": [
+      40,
+      134,
+      -43
+    ],
+    "fov": 29,
+    "category": "panorama",
+    "reference": "ROTK-VI.5",
+    "light": "evening",
+    "portrait": {
+      "position": [
+        -1332,
+        1030.85,
+        477
+      ],
+      "target": [
+        27,
+        152,
+        -9
+      ],
+      "fov": 56
+    }
+  },
+  {
+    "id": "seedling",
+    "title": "The Young White Tree",
+    "subtitle": "One sapling in the broken stone below the snows",
+    "position": [
+      -1387.046,
+      1035.43,
+      490.889
+    ],
+    "target": [
+      -1378.79,
+      1035.22,
+      491.696
+    ],
+    "fov": 24,
+    "category": "landmark",
+    "reference": "ROTK-VI.5",
+    "light": "evening",
+    "portrait": {
+      "position": [
+        -1387.046,
+        1035.43,
+        490.889
+      ],
+      "target": [
+        -1378.79,
+        1035.22,
+        491.696
+      ],
+      "fov": 32
+    },
+    "subject": [
+      -1384.17,
+      1035.35,
+      491.17
+    ]
+  },
+  {
+    "id": "threshold",
+    "title": "Under the Great Gate",
+    "subtitle": "The open iron doors and the court at the foot of the rock",
+    "position": [
+      319.1,
+      1.81,
+      -3.41
+    ],
+    "target": [
+      293.95,
+      9.06,
+      1.73
+    ],
+    "fov": 67,
+    "category": "street",
+    "reference": "ROTK-V.1",
+    "light": "morning",
+    "portrait": {
+      "position": [
+        320.831,
+        1.86,
+        -4.4242
+      ],
+      "target": [
+        292,
+        10.17,
+        0.33
+      ],
+      "fov": 87
+    }
+  },
+  {
+    "id": "lookout",
+    "title": "The Eastern Embrasure",
+    "subtitle": "A sheer drop from the stone seat to the Great Gate",
+    "position": [
+      247.406,
+      216.62,
+      0
+    ],
+    "target": [
+      350,
+      41,
+      0
+    ],
+    "fov": 67,
+    "category": "panorama",
+    "reference": "ROTK-V.1",
+    "light": "morning",
+    "portrait": {
+      "position": [
+        247.24,
+        217.92,
+        0
+      ],
+      "target": [
+        358,
+        75,
+        0
+      ],
+      "fov": 94
+    }
+  },
+  {
+    "id": "anor",
+    "title": "The Anor-stone",
+    "subtitle": "The secret room beneath the summit of the White Tower",
+    "position": [
+      -10.24,
+      291.53,
+      0.31
+    ],
+    "target": [
+      -11,
+      291.118,
+      0
+    ],
+    "subject": [
+      -11,
+      291.118,
+      0
+    ],
+    "fov": 48,
+    "light": "morning",
+    "category": "landmark",
+    "reference": "ROTK-V.4",
+    "portrait": {
+      "position": [
+        -10.056,
+        291.706,
+        0.392
+      ],
+      "target": [
+        -11,
+        291.118,
+        0
+      ],
+      "fov": 68
+    }
+  },
+  {
+    "id": "lampwrights",
+    "title": "Rath Celerdain",
+    "subtitle": "Lamplight in the arcade opposite the Old Guesthouse",
+    "position": [
+      290.92,
+      1.864,
+      -9.84
+    ],
+    "target": [
+      284.51,
+      1.94,
+      -12.65
+    ],
+    "fov": 52,
+    "category": "street",
+    "reference": "ROTK-V.1",
+    "light": "daylight",
+    "subject": [
+      286.52,
+      1.78,
+      -11.73
+    ]
+  },
+  {
+    "id": "arcade",
+    "title": "Through the Arch",
+    "subtitle": "A covered lane between the two lower streets",
+    "position": [
+      249.4534,
+      1.71,
+      -67.8936
+    ],
+    "target": [
+      266.532,
+      5.45,
+      -68.122
+    ],
+    "fov": 63,
+    "category": "street",
+    "reference": "reconstruction",
+    "light": "morning",
+    "portrait": {
+      "position": [
+        249.4534,
+        1.71,
+        -67.8936
+      ],
+      "target": [
+        266.3805,
+        6.05,
+        -70.1419
+      ],
+      "fov": 77
+    }
+  },
+  {
+    "id": "second-gate",
+    "title": "The Second Gate",
+    "subtitle": "The first turn, to the south",
+    "position": [
+      199.779,
+      53.76,
+      190.4321
+    ],
+    "target": [
+      192.371,
+      39.37,
+      149.3001
+    ],
+    "fov": 41,
+    "category": "landmark",
+    "reference": "ROTK-V.1",
+    "light": "morning"
+  },
+  {
+    "id": "third-gate",
+    "title": "The Third Gate",
+    "subtitle": "Looking out over the northern approach",
+    "position": [
+      148.1499,
+      72.817,
+      -124.785
+    ],
+    "target": [
+      161.7718,
+      75.42,
+      -136.2585
+    ],
+    "fov": 59,
+    "category": "landmark",
+    "reference": "ROTK-V.1",
+    "light": "morning"
+  },
+  {
+    "id": "fourth-gate",
+    "title": "The Fourth Gate",
+    "subtitle": "The ascent above the market street",
+    "position": [
+      134.222,
+      122.48,
+      144.1994
+    ],
+    "target": [
+      135.5164,
+      110.49,
+      123.7386
+    ],
+    "fov": 56,
+    "category": "landmark",
+    "reference": "ROTK-V.1",
+    "light": "morning"
+  },
+  {
+    "id": "fourth-street",
+    "title": "The Southern Shops",
+    "subtitle": "Awnings on the fourth circle",
+    "position": [
+      113.817,
+      108.41,
+      129.9264
+    ],
+    "target": [
+      123.2316,
+      111.49,
+      117.8313
+    ],
+    "fov": 64,
+    "category": "street",
+    "reference": "reconstruction",
+    "light": "morning",
+    "portrait": {
+      "position": [
+        113.817,
+        108.41,
+        129.9264
+      ],
+      "target": [
+        122.365,
+        113.49,
+        117.204
+      ],
+      "fov": 76
+    }
+  },
+  {
+    "id": "fifth-gate",
+    "title": "The Fifth Gate",
+    "subtitle": "The way turns north once more",
+    "position": [
+      125.772,
+      160.44,
+      -142.4128
+    ],
+    "target": [
+      120.4703,
+      146.05,
+      -101.4707
+    ],
+    "fov": 41,
+    "category": "landmark",
+    "reference": "ROTK-V.1",
+    "light": "daylight"
+  },
+  {
+    "id": "fifth-street",
+    "title": "The Fifth Street",
+    "subtitle": "A passing place below the sixth wall",
+    "position": [
+      98.7956,
+      143.98,
+      -110.999
+    ],
+    "target": [
+      108.8928,
+      146.98,
+      -97.2541
+    ],
+    "fov": 63,
+    "category": "street",
+    "reference": "reconstruction",
+    "light": "morning"
+  },
+  {
+    "id": "sixth-gate",
+    "title": "The Sixth Gate",
+    "subtitle": "A covered crossing beneath the last climb",
+    "position": [
+      86.8995,
+      179.51,
+      61.9571
+    ],
+    "target": [
+      105.4719,
+      182.1,
+      81.8572
+    ],
+    "fov": 61,
+    "category": "landmark",
+    "reference": "ROTK-V.1",
+    "light": "daylight",
+    "portrait": {
+      "position": [
+        86.8995,
+        179.51,
+        61.9571
+      ],
+      "target": [
+        105.1218,
+        182.4,
+        82.1783
+      ],
+      "fov": 65
+    }
+  },
+  {
+    "id": "ward",
+    "title": "The Eastern Chamber",
+    "subtitle": "A chair at the east window of the Houses of Healing",
+    "position": [
+      33.882,
+      194.076,
+      89.271
+    ],
+    "target": [
+      40.5149,
+      194.3983,
+      91.4849
+    ],
+    "fov": 66,
+    "category": "landmark",
+    "reference": "ROTK-VI.5",
+    "light": "morning",
+    "subject": [
+      36.185,
+      193.59,
+      90.11
+    ]
+  },
+  {
+    "id": "viaduct",
+    "title": "The Last Ascent",
+    "subtitle": "The entrance to the lamp-lit way through the rock",
+    "position": [
+      158,
+      224,
+      101
+    ],
+    "target": [
+      109,
+      190,
+      38
+    ],
+    "fov": 40,
+    "category": "street",
+    "reference": "ROTK-V.1",
+    "light": "daylight"
+  },
+  {
+    "id": "seventh-plan",
+    "title": "The Seventh Circle",
+    "subtitle": "The plan of the Citadel seen from above",
+    "position": [
+      0,
+      529,
+      0.82
+    ],
+    "target": [
+      0,
+      213.4,
+      0
+    ],
+    "fov": 37,
+    "category": "survey",
+    "reference": "ROTK-V.1",
+    "light": "daylight",
+    "portrait": {
+      "position": [
+        0,
+        601,
+        0.95
+      ],
+      "target": [
+        0,
+        213.4,
+        0
+      ],
+      "fov": 62
+    }
+  },
+  {
+    "id": "merethrond",
+    "title": "Merethrond",
+    "subtitle": "The great hall of feasts north of the Tower Hall",
+    "position": [
+      15,
+      257.4,
+      -66.67
+    ],
+    "target": [
+      -14.21,
+      226.9,
+      -39.84
+    ],
+    "fov": 46,
+    "category": "landmark",
+    "reference": "HoME-IX",
+    "light": "morning"
+  },
+  {
+    "id": "cloister",
+    "title": "The South Court",
+    "subtitle": "The covered walks beside the southern lodgings",
+    "position": [
+      10,
+      215.28,
+      49
+    ],
+    "target": [
+      22.5,
+      216.9,
+      39
+    ],
+    "fov": 68,
+    "category": "landmark",
+    "reference": "reconstruction",
+    "light": "morning"
+  },
+  {
+    "id": "north-way",
+    "title": "The Northern Way",
+    "subtitle": "A narrow lane between the tall houses of the Citadel",
+    "position": [
+      0.7464,
+      215.37,
+      -50.3026
+    ],
+    "target": [
+      -11.8,
+      219.9,
+      -59.54
+    ],
+    "fov": 61,
+    "category": "street",
+    "reference": "ROTK-V.1",
+    "light": "morning",
+    "portrait": {
+      "position": [
+        0.7464,
+        215.37,
+        -50.3026
+      ],
+      "target": [
+        -13.662,
+        222,
+        -56.2304
+      ],
+      "fov": 73
+    }
+  },
+  {
+    "id": "mess",
+    "title": "The Guard Mess",
+    "subtitle": "An entrance in a quiet back street",
+    "position": [
+      19.94,
+      215.41,
+      -56.72
+    ],
+    "target": [
+      11.78,
+      217.17,
+      -60.5
+    ],
+    "fov": 64,
+    "category": "street",
+    "reference": "ROTK-V.1",
+    "light": "daylight"
+  },
+  {
+    "id": "north-room",
+    "title": "The Northern Chamber",
+    "subtitle": "Three windows looking north over the city wall",
+    "position": [
+      -18.77,
+      224.31,
+      -63.53
+    ],
+    "target": [
+      -18.64,
+      224.48,
+      -71.59
+    ],
+    "fov": 67,
+    "category": "landmark",
+    "reference": "ROTK-V.1",
+    "light": "morning",
+    "portrait": {
+      "position": [
+        -18.72,
+        224.38,
+        -63.52
+      ],
+      "target": [
+        -18.74,
+        224.48,
+        -71.53
+      ],
+      "fov": 93
+    }
+  },
+  {
+    "id": "stores",
+    "title": "The Buttery",
+    "subtitle": "The lamp-lit passage under the White Tower",
+    "position": [
+      -4.86,
+      206.19,
+      -4.31
+    ],
+    "target": [
+      -18.81,
+      206.52,
+      -2.06
+    ],
+    "fov": 65,
+    "category": "landmark",
+    "reference": "ROTK-V.1",
+    "light": "morning"
+  },
+  {
+    "id": "five-leagues",
+    "title": "Five Leagues",
+    "subtitle": "Across the fields to the ruins by the Anduin",
+    "position": [
+      246.51,
+      216.33,
+      0
+    ],
+    "target": [
+      307.9186,
+      215.6553,
+      -51.2689
+    ],
+    "fov": 15,
+    "category": "landscape",
+    "reference": "ROTK-V.1",
+    "light": "morning"
+  },
+  {
+    "id": "woods",
+    "title": "The Woods of Ithilien",
+    "subtitle": "On the far bank of the Anduin, south of Osgiliath",
+    "position": [
+      21557,
+      74.938,
+      -13316
+    ],
+    "target": [
+      21621,
+      76.148,
+      -13304
+    ],
+    "fov": 65,
+    "category": "landscape",
+    "reference": "TTT-IV.4",
+    "light": "morning"
+  },
+  {
+    "id": "greensward",
+    "title": "The Greensward",
+    "subtitle": "A walk in the garden below the south wall",
+    "position": [
+      53.8652,
+      179.49,
+      111.5674
+    ],
+    "target": [
+      42.1784,
+      181.14,
+      108.8112
+    ],
+    "fov": 63,
+    "reference": "ROTK-VI.5",
+    "category": "landmark",
+    "portrait": {
+      "position": [
+        53.8652,
+        179.49,
+        111.5674
+      ],
+      "target": [
+        42.6064,
+        182.21,
+        111.9033
+      ],
+      "fov": 72
+    },
+    "light": "morning"
+  },
+  {
+    "id": "outwall",
+    "title": "The City Wall",
+    "subtitle": "The black outer wall and the road across the Pelennor",
+    "position": [
+      315.693,
+      31,
+      118.882
+    ],
+    "target": [
+      306.011,
+      28,
+      72.879
+    ],
+    "fov": 52,
+    "category": "landmark",
+    "reference": "ROTK-V.4",
+    "portrait": {
+      "position": [
+        312.289,
+        31,
+        123.055
+      ],
+      "target": [
+        308.518,
+        30,
+        71.569
+      ],
+      "fov": 74
+    },
+    "light": "morning"
+  },
+  {
+    "id": "north-window",
+    "title": "The Great Bend",
+    "subtitle": "Beyond the deep sill of the northern lodging",
+    "position": [
+      -20.5955,
+      224.157,
+      -70.113
+    ],
+    "target": [
+      30.56885,
+      223.484575,
+      -131.608993
+    ],
+    "subject": [
+      -18.7,
+      225.52,
+      -73.16
+    ],
+    "fov": 10.37,
+    "category": "landmark",
+    "reference": "ROTK-V.1",
+    "portrait": {
+      "position": [
+        -20.5955,
+        224.157,
+        -70.113
+      ],
+      "target": [
+        30.56885,
+        223.484575,
+        -131.608993
+      ],
+      "fov": 28
+    },
+    "light": "morning"
+  },
+  {
+    "id": "high-ledge",
+    "title": "The Hill of Guard",
+    "subtitle": "The seven walls from the north face of Mindolluin",
+    "position": [
+      -768,
+      406.022,
+      -278
+    ],
+    "target": [
+      0,
+      166,
+      -42
+    ],
+    "subject": [
+      -11,
+      253,
+      0
+    ],
+    "fov": 41,
+    "light": "daylight",
+    "category": "panorama",
+    "reference": "ROTK-V.1",
+    "portrait": {
+      "position": [
+        -729.6,
+        427.19,
+        -214
+      ],
+      "target": [
+        0,
+        116,
+        -39
+      ],
+      "fov": 59
+    }
+  },
+  {
+    "id": "service-yards",
+    "title": "Below the Citadel",
+    "subtitle": "A service court off the sixth street",
+    "position": [
+      17.7404,
+      179.52,
+      -111.8805
+    ],
+    "target": [
+      6,
+      183,
+      -98
+    ],
+    "subject": [
+      9.82,
+      181,
+      -102.42
+    ],
+    "fov": 63,
+    "light": "daylight",
+    "category": "street",
+    "reference": "reconstruction",
+    "portrait": {
+      "position": [
+        17.7404,
+        179.52,
+        -111.8805
+      ],
+      "target": [
+        8.2512,
+        183.99,
+        -96.9262
+      ],
+      "fov": 70
+    }
+  },
+  {
+    "id": "north-row",
+    "title": "The Northern Row",
+    "subtitle": "A divided house on the return street of the first circle",
+    "position": [
+      -99.8651,
+      1.591,
+      -238.8968
+    ],
+    "target": [
+      -106.687,
+      3.54,
+      -247.1621
+    ],
+    "fov": 56,
+    "subject": [
+      -106.66,
+      3.92,
+      -247.933
+    ],
+    "category": "street",
+    "reference": "reconstruction",
+    "light": "daylight",
+    "portrait": {
+      "position": [
+        -99.8651,
+        1.591,
+        -238.8968
+      ],
+      "target": [
+        -106.8,
+        4.85,
+        -247.18
+      ],
+      "fov": 80
+    }
+  },
+  {
+    "id": "stalls",
+    "title": "Under the Awning",
+    "subtitle": "Crockery and fruit on the counters of the third circle",
+    "position": [
+      185.9889,
+      72.68,
+      82.6981
+    ],
+    "target": [
+      190.8548,
+      72.6856,
+      77.2308
+    ],
+    "fov": 58,
+    "subject": [
+      189.01,
+      72.578,
+      79.786
+    ],
+    "category": "street",
+    "reference": "reconstruction",
+    "light": "daylight",
+    "portrait": {
+      "position": [
+        185.9889,
+        72.68,
+        82.6981
+      ],
+      "target": [
+        188.4916,
+        72.6421,
+        76.1609
+      ],
+      "fov": 67
+    }
+  },
+  {
+    "id": "well",
+    "title": "The Street Well",
+    "subtitle": "The winding drum and bucket beyond the last stall",
+    "position": [
+      164.4282,
+      72.794,
+      116.315
+    ],
+    "target": [
+      157.3696,
+      73.081,
+      127.9199
+    ],
+    "fov": 49,
+    "subject": [
+      162.665,
+      72.766,
+      121.111
+    ],
+    "category": "street",
+    "reference": "reconstruction",
+    "light": "daylight",
+    "portrait": {
+      "position": [
+        164.4282,
+        72.794,
+        116.315
+      ],
+      "target": [
+        160.5785,
+        73.475,
+        127.8968
+      ],
+      "fov": 66
+    }
+  },
+  {
+    "id": "wall-walk",
+    "title": "On the Seventh Wall",
+    "subtitle": "The southern tower and the lodgings beneath Mindolluin",
+    "position": [
+      28.5447,
+      223.051,
+      78.8208
+    ],
+    "target": [
+      6.5016,
+      227.94,
+      75.0452
+    ],
+    "fov": 65.1,
+    "subject": [
+      3.663,
+      229.54,
+      80.267
+    ],
+    "category": "street",
+    "reference": "HoME-IX",
+    "light": "morning",
+    "portrait": {
+      "position": [
+        28.5447,
+        223.051,
+        78.8208
+      ],
+      "target": [
+        5.0104,
+        228.972,
+        80.823
+      ],
+      "fov": 73
+    }
   }
 ]

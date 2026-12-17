@@ -7,3 +7,5 @@ test-results/
 playwright-report/
 dist/
 .playwright-cli/
+assets/source/exports/.*.tmp
+assets/source/exports/.scene-manifest.pending

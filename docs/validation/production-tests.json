@@ -1,24 +1,25 @@
 {
-  "capturedAt": "2026-12-11T20:18:59.263Z",
+  "capturedAt": "2026-12-14T19:37:26.497Z",
   "browserVersion": "158.0.8127.109",
   "checks": [
     {
-      "base": "http://127.0.0.1:8090/",
+      "base": "http://127.0.0.1:8139/",
       "passed": true,
       "initial": {
         "view": "arrival",
         "position": [
-          815,
-          390.00000000000017,
-          704.9999999999999
+          640,
+          154,
+          703
         ],
         "target": [
-          -29.999999999999996,
-          100,
-          0
+          22,
+          116.00000000000001,
+          -11.99999999999999
         ],
-        "fov": 44,
-        "near": 1.75084087997232,
+        "fov": 34,
+        "zoom": 1,
+        "near": 1.4551219473490202,
         "viewport": [
           1440,
           900
@@ -30,28 +31,38 @@
         "quality": "balanced",
         "light": "daylight",
         "stage": "final",
-        "revision": "3019.17",
-        "reference": "film-arrival",
+        "revision": "3019.21",
+        "reference": "ROTK-V.1",
         "stats": {
-          "fps": 54.20054200542001,
-          "frameMs": 18.450000000000014,
-          "drawCalls": 443,
-          "triangles": 4290138,
+          "fps": 14.11681665784366,
+          "frameMs": 70.83749999999998,
+          "drawCalls": 769,
+          "triangles": 5458119,
           "loadedSectors": 0,
           "resolution": "1440 × 900",
           "speed": 0
         },
         "collisionReady": true,
         "counts": {
-          "houses": 815,
-          "houseKits": 747,
+          "houses": 792,
+          "wings": 125,
+          "raised": 408,
+          "addedFloors": 556,
+          "outsideStairs": 46,
+          "crossLaneArches": 16,
+          "emptyCourts": 14,
+          "houseKits": 756,
           "towers": 19,
           "terraces": 7,
-          "districts": 12,
-          "authoredSurfaceSets": 5,
-          "landscapeTrees": 2106,
+          "districts": 20,
+          "authoredSurfaceSets": 7,
+          "scannedSurfaceSets": 10,
+          "ruinedLots": 634,
+          "thornBushes": 8061,
+          "fieldWalls": 113,
+          "landscapeTrees": 43534,
           "horses": 64,
-          "population": 525
+          "population": 889
         }
       },
       "gzip": {
@@ -61,9 +72,104 @@
           31,
           139
         ],
-        "bytes": 6329716
+        "bytes": 59623012
       },
       "flightReady": true,
+      "survey": "http://127.0.0.1:8139/Seven-Circles.html?plot=house-013#plots",
+      "links": {
+        "entrance": "http://127.0.0.1:8139/?view=house-013",
+        "roof": "http://127.0.0.1:8139/?view=house-013-roof",
+        "coverage": [
+          5400,
+          4032
+        ]
+      },
+      "fallback": "This view needs WebGL 2.",
+      "external": [],
+      "errors": []
+    },
+    {
+      "base": "http://127.0.0.1:8139/exhibits/minas-tirith/",
+      "passed": true,
+      "initial": {
+        "view": "arrival",
+        "position": [
+          640,
+          154,
+          703
+        ],
+        "target": [
+          22,
+          116.00000000000001,
+          -11.99999999999999
+        ],
+        "fov": 34,
+        "zoom": 1,
+        "near": 1.4551219473490202,
+        "viewport": [
+          1440,
+          900
+        ],
+        "renderSize": [
+          1440,
+          900
+        ],
+        "quality": "balanced",
+        "light": "daylight",
+        "stage": "final",
+        "revision": "3019.21",
+        "reference": "ROTK-V.1",
+        "stats": {
+          "fps": 15.881418740074142,
+          "frameMs": 62.96666666666655,
+          "drawCalls": 769,
+          "triangles": 5458413,
+          "loadedSectors": 0,
+          "resolution": "1440 × 900",
+          "speed": 0
+        },
+        "collisionReady": true,
+        "counts": {
+          "houses": 792,
+          "wings": 125,
+          "raised": 408,
+          "addedFloors": 556,
+          "outsideStairs": 46,
+          "crossLaneArches": 16,
+          "emptyCourts": 14,
+          "houseKits": 756,
+          "towers": 19,
+          "terraces": 7,
+          "districts": 20,
+          "authoredSurfaceSets": 7,
+          "scannedSurfaceSets": 10,
+          "ruinedLots": 634,
+          "thornBushes": 8061,
+          "fieldWalls": 113,
+          "landscapeTrees": 43534,
+          "horses": 64,
+          "population": 889
+        }
+      },
+      "gzip": {
+        "status": 200,
+        "contentEncoding": null,
+        "magic": [
+          31,
+          139
+        ],
+        "bytes": 59623012
+      },
+      "flightReady": true,
+      "survey": "http://127.0.0.1:8139/exhibits/minas-tirith/Seven-Circles.html?plot=house-013#plots",
+      "links": {
+        "entrance": "http://127.0.0.1:8139/exhibits/minas-tirith/?view=house-013",
+        "roof": "http://127.0.0.1:8139/exhibits/minas-tirith/?view=house-013-roof",
+        "coverage": [
+          5400,
+          4032
+        ]
+      },
       "fallback": "This view needs WebGL 2.",
       "external": [],
       "errors": []

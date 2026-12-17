@@ -1,5 +1,7 @@
 # Validation and measured performance
 
+> [3019.21 · Current measurements](RENDERER-3019.21.md) · [All 806 plots and the Citadel](SOURCES-3019.21.md) · [Illustrated comparison](seven-circles.html#compare). The entries below are records of earlier builds. Their frame rates, counts and test environments apply to those builds.
+
 ## Western walls, the Tower Hall and streamed districts — 12 December 2026
 
 Revision **3019.19** passed 39 Python geometry checks and 50 Vitest checks. All ten rear wall ends meet the sampled terrain across their full width. Collision checks cover the western curtains, both thresholds of the Tower Hall, the seats, the two additional door guards and all 29 saved starts. Tests exercise stale responses, failed retries, proximity changes, quality switches and streams split into single bytes with or without gzip.

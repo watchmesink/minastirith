@@ -1,0 +1,27 @@
+{
+  "browser": "158.0.8127.109",
+  "reference": {
+    "revision": "3019.21",
+    "layout": "lists",
+    "layers": 229,
+    "triangles": 1692704,
+    "bins": 6154796,
+    "references": 19584249,
+    "indexBytes": null,
+    "samples": 2749603,
+    "hits": 1706081,
+    "sha256": "89fa415a2df54472fd7eb8de4e5b924e6fcc50d483e4f61a867ea8a736306113"
+  },
+  "current": {
+    "revision": "3019.21",
+    "layout": "packed",
+    "layers": 229,
+    "triangles": 1692704,
+    "bins": 1161882,
+    "references": 6391990,
+    "indexBytes": 21947664,
+    "samples": 2749603,
+    "hits": 1706081,
+    "sha256": "89fa415a2df54472fd7eb8de4e5b924e6fcc50d483e4f61a867ea8a736306113"
+  }
+}

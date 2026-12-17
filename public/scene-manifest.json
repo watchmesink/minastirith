@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "revision": "3019.19",
+  "revision": "3019.21",
   "units": "metres",
   "orientation": {
     "east": "+X",
@@ -10,6 +10,7 @@
   "initialAssets": [
     "assets/landscape-low.glb",
     "assets/structure.glb",
+    "assets/courts.glb",
     "assets/landmarks.glb",
     "assets/city-distant.glb"
   ],
@@ -20,29 +21,96 @@
       224,
       0
     ],
-    "enter": 155,
-    "leave": 210
+    "halfSize": [
+      25,
+      12,
+      18
+    ],
+    "enter": 68,
+    "leave": 168
+  },
+  "ascent": {
+    "url": "assets/landscape-ascent.glb",
+    "centre": [
+      -1150,
+      520,
+      1022
+    ],
+    "halfSize": [
+      270,
+      530,
+      553
+    ],
+    "enter": 327,
+    "leave": 496
+  },
+  "healing": {
+    "level": 6,
+    "reference": "RotK V.8, VI.5",
+    "reconstruction": true,
+    "wards": [
+      [
+        25.97868459847158,
+        177.8,
+        91.79470543845727
+      ],
+      [
+        -26.103518421915595,
+        177.8,
+        119.99352618369339
+      ]
+    ],
+    "floor": 192.455,
+    "sills": [
+      [
+        36.9125,
+        193.227,
+        86.362
+      ],
+      [
+        38.1379,
+        193.227,
+        90.6919
+      ]
+    ],
+    "viewpoints": [
+      [
+        35.3248,
+        194.12,
+        86.8113
+      ],
+      [
+        36.5502,
+        194.12,
+        91.1412
+      ]
+    ]
   },
   "landscapeDetail": "assets/landscape-near.glb",
   "vegetation": "assets/farms-and-orchards.glb",
+  "vegetationDetail": "assets/woodland.glb",
   "population": {
     "path": "population.json",
+    "figures": "assets/figures.glb",
     "counts": {
-      "citizen": 263,
-      "merchant": 19,
-      "customer": 49,
+      "citizen": 291,
+      "merchant": 43,
+      "customer": 58,
       "potter": 2,
-      "guard": 68,
+      "guard": 112,
       "soldier": 32,
       "child": 21,
       "dog": 14,
-      "rider": 10,
-      "cart": 6,
-      "farmer": 35,
+      "rider": 33,
+      "cart": 10,
+      "farmer": 49,
       "horse": 3,
-      "goat": 13,
+      "goat": 82,
       "cow": 39,
-      "bird": 40
+      "bird": 40,
+      "wain": 25,
+      "porter": 19,
+      "artisan": 16
     }
   },
   "collisionGeometry": "assets/collision.glb",
@@ -51,13 +119,52 @@
     "min": [
       -10400,
       -20,
-      -13000
+      -21000
     ],
     "max": [
-      17000,
+      31600,
       4800,
       13000
     ]
+  },
+  "region": {
+    "reference": "ROTK V.1, V.4 and Gondor map. Curves inferred.",
+    "rammasLength": 56721.15,
+    "causeway": [
+      14882.909902426514,
+      -12679.251704377984
+    ],
+    "forts": [
+      [
+        14868.911330779325,
+        -12693.535961160838
+      ],
+      [
+        14896.908474073703,
+        -12664.96744759513
+      ]
+    ],
+    "northGate": [
+      672.144865923658,
+      -15600
+    ],
+    "southGate": [
+      -558.2940706093898,
+      5490
+    ],
+    "portGate": [
+      3131.98721361749,
+      4390
+    ],
+    "osgiliath": [
+      18740,
+      -15440
+    ],
+    "harlond": [
+      3166.5253358875943,
+      4443.880591218502
+    ],
+    "causewayDistance": 19312.13
   },
   "levels": [
     {
@@ -279,31 +386,295 @@
         "stepped": true
       }
     ],
+    "archedLanes": [
+      {
+        "angle": -1.5,
+        "row": "mid_in",
+        "centre": [
+          17.41,
+          0,
+          -274.556
+        ],
+        "width": 9.141,
+        "deck": 10.8,
+        "gallery": 1
+      },
+      {
+        "angle": -1.25,
+        "row": "mid_in",
+        "centre": [
+          86.939,
+          0,
+          -261.001
+        ],
+        "width": 6.589,
+        "deck": 7.5,
+        "gallery": 0
+      },
+      {
+        "angle": -1,
+        "row": "mid_in",
+        "centre": [
+          148.01,
+          0,
+          -231.891
+        ],
+        "width": 6.114,
+        "deck": 7.5,
+        "gallery": 2
+      },
+      {
+        "angle": -1,
+        "row": "mid_out",
+        "centre": [
+          153.152,
+          0,
+          -242.066
+        ],
+        "width": 8.598,
+        "deck": 10.8,
+        "gallery": 0
+      },
+      {
+        "angle": -0.75,
+        "row": "mid_in",
+        "centre": [
+          200.949,
+          0,
+          -187.882
+        ],
+        "width": 6.131,
+        "deck": 7.5,
+        "gallery": 0
+      },
+      {
+        "angle": -0.75,
+        "row": "mid_out",
+        "centre": [
+          209.588,
+          0,
+          -195.246
+        ],
+        "width": 7.206,
+        "deck": 10.8,
+        "gallery": 1
+      },
+      {
+        "angle": -0.5,
+        "row": "mid_out",
+        "centre": [
+          250.677,
+          0,
+          -138.604
+        ],
+        "width": 9.104,
+        "deck": 10.8,
+        "gallery": 0
+      },
+      {
+        "angle": -0.25,
+        "row": "mid_in",
+        "centre": [
+          266.532,
+          0,
+          -68.122
+        ],
+        "width": 5.069,
+        "deck": 7.5,
+        "gallery": 1
+      },
+      {
+        "angle": 0.5,
+        "row": "mid_in",
+        "centre": [
+          241.606,
+          0,
+          131.556
+        ],
+        "width": 6.131,
+        "deck": 7.5,
+        "gallery": 0
+      },
+      {
+        "angle": 0.5,
+        "row": "mid_out",
+        "centre": [
+          251.261,
+          0,
+          137.536
+        ],
+        "width": 5.673,
+        "deck": 7.5,
+        "gallery": 2
+      },
+      {
+        "angle": 0.75,
+        "row": "mid_out",
+        "centre": [
+          210.103,
+          0,
+          194.692
+        ],
+        "width": 7.143,
+        "deck": 10.8,
+        "gallery": 1
+      },
+      {
+        "angle": 1,
+        "row": "mid_out",
+        "centre": [
+          154.596,
+          0,
+          241.139
+        ],
+        "width": 7.206,
+        "deck": 10.8,
+        "gallery": 0
+      },
+      {
+        "angle": 1.25,
+        "row": "mid_in",
+        "centre": [
+          87.883,
+          0,
+          260.688
+        ],
+        "width": 6.558,
+        "deck": 7.5,
+        "gallery": 1
+      },
+      {
+        "angle": 1.25,
+        "row": "mid_out",
+        "centre": [
+          90.324,
+          0,
+          271.826
+        ],
+        "width": 6.156,
+        "deck": 7.5,
+        "gallery": 2
+      },
+      {
+        "angle": 1.5,
+        "row": "mid_in",
+        "centre": [
+          21.396,
+          0,
+          274.274
+        ],
+        "width": 9.155,
+        "deck": 10.8,
+        "gallery": 1
+      },
+      {
+        "angle": 2,
+        "row": "mid_out",
+        "centre": [
+          -118.837,
+          0,
+          260.626
+        ],
+        "width": 7.166,
+        "deck": 10.8,
+        "gallery": 0
+      }
+    ],
     "stairs": [
       {
         "level": 1,
         "centre": -1.45,
-        "posternLevel": 2
+        "posternLevel": 2,
+        "startOffset": 0.21664432121673655,
+        "radius": 245.35000000000002,
+        "halfLanding": 2.5,
+        "width": 2.6,
+        "spring": 2.295,
+        "steps": 187,
+        "landings": 2,
+        "landingRun": 2.4,
+        "walkRadius": 311.04699999999997,
+        "walkHeight": 16.28,
+        "walkSteps": 86,
+        "walkTurn": 1.172,
+        "walkRun": 20.992631578947368,
+        "walkStart": 1.22
       },
       {
         "level": 2,
         "centre": 1.45,
-        "posternLevel": 3
+        "posternLevel": 3,
+        "startOffset": 0.24913843079693607,
+        "radius": 213.35000000000002,
+        "halfLanding": 2.5,
+        "width": 2.6,
+        "spring": 2.295,
+        "steps": 187,
+        "landings": 2,
+        "landingRun": 2.4,
+        "walkRadius": 239.047,
+        "walkHeight": 44.74,
+        "walkSteps": 48,
+        "walkTurn": 1.172,
+        "walkRun": 11.83736842105263,
+        "walkStart": 1.22
       },
       {
         "level": 3,
         "centre": -1.45,
-        "posternLevel": 4
+        "posternLevel": 4,
+        "startOffset": 0.28677466528473866,
+        "radius": 185.35000000000002,
+        "halfLanding": 2.5,
+        "width": 2.6,
+        "spring": 2.295,
+        "steps": 187,
+        "landings": 2,
+        "landingRun": 2.4,
+        "walkRadius": 207.047,
+        "walkHeight": 80.3,
+        "walkSteps": 48,
+        "walkTurn": 1.172,
+        "walkRun": 11.83736842105263,
+        "walkStart": 1.22
       },
       {
         "level": 4,
         "centre": 1.45,
-        "posternLevel": 5
+        "posternLevel": 5,
+        "startOffset": 0.3335656367149439,
+        "radius": 159.35000000000002,
+        "halfLanding": 2.5,
+        "width": 2.6,
+        "spring": 2.295,
+        "steps": 187,
+        "landings": 2,
+        "landingRun": 2.4,
+        "walkRadius": 179.047,
+        "walkHeight": 115.86,
+        "walkSteps": 48,
+        "walkTurn": 1.172,
+        "walkRun": 11.83736842105263,
+        "walkStart": 1.22
       },
       {
         "level": 5,
         "centre": -1.45,
-        "posternLevel": 6
+        "posternLevel": 6,
+        "startOffset": 0.392712849726829,
+        "radius": 135.35000000000002,
+        "halfLanding": 2.5,
+        "width": 2.6,
+        "spring": 2.295,
+        "steps": 187,
+        "landings": 2,
+        "landingRun": 2.4,
+        "walkRadius": 153.047,
+        "walkHeight": 151.42,
+        "walkSteps": 48,
+        "walkTurn": 1.172,
+        "walkRun": 11.83736842105263,
+        "walkStart": 1.22
       }
     ]
   },
@@ -344,9 +715,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     },
     {
@@ -357,7 +730,7 @@
         -1.14,
         -0.57
       ],
-      "houses": 60,
+      "houses": 56,
       "bounds": {
         "min": [
           -316,
@@ -385,9 +758,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     },
     {
@@ -426,9 +801,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     },
     {
@@ -467,9 +844,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     },
     {
@@ -480,7 +859,7 @@
         0,
         0.57
       ],
-      "houses": 54,
+      "houses": 50,
       "bounds": {
         "min": [
           -316,
@@ -508,9 +887,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     },
     {
@@ -521,7 +902,7 @@
         0.57,
         1.14
       ],
-      "houses": 48,
+      "houses": 46,
       "bounds": {
         "min": [
           -316,
@@ -549,9 +930,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     },
     {
@@ -590,9 +973,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     },
     {
@@ -603,7 +988,7 @@
         1.71,
         2.28
       ],
-      "houses": 40,
+      "houses": 38,
       "bounds": {
         "min": [
           -316,
@@ -631,9 +1016,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     },
     {
@@ -644,7 +1031,7 @@
         -1.14,
         0
       ],
-      "houses": 37,
+      "houses": 35,
       "bounds": {
         "min": [
           -244,
@@ -672,9 +1059,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     },
     {
@@ -713,9 +1102,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     },
     {
@@ -726,7 +1117,7 @@
         0,
         1.14
       ],
-      "houses": 45,
+      "houses": 43,
       "bounds": {
         "min": [
           -244,
@@ -754,9 +1145,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     },
     {
@@ -795,9 +1188,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     },
     {
@@ -808,7 +1203,7 @@
         -2.28,
         0
       ],
-      "houses": 62,
+      "houses": 60,
       "bounds": {
         "min": [
           -212,
@@ -836,9 +1231,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     },
     {
@@ -849,7 +1246,7 @@
         0,
         2.28
       ],
-      "houses": 39,
+      "houses": 37,
       "bounds": {
         "min": [
           -212,
@@ -877,9 +1274,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     },
     {
@@ -890,7 +1289,7 @@
         -2.28,
         0
       ],
-      "houses": 39,
+      "houses": 37,
       "bounds": {
         "min": [
           -184,
@@ -918,9 +1317,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     },
     {
@@ -931,7 +1332,7 @@
         0,
         2.28
       ],
-      "houses": 49,
+      "houses": 47,
       "bounds": {
         "min": [
           -184,
@@ -959,9 +1360,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     },
     {
@@ -972,7 +1375,7 @@
         -2.28,
         0
       ],
-      "houses": 36,
+      "houses": 34,
       "bounds": {
         "min": [
           -158,
@@ -1000,9 +1403,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     },
     {
@@ -1013,7 +1418,7 @@
         0,
         2.28
       ],
-      "houses": 32,
+      "houses": 30,
       "bounds": {
         "min": [
           -158,
@@ -1041,9 +1446,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     },
     {
@@ -1054,7 +1461,7 @@
         -3.141592653589793,
         0
       ],
-      "houses": 16,
+      "houses": 22,
       "bounds": {
         "min": [
           -134,
@@ -1082,9 +1489,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     },
     {
@@ -1095,7 +1504,7 @@
         0,
         3.141592653589793
       ],
-      "houses": 7,
+      "houses": 6,
       "bounds": {
         "min": [
           -134,
@@ -1123,9 +1532,11 @@
       "collision": "assets/collision.glb",
       "reconstruction": true,
       "references": [
-        "film-arrival",
-        "weta-003",
-        "ROTK-V.1"
+        "ROTK-V.1",
+        "ROTK-V.4",
+        "tolkien-city-sketch",
+        "Kings-Letter",
+        "reconstruction"
       ]
     }
   ],
@@ -1135,18 +1546,81 @@
       "title": "The White City",
       "subtitle": "Minas Tirith, at the foot of Mindolluin",
       "position": [
-        815,
-        390,
-        705
+        640,
+        154,
+        703
       ],
       "target": [
-        15,
-        132,
+        22,
+        116,
+        -12
+      ],
+      "fov": 34,
+      "reference": "ROTK-V.1",
+      "category": "panorama",
+      "portrait": {
+        "position": [
+          815,
+          165,
+          1187
+        ],
+        "target": [
+          27,
+          132,
+          -7
+        ],
+        "fov": 56
+      }
+    },
+    {
+      "id": "watch",
+      "title": "Above the Citadel",
+      "subtitle": "From the shoulder of Mindolluin to the Anduin",
+      "position": [
+        -219,
+        292,
+        -234
+      ],
+      "target": [
+        72,
+        205,
+        -22
+      ],
+      "fov": 45,
+      "reference": "ROTK-V.1",
+      "category": "panorama",
+      "portrait": {
+        "position": [
+          -302,
+          366,
+          -225
+        ],
+        "target": [
+          57,
+          135,
+          -41
+        ],
+        "fov": 75
+      }
+    },
+    {
+      "id": "afterglow",
+      "title": "The Last Light",
+      "subtitle": "Sunset beside the Tower of Ecthelion",
+      "position": [
+        115,
+        235,
+        -685
+      ],
+      "target": [
+        0,
+        206,
         0
       ],
-      "fov": 29,
-      "reference": "film-arrival",
-      "category": "panorama"
+      "fov": 36,
+      "reference": "ROTK-V.1",
+      "category": "panorama",
+      "light": "evening"
     },
     {
       "id": "mindolluin",
@@ -1171,53 +1645,68 @@
       "title": "The Road from the East",
       "subtitle": "Seven walls against the mountain",
       "position": [
-        1500,
-        30,
-        -430
+        1234,
+        5,
+        -113.56
       ],
       "target": [
-        0,
-        100,
+        8,
+        139,
         0
       ],
       "fov": 26,
-      "reference": "film-arrival-amc",
-      "category": "panorama"
+      "reference": "ROTK-V.1",
+      "category": "panorama",
+      "light": "morning"
     },
     {
       "id": "gate",
       "title": "The Great Gate",
       "subtitle": "The threshold of Gondor",
       "position": [
-        382,
-        16,
-        37
+        393,
+        8,
+        22
       ],
       "target": [
-        311,
-        13,
+        313,
+        16,
         0
       ],
-      "fov": 54,
-      "reference": "film-arrival",
-      "category": "landmark"
+      "fov": 48,
+      "reference": "ROTK-V.4",
+      "category": "landmark",
+      "light": "morning",
+      "portrait": {
+        "position": [
+          404,
+          9,
+          18
+        ],
+        "target": [
+          313,
+          25,
+          0
+        ],
+        "fov": 63
+      }
     },
     {
       "id": "terraces",
       "title": "The Seven Circles",
       "subtitle": "A city rising through seven walled levels",
       "position": [
-        300,
-        140,
-        260
+        335,
+        137,
+        281
       ],
       "target": [
-        60,
-        100,
-        10
+        39,
+        115,
+        12
       ],
-      "fov": 50,
-      "reference": "weta-003",
+      "fov": 52,
+      "reference": "ROTK-V.1",
       "category": "landmark"
     },
     {
@@ -1225,18 +1714,19 @@
       "title": "The Court of the Fountain",
       "subtitle": "Beneath the Tower of Ecthelion",
       "position": [
-        73,
-        225,
-        10
+        67,
+        219.3,
+        -15
       ],
       "target": [
-        -12,
-        244,
+        -20,
+        251,
         0
       ],
-      "fov": 56,
+      "fov": 72,
       "reference": "ROTK-V.1",
-      "category": "landmark"
+      "category": "landmark",
+      "light": "morning"
     },
     {
       "id": "palace",
@@ -1254,25 +1744,27 @@
       ],
       "fov": 41,
       "reference": "reconstruction",
-      "category": "panorama"
+      "category": "panorama",
+      "light": "morning"
     },
     {
       "id": "high-court",
       "title": "The Hall of the Kings",
       "subtitle": "The great stair and the doors of the Tower",
       "position": [
-        31,
-        216.25,
-        -8.6
+        34.6,
+        217.62,
+        -10.6
       ],
       "target": [
-        1.5,
-        226,
+        0,
+        229,
         0
       ],
-      "fov": 64,
+      "fov": 62,
       "reference": "ROTK-V.1",
-      "category": "landmark"
+      "category": "landmark",
+      "light": "morning"
     },
     {
       "id": "throne",
@@ -1297,59 +1789,85 @@
       "title": "The King’s House",
       "subtitle": "The royal residence west of the White Tower",
       "position": [
-        -42,
-        234,
-        37
+        -44.21,
+        227.4,
+        35.72
       ],
       "target": [
-        -61,
-        223,
-        0
+        -59,
+        222.36,
+        -2
       ],
-      "fov": 56,
+      "fov": 49,
       "reference": "reconstruction",
-      "category": "landmark"
+      "category": "landmark",
+      "portrait": {
+        "position": [
+          -46.3,
+          231.1,
+          42.6
+        ],
+        "target": [
+          -63,
+          222.8,
+          -1
+        ],
+        "fov": 71
+      }
     },
     {
       "id": "tree",
       "title": "The White Tree",
       "subtitle": "The old tree, still waiting for the King",
       "position": [
-        50,
-        217,
-        14
+        43.65,
+        216.22,
+        -14.96
       ],
       "target": [
-        36,
-        219,
-        0
+        37.58,
+        218.46,
+        0.05
       ],
-      "fov": 52,
-      "reference": "ROTK-VI.5",
-      "category": "landmark"
+      "fov": 51.5,
+      "reference": "ROTK-V.1",
+      "category": "landmark",
+      "portrait": {
+        "position": [
+          45.3,
+          217.986,
+          -15.39
+        ],
+        "target": [
+          37.58,
+          218.59,
+          0.56
+        ],
+        "fov": 70
+      }
     },
     {
       "id": "seventh-gate",
       "title": "The Seventh Gate",
-      "subtitle": "Up the long lamp-lit slope through the rock",
+      "subtitle": "The crowned keystone at the head of the lamp-lit ascent",
       "position": [
-        152,
-        226,
-        24
+        127,
+        217.54,
+        -0.93
       ],
       "target": [
-        92,
-        219,
-        0
+        99,
+        224.7,
+        0.12
       ],
-      "fov": 52,
+      "fov": 55,
       "reference": "ROTK-V.1",
       "category": "landmark"
     },
     {
       "id": "prow",
       "title": "The Prow of the Citadel",
-      "subtitle": "A battlement seven hundred feet above the Gate",
+      "subtitle": "The eastward battlement above the Great Gate",
       "position": [
         360,
         250,
@@ -1369,36 +1887,62 @@
       "title": "The Houses of Healing",
       "subtitle": "Quiet gardens of the sixth circle",
       "position": [
-        41,
-        199,
-        159
+        55,
+        201,
+        143
       ],
       "target": [
-        -31,
-        181,
-        103
+        6,
+        182,
+        109
       ],
-      "fov": 52,
+      "fov": 50,
       "reference": "ROTK-V.8",
-      "category": "landmark"
+      "category": "landmark",
+      "portrait": {
+        "position": [
+          75,
+          207,
+          154
+        ],
+        "target": [
+          22,
+          183,
+          107
+        ],
+        "fov": 77
+      }
     },
     {
       "id": "hallows",
       "title": "Rath Dínen",
       "subtitle": "The Silent Street beneath the precipice",
       "position": [
-        -262,
-        163.5,
-        0
+        -284,
+        152.53,
+        4.51
       ],
       "target": [
-        -372,
-        157,
-        1
+        -376,
+        155.65,
+        -1
       ],
-      "fov": 62,
-      "reference": "ROTK-V.1",
-      "category": "landmark"
+      "fov": 69,
+      "reference": "ROTK-V.7",
+      "category": "landmark",
+      "portrait": {
+        "position": [
+          -282,
+          152.55,
+          3.8
+        ],
+        "target": [
+          -332,
+          156.65,
+          -0.92
+        ],
+        "fov": 80
+      }
     },
     {
       "id": "fen-hollen",
@@ -1434,59 +1978,135 @@
       ],
       "fov": 44,
       "reference": "ROTK-V.1",
-      "category": "panorama"
+      "category": "panorama",
+      "portrait": {
+        "position": [
+          -97,
+          290,
+          -1068
+        ],
+        "target": [
+          -167,
+          142,
+          -38
+        ],
+        "fov": 65
+      }
     },
     {
       "id": "west-walls",
       "title": "The Western Walls",
       "subtitle": "The north flank of the Hill of Guard",
       "position": [
-        -513,
-        269,
-        -430
+        -512,
+        276,
+        -447
       ],
       "target": [
-        -171,
-        91,
-        -106
+        -151,
+        118,
+        -89
       ],
-      "fov": 43,
+      "fov": 46,
       "reference": "reconstruction",
-      "category": "panorama"
+      "category": "panorama",
+      "portrait": {
+        "position": [
+          -623,
+          308,
+          -532
+        ],
+        "target": [
+          -127,
+          95,
+          -58
+        ],
+        "fov": 73
+      }
     },
     {
       "id": "south-walls",
       "title": "The Southern Ramparts",
       "subtitle": "Where the terraces meet the ridge",
       "position": [
-        -436,
-        236,
-        401
+        -448,
+        251,
+        428
       ],
       "target": [
-        -162,
-        82,
-        114
+        -148,
+        115,
+        123
       ],
-      "fov": 47,
+      "fov": 50,
       "reference": "reconstruction",
-      "category": "panorama"
+      "category": "panorama",
+      "portrait": {
+        "position": [
+          -552,
+          268,
+          529
+        ],
+        "target": [
+          -138,
+          97,
+          102
+        ],
+        "fov": 76
+      }
+    },
+    {
+      "id": "orchard",
+      "title": "Through the Orchards",
+      "subtitle": "A cart track across the Pelennor",
+      "position": [
+        811,
+        2.33,
+        269.364
+      ],
+      "target": [
+        15,
+        101,
+        0
+      ],
+      "fov": 43,
+      "reference": "ROTK-V.1",
+      "category": "landscape"
+    },
+    {
+      "id": "riverbank",
+      "title": "The Great River",
+      "subtitle": "Evening among the reeds of the western bank",
+      "position": [
+        18671.14,
+        -2.4,
+        -11025
+      ],
+      "target": [
+        18763.4,
+        4,
+        -10832
+      ],
+      "fov": 58,
+      "reference": "ROTK-V.1",
+      "category": "landscape",
+      "light": "evening"
     },
     {
       "id": "pelennor",
       "title": "The Pelennor Fields",
       "subtitle": "Farmlands between the mountain and the river",
       "position": [
-        1050,
-        660,
-        -1600
+        -690,
+        1610,
+        -2320
       ],
       "target": [
-        3380,
-        8,
-        -550
+        3150,
+        35,
+        2520
       ],
-      "fov": 56,
+      "fov": 57,
       "reference": "tolkien-1948",
       "category": "landscape"
     },
@@ -1495,17 +2115,84 @@
       "title": "The Great River",
       "subtitle": "Anduin, flowing past the ruins of Osgiliath",
       "position": [
-        4490,
-        370,
-        -990
+        17820,
+        396,
+        -14549.5
       ],
       "target": [
-        5570,
-        2,
-        -1820
+        18791,
+        5,
+        -15501.5
       ],
-      "fov": 55,
+      "fov": 47,
       "reference": "tolkien-1948",
+      "category": "landscape"
+    },
+    {
+      "id": "causeway",
+      "title": "The Causeway Forts",
+      "subtitle": "The road through the north-eastern gate of the Rammas Echor",
+      "position": [
+        14813,
+        14,
+        -12640
+      ],
+      "target": [
+        14895,
+        10,
+        -12691
+      ],
+      "fov": 42,
+      "reference": "ROTK-V.1",
+      "category": "landscape",
+      "portrait": {
+        "position": [
+          14793,
+          13,
+          -12629
+        ],
+        "target": [
+          14885,
+          9,
+          -12684
+        ],
+        "fov": 70
+      }
+    },
+    {
+      "id": "osgiliath",
+      "title": "Osgiliath",
+      "subtitle": "The last bridge, broken between the two ruined banks",
+      "position": [
+        18843,
+        26,
+        -15545.5
+      ],
+      "target": [
+        18751,
+        1,
+        -15433.5
+      ],
+      "fov": 47,
+      "reference": "FOTR-II.2",
+      "category": "landscape"
+    },
+    {
+      "id": "harlond",
+      "title": "The Harlond",
+      "subtitle": "River barges and stone landings south of the City",
+      "position": [
+        3302,
+        44,
+        4468.8
+      ],
+      "target": [
+        3153,
+        1,
+        4433.8
+      ],
+      "fov": 43,
+      "reference": "ROTK-V.1",
       "category": "landscape"
     },
     {
@@ -1524,7 +2211,20 @@
       ],
       "fov": 44,
       "reference": "ROTK-V.1",
-      "category": "survey"
+      "category": "survey",
+      "portrait": {
+        "position": [
+          0,
+          1075,
+          0.1
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "fov": 75
+      }
     },
     {
       "id": "front",
@@ -1541,8 +2241,9 @@
         0
       ],
       "fov": 43,
-      "reference": "weta-003",
-      "category": "survey"
+      "reference": "ROTK-V.1",
+      "category": "survey",
+      "light": "morning"
     },
     {
       "id": "alley",
@@ -1585,54 +2286,99 @@
       "title": "The Potters’ Row",
       "subtitle": "At the stalls of the third circle",
       "position": [
-        191.827,
-        72.83,
-        55.161
+        194.39441,
+        72.863,
+        57.95181
       ],
       "target": [
-        195.606,
-        72.62,
-        62.011
+        200.63877,
+        71.4032,
+        68.09463
       ],
-      "fov": 62,
+      "fov": 32.5,
       "reference": "reconstruction",
-      "category": "street"
+      "category": "street",
+      "subject": [
+        195.98565,
+        72.491,
+        60.53649
+      ],
+      "portrait": {
+        "position": [
+          194.39441,
+          72.863,
+          57.95181
+        ],
+        "target": [
+          200.63877,
+          71.4032,
+          68.09463
+        ],
+        "fov": 39
+      }
     },
     {
       "id": "fountain",
       "title": "The Fountain Square",
       "subtitle": "Just within the Great Gate",
       "position": [
-        290,
-        1.8,
-        1.8
+        277.2,
+        2.12,
+        -3.54
       ],
       "target": [
-        281,
-        1.49,
-        -4.9
+        283.89,
+        1.28,
+        -7.79
       ],
-      "fov": 58,
+      "fov": 54,
       "reference": "reconstruction",
-      "category": "street"
+      "category": "street",
+      "portrait": {
+        "position": [
+          277.2,
+          2.12,
+          -3.54
+        ],
+        "target": [
+          284.2976,
+          1.32,
+          -7.0674
+        ],
+        "fov": 81
+      }
     },
     {
       "id": "paved-way",
       "title": "The Paved Way",
       "subtitle": "A ramp against the wall to the third gate",
       "position": [
-        262,
-        82,
-        -150
+        146.97,
+        80.55,
+        -187.27
       ],
       "target": [
-        160,
-        76,
-        -119
+        149.3,
+        72.1,
+        -151.63
       ],
-      "fov": 54,
+      "fov": 53,
       "reference": "ROTK-V.1",
-      "category": "street"
+      "category": "street",
+      "light": "morning",
+      "portrait": {
+        "position": [
+          147.6,
+          79.26,
+          -185.2
+        ],
+        "target": [
+          154.5,
+          70.8,
+          -149.4
+        ],
+        "fov": 79
+      }
     },
     {
       "id": "stables",
@@ -1651,223 +2397,2413 @@
       "fov": 50,
       "reference": "reconstruction",
       "category": "landmark"
+    },
+    {
+      "id": "guesthouse",
+      "title": "The Old Guesthouse",
+      "subtitle": "A pillared porch on Rath Celerdain, the Lampwrights’ Street",
+      "position": [
+        279.7,
+        3.45,
+        -2.1
+      ],
+      "target": [
+        279.8,
+        4.82,
+        16.3
+      ],
+      "fov": 66,
+      "reference": "ROTK-V.1",
+      "category": "street"
+    },
+    {
+      "id": "messengers",
+      "title": "The Errand-riders’ Stables",
+      "subtitle": "The riders’ lodgings below the Citadel, in the sixth circle",
+      "position": [
+        -40.42,
+        181.1,
+        -104.05
+      ],
+      "target": [
+        -30.7,
+        180.8,
+        -92.1
+      ],
+      "fov": 57,
+      "reference": "ROTK-V.1",
+      "category": "landmark"
+    },
+    {
+      "id": "townlands",
+      "title": "The Townlands",
+      "subtitle": "A farmhouse, raised garner, byre, drying kiln and fold",
+      "position": [
+        799,
+        4.48,
+        336
+      ],
+      "target": [
+        739,
+        12.94,
+        311
+      ],
+      "fov": 37,
+      "category": "landscape",
+      "reference": "ROTK-V.1",
+      "portrait": {
+        "position": [
+          808,
+          6.1,
+          343
+        ],
+        "target": [
+          728,
+          15,
+          307
+        ],
+        "fov": 53
+      }
+    },
+    {
+      "id": "brook",
+      "title": "A Rill of the Pelennor",
+      "subtitle": "Beneath the road to the Harlond, the water runs east to Anduin",
+      "position": [
+        751,
+        0.75,
+        1055.4
+      ],
+      "target": [
+        724,
+        4.41,
+        1035.6
+      ],
+      "fov": 45,
+      "category": "landscape",
+      "light": "morning",
+      "reference": "ROTK-V.1",
+      "portrait": {
+        "position": [
+          747,
+          0.54,
+          1052
+        ],
+        "target": [
+          723,
+          4.35,
+          1037
+        ],
+        "fov": 70
+      }
+    },
+    {
+      "id": "south-road",
+      "title": "The South Road",
+      "subtitle": "Covered wains and riders outside the Great Gate",
+      "position": [
+        369,
+        4.22,
+        154
+      ],
+      "target": [
+        352,
+        6.92,
+        101
+      ],
+      "fov": 28,
+      "category": "landscape",
+      "light": "morning",
+      "reference": "ROTK-V.1",
+      "portrait": {
+        "position": [
+          369,
+          4.72,
+          154
+        ],
+        "target": [
+          352,
+          7.3,
+          101
+        ],
+        "fov": 52
+      }
+    },
+    {
+      "id": "tenements",
+      "title": "The Outer Stair",
+      "subtitle": "Upper dwellings above the shops of the first circle",
+      "position": [
+        246.1472,
+        2.56,
+        81.5201
+      ],
+      "target": [
+        258.57,
+        3.3,
+        71.59
+      ],
+      "fov": 57,
+      "category": "street",
+      "reference": "reconstruction",
+      "portrait": {
+        "position": [
+          246.1472,
+          2.56,
+          81.5201
+        ],
+        "target": [
+          261.8293,
+          5.28,
+          78.6988
+        ],
+        "fov": 73
+      }
+    },
+    {
+      "id": "vaults",
+      "title": "The West Arcades",
+      "subtitle": "A sheltered lane below the storehouses",
+      "position": [
+        -162.71,
+        38,
+        -158.28
+      ],
+      "target": [
+        -178.55,
+        41.03,
+        -140.18
+      ],
+      "fov": 71,
+      "category": "street",
+      "reference": "reconstruction",
+      "portrait": {
+        "position": [
+          -162.71,
+          38,
+          -158.28
+        ],
+        "target": [
+          -178.55,
+          41.03,
+          -140.18
+        ],
+        "fov": 86
+      }
+    },
+    {
+      "id": "track",
+      "title": "The Orchard Lane",
+      "subtitle": "A glimpse of the Tower of Ecthelion through the trees",
+      "position": [
+        1090,
+        4.924,
+        456.163
+      ],
+      "target": [
+        1069,
+        4.614,
+        446.763
+      ],
+      "fov": 53,
+      "category": "landscape",
+      "reference": "ROTK-V.1"
+    },
+    {
+      "id": "ridge",
+      "title": "The High Spur",
+      "subtitle": "The road to Rath Dínen, seen from the slopes of Mindolluin",
+      "position": [
+        -636,
+        494,
+        -137
+      ],
+      "target": [
+        -24,
+        87,
+        -46
+      ],
+      "fov": 49,
+      "category": "panorama",
+      "reference": "ROTK-V.1",
+      "portrait": {
+        "position": [
+          -681,
+          539,
+          -593
+        ],
+        "target": [
+          17,
+          167,
+          -32
+        ],
+        "fov": 59
+      }
+    },
+    {
+      "id": "ascent",
+      "title": "The Forgotten Way",
+      "subtitle": "An old climb from the southern foot of Mindolluin",
+      "position": [
+        -1060,
+        259.295,
+        1184
+      ],
+      "target": [
+        -1070,
+        266.031,
+        1168
+      ],
+      "fov": 64,
+      "category": "street",
+      "reference": "ROTK-VI.5",
+      "light": "morning"
+    },
+    {
+      "id": "high-field",
+      "title": "The High Hallow",
+      "subtitle": "Looking over the edge of the mountain towards the Tower",
+      "position": [
+        -1332,
+        1030.85,
+        477
+      ],
+      "target": [
+        40,
+        134,
+        -43
+      ],
+      "fov": 29,
+      "category": "panorama",
+      "reference": "ROTK-VI.5",
+      "light": "evening",
+      "portrait": {
+        "position": [
+          -1332,
+          1030.85,
+          477
+        ],
+        "target": [
+          27,
+          152,
+          -9
+        ],
+        "fov": 56
+      }
+    },
+    {
+      "id": "seedling",
+      "title": "The Young White Tree",
+      "subtitle": "One sapling in the broken stone below the snows",
+      "position": [
+        -1387.046,
+        1035.43,
+        490.889
+      ],
+      "target": [
+        -1378.79,
+        1035.22,
+        491.696
+      ],
+      "fov": 24,
+      "category": "landmark",
+      "reference": "ROTK-VI.5",
+      "light": "evening",
+      "portrait": {
+        "position": [
+          -1387.046,
+          1035.43,
+          490.889
+        ],
+        "target": [
+          -1378.79,
+          1035.22,
+          491.696
+        ],
+        "fov": 32
+      },
+      "subject": [
+        -1384.17,
+        1035.35,
+        491.17
+      ]
+    },
+    {
+      "id": "threshold",
+      "title": "Under the Great Gate",
+      "subtitle": "The open iron doors and the court at the foot of the rock",
+      "position": [
+        319.1,
+        1.81,
+        -3.41
+      ],
+      "target": [
+        293.95,
+        9.06,
+        1.73
+      ],
+      "fov": 67,
+      "category": "street",
+      "reference": "ROTK-V.1",
+      "light": "morning",
+      "portrait": {
+        "position": [
+          320.831,
+          1.86,
+          -4.4242
+        ],
+        "target": [
+          292,
+          10.17,
+          0.33
+        ],
+        "fov": 87
+      }
+    },
+    {
+      "id": "lookout",
+      "title": "The Eastern Embrasure",
+      "subtitle": "A sheer drop from the stone seat to the Great Gate",
+      "position": [
+        247.406,
+        216.62,
+        0
+      ],
+      "target": [
+        350,
+        41,
+        0
+      ],
+      "fov": 67,
+      "category": "panorama",
+      "reference": "ROTK-V.1",
+      "light": "morning",
+      "portrait": {
+        "position": [
+          247.24,
+          217.92,
+          0
+        ],
+        "target": [
+          358,
+          75,
+          0
+        ],
+        "fov": 94
+      }
+    },
+    {
+      "id": "anor",
+      "title": "The Anor-stone",
+      "subtitle": "The secret room beneath the summit of the White Tower",
+      "position": [
+        -10.24,
+        291.53,
+        0.31
+      ],
+      "target": [
+        -11,
+        291.118,
+        0
+      ],
+      "subject": [
+        -11,
+        291.118,
+        0
+      ],
+      "fov": 48,
+      "light": "morning",
+      "category": "landmark",
+      "reference": "ROTK-V.4",
+      "portrait": {
+        "position": [
+          -10.056,
+          291.706,
+          0.392
+        ],
+        "target": [
+          -11,
+          291.118,
+          0
+        ],
+        "fov": 68
+      }
+    },
+    {
+      "id": "lampwrights",
+      "title": "Rath Celerdain",
+      "subtitle": "Lamplight in the arcade opposite the Old Guesthouse",
+      "position": [
+        290.92,
+        1.864,
+        -9.84
+      ],
+      "target": [
+        284.51,
+        1.94,
+        -12.65
+      ],
+      "fov": 52,
+      "category": "street",
+      "reference": "ROTK-V.1",
+      "light": "daylight",
+      "subject": [
+        286.52,
+        1.78,
+        -11.73
+      ]
+    },
+    {
+      "id": "arcade",
+      "title": "Through the Arch",
+      "subtitle": "A covered lane between the two lower streets",
+      "position": [
+        249.4534,
+        1.71,
+        -67.8936
+      ],
+      "target": [
+        266.532,
+        5.45,
+        -68.122
+      ],
+      "fov": 63,
+      "category": "street",
+      "reference": "reconstruction",
+      "light": "morning",
+      "portrait": {
+        "position": [
+          249.4534,
+          1.71,
+          -67.8936
+        ],
+        "target": [
+          266.3805,
+          6.05,
+          -70.1419
+        ],
+        "fov": 77
+      }
+    },
+    {
+      "id": "second-gate",
+      "title": "The Second Gate",
+      "subtitle": "The first turn, to the south",
+      "position": [
+        199.779,
+        53.76,
+        190.4321
+      ],
+      "target": [
+        192.371,
+        39.37,
+        149.3001
+      ],
+      "fov": 41,
+      "category": "landmark",
+      "reference": "ROTK-V.1",
+      "light": "morning"
+    },
+    {
+      "id": "third-gate",
+      "title": "The Third Gate",
+      "subtitle": "Looking out over the northern approach",
+      "position": [
+        148.1499,
+        72.817,
+        -124.785
+      ],
+      "target": [
+        161.7718,
+        75.42,
+        -136.2585
+      ],
+      "fov": 59,
+      "category": "landmark",
+      "reference": "ROTK-V.1",
+      "light": "morning"
+    },
+    {
+      "id": "fourth-gate",
+      "title": "The Fourth Gate",
+      "subtitle": "The ascent above the market street",
+      "position": [
+        134.222,
+        122.48,
+        144.1994
+      ],
+      "target": [
+        135.5164,
+        110.49,
+        123.7386
+      ],
+      "fov": 56,
+      "category": "landmark",
+      "reference": "ROTK-V.1",
+      "light": "morning"
+    },
+    {
+      "id": "fourth-street",
+      "title": "The Southern Shops",
+      "subtitle": "Awnings on the fourth circle",
+      "position": [
+        113.817,
+        108.41,
+        129.9264
+      ],
+      "target": [
+        123.2316,
+        111.49,
+        117.8313
+      ],
+      "fov": 64,
+      "category": "street",
+      "reference": "reconstruction",
+      "light": "morning",
+      "portrait": {
+        "position": [
+          113.817,
+          108.41,
+          129.9264
+        ],
+        "target": [
+          122.365,
+          113.49,
+          117.204
+        ],
+        "fov": 76
+      }
+    },
+    {
+      "id": "fifth-gate",
+      "title": "The Fifth Gate",
+      "subtitle": "The way turns north once more",
+      "position": [
+        125.772,
+        160.44,
+        -142.4128
+      ],
+      "target": [
+        120.4703,
+        146.05,
+        -101.4707
+      ],
+      "fov": 41,
+      "category": "landmark",
+      "reference": "ROTK-V.1",
+      "light": "daylight"
+    },
+    {
+      "id": "fifth-street",
+      "title": "The Fifth Street",
+      "subtitle": "A passing place below the sixth wall",
+      "position": [
+        98.7956,
+        143.98,
+        -110.999
+      ],
+      "target": [
+        108.8928,
+        146.98,
+        -97.2541
+      ],
+      "fov": 63,
+      "category": "street",
+      "reference": "reconstruction",
+      "light": "morning"
+    },
+    {
+      "id": "sixth-gate",
+      "title": "The Sixth Gate",
+      "subtitle": "A covered crossing beneath the last climb",
+      "position": [
+        86.8995,
+        179.51,
+        61.9571
+      ],
+      "target": [
+        105.4719,
+        182.1,
+        81.8572
+      ],
+      "fov": 61,
+      "category": "landmark",
+      "reference": "ROTK-V.1",
+      "light": "daylight",
+      "portrait": {
+        "position": [
+          86.8995,
+          179.51,
+          61.9571
+        ],
+        "target": [
+          105.1218,
+          182.4,
+          82.1783
+        ],
+        "fov": 65
+      }
+    },
+    {
+      "id": "ward",
+      "title": "The Eastern Chamber",
+      "subtitle": "A chair at the east window of the Houses of Healing",
+      "position": [
+        33.882,
+        194.076,
+        89.271
+      ],
+      "target": [
+        40.5149,
+        194.3983,
+        91.4849
+      ],
+      "fov": 66,
+      "category": "landmark",
+      "reference": "ROTK-VI.5",
+      "light": "morning",
+      "subject": [
+        36.185,
+        193.59,
+        90.11
+      ]
+    },
+    {
+      "id": "viaduct",
+      "title": "The Last Ascent",
+      "subtitle": "The entrance to the lamp-lit way through the rock",
+      "position": [
+        158,
+        224,
+        101
+      ],
+      "target": [
+        109,
+        190,
+        38
+      ],
+      "fov": 40,
+      "category": "street",
+      "reference": "ROTK-V.1",
+      "light": "daylight"
+    },
+    {
+      "id": "seventh-plan",
+      "title": "The Seventh Circle",
+      "subtitle": "The plan of the Citadel seen from above",
+      "position": [
+        0,
+        529,
+        0.82
+      ],
+      "target": [
+        0,
+        213.4,
+        0
+      ],
+      "fov": 37,
+      "category": "survey",
+      "reference": "ROTK-V.1",
+      "light": "daylight",
+      "portrait": {
+        "position": [
+          0,
+          601,
+          0.95
+        ],
+        "target": [
+          0,
+          213.4,
+          0
+        ],
+        "fov": 62
+      }
+    },
+    {
+      "id": "merethrond",
+      "title": "Merethrond",
+      "subtitle": "The great hall of feasts north of the Tower Hall",
+      "position": [
+        15,
+        257.4,
+        -66.67
+      ],
+      "target": [
+        -14.21,
+        226.9,
+        -39.84
+      ],
+      "fov": 46,
+      "category": "landmark",
+      "reference": "HoME-IX",
+      "light": "morning"
+    },
+    {
+      "id": "cloister",
+      "title": "The South Court",
+      "subtitle": "The covered walks beside the southern lodgings",
+      "position": [
+        10,
+        215.28,
+        49
+      ],
+      "target": [
+        22.5,
+        216.9,
+        39
+      ],
+      "fov": 68,
+      "category": "landmark",
+      "reference": "reconstruction",
+      "light": "morning"
+    },
+    {
+      "id": "north-way",
+      "title": "The Northern Way",
+      "subtitle": "A narrow lane between the tall houses of the Citadel",
+      "position": [
+        0.7464,
+        215.37,
+        -50.3026
+      ],
+      "target": [
+        -11.8,
+        219.9,
+        -59.54
+      ],
+      "fov": 61,
+      "category": "street",
+      "reference": "ROTK-V.1",
+      "light": "morning",
+      "portrait": {
+        "position": [
+          0.7464,
+          215.37,
+          -50.3026
+        ],
+        "target": [
+          -13.662,
+          222,
+          -56.2304
+        ],
+        "fov": 73
+      }
+    },
+    {
+      "id": "mess",
+      "title": "The Guard Mess",
+      "subtitle": "An entrance in a quiet back street",
+      "position": [
+        19.94,
+        215.41,
+        -56.72
+      ],
+      "target": [
+        11.78,
+        217.17,
+        -60.5
+      ],
+      "fov": 64,
+      "category": "street",
+      "reference": "ROTK-V.1",
+      "light": "daylight"
+    },
+    {
+      "id": "north-room",
+      "title": "The Northern Chamber",
+      "subtitle": "Three windows looking north over the city wall",
+      "position": [
+        -18.77,
+        224.31,
+        -63.53
+      ],
+      "target": [
+        -18.64,
+        224.48,
+        -71.59
+      ],
+      "fov": 67,
+      "category": "landmark",
+      "reference": "ROTK-V.1",
+      "light": "morning",
+      "portrait": {
+        "position": [
+          -18.72,
+          224.38,
+          -63.52
+        ],
+        "target": [
+          -18.74,
+          224.48,
+          -71.53
+        ],
+        "fov": 93
+      }
+    },
+    {
+      "id": "stores",
+      "title": "The Buttery",
+      "subtitle": "The lamp-lit passage under the White Tower",
+      "position": [
+        -4.86,
+        206.19,
+        -4.31
+      ],
+      "target": [
+        -18.81,
+        206.52,
+        -2.06
+      ],
+      "fov": 65,
+      "category": "landmark",
+      "reference": "ROTK-V.1",
+      "light": "morning"
+    },
+    {
+      "id": "five-leagues",
+      "title": "Five Leagues",
+      "subtitle": "Across the fields to the ruins by the Anduin",
+      "position": [
+        246.51,
+        216.33,
+        0
+      ],
+      "target": [
+        307.9186,
+        215.6553,
+        -51.2689
+      ],
+      "fov": 15,
+      "category": "landscape",
+      "reference": "ROTK-V.1",
+      "light": "morning"
+    },
+    {
+      "id": "woods",
+      "title": "The Woods of Ithilien",
+      "subtitle": "On the far bank of the Anduin, south of Osgiliath",
+      "position": [
+        21557,
+        74.938,
+        -13316
+      ],
+      "target": [
+        21621,
+        76.148,
+        -13304
+      ],
+      "fov": 65,
+      "category": "landscape",
+      "reference": "TTT-IV.4",
+      "light": "morning"
+    },
+    {
+      "id": "greensward",
+      "title": "The Greensward",
+      "subtitle": "A walk in the garden below the south wall",
+      "position": [
+        53.8652,
+        179.49,
+        111.5674
+      ],
+      "target": [
+        42.1784,
+        181.14,
+        108.8112
+      ],
+      "fov": 63,
+      "reference": "ROTK-VI.5",
+      "category": "landmark",
+      "portrait": {
+        "position": [
+          53.8652,
+          179.49,
+          111.5674
+        ],
+        "target": [
+          42.6064,
+          182.21,
+          111.9033
+        ],
+        "fov": 72
+      },
+      "light": "morning"
+    },
+    {
+      "id": "outwall",
+      "title": "The City Wall",
+      "subtitle": "The black outer wall and the road across the Pelennor",
+      "position": [
+        315.693,
+        31,
+        118.882
+      ],
+      "target": [
+        306.011,
+        28,
+        72.879
+      ],
+      "fov": 52,
+      "category": "landmark",
+      "reference": "ROTK-V.4",
+      "portrait": {
+        "position": [
+          312.289,
+          31,
+          123.055
+        ],
+        "target": [
+          308.518,
+          30,
+          71.569
+        ],
+        "fov": 74
+      },
+      "light": "morning"
+    },
+    {
+      "id": "north-window",
+      "title": "The Great Bend",
+      "subtitle": "Beyond the deep sill of the northern lodging",
+      "position": [
+        -20.5955,
+        224.157,
+        -70.113
+      ],
+      "target": [
+        30.56885,
+        223.484575,
+        -131.608993
+      ],
+      "subject": [
+        -18.7,
+        225.52,
+        -73.16
+      ],
+      "fov": 10.37,
+      "category": "landmark",
+      "reference": "ROTK-V.1",
+      "portrait": {
+        "position": [
+          -20.5955,
+          224.157,
+          -70.113
+        ],
+        "target": [
+          30.56885,
+          223.484575,
+          -131.608993
+        ],
+        "fov": 28
+      },
+      "light": "morning"
+    },
+    {
+      "id": "high-ledge",
+      "title": "The Hill of Guard",
+      "subtitle": "The seven walls from the north face of Mindolluin",
+      "position": [
+        -768,
+        406.022,
+        -278
+      ],
+      "target": [
+        0,
+        166,
+        -42
+      ],
+      "subject": [
+        -11,
+        253,
+        0
+      ],
+      "fov": 41,
+      "light": "daylight",
+      "category": "panorama",
+      "reference": "ROTK-V.1",
+      "portrait": {
+        "position": [
+          -729.6,
+          427.19,
+          -214
+        ],
+        "target": [
+          0,
+          116,
+          -39
+        ],
+        "fov": 59
+      }
+    },
+    {
+      "id": "service-yards",
+      "title": "Below the Citadel",
+      "subtitle": "A service court off the sixth street",
+      "position": [
+        17.7404,
+        179.52,
+        -111.8805
+      ],
+      "target": [
+        6,
+        183,
+        -98
+      ],
+      "subject": [
+        9.82,
+        181,
+        -102.42
+      ],
+      "fov": 63,
+      "light": "daylight",
+      "category": "street",
+      "reference": "reconstruction",
+      "portrait": {
+        "position": [
+          17.7404,
+          179.52,
+          -111.8805
+        ],
+        "target": [
+          8.2512,
+          183.99,
+          -96.9262
+        ],
+        "fov": 70
+      }
+    },
+    {
+      "id": "north-row",
+      "title": "The Northern Row",
+      "subtitle": "A divided house on the return street of the first circle",
+      "position": [
+        -99.8651,
+        1.591,
+        -238.8968
+      ],
+      "target": [
+        -106.687,
+        3.54,
+        -247.1621
+      ],
+      "fov": 56,
+      "subject": [
+        -106.66,
+        3.92,
+        -247.933
+      ],
+      "category": "street",
+      "reference": "reconstruction",
+      "light": "daylight",
+      "portrait": {
+        "position": [
+          -99.8651,
+          1.591,
+          -238.8968
+        ],
+        "target": [
+          -106.8,
+          4.85,
+          -247.18
+        ],
+        "fov": 80
+      }
+    },
+    {
+      "id": "stalls",
+      "title": "Under the Awning",
+      "subtitle": "Crockery and fruit on the counters of the third circle",
+      "position": [
+        185.9889,
+        72.68,
+        82.6981
+      ],
+      "target": [
+        190.8548,
+        72.6856,
+        77.2308
+      ],
+      "fov": 58,
+      "subject": [
+        189.01,
+        72.578,
+        79.786
+      ],
+      "category": "street",
+      "reference": "reconstruction",
+      "light": "daylight",
+      "portrait": {
+        "position": [
+          185.9889,
+          72.68,
+          82.6981
+        ],
+        "target": [
+          188.4916,
+          72.6421,
+          76.1609
+        ],
+        "fov": 67
+      }
+    },
+    {
+      "id": "well",
+      "title": "The Street Well",
+      "subtitle": "The winding drum and bucket beyond the last stall",
+      "position": [
+        164.4282,
+        72.794,
+        116.315
+      ],
+      "target": [
+        157.3696,
+        73.081,
+        127.9199
+      ],
+      "fov": 49,
+      "subject": [
+        162.665,
+        72.766,
+        121.111
+      ],
+      "category": "street",
+      "reference": "reconstruction",
+      "light": "daylight",
+      "portrait": {
+        "position": [
+          164.4282,
+          72.794,
+          116.315
+        ],
+        "target": [
+          160.5785,
+          73.475,
+          127.8968
+        ],
+        "fov": 66
+      }
+    },
+    {
+      "id": "wall-walk",
+      "title": "On the Seventh Wall",
+      "subtitle": "The southern tower and the lodgings beneath Mindolluin",
+      "position": [
+        28.5447,
+        223.051,
+        78.8208
+      ],
+      "target": [
+        6.5016,
+        227.94,
+        75.0452
+      ],
+      "fov": 65.1,
+      "subject": [
+        3.663,
+        229.54,
+        80.267
+      ],
+      "category": "street",
+      "reference": "HoME-IX",
+      "light": "morning",
+      "portrait": {
+        "position": [
+          28.5447,
+          223.051,
+          78.8208
+        ],
+        "target": [
+          5.0104,
+          228.972,
+          80.823
+        ],
+        "fov": 73
+      }
+    }
+  ],
+  "farmyards": [
+    {
+      "position": [
+        1012,
+        2.5142394544814577,
+        -733
+      ],
+      "yaw": 0.64,
+      "variant": 0
+    },
+    {
+      "position": [
+        758,
+        1.3510494167327813,
+        322
+      ],
+      "yaw": 1.8,
+      "variant": 1
+    },
+    {
+      "position": [
+        730.3042886705305,
+        0.08,
+        3997.4931794765725
+      ],
+      "yaw": 3.6654101182195027,
+      "variant": 2
+    },
+    {
+      "position": [
+        1488.9096798935752,
+        12.392416319734881,
+        -3964.5614290607114
+      ],
+      "yaw": 3.6044331483610224,
+      "variant": 3
+    },
+    {
+      "position": [
+        2791.3446114158387,
+        -3.1371753384065397,
+        3614.787403042883
+      ],
+      "yaw": 2.417449416690483,
+      "variant": 0
+    },
+    {
+      "position": [
+        3190.2090023864853,
+        -0.11694522404243969,
+        -1026.2911203153294
+      ],
+      "yaw": 1.7975424788901995,
+      "variant": 1
+    },
+    {
+      "position": [
+        2379.183572372367,
+        4.8321482465858345,
+        795.6180061978212
+      ],
+      "yaw": 0.47609858784281445,
+      "variant": 2
+    },
+    {
+      "position": [
+        3972.0016254490642,
+        5.255947034209178,
+        -1235.2985324808583
+      ],
+      "yaw": 3.088557443265484,
+      "variant": 3
+    },
+    {
+      "position": [
+        1221.3382396315392,
+        8.667498429351207,
+        -2231.300745984039
+      ],
+      "yaw": 4.367386702321344,
+      "variant": 0
+    },
+    {
+      "position": [
+        974.4241757883358,
+        0.8352593391447168,
+        1696.5424226582854
+      ],
+      "yaw": 4.90143368653279,
+      "variant": 1
+    },
+    {
+      "position": [
+        1803.2310369328059,
+        3.654127945159592,
+        152.25398889794087
+      ],
+      "yaw": 2.837065884298493,
+      "variant": 2
+    },
+    {
+      "position": [
+        3305.22570805959,
+        -2.738842715317784,
+        2323.0984409507255
+      ],
+      "yaw": 5.4651073556564445,
+      "variant": 3
+    },
+    {
+      "position": [
+        1613.181439618143,
+        3.450393862813707,
+        -2382.70523975911
+      ],
+      "yaw": 1.7898337655646768,
+      "variant": 0
+    },
+    {
+      "position": [
+        2523.0789535898475,
+        -2.3090610252099117,
+        1986.2355499199057
+      ],
+      "yaw": 2.4344757663761833,
+      "variant": 1
+    },
+    {
+      "position": [
+        3885.6619695756995,
+        -2.1825583490914133,
+        -276.0748310258841
+      ],
+      "yaw": 2.0716236557875454,
+      "variant": 2
+    },
+    {
+      "position": [
+        3788.840632831481,
+        1.2531756184148957,
+        -1584.003689345554
+      ],
+      "yaw": 3.5969945869851894,
+      "variant": 3
+    },
+    {
+      "position": [
+        1520.3439162134468,
+        1.5014255084531167,
+        42.383784671343165
+      ],
+      "yaw": 6.184693074256385,
+      "variant": 0
+    },
+    {
+      "position": [
+        4559.189844475342,
+        -2.3804158657530086,
+        -220.7247974686552
+      ],
+      "yaw": 5.3421178362484,
+      "variant": 1
+    },
+    {
+      "position": [
+        1329.0470151652723,
+        -1.431519255899674,
+        -1320.1854808188227
+      ],
+      "yaw": 5.8424106774237625,
+      "variant": 2
+    },
+    {
+      "position": [
+        3772.576378221499,
+        -0.8881809097340726,
+        -799.326598400894
+      ],
+      "yaw": 0.5657720703231667,
+      "variant": 3
+    },
+    {
+      "position": [
+        1516.5933285241592,
+        -0.025107853355129175,
+        1923.0892426140854
+      ],
+      "yaw": 4.95855920667046,
+      "variant": 0
+    },
+    {
+      "position": [
+        2060.195745615398,
+        1.914334973812934,
+        -166.61441869645023
+      ],
+      "yaw": 4.531898102875498,
+      "variant": 1
+    },
+    {
+      "position": [
+        2166.231616900719,
+        -2.158886040560169,
+        1365.6548978154178
+      ],
+      "yaw": 4.5479392003952315,
+      "variant": 2
+    },
+    {
+      "position": [
+        1330.4988064206666,
+        -0.49138260090483626,
+        1915.988407152373
+      ],
+      "yaw": 4.192989171701761,
+      "variant": 3
+    },
+    {
+      "position": [
+        2932.731753697438,
+        3.8558345491440336,
+        425.2518706967703
+      ],
+      "yaw": 0.2666835038678233,
+      "variant": 0
+    },
+    {
+      "position": [
+        1875.357348543206,
+        -1.348987381740214,
+        -1099.9207635378193
+      ],
+      "yaw": 2.349139186765628,
+      "variant": 1
+    },
+    {
+      "position": [
+        3997.7733403944244,
+        -2.2154925129863,
+        -560.8761138407517
+      ],
+      "yaw": 3.8885220362410458,
+      "variant": 2
+    },
+    {
+      "position": [
+        3235.421282209629,
+        -2.6623215178395068,
+        1926.2046076962715
+      ],
+      "yaw": 5.29124848779894,
+      "variant": 3
+    },
+    {
+      "position": [
+        2700.9584204216444,
+        2.0291303301978183,
+        349.06877449163403
+      ],
+      "yaw": 0.3746657641030003,
+      "variant": 0
+    },
+    {
+      "position": [
+        2579.298114236245,
+        -3.0077028076360035,
+        3204.264649755527
+      ],
+      "yaw": 4.83386603162924,
+      "variant": 1
+    },
+    {
+      "position": [
+        2358.1961263350795,
+        -1.6405403451313267,
+        -495.1719283683324
+      ],
+      "yaw": 0.1449793514618765,
+      "variant": 2
+    },
+    {
+      "position": [
+        2583.0048913629166,
+        2.686028374868332,
+        569.3675572088059
+      ],
+      "yaw": 6.2331465679337095,
+      "variant": 3
+    },
+    {
+      "position": [
+        959.5956715663933,
+        -1.2004017393885094,
+        1238.3808261948398
+      ],
+      "yaw": 0.1802398187903976,
+      "variant": 0
+    },
+    {
+      "position": [
+        3122.248817014601,
+        -1.958295870608183,
+        -617.1574394241302
+      ],
+      "yaw": 3.6389318176415264,
+      "variant": 1
+    },
+    {
+      "position": [
+        2767.649471818644,
+        -2.4651179183069396,
+        1783.0347190817356
+      ],
+      "yaw": 3.6970498493297175,
+      "variant": 2
+    },
+    {
+      "position": [
+        5589.57020846804,
+        -2.583729924083869,
+        327.4298365145187
+      ],
+      "yaw": 3.9416481790418616,
+      "variant": 3
+    },
+    {
+      "position": [
+        3409.6326543979512,
+        -0.4021349727312084,
+        -852.2905040272008
+      ],
+      "yaw": 2.253639965105088,
+      "variant": 0
+    },
+    {
+      "position": [
+        3732.81123820819,
+        -2.137656471596306,
+        -353.19872609427875
+      ],
+      "yaw": 3.48905593738664,
+      "variant": 1
+    },
+    {
+      "position": [
+        816.1149542492983,
+        2.593622098913259,
+        -2859.060250046913
+      ],
+      "yaw": 3.701669306580766,
+      "variant": 2
+    },
+    {
+      "position": [
+        1393.4166032921719,
+        1.2815761142171904,
+        -351.2001626179526
+      ],
+      "yaw": 5.132383137254562,
+      "variant": 3
+    },
+    {
+      "position": [
+        930.1072722599527,
+        2.737613680613226,
+        661.8825212005413
+      ],
+      "yaw": 1.7458512168183173,
+      "variant": 0
+    },
+    {
+      "position": [
+        3329.6755887694526,
+        -2.019230165205361,
+        -308.99868196625357
+      ],
+      "yaw": 5.644229635019521,
+      "variant": 1
+    },
+    {
+      "position": [
+        1082.0508007432913,
+        22.940148544684927,
+        -3797.1851808290753
+      ],
+      "yaw": 2.821376666179151,
+      "variant": 2
+    },
+    {
+      "position": [
+        1530.3462464918612,
+        -1.4906539197568272,
+        -1148.4446112195828
+      ],
+      "yaw": 0.259598406963164,
+      "variant": 3
+    },
+    {
+      "position": [
+        2297.4931491475527,
+        4.727260657699676,
+        7.534438235279595
+      ],
+      "yaw": 4.920634866158457,
+      "variant": 0
+    },
+    {
+      "position": [
+        1909.3124742850744,
+        -2.0280671251772584,
+        1514.1014276744972
+      ],
+      "yaw": 0.1983191051247265,
+      "variant": 1
+    },
+    {
+      "position": [
+        3581.669406373707,
+        0.08346179215273913,
+        -869.7472101277367
+      ],
+      "yaw": 3.6890893851375104,
+      "variant": 2
+    },
+    {
+      "position": [
+        784.7188068541916,
+        0.08,
+        2823.7151362663626
+      ],
+      "yaw": 3.04015166313112,
+      "variant": 3
+    },
+    {
+      "position": [
+        5252.860863363364,
+        -1.6546218329411062,
+        -325.24072323961263
+      ],
+      "yaw": 2.0112724683243632,
+      "variant": 0
+    },
+    {
+      "position": [
+        1477.665828215664,
+        -0.22333552597251233,
+        -578.7420605544276
+      ],
+      "yaw": 4.671743891845081,
+      "variant": 1
+    },
+    {
+      "position": [
+        3537.5579476653625,
+        1.5676139132142082,
+        -1202.4944774825412
+      ],
+      "yaw": 4.205612492961063,
+      "variant": 2
+    },
+    {
+      "position": [
+        2601.2262739677635,
+        -1.8052387658709572,
+        -674.0298627248021
+      ],
+      "yaw": 0.6578592530139781,
+      "variant": 3
+    },
+    {
+      "position": [
+        3823.840525691881,
+        0.31989881911090645,
+        -2045.0718664539913
+      ],
+      "yaw": 2.1249110905909827,
+      "variant": 0
+    },
+    {
+      "position": [
+        877.045236739922,
+        0.27835880710158095,
+        3736.654995643248
+      ],
+      "yaw": 2.995695965187712,
+      "variant": 1
+    },
+    {
+      "position": [
+        3004.68993586087,
+        0.41444017555136997,
+        -1219.0423430975447
+      ],
+      "yaw": 4.498842152987078,
+      "variant": 2
+    },
+    {
+      "position": [
+        2202.6507934044084,
+        3.72663912827727,
+        960.8664257619712
+      ],
+      "yaw": 0.6924529762347955,
+      "variant": 3
+    },
+    {
+      "position": [
+        4422.900297052958,
+        -1.558069570706548,
+        111.82582819474737
+      ],
+      "yaw": 2.122386390268313,
+      "variant": 0
+    },
+    {
+      "position": [
+        1818.10170455337,
+        2.8194871289741545,
+        626.6719324755477
+      ],
+      "yaw": 1.6026078932192018,
+      "variant": 1
+    },
+    {
+      "position": [
+        1860.2844840224852,
+        -1.3670789137566735,
+        1240.810514739228
+      ],
+      "yaw": 5.375482949822081,
+      "variant": 2
+    },
+    {
+      "position": [
+        3079.208144944208,
+        -2.6237583655755956,
+        2231.7843754595096
+      ],
+      "yaw": 6.160751325358591,
+      "variant": 3
+    },
+    {
+      "position": [
+        1211.7071166616165,
+        -1.397049557875268,
+        -1018.4176296693081
+      ],
+      "yaw": 0.19379160733778442,
+      "variant": 0
+    },
+    {
+      "position": [
+        785.2692240977193,
+        1.1792266423123923,
+        -1013.6165746501588
+      ],
+      "yaw": 3.8313470585074216,
+      "variant": 1
     }
   ],
   "landmarks": [
     {
-      "id": "gate",
-      "name": "The Great Gate",
+      "id": "tower",
+      "name": "Tower of Ecthelion",
+      "viewpoint": "afterglow",
       "position": [
-        311,
-        13,
+        -11,
+        305,
         0
       ],
+      "reference": "ROTK-V.1",
+      "reconstruction": false
+    },
+    {
+      "id": "gate",
+      "name": "The Great Gate",
       "viewpoint": "gate",
-      "reference": "film-arrival",
+      "reference": "ROTK-V.4",
+      "position": [
+        326,
+        26.92,
+        0
+      ],
       "reconstruction": false
     },
     {
       "id": "terraces",
       "name": "The Seven Circles",
-      "position": [
-        60,
-        100,
-        10
-      ],
       "viewpoint": "terraces",
-      "reference": "weta-003",
+      "reference": "ROTK-V.1",
+      "position": [
+        138.09362048243295,
+        131.68,
+        126.09183947446313
+      ],
       "reconstruction": false
     },
     {
       "id": "citadel",
       "name": "The Court of the Fountain",
-      "position": [
-        -12,
-        244,
-        0
-      ],
       "viewpoint": "citadel",
       "reference": "ROTK-V.1",
+      "position": [
+        42,
+        215.96,
+        0
+      ],
       "reconstruction": false
     },
     {
       "id": "high-court",
       "name": "The Hall of the Kings",
-      "position": [
-        1.5,
-        226,
-        0
-      ],
       "viewpoint": "high-court",
       "reference": "ROTK-V.1",
+      "position": [
+        6.7,
+        227.5,
+        0
+      ],
       "reconstruction": true
     },
     {
       "id": "throne",
       "name": "The Tower Hall",
+      "viewpoint": "throne",
+      "reference": "ROTK-V.1",
       "position": [
         -36,
         221.3,
         0
       ],
-      "viewpoint": "throne",
-      "reference": "ROTK-V.1",
       "reconstruction": true
     },
     {
       "id": "kings-house",
       "name": "The King’s House",
-      "position": [
-        -61,
-        223,
-        0
-      ],
       "viewpoint": "kings-house",
       "reference": "reconstruction",
+      "position": [
+        -61.6,
+        237.5,
+        0
+      ],
       "reconstruction": true
     },
     {
       "id": "tree",
       "name": "The White Tree",
+      "viewpoint": "tree",
+      "reference": "ROTK-V.1",
       "position": [
         36,
-        219,
+        226.16000000000003,
         0
       ],
-      "viewpoint": "tree",
-      "reference": "ROTK-VI.5",
       "reconstruction": false
     },
     {
       "id": "seventh-gate",
       "name": "The Seventh Gate",
-      "position": [
-        92,
-        219,
-        0
-      ],
       "viewpoint": "seventh-gate",
       "reference": "ROTK-V.1",
+      "position": [
+        89,
+        226,
+        0
+      ],
       "reconstruction": true
     },
     {
       "id": "prow",
       "name": "The Prow of the Citadel",
-      "position": [
-        150,
-        208,
-        0
-      ],
       "viewpoint": "prow",
       "reference": "ROTK-V.1",
+      "position": [
+        247.73999999999998,
+        214.76000000000002,
+        0
+      ],
       "reconstruction": true
     },
     {
       "id": "healing",
       "name": "The Houses of Healing",
-      "position": [
-        -31,
-        181,
-        103
-      ],
       "viewpoint": "healing",
       "reference": "ROTK-V.8",
+      "position": [
+        26,
+        201,
+        92
+      ],
       "reconstruction": true
     },
     {
       "id": "hallows",
       "name": "Rath Dínen",
-      "position": [
-        -372,
-        157,
-        1
-      ],
       "viewpoint": "hallows",
-      "reference": "ROTK-V.1",
+      "reference": "ROTK-V.7",
+      "position": [
+        -403,
+        182.64,
+        0
+      ],
       "reconstruction": true
     },
     {
       "id": "fen-hollen",
       "name": "Fen Hollen",
-      "position": [
-        -142,
-        166,
-        0
-      ],
       "viewpoint": "fen-hollen",
       "reference": "ROTK-V.4",
+      "position": [
+        -135,
+        183.8,
+        0
+      ],
       "reconstruction": true
     },
     {
       "id": "alley",
       "name": "Streets of the First Circle",
+      "viewpoint": "alley",
+      "reference": "reconstruction",
       "position": [
         150,
         9,
         -213
       ],
-      "viewpoint": "alley",
-      "reference": "reconstruction",
       "reconstruction": true
     },
     {
       "id": "market",
       "name": "The Market Street",
+      "viewpoint": "market",
+      "reference": "reconstruction",
       "position": [
         182.6,
         73,
         88.3
       ],
-      "viewpoint": "market",
-      "reference": "reconstruction",
       "reconstruction": true
     },
     {
       "id": "potters",
       "name": "The Potters’ Row",
-      "position": [
-        195.606,
-        72.62,
-        62.011
-      ],
       "viewpoint": "potters",
       "reference": "reconstruction",
+      "position": [
+        195.98565,
+        72.491,
+        60.53649
+      ],
       "reconstruction": true
     },
     {
       "id": "fountain",
       "name": "The Fountain Square",
-      "position": [
-        281,
-        1.49,
-        -4.9
-      ],
       "viewpoint": "fountain",
       "reference": "reconstruction",
+      "position": [
+        283.89,
+        4.42,
+        -7.79
+      ],
       "reconstruction": true
     },
     {
       "id": "paved-way",
       "name": "The Paved Way",
-      "position": [
-        160,
-        76,
-        -119
-      ],
       "viewpoint": "paved-way",
       "reference": "ROTK-V.1",
+      "position": [
+        149.3,
+        72.1,
+        -151.63
+      ],
       "reconstruction": true
     },
     {
       "id": "stables",
       "name": "The Pelennor Stables",
+      "viewpoint": "stables",
+      "reference": "reconstruction",
       "position": [
         1100,
         2,
         -27.5
       ],
-      "viewpoint": "stables",
+      "reconstruction": true
+    },
+    {
+      "id": "guesthouse",
+      "name": "The Old Guesthouse",
+      "viewpoint": "guesthouse",
+      "reference": "ROTK-V.1",
+      "position": [
+        279.8,
+        17,
+        9
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "messengers",
+      "name": "The Errand-riders’ Stables",
+      "viewpoint": "messengers",
+      "reference": "ROTK-V.1",
+      "position": [
+        -31.197443202328074,
+        193.8,
+        -91.3179584618355
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "tenements",
+      "name": "The Outer Stair",
+      "viewpoint": "tenements",
       "reference": "reconstruction",
+      "position": [
+        258.57,
+        3.3,
+        71.59
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "vaults",
+      "name": "The West Arcades",
+      "viewpoint": "vaults",
+      "reference": "reconstruction",
+      "position": [
+        -178.55,
+        41.03,
+        -140.18
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "ascent",
+      "name": "The Forgotten Way",
+      "viewpoint": "ascent",
+      "reference": "ROTK-VI.5",
+      "position": [
+        -1070,
+        266.031,
+        1168
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "seedling",
+      "name": "The Young White Tree",
+      "viewpoint": "seedling",
+      "reference": "ROTK-VI.5",
+      "position": [
+        -1384.17,
+        1035.35,
+        491.17
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "threshold",
+      "name": "Under the Great Gate",
+      "viewpoint": "threshold",
+      "reference": "ROTK-V.1",
+      "position": [
+        300.4,
+        10,
+        7
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "anor",
+      "name": "The Anor-stone",
+      "viewpoint": "anor",
+      "reference": "ROTK-V.4",
+      "position": [
+        -8.08,
+        293,
+        1.26
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "lampwrights",
+      "name": "Rath Celerdain",
+      "viewpoint": "lampwrights",
+      "reference": "ROTK-V.1",
+      "position": [
+        286.52,
+        1.78,
+        -11.73
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "arcade",
+      "name": "Through the Arch",
+      "viewpoint": "arcade",
+      "reference": "reconstruction",
+      "position": [
+        266.5478072125984,
+        8.9,
+        -68.06082919091926
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "second-gate",
+      "name": "The Second Gate",
+      "viewpoint": "second-gate",
+      "reference": "ROTK-V.1",
+      "position": [
+        193.62709594000418,
+        47.160000000000004,
+        150.27494041868863
+      ],
+      "reconstruction": false
+    },
+    {
+      "id": "third-gate",
+      "name": "The Third Gate",
+      "viewpoint": "third-gate",
+      "reference": "ROTK-V.1",
+      "position": [
+        162.9878701103245,
+        82.72,
+        -137.28278915035196
+      ],
+      "reconstruction": false
+    },
+    {
+      "id": "fourth-gate",
+      "name": "The Fourth Gate",
+      "viewpoint": "fourth-gate",
+      "reference": "ROTK-V.1",
+      "position": [
+        136.6905302208467,
+        118.28,
+        124.81069244236964
+      ],
+      "reconstruction": false
+    },
+    {
+      "id": "fourth-street",
+      "name": "The Southern Shops",
+      "viewpoint": "fourth-street",
+      "reference": "reconstruction",
+      "position": [
+        123.2316,
+        111.49,
+        117.8313
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "fifth-gate",
+      "name": "The Fifth Gate",
+      "viewpoint": "fifth-gate",
+      "reference": "ROTK-V.1",
+      "position": [
+        121.68639199696212,
+        153.84,
+        -102.49503403951664
+      ],
+      "reconstruction": false
+    },
+    {
+      "id": "fifth-street",
+      "name": "The Fifth Street",
+      "viewpoint": "fifth-street",
+      "reference": "reconstruction",
+      "position": [
+        108.8928,
+        146.98,
+        -97.2541
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "sixth-gate",
+      "name": "The Sixth Gate",
+      "viewpoint": "sixth-gate",
+      "reference": "ROTK-V.1",
+      "position": [
+        106.72795047529402,
+        189.4,
+        82.8320867016109
+      ],
+      "reconstruction": false
+    },
+    {
+      "id": "ward",
+      "name": "The Eastern Chamber",
+      "viewpoint": "ward",
+      "reference": "ROTK-VI.5",
+      "position": [
+        38,
+        195,
+        88.9
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "viaduct",
+      "name": "The Last Ascent",
+      "viewpoint": "viaduct",
+      "reference": "ROTK-V.1",
+      "position": [
+        109,
+        190,
+        38
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "merethrond",
+      "name": "Merethrond",
+      "viewpoint": "merethrond",
+      "reference": "HoME-IX",
+      "position": [
+        -15,
+        239.4,
+        -39
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "cloister",
+      "name": "The South Court",
+      "viewpoint": "cloister",
+      "reference": "reconstruction",
+      "position": [
+        22.5,
+        216.9,
+        39
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "north-way",
+      "name": "The Northern Way",
+      "viewpoint": "north-way",
+      "reference": "ROTK-V.1",
+      "position": [
+        -7.61,
+        219.3,
+        -59.12
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "mess",
+      "name": "The Guard Mess",
+      "viewpoint": "mess",
+      "reference": "ROTK-V.1",
+      "position": [
+        13,
+        225.4,
+        -64.46
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "north-room",
+      "name": "The Northern Chamber",
+      "viewpoint": "north-room",
+      "reference": "ROTK-V.1",
+      "position": [
+        -16,
+        233.4,
+        -66
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "stores",
+      "name": "The Buttery",
+      "viewpoint": "stores",
+      "reference": "ROTK-V.1",
+      "position": [
+        -8.75,
+        217.91,
+        -23.56
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "greensward",
+      "name": "The Greensward",
+      "viewpoint": "greensward",
+      "reference": "ROTK-VI.5",
+      "position": [
+        42.1784,
+        181.14,
+        108.8112
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "outwall",
+      "name": "The City Wall",
+      "viewpoint": "outwall",
+      "reference": "ROTK-V.4",
+      "position": [
+        306.011,
+        28,
+        72.879
+      ],
+      "reconstruction": false
+    },
+    {
+      "id": "north-window",
+      "name": "The Great Bend",
+      "viewpoint": "north-window",
+      "reference": "ROTK-V.1",
+      "position": [
+        -18.7,
+        225.52,
+        -73.16
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "service-yards",
+      "name": "Below the Citadel",
+      "viewpoint": "service-yards",
+      "reference": "reconstruction",
+      "position": [
+        9.82,
+        181,
+        -102.42
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "north-row",
+      "name": "The Northern Row",
+      "viewpoint": "north-row",
+      "reference": "reconstruction",
+      "position": [
+        -106.66,
+        3.92,
+        -247.933
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "stalls",
+      "name": "Under the Awning",
+      "viewpoint": "stalls",
+      "reference": "reconstruction",
+      "position": [
+        189.01,
+        72.578,
+        79.786
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "well",
+      "name": "The Street Well",
+      "viewpoint": "well",
+      "reference": "reconstruction",
+      "position": [
+        162.665,
+        72.766,
+        121.111
+      ],
+      "reconstruction": true
+    },
+    {
+      "id": "wall-walk",
+      "name": "On the Seventh Wall",
+      "viewpoint": "wall-walk",
+      "reference": "HoME-IX",
+      "position": [
+        3.663,
+        229.54,
+        80.267
+      ],
       "reconstruction": true
     }
   ],
@@ -1875,18 +4811,195 @@
     "source": "assets/source/citadel.py",
     "reference": "ROTK-V.1; reconstruction",
     "portal": [
-      89.638,
-      200,
-      36.297
+      103.4,
+      195.9,
+      25.75
     ],
     "gate": [
       84,
       213.36,
       0
     ],
-    "approachLength": 131.41,
-    "coveredLength": 83.41,
+    "portalDirection": [
+      1,
+      0
+    ],
+    "recessX": [
+      103.4,
+      119.85
+    ],
+    "approachLength": 129.09,
+    "coveredLength": 81.09,
     "royalPrecinct": {
+      "northWalk": [
+        [
+          12.3,
+          213.61,
+          0
+        ],
+        [
+          17,
+          213.61,
+          0
+        ],
+        [
+          17,
+          213.61,
+          -17
+        ],
+        [
+          12.25,
+          213.61,
+          -22
+        ],
+        [
+          6.38,
+          213.61,
+          -26.12
+        ],
+        [
+          6.38,
+          213.61,
+          -43.8
+        ],
+        [
+          5.68,
+          213.61,
+          -45.05
+        ],
+        [
+          4.14,
+          213.61,
+          -47.1
+        ],
+        [
+          4,
+          213.61,
+          -48.92
+        ],
+        [
+          1,
+          213.61,
+          -50.66
+        ],
+        [
+          -0.16,
+          213.61,
+          -52.28
+        ],
+        [
+          -6.68,
+          213.61,
+          -52.28
+        ],
+        [
+          -6.68,
+          213.61,
+          -58.61
+        ],
+        [
+          -6.68,
+          213.76000000000002,
+          -62.4
+        ],
+        [
+          -6.68,
+          218.085,
+          -69.6
+        ],
+        [
+          -6.68,
+          218.085,
+          -70.91
+        ],
+        [
+          -10.04,
+          218.085,
+          -70.91
+        ],
+        [
+          -10.04,
+          218.085,
+          -69.6
+        ],
+        [
+          -10.04,
+          222.56,
+          -62.4
+        ],
+        [
+          -10.04,
+          222.56,
+          -61.57
+        ],
+        [
+          -18.7,
+          222.56,
+          -61.57
+        ],
+        [
+          -18.7,
+          222.56,
+          -69.45
+        ],
+        [
+          -18.7,
+          223.10700000000003,
+          -71.01
+        ]
+      ],
+      "storesWalk": [
+        [
+          -8.75,
+          213.61,
+          -23.7
+        ],
+        [
+          -8.75,
+          213.61,
+          -22.3
+        ],
+        [
+          -8.75,
+          210.57000000000002,
+          -17.5
+        ],
+        [
+          -8.75,
+          210.57000000000002,
+          -16.66
+        ],
+        [
+          -8.75,
+          207.53000000000003,
+          -11.86
+        ],
+        [
+          -8.75,
+          207.53000000000003,
+          -11.02
+        ],
+        [
+          -8.75,
+          204.49000000000004,
+          -6.22
+        ],
+        [
+          -8.75,
+          204.49,
+          -3.3900000000000023
+        ],
+        [
+          -15.083333333333334,
+          204.49,
+          -3.3900000000000023
+        ],
+        [
+          -15.083333333333334,
+          204.49,
+          -1.6300000000000023
+        ]
+      ],
       "hall": [
         -20,
         0
@@ -1896,12 +5009,99 @@
         0
       ],
       "residence": [
-        -63,
+        -61.6,
         0
       ],
       "feastHall": [
         -15,
         -39
+      ],
+      "northGuestHouse": [
+        -16,
+        -66
+      ],
+      "guardMess": [
+        13,
+        -64.46
+      ],
+      "buttery": [
+        -15.083333333333334,
+        -0.5600000000000023
+      ],
+      "northDoor": [
+        -8.75,
+        213.61,
+        -22.96
+      ],
+      "butteryFloor": 204.49,
+      "northLane": [
+        [
+          12.3,
+          0
+        ],
+        [
+          17,
+          0
+        ],
+        [
+          17,
+          -17
+        ],
+        [
+          12.25,
+          -22
+        ],
+        [
+          6.38,
+          -26.12
+        ],
+        [
+          6.38,
+          -43.8
+        ],
+        [
+          5.68,
+          -45.05
+        ],
+        [
+          4.14,
+          -47.1
+        ],
+        [
+          4,
+          -48.92
+        ],
+        [
+          1,
+          -50.66
+        ],
+        [
+          -0.16,
+          -52.28
+        ],
+        [
+          -6.68,
+          -52.28
+        ],
+        [
+          -6.68,
+          -58.61
+        ]
+      ],
+      "northChamberFloor": 222.56,
+      "northWindows": [
+        [
+          -21.7,
+          -72.75
+        ],
+        [
+          -18.7,
+          -72.75
+        ],
+        [
+          -15.7,
+          -72.75
+        ]
       ],
       "whiteTree": [
         36,
@@ -1916,87 +5116,111 @@
     },
     "towers": [
       {
-        "angle": -2.28,
+        "angle": -2.9627937030769655,
         "position": [
-          -56.917,
-          177.5,
-          -66.326
+          -79.069,
+          213.36,
+          -14.29
         ],
         "radius": 4.6,
-        "top": 240.5
+        "top": 237.95,
+        "besideGate": false,
+        "cap": "roof"
       },
       {
-        "angle": -1.42,
+        "angle": -2.0651958020513104,
         "position": [
-          13.13,
-          177.5,
-          -86.408
+          -38.126,
+          213.36,
+          -70.728
         ],
         "radius": 4.6,
-        "top": 243.3
+        "top": 241.05,
+        "besideGate": false,
+        "cap": "roof_warm"
       },
       {
-        "angle": -0.62,
+        "angle": -1.1675979010256552,
         "position": [
-          71.133,
-          177.5,
-          -50.782
+          31.526,
+          213.36,
+          -73.907
         ],
         "radius": 4.6,
-        "top": 240.5
+        "top": 237.51,
+        "besideGate": false,
+        "cap": "roof"
       },
       {
-        "angle": 0.62,
+        "angle": -0.27,
         "position": [
-          71.133,
-          177.5,
-          50.782
+          77.439,
+          213.36,
+          -21.432
         ],
         "radius": 4.6,
-        "top": 241.7
+        "top": 242.65,
+        "besideGate": true,
+        "cap": "verdigris"
       },
       {
-        "angle": 1.42,
+        "angle": 0.6275979010256552,
         "position": [
-          13.13,
-          177.5,
-          86.408
+          65.039,
+          213.36,
+          47.182
         ],
         "radius": 4.6,
-        "top": 242.1
+        "top": 238.85,
+        "besideGate": false,
+        "cap": "roof"
       },
       {
-        "angle": 2.28,
+        "angle": 1.5251958020513103,
         "position": [
-          -56.917,
-          177.5,
-          66.326
+          3.663,
+          213.36,
+          80.266
         ],
         "radius": 4.6,
-        "top": 241.7
+        "top": 240.42,
+        "besideGate": false,
+        "cap": "roof_warm"
       },
       {
-        "angle": 3.141592653589793,
+        "angle": 2.4227937030769655,
         "position": [
-          -87.4,
-          177.5,
-          0
+          -60.471,
+          213.36,
+          52.909
         ],
         "radius": 4.6,
-        "top": 240.5
+        "top": 238.45,
+        "besideGate": false,
+        "cap": "roof"
       }
     ]
   },
   "counts": {
-    "houses": 815,
-    "houseKits": 747,
+    "houses": 792,
+    "wings": 125,
+    "raised": 408,
+    "addedFloors": 556,
+    "outsideStairs": 46,
+    "crossLaneArches": 16,
+    "emptyCourts": 14,
+    "houseKits": 756,
     "towers": 19,
     "terraces": 7,
     "districts": 20,
-    "authoredSurfaceSets": 6,
-    "landscapeTrees": 2106,
+    "authoredSurfaceSets": 7,
+    "scannedSurfaceSets": 10,
+    "ruinedLots": 634,
+    "thornBushes": 8061,
+    "fieldWalls": 113,
+    "landscapeTrees": 43534,
     "horses": 64,
-    "population": 614
+    "population": 889
   },
   "terrain": {
     "westernWalls": [
@@ -2073,6 +5297,12 @@
     ],
     "source": "assets/source/city.py:terrain_height",
     "nearStep": 24,
+    "cragStep": 8,
+    "regionalRidgeSplits": [
+      2,
+      3,
+      4
+    ],
     "distantStep": 145,
     "mindolluinPeak": [
       -2250,
@@ -2159,7 +5389,7 @@
       ]
     ],
     "placement": "White Mountains extend west-northwest from Mindolluin; Ephel Duath lies east of Anduin and runs north-south",
-    "reference": "film-arrival-amc; tolkien-1948; exact crest positions and elevations reconstructed",
+    "reference": "tolkien-1948; ROTK V.1; exact crest positions and elevations reconstructed",
     "precipice": {
       "source": "assets/source/hill.py:precipice_cap",
       "axisX": -425,
@@ -2179,7 +5409,7 @@
         -1000,
         -60
       ],
-      "reference": "reconstruction; film-arrival-amc"
+      "reference": "ROTK V.1; local contours reconstructed"
     },
     "hillPatch": {
       "source": "assets/source/hill.py:hill_relief",
@@ -2193,7 +5423,7 @@
         4.012,
         4.006
       ],
-      "reference": "reconstruction; Weta environment and film arrival"
+      "reference": "ROTK V.1, tolkien-1948; local relief reconstructed"
     },
     "rathDinen": {
       "source": "assets/source/hill.py:rath_dinen",
@@ -2453,6 +5683,10 @@
     }
   },
   "sources": {
+    "Kings-Letter": "https://www.tolkienestate.com/painting/calligraphy/",
+    "Letter-211": "https://www.tolkienestate.com/letters/letter-to-a-reader-rhona-beare-oct-1958/",
+    "FOTR-II.2": "The Fellowship of the Ring, Book II, chapter 2",
+    "HoME-IX": "Sauron Defeated, Many Partings, the plan of the Citadel",
     "film-arrival": "https://en.wikipedia.org/wiki/Minas_Tirith#Film",
     "film-arrival-amc": "https://www.amctheatres.com/movies/lord-of-the-rings-return-of-the-king-2024-76432",
     "weta-003": "https://www.wetanz.com/us/minas-tirith",
@@ -2463,106 +5697,115 @@
     "ROTK-V.7": "The Return of the King, Book V, chapter 7",
     "ROTK-V.8": "The Return of the King, Book V, chapter 8",
     "ROTK-VI.5": "The Return of the King, Book VI, chapter 5",
+    "TTT-IV.4": "The Two Towers, Book IV, chapter 4",
     "reconstruction": "Original reconstruction; not directly shown by primary sources"
   },
   "decodedBytes": {
-    "assets/structure.glb": 28349544,
-    "assets/landmarks.glb": 9341310,
-    "assets/landscape-low.glb": 4574520,
-    "assets/city-distant.glb": 5544942,
-    "assets/collision.glb": 10811712,
-    "assets/landscape-near.glb": 5135208,
-    "assets/farms-and-orchards.glb": 450584,
-    "assets/level-1-north-2-high.glb": 6772582,
-    "assets/level-1-north-2-mid.glb": 337528,
-    "assets/level-1-north-3-high.glb": 4865074,
-    "assets/level-1-north-3-mid.glb": 243404,
-    "assets/level-1-north-4-high.glb": 5888478,
-    "assets/level-1-north-4-mid.glb": 319496,
-    "assets/level-1-north-high.glb": 5784134,
-    "assets/level-1-north-mid.glb": 629952,
-    "assets/level-1-south-2-high.glb": 5472504,
-    "assets/level-1-south-2-mid.glb": 272752,
-    "assets/level-1-south-3-high.glb": 4878214,
-    "assets/level-1-south-3-mid.glb": 243392,
-    "assets/level-1-south-4-high.glb": 4293602,
-    "assets/level-1-south-4-mid.glb": 214212,
-    "assets/level-1-south-high.glb": 5707038,
-    "assets/level-1-south-mid.glb": 343044,
-    "assets/level-2-north-2-high.glb": 2262396,
-    "assets/level-2-north-2-mid.glb": 150512,
-    "assets/level-2-north-high.glb": 3817456,
-    "assets/level-2-north-mid.glb": 235272,
-    "assets/level-2-south-2-high.glb": 3925270,
-    "assets/level-2-south-2-mid.glb": 237520,
-    "assets/level-2-south-high.glb": 4390374,
-    "assets/level-2-south-mid.glb": 303156,
-    "assets/level-3-north-high.glb": 5994508,
-    "assets/level-3-north-mid.glb": 377080,
-    "assets/level-3-south-high.glb": 5676634,
-    "assets/level-3-south-mid.glb": 334622,
-    "assets/level-4-north-high.glb": 3838454,
-    "assets/level-4-north-mid.glb": 224300,
-    "assets/level-4-south-high.glb": 4570584,
-    "assets/level-4-south-mid.glb": 291324,
-    "assets/level-5-north-high.glb": 3546154,
-    "assets/level-5-north-mid.glb": 256452,
-    "assets/level-5-south-high.glb": 2975866,
-    "assets/level-5-south-mid.glb": 197592,
-    "assets/level-6-north-high.glb": 2613204,
-    "assets/level-6-north-mid.glb": 262680,
-    "assets/level-6-south-high.glb": 1148280,
-    "assets/level-6-south-mid.glb": 104124,
-    "assets/tower-hall.glb": 887824
+    "assets/structure.glb": 79893630,
+    "assets/courts.glb": 73542844,
+    "assets/landmarks.glb": 79099994,
+    "assets/landscape-low.glb": 89053516,
+    "assets/city-distant.glb": 19327780,
+    "assets/collision.glb": 104681004,
+    "assets/landscape-near.glb": 46346368,
+    "assets/farms-and-orchards.glb": 8208768,
+    "assets/figures.glb": 1403288,
+    "assets/landscape-ascent.glb": 8026934,
+    "assets/level-1-north-2-high.glb": 18307568,
+    "assets/level-1-north-2-mid.glb": 1349770,
+    "assets/level-1-north-3-high.glb": 12140060,
+    "assets/level-1-north-3-mid.glb": 1030450,
+    "assets/level-1-north-4-high.glb": 14721174,
+    "assets/level-1-north-4-mid.glb": 1074090,
+    "assets/level-1-north-high.glb": 16628912,
+    "assets/level-1-north-mid.glb": 3918998,
+    "assets/level-1-south-2-high.glb": 13552080,
+    "assets/level-1-south-2-mid.glb": 1093916,
+    "assets/level-1-south-3-high.glb": 11997372,
+    "assets/level-1-south-3-mid.glb": 1072846,
+    "assets/level-1-south-4-high.glb": 10600426,
+    "assets/level-1-south-4-mid.glb": 771928,
+    "assets/level-1-south-high.glb": 13146606,
+    "assets/level-1-south-mid.glb": 1106956,
+    "assets/level-2-north-2-high.glb": 6033418,
+    "assets/level-2-north-2-mid.glb": 482610,
+    "assets/level-2-north-high.glb": 8900274,
+    "assets/level-2-north-mid.glb": 760884,
+    "assets/level-2-south-2-high.glb": 8407396,
+    "assets/level-2-south-2-mid.glb": 666166,
+    "assets/level-2-south-high.glb": 10433362,
+    "assets/level-2-south-mid.glb": 830552,
+    "assets/level-3-north-high.glb": 12893320,
+    "assets/level-3-north-mid.glb": 914840,
+    "assets/level-3-south-high.glb": 17339234,
+    "assets/level-3-south-mid.glb": 868866,
+    "assets/level-4-north-high.glb": 7674372,
+    "assets/level-4-north-mid.glb": 556884,
+    "assets/level-4-south-high.glb": 9018542,
+    "assets/level-4-south-mid.glb": 745154,
+    "assets/level-5-north-high.glb": 6933252,
+    "assets/level-5-north-mid.glb": 555060,
+    "assets/level-5-south-high.glb": 5813648,
+    "assets/level-5-south-mid.glb": 494474,
+    "assets/level-6-north-high.glb": 7018028,
+    "assets/level-6-north-mid.glb": 823148,
+    "assets/level-6-south-high.glb": 2257906,
+    "assets/level-6-south-mid.glb": 234380,
+    "assets/tower-hall.glb": 8908088,
+    "assets/woodland.glb": 6635520
   },
   "assetBytes": {
-    "assets/structure.glb": 8982604,
-    "assets/landmarks.glb": 3285664,
-    "assets/landscape-low.glb": 1674124,
-    "assets/city-distant.glb": 2208240,
-    "assets/collision.glb": 3459816,
-    "assets/landscape-near.glb": 1682284,
-    "assets/farms-and-orchards.glb": 335648,
-    "assets/level-1-north-2-high.glb": 2164232,
-    "assets/level-1-north-2-mid.glb": 134208,
-    "assets/level-1-north-3-high.glb": 1541952,
-    "assets/level-1-north-3-mid.glb": 99236,
-    "assets/level-1-north-4-high.glb": 1889716,
-    "assets/level-1-north-4-mid.glb": 128180,
-    "assets/level-1-north-high.glb": 1858620,
-    "assets/level-1-north-mid.glb": 247272,
-    "assets/level-1-south-2-high.glb": 1761908,
-    "assets/level-1-south-2-mid.glb": 111300,
-    "assets/level-1-south-3-high.glb": 1539816,
-    "assets/level-1-south-3-mid.glb": 98868,
-    "assets/level-1-south-4-high.glb": 1390348,
-    "assets/level-1-south-4-mid.glb": 90224,
-    "assets/level-1-south-high.glb": 1826012,
-    "assets/level-1-south-mid.glb": 136144,
-    "assets/level-2-north-2-high.glb": 776496,
-    "assets/level-2-north-2-mid.glb": 65744,
-    "assets/level-2-north-high.glb": 1235024,
-    "assets/level-2-north-mid.glb": 97232,
-    "assets/level-2-south-2-high.glb": 1245260,
-    "assets/level-2-south-2-mid.glb": 96052,
-    "assets/level-2-south-high.glb": 1422236,
-    "assets/level-2-south-mid.glb": 121736,
-    "assets/level-3-north-high.glb": 1892388,
-    "assets/level-3-north-mid.glb": 144116,
-    "assets/level-3-south-high.glb": 1768344,
-    "assets/level-3-south-mid.glb": 133512,
-    "assets/level-4-north-high.glb": 1222932,
-    "assets/level-4-north-mid.glb": 91416,
-    "assets/level-4-south-high.glb": 1455752,
-    "assets/level-4-south-mid.glb": 114620,
-    "assets/level-5-north-high.glb": 1148376,
-    "assets/level-5-north-mid.glb": 103844,
-    "assets/level-5-south-high.glb": 1020252,
-    "assets/level-5-south-mid.glb": 82156,
-    "assets/level-6-north-high.glb": 893208,
-    "assets/level-6-north-mid.glb": 99520,
-    "assets/level-6-south-high.glb": 408008,
-    "assets/level-6-south-mid.glb": 49224,
-    "assets/tower-hall.glb": 330168
+    "assets/structure.glb": 24779048,
+    "assets/courts.glb": 24304592,
+    "assets/landmarks.glb": 24393672,
+    "assets/landscape-low.glb": 33791808,
+    "assets/city-distant.glb": 6991124,
+    "assets/collision.glb": 28221228,
+    "assets/landscape-near.glb": 15760812,
+    "assets/farms-and-orchards.glb": 4064376,
+    "assets/figures.glb": 746884,
+    "assets/landscape-ascent.glb": 3267416,
+    "assets/level-1-north-2-high.glb": 6173504,
+    "assets/level-1-north-2-mid.glb": 498324,
+    "assets/level-1-north-3-high.glb": 4124500,
+    "assets/level-1-north-3-mid.glb": 375308,
+    "assets/level-1-north-4-high.glb": 4980624,
+    "assets/level-1-north-4-mid.glb": 403632,
+    "assets/level-1-north-high.glb": 5505772,
+    "assets/level-1-north-mid.glb": 1288072,
+    "assets/level-1-south-2-high.glb": 4662076,
+    "assets/level-1-south-2-mid.glb": 404484,
+    "assets/level-1-south-3-high.glb": 4074532,
+    "assets/level-1-south-3-mid.glb": 389516,
+    "assets/level-1-south-4-high.glb": 3675860,
+    "assets/level-1-south-4-mid.glb": 292076,
+    "assets/level-1-south-high.glb": 4454820,
+    "assets/level-1-south-mid.glb": 412000,
+    "assets/level-2-north-2-high.glb": 2080796,
+    "assets/level-2-north-2-mid.glb": 184396,
+    "assets/level-2-north-high.glb": 3076448,
+    "assets/level-2-north-mid.glb": 280440,
+    "assets/level-2-south-2-high.glb": 2851264,
+    "assets/level-2-south-2-mid.glb": 246492,
+    "assets/level-2-south-high.glb": 3606776,
+    "assets/level-2-south-mid.glb": 309236,
+    "assets/level-3-north-high.glb": 4339664,
+    "assets/level-3-north-mid.glb": 336388,
+    "assets/level-3-south-high.glb": 5759168,
+    "assets/level-3-south-mid.glb": 323636,
+    "assets/level-4-north-high.glb": 2623908,
+    "assets/level-4-north-mid.glb": 212396,
+    "assets/level-4-south-high.glb": 3068796,
+    "assets/level-4-south-mid.glb": 277256,
+    "assets/level-5-north-high.glb": 2380316,
+    "assets/level-5-north-mid.glb": 211104,
+    "assets/level-5-south-high.glb": 2005448,
+    "assets/level-5-south-mid.glb": 190516,
+    "assets/level-6-north-high.glb": 2402608,
+    "assets/level-6-north-mid.glb": 289576,
+    "assets/level-6-south-high.glb": 879028,
+    "assets/level-6-south-mid.glb": 104824,
+    "assets/tower-hall.glb": 2924204,
+    "assets/woodland.glb": 4163788
   }
 }

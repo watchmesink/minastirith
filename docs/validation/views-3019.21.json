@@ -1,0 +1,3087 @@
+{
+  "revision": "3019.21",
+  "previous": "5544384",
+  "cameras": [
+    {
+      "view": "arrival",
+      "position": [
+        640,
+        154,
+        703
+      ],
+      "target": [
+        22,
+        116.00000000000001,
+        -11.99999999999999
+      ],
+      "fov": 34,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "watch",
+      "position": [
+        -218.99999999999994,
+        292.0000000000001,
+        -233.9999999999999
+      ],
+      "target": [
+        72.00000000000001,
+        205.00000000000006,
+        -22.000000000000004
+      ],
+      "fov": 45,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "afterglow",
+      "position": [
+        114.99999999999997,
+        234.99999999999991,
+        -685
+      ],
+      "target": [
+        0,
+        205.99999999999997,
+        0
+      ],
+      "fov": 36,
+      "zoom": 1,
+      "light": "evening",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "mindolluin",
+      "position": [
+        3100.000000000002,
+        1350.0000000000002,
+        3350
+      ],
+      "target": [
+        -1450,
+        660,
+        -550
+      ],
+      "fov": 52,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "approach",
+      "position": [
+        1234.000000000003,
+        4.999999999999801,
+        -113.56000000000027
+      ],
+      "target": [
+        8,
+        139,
+        0
+      ],
+      "fov": 26,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 31,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "gate",
+      "position": [
+        393,
+        8,
+        22.000000000000004
+      ],
+      "target": [
+        313,
+        16,
+        0
+      ],
+      "fov": 48,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "terraces",
+      "position": [
+        335,
+        137,
+        281
+      ],
+      "target": [
+        39,
+        115,
+        12.00000000000001
+      ],
+      "fov": 52,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "citadel",
+      "position": [
+        66.9999999999999,
+        219.29999999999998,
+        -15.000000000000005
+      ],
+      "target": [
+        -20.000000000000103,
+        250.99999999999997,
+        0
+      ],
+      "fov": 72,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "palace",
+      "position": [
+        119.99999999999997,
+        310,
+        169.99999999999994
+      ],
+      "target": [
+        -21,
+        243,
+        -2
+      ],
+      "fov": 41,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "high-court",
+      "position": [
+        34.599999999999994,
+        217.62,
+        -10.599999999999998
+      ],
+      "target": [
+        0,
+        229,
+        0
+      ],
+      "fov": 62,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "throne",
+      "position": [
+        -9.55,
+        216.12000000000003,
+        1.6195953918723745e-15
+      ],
+      "target": [
+        -36,
+        221.30000000000004,
+        0
+      ],
+      "fov": 69,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "kings-house",
+      "position": [
+        -44.21,
+        227.40000000000003,
+        35.72
+      ],
+      "target": [
+        -59,
+        222.36000000000004,
+        -1.9999999999999998
+      ],
+      "fov": 49,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "tree",
+      "position": [
+        43.65,
+        216.22,
+        -14.96
+      ],
+      "target": [
+        37.58,
+        218.46,
+        0.05
+      ],
+      "fov": 51.5,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "seventh-gate",
+      "position": [
+        127,
+        217.54,
+        -0.9299999999999992
+      ],
+      "target": [
+        99,
+        224.7,
+        0.12
+      ],
+      "fov": 55,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "prow",
+      "position": [
+        360.0000000000002,
+        249.99999999999997,
+        30.00000000000002
+      ],
+      "target": [
+        150,
+        208,
+        0
+      ],
+      "fov": 50,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "healing",
+      "position": [
+        55.000000000000014,
+        201.00000000000003,
+        143
+      ],
+      "target": [
+        6.000000000000001,
+        182.00000000000003,
+        109.00000000000003
+      ],
+      "fov": 50,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "hallows",
+      "position": [
+        -283.9999999999999,
+        152.53,
+        4.509999999999996
+      ],
+      "target": [
+        -375.9999999999999,
+        155.65,
+        -0.9999999999999998
+      ],
+      "fov": 69,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "fen-hollen",
+      "position": [
+        -232,
+        196,
+        -72.00000000000003
+      ],
+      "target": [
+        -142,
+        166,
+        0
+      ],
+      "fov": 50,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "shoulder",
+      "position": [
+        -150.00000000000006,
+        244.99999999999997,
+        -720
+      ],
+      "target": [
+        -230,
+        190,
+        0
+      ],
+      "fov": 44,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "west-walls",
+      "position": [
+        -512,
+        276,
+        -446.99999999999994
+      ],
+      "target": [
+        -151,
+        118,
+        -89.00000000000001
+      ],
+      "fov": 46,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "south-walls",
+      "position": [
+        -448,
+        250.99999999999994,
+        428
+      ],
+      "target": [
+        -148,
+        114.99999999999999,
+        122.99999999999999
+      ],
+      "fov": 50,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "orchard",
+      "position": [
+        811,
+        2.3300000000000836,
+        269.3639999999999
+      ],
+      "target": [
+        15,
+        101,
+        0
+      ],
+      "fov": 43,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "riverbank",
+      "position": [
+        18671.14,
+        -2.4000000000000092,
+        -11025.000000000002
+      ],
+      "target": [
+        18763.4,
+        4,
+        -10832.000000000002
+      ],
+      "fov": 58,
+      "zoom": 1,
+      "light": "evening",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "pelennor",
+      "position": [
+        -690.0000000000014,
+        1610.000000000001,
+        -2320
+      ],
+      "target": [
+        3150,
+        35,
+        2520
+      ],
+      "fov": 57,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "anduin",
+      "position": [
+        17820,
+        396,
+        -14549.499999999998
+      ],
+      "target": [
+        18791,
+        5,
+        -15501.499999999998
+      ],
+      "fov": 47,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "causeway",
+      "position": [
+        14813,
+        13.99999999999999,
+        -12640
+      ],
+      "target": [
+        14895,
+        9.999999999999998,
+        -12691
+      ],
+      "fov": 42,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "osgiliath",
+      "position": [
+        18843.000000000004,
+        25.999999999999986,
+        -15545.5
+      ],
+      "target": [
+        18751.000000000004,
+        1,
+        -15433.5
+      ],
+      "fov": 47,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "harlond",
+      "position": [
+        3301.9999999999995,
+        44.00000000000001,
+        4468.8
+      ],
+      "target": [
+        3152.9999999999995,
+        1,
+        4433.8
+      ],
+      "fov": 43,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "overhead",
+      "position": [
+        0,
+        950,
+        0.09999999950101623
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "fov": 44,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "front",
+      "position": [
+        1100,
+        149.99999999999994,
+        6.735557395310443e-14
+      ],
+      "target": [
+        0,
+        112,
+        0
+      ],
+      "fov": 43,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "alley",
+      "position": [
+        192.99999999999997,
+        6.999999999999993,
+        -176.99999999999997
+      ],
+      "target": [
+        149.99999999999997,
+        8.999999999999998,
+        -212.99999999999997
+      ],
+      "fov": 65,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "market",
+      "position": [
+        197.8,
+        82,
+        29.9
+      ],
+      "target": [
+        182.6,
+        73,
+        88.3
+      ],
+      "fov": 62,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "potters",
+      "position": [
+        194.39441,
+        72.863,
+        57.95181
+      ],
+      "target": [
+        200.63877,
+        71.4032,
+        68.09463
+      ],
+      "fov": 32.5,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "fountain",
+      "position": [
+        277.2,
+        2.1200000000000006,
+        -3.539999999999999
+      ],
+      "target": [
+        283.89,
+        1.28,
+        -7.79
+      ],
+      "fov": 54,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "paved-way",
+      "position": [
+        146.97,
+        80.55,
+        -187.26999999999998
+      ],
+      "target": [
+        149.3,
+        72.1,
+        -151.62999999999997
+      ],
+      "fov": 53,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "stables",
+      "position": [
+        1145,
+        8.999999999999996,
+        4.000000000000011
+      ],
+      "target": [
+        1100,
+        2,
+        -27.499999999999993
+      ],
+      "fov": 50,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "guesthouse",
+      "position": [
+        279.7,
+        3.45,
+        -2.1000000000000014
+      ],
+      "target": [
+        279.8,
+        4.82,
+        16.3
+      ],
+      "fov": 66,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "messengers",
+      "position": [
+        -40.42000000000001,
+        181.1,
+        -104.05
+      ],
+      "target": [
+        -30.700000000000003,
+        180.8,
+        -92.1
+      ],
+      "fov": 57,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "townlands",
+      "position": [
+        799,
+        4.480000000000011,
+        336
+      ],
+      "target": [
+        739,
+        12.940000000000001,
+        311
+      ],
+      "fov": 37,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "brook",
+      "position": [
+        750.9999999999999,
+        0.7500000000000018,
+        1055.4
+      ],
+      "target": [
+        723.9999999999999,
+        4.41,
+        1035.6
+      ],
+      "fov": 45,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "south-road",
+      "position": [
+        369,
+        4.220000000000006,
+        154.00000000000003
+      ],
+      "target": [
+        352,
+        6.920000000000002,
+        101.00000000000003
+      ],
+      "fov": 28,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "tenements",
+      "position": [
+        246.1472,
+        2.5600000000000014,
+        81.5201
+      ],
+      "target": [
+        258.57,
+        3.3,
+        71.59
+      ],
+      "fov": 57,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "vaults",
+      "position": [
+        -162.71,
+        38,
+        -158.28000000000003
+      ],
+      "target": [
+        -178.55,
+        41.03,
+        -140.18000000000004
+      ],
+      "fov": 71,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "track",
+      "position": [
+        1090,
+        4.923999999999999,
+        456.163
+      ],
+      "target": [
+        1069,
+        4.613999999999999,
+        446.763
+      ],
+      "fov": 53,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "ridge",
+      "position": [
+        -636,
+        494,
+        -137.00000000000003
+      ],
+      "target": [
+        -24,
+        87,
+        -45.99999999999999
+      ],
+      "fov": 49,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "ascent",
+      "position": [
+        -1060,
+        259.295,
+        1184
+      ],
+      "target": [
+        -1070,
+        266.031,
+        1168
+      ],
+      "fov": 64,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "high-field",
+      "position": [
+        -1332.0000000000002,
+        1030.85,
+        477.0000000000001
+      ],
+      "target": [
+        40.00000000000001,
+        134,
+        -43.00000000000002
+      ],
+      "fov": 29,
+      "zoom": 1,
+      "light": "evening",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "seedling",
+      "position": [
+        -1387.0460000000003,
+        1035.4300000000003,
+        490.889
+      ],
+      "target": [
+        -1378.7900000000002,
+        1035.2200000000003,
+        491.696
+      ],
+      "fov": 24,
+      "zoom": 1,
+      "light": "evening",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "threshold",
+      "position": [
+        319.1,
+        1.8100000000000005,
+        -3.4100000000000015
+      ],
+      "target": [
+        293.95,
+        9.06,
+        1.73
+      ],
+      "fov": 67,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "lookout",
+      "position": [
+        247.40600000000006,
+        216.62,
+        6.282070685586173e-15
+      ],
+      "target": [
+        350,
+        41,
+        0
+      ],
+      "fov": 67,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "anor",
+      "position": [
+        -10.24,
+        291.53,
+        0.30999999999999994
+      ],
+      "target": [
+        -11,
+        291.118,
+        0
+      ],
+      "fov": 48,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "lampwrights",
+      "position": [
+        290.92,
+        1.864000000000001,
+        -9.84
+      ],
+      "target": [
+        284.51,
+        1.9400000000000002,
+        -12.65
+      ],
+      "fov": 52,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "arcade",
+      "position": [
+        249.4534,
+        1.709999999999999,
+        -67.8936
+      ],
+      "target": [
+        266.532,
+        5.45,
+        -68.122
+      ],
+      "fov": 63,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "second-gate",
+      "position": [
+        199.77900000000002,
+        53.76,
+        190.43209999999996
+      ],
+      "target": [
+        192.37100000000004,
+        39.37,
+        149.30009999999996
+      ],
+      "fov": 41,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "third-gate",
+      "position": [
+        148.1499,
+        72.817,
+        -124.785
+      ],
+      "target": [
+        161.7718,
+        75.42,
+        -136.2585
+      ],
+      "fov": 59,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "fourth-gate",
+      "position": [
+        134.22200000000004,
+        122.48000000000002,
+        144.19940000000003
+      ],
+      "target": [
+        135.51640000000003,
+        110.49000000000001,
+        123.73860000000002
+      ],
+      "fov": 56,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "fourth-street",
+      "position": [
+        113.81700000000002,
+        108.41000000000003,
+        129.92640000000003
+      ],
+      "target": [
+        123.23160000000003,
+        111.49000000000002,
+        117.83130000000004
+      ],
+      "fov": 64,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "fifth-gate",
+      "position": [
+        125.77200000000003,
+        160.44,
+        -142.4128
+      ],
+      "target": [
+        120.47030000000002,
+        146.05,
+        -101.47070000000001
+      ],
+      "fov": 41,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "fifth-street",
+      "position": [
+        98.7956,
+        143.98000000000002,
+        -110.99900000000001
+      ],
+      "target": [
+        108.8928,
+        146.98000000000002,
+        -97.25410000000001
+      ],
+      "fov": 63,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "sixth-gate",
+      "position": [
+        86.8995,
+        179.51,
+        61.9571
+      ],
+      "target": [
+        105.4719,
+        182.1,
+        81.8572
+      ],
+      "fov": 61,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "ward",
+      "position": [
+        33.882,
+        194.07599999999996,
+        89.271
+      ],
+      "target": [
+        40.5149,
+        194.39829999999998,
+        91.4849
+      ],
+      "fov": 66,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "viaduct",
+      "position": [
+        158,
+        224.00000000000003,
+        101
+      ],
+      "target": [
+        109,
+        190.00000000000003,
+        38
+      ],
+      "fov": 40,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "seventh-plan",
+      "position": [
+        0,
+        529,
+        0.8199999999900448
+      ],
+      "target": [
+        0,
+        213.4,
+        0
+      ],
+      "fov": 37,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "merethrond",
+      "position": [
+        15.000000000000012,
+        257.4,
+        -66.67
+      ],
+      "target": [
+        -14.209999999999992,
+        226.9,
+        -39.84
+      ],
+      "fov": 46,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "cloister",
+      "position": [
+        9.999999999999993,
+        215.28,
+        49
+      ],
+      "target": [
+        22.5,
+        216.9,
+        39
+      ],
+      "fov": 68,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "north-way",
+      "position": [
+        0.7464000000000013,
+        215.37,
+        -50.30259999999999
+      ],
+      "target": [
+        -11.8,
+        219.9,
+        -59.53999999999999
+      ],
+      "fov": 61,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "mess",
+      "position": [
+        19.939999999999998,
+        215.41000000000003,
+        -56.72
+      ],
+      "target": [
+        11.779999999999998,
+        217.17000000000002,
+        -60.5
+      ],
+      "fov": 64,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "north-room",
+      "position": [
+        -18.77,
+        224.31,
+        -63.53
+      ],
+      "target": [
+        -18.64,
+        224.48,
+        -71.59
+      ],
+      "fov": 67,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "stores",
+      "position": [
+        -4.859999999999999,
+        206.19,
+        -4.3100000000000005
+      ],
+      "target": [
+        -18.81,
+        206.52,
+        -2.06
+      ],
+      "fov": 65,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "five-leagues",
+      "position": [
+        246.51,
+        216.33,
+        7.105427357601002e-15
+      ],
+      "target": [
+        307.9186,
+        215.6553,
+        -51.2689
+      ],
+      "fov": 15,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "woods",
+      "position": [
+        21557,
+        74.938,
+        -13316
+      ],
+      "target": [
+        21621,
+        76.148,
+        -13304
+      ],
+      "fov": 65,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "greensward",
+      "position": [
+        53.8652,
+        179.49,
+        111.56740000000002
+      ],
+      "target": [
+        42.1784,
+        181.14,
+        108.81120000000001
+      ],
+      "fov": 63,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "outwall",
+      "position": [
+        315.693,
+        31.000000000000004,
+        118.882
+      ],
+      "target": [
+        306.011,
+        28,
+        72.879
+      ],
+      "fov": 52,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "north-window",
+      "position": [
+        -20.59549999999999,
+        224.1570000000001,
+        -70.11300000000026
+      ],
+      "target": [
+        30.56885000000001,
+        223.4845750000001,
+        -131.60899300000025
+      ],
+      "fov": 10.37,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "high-ledge",
+      "position": [
+        -768,
+        406.02200000000005,
+        -277.9999999999999
+      ],
+      "target": [
+        0,
+        166,
+        -42
+      ],
+      "fov": 41,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "service-yards",
+      "position": [
+        17.7404,
+        179.52,
+        -111.8805
+      ],
+      "target": [
+        6,
+        183,
+        -98
+      ],
+      "fov": 63,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "north-row",
+      "position": [
+        -99.86509999999998,
+        1.5909999999999997,
+        -238.8968
+      ],
+      "target": [
+        -106.68699999999998,
+        3.54,
+        -247.1621
+      ],
+      "fov": 56,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "stalls",
+      "position": [
+        185.98890000000003,
+        72.68,
+        82.6981
+      ],
+      "target": [
+        190.85480000000004,
+        72.6856,
+        77.2308
+      ],
+      "fov": 58,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "well",
+      "position": [
+        164.4282,
+        72.79399999999997,
+        116.315
+      ],
+      "target": [
+        157.3696,
+        73.08099999999997,
+        127.9199
+      ],
+      "fov": 49,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "wall-walk",
+      "position": [
+        28.5447,
+        223.051,
+        78.8208
+      ],
+      "target": [
+        6.5016,
+        227.94,
+        75.0452
+      ],
+      "fov": 65.1,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    }
+  ],
+  "paired": [
+    {
+      "view": "arrival",
+      "position": [
+        640,
+        154,
+        703
+      ],
+      "target": [
+        22,
+        116.00000000000001,
+        -11.99999999999999
+      ],
+      "fov": 34,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "gate",
+      "position": [
+        393,
+        8,
+        22.000000000000004
+      ],
+      "target": [
+        313,
+        16,
+        0
+      ],
+      "fov": 48,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "front",
+      "position": [
+        1100,
+        149.99999999999994,
+        6.735557395310443e-14
+      ],
+      "target": [
+        0,
+        112,
+        0
+      ],
+      "fov": 43,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "terraces",
+      "position": [
+        335,
+        137,
+        281
+      ],
+      "target": [
+        39,
+        115,
+        12.00000000000001
+      ],
+      "fov": 52,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "palace",
+      "position": [
+        119.99999999999997,
+        310,
+        169.99999999999994
+      ],
+      "target": [
+        -21,
+        243,
+        -2
+      ],
+      "fov": 41,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "high-court",
+      "position": [
+        34.599999999999994,
+        217.62,
+        -10.599999999999998
+      ],
+      "target": [
+        0,
+        229,
+        0
+      ],
+      "fov": 62,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "throne",
+      "position": [
+        -9.55,
+        216.12000000000003,
+        1.6195953918723745e-15
+      ],
+      "target": [
+        -36,
+        221.30000000000004,
+        0
+      ],
+      "fov": 69,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "tree",
+      "position": [
+        43.65,
+        216.22,
+        -14.96
+      ],
+      "target": [
+        37.58,
+        218.46,
+        0.05
+      ],
+      "fov": 51.5,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "watch",
+      "position": [
+        -218.99999999999994,
+        292.0000000000001,
+        -233.9999999999999
+      ],
+      "target": [
+        72.00000000000001,
+        205.00000000000006,
+        -22.000000000000004
+      ],
+      "fov": 45,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "healing",
+      "position": [
+        55.000000000000014,
+        201.00000000000003,
+        143
+      ],
+      "target": [
+        6.000000000000001,
+        182.00000000000003,
+        109.00000000000003
+      ],
+      "fov": 50,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "high-ledge",
+      "position": [
+        -768,
+        406.02200000000005,
+        -277.9999999999999
+      ],
+      "target": [
+        0,
+        166,
+        -42
+      ],
+      "fov": 41,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "seventh-plan",
+      "position": [
+        0,
+        529,
+        0.8199999999900448
+      ],
+      "target": [
+        0,
+        213.4,
+        0
+      ],
+      "fov": 37,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "market",
+      "position": [
+        197.8,
+        82,
+        29.9
+      ],
+      "target": [
+        182.6,
+        73,
+        88.3
+      ],
+      "fov": 62,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "tenements",
+      "position": [
+        246.1472,
+        2.5600000000000014,
+        81.5201
+      ],
+      "target": [
+        258.57,
+        3.3,
+        71.59
+      ],
+      "fov": 57,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "alley",
+      "position": [
+        192.99999999999997,
+        6.999999999999993,
+        -176.99999999999997
+      ],
+      "target": [
+        149.99999999999997,
+        8.999999999999998,
+        -212.99999999999997
+      ],
+      "fov": 65,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "guesthouse",
+      "position": [
+        279.7,
+        3.45,
+        -2.1000000000000014
+      ],
+      "target": [
+        279.8,
+        4.82,
+        16.3
+      ],
+      "fov": 66,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "approach",
+      "position": [
+        1234.000000000003,
+        4.999999999999801,
+        -113.56000000000027
+      ],
+      "target": [
+        8,
+        139,
+        0
+      ],
+      "fov": 26,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "riverbank",
+      "position": [
+        18671.14,
+        -2.4000000000000092,
+        -11025.000000000002
+      ],
+      "target": [
+        18763.4,
+        4,
+        -10832.000000000002
+      ],
+      "fov": 58,
+      "zoom": 1,
+      "light": "evening",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "north-row",
+      "position": [
+        -99.86509999999998,
+        1.5909999999999997,
+        -238.8968
+      ],
+      "target": [
+        -106.68699999999998,
+        3.54,
+        -247.1621
+      ],
+      "fov": 56,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "well",
+      "position": [
+        164.4282,
+        72.79399999999997,
+        116.315
+      ],
+      "target": [
+        157.3696,
+        73.08099999999997,
+        127.9199
+      ],
+      "fov": 49,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "overhead",
+      "position": [
+        0,
+        950,
+        0.09999999950101623
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "fov": 44,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "stables",
+      "position": [
+        1145,
+        8.999999999999996,
+        4.000000000000011
+      ],
+      "target": [
+        1100,
+        2,
+        -27.499999999999993
+      ],
+      "fov": 50,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "kings-house",
+      "position": [
+        -44.21,
+        227.4,
+        35.72
+      ],
+      "target": [
+        -59,
+        222.36,
+        -1.9999999999999996
+      ],
+      "fov": 49,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "west-walls",
+      "position": [
+        -512,
+        276,
+        -446.99999999999994
+      ],
+      "target": [
+        -151,
+        118,
+        -89.00000000000001
+      ],
+      "fov": 46,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "ward",
+      "position": [
+        33.882,
+        194.07599999999996,
+        89.271
+      ],
+      "target": [
+        40.5149,
+        194.39829999999998,
+        91.4849
+      ],
+      "fov": 66,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    }
+  ],
+  "vertical": [
+    {
+      "view": "high-ledge",
+      "position": [
+        -729.6,
+        427.18999999999994,
+        -213.99999999999994
+      ],
+      "target": [
+        0,
+        116,
+        -39
+      ],
+      "fov": 59,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1152,
+        2592
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "watch",
+      "position": [
+        -302,
+        366,
+        -224.99999999999997
+      ],
+      "target": [
+        57,
+        135,
+        -41
+      ],
+      "fov": 75,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1152,
+        2592
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "ridge",
+      "position": [
+        -680.9999999999999,
+        538.9999999999999,
+        -593.0000000000001
+      ],
+      "target": [
+        16.999999999999996,
+        166.99999999999997,
+        -31.999999999999993
+      ],
+      "fov": 59,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1152,
+        2592
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "arrival",
+      "position": [
+        815.0000000000007,
+        165.00000000000017,
+        1187.0000000000011
+      ],
+      "target": [
+        27,
+        132,
+        -7.000000000000004
+      ],
+      "fov": 56,
+      "zoom": 1,
+      "light": "daylight",
+      "viewport": [
+        1152,
+        2592
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    }
+  ],
+  "morning": [
+    {
+      "view": "tree",
+      "position": [
+        43.65,
+        216.22,
+        -14.96
+      ],
+      "target": [
+        37.58,
+        218.46,
+        0.05
+      ],
+      "fov": 51.5,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "watch",
+      "position": [
+        -218.99999999999994,
+        292.0000000000001,
+        -233.9999999999999
+      ],
+      "target": [
+        72.00000000000001,
+        205.00000000000006,
+        -22.000000000000004
+      ],
+      "fov": 45,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "arrival",
+      "position": [
+        640,
+        154,
+        703
+      ],
+      "target": [
+        22,
+        116.00000000000001,
+        -11.99999999999999
+      ],
+      "fov": 34,
+      "zoom": 1,
+      "light": "morning",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    }
+  ],
+  "evening": [
+    {
+      "view": "tree",
+      "position": [
+        43.65,
+        216.22,
+        -14.96
+      ],
+      "target": [
+        37.58,
+        218.46,
+        0.05
+      ],
+      "fov": 51.5,
+      "zoom": 1,
+      "light": "evening",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "arrival",
+      "position": [
+        640,
+        154,
+        703
+      ],
+      "target": [
+        22,
+        116.00000000000001,
+        -11.99999999999999
+      ],
+      "fov": 34,
+      "zoom": 1,
+      "light": "evening",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "watch",
+      "position": [
+        -218.99999999999994,
+        292.0000000000001,
+        -233.9999999999999
+      ],
+      "target": [
+        72.00000000000001,
+        205.00000000000006,
+        -22.000000000000004
+      ],
+      "fov": 45,
+      "zoom": 1,
+      "light": "evening",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "gate",
+      "position": [
+        393,
+        8,
+        22.000000000000004
+      ],
+      "target": [
+        313,
+        16,
+        0
+      ],
+      "fov": 48,
+      "zoom": 1,
+      "light": "evening",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "afterglow",
+      "position": [
+        114.99999999999997,
+        234.99999999999991,
+        -685
+      ],
+      "target": [
+        0,
+        205.99999999999997,
+        0
+      ],
+      "fov": 36,
+      "zoom": 1,
+      "light": "evening",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "riverbank",
+      "position": [
+        18671.14,
+        -2.4000000000000092,
+        -11025.000000000002
+      ],
+      "target": [
+        18763.4,
+        4,
+        -10832.000000000002
+      ],
+      "fov": 58,
+      "zoom": 1,
+      "light": "evening",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    }
+  ],
+  "telescope": [
+    {
+      "view": "north-window",
+      "position": [
+        -20.59549999999999,
+        224.1570000000001,
+        -70.11300000000026
+      ],
+      "target": [
+        30.56885000000001,
+        223.4845750000001,
+        -131.60899300000025
+      ],
+      "fov": 10.37,
+      "zoom": 9,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "five-leagues",
+      "position": [
+        246.51,
+        216.33,
+        7.105427357601002e-15
+      ],
+      "target": [
+        307.9186,
+        215.6553,
+        -51.2689
+      ],
+      "fov": 15,
+      "zoom": 9,
+      "light": "daylight",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    }
+  ],
+  "matches": "Same position and target to 0.01 mm, field of view, light preset, quality, viewport and drawing buffer. 3019.21 holds one simulation instant for each photograph. Earlier poses can differ."
+}

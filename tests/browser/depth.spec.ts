@@ -1,0 +1,100 @@
+import { test,expect } from '@playwright/test';
+import sharp from 'sharp';
+
+test('keeps the same valley, shadows and pool with or without EXT_clip_control',async({page})=>{
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{
+    if(m.type()==='error'||/GL_INVALID|Shader Error|WebGL warning/i.test(m.text()))errors.push(m.text());
+  });
+  await page.setViewportSize({width:960,height:600});
+  const capture=async(forceStandard:boolean)=>{
+    await page.goto('/?view=watch&hud=off&light=daylight');
+    const result=[];
+    for(const view of ['watch','tree']){
+      if(view!=='watch')await page.evaluate(id=>window.__MINAS__!.visit(id,true),view);
+      await page.waitForFunction(id=>{
+        const a=window.__MINAS__;
+        return a?.currentView.id===id&&a.detailReady&&a.readyToCapture;
+      },view);
+      const state=await page.evaluate(()=>{
+        const a=window.__MINAS__!,gl=a.renderer.getContext();
+        return {supported:!!gl.getExtension('EXT_clip_control'),reversed:a.camera.reversedDepth,
+          sun:a.atmosphere.sun.shadow.camera.reversedDepth,gl:gl.getError()};
+      });
+      if(forceStandard)expect(state.supported).toBeFalsy();
+      expect(state.reversed).toBe(state.supported);
+      expect(state.sun).toBe(state.supported);
+      expect(state.gl).toBe(0);
+      // Reject a missing sky, a white frame, inverted fog or shadow acne.
+      // Downsampling keeps animated drops and individual walkers out of the comparison.
+      const image=await page.screenshot();
+      const pixels=await sharp(image).resize(96,60).removeAlpha().raw().toBuffer();
+      const mean=pixels.reduce((a,b)=>a+b,0)/pixels.length;
+      expect(mean).toBeGreaterThan(38);
+      expect(mean).toBeLessThan(220);
+      result.push(pixels);
+    }
+    return result;
+  };
+  const native=await capture(false);
+  await page.addInitScript(()=>{
+    const api=WebGL2RenderingContext.prototype,get=api.getExtension,list=api.getSupportedExtensions;
+    api.getSupportedExtensions=function(){return list.call(this)?.filter(x=>x!=='EXT_clip_control')??null;};
+    api.getExtension=new Proxy(get,{apply(fn,ctx,args){
+      return args[0]==='EXT_clip_control'?null:Reflect.apply(fn,ctx,args);
+    }});
+  });
+  const fallback=await capture(true);
+  for(const [i,a] of native.entries()){
+    const error=a.reduce((sum,v,j)=>sum+Math.abs(v-fallback[i][j]),0)/a.length;
+    expect(error).toBeLessThan(6);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('does not cache a white placeholder at the first transition to the river at dusk',async({page})=>{
+  let fail=true,attempts=0;
+  await page.route('**/textures/dusk-sky.webp',route=>{
+    attempts++;
+    return fail?route.fulfill({status:503,body:'Simulated cloud atlas failure'}):route.continue();
+  });
+  await page.setViewportSize({width:1320,height:825});
+  await page.goto('/?view=arrival');
+  await page.waitForFunction(()=>window.__MINAS__?.ready&&window.__MINAS__.detailReady);
+  // Evening is available for the first mirror pass, even from a daytime start.
+  expect(attempts).toBe(1);
+  await page.evaluate(()=>window.__MINAS__!.visit('riverbank',true));
+  await page.waitForFunction(()=>window.__MINAS__?.readyToCapture);
+  const before=await page.evaluate(()=>{
+    const a=window.__MINAS__!,air=a.atmosphere;
+    const sky=air.light.skyMap.value!.image as HTMLCanvasElement;
+    const texel=sky.getContext('2d')!.getImageData(0,0,1,1).data;
+    return {light:a.options.light,size:sky.width,brightest:Math.max(...texel.slice(0,3)),
+      revision:air.revision,hall:air.hallRevision,mirror:air.light.mirrorLevel.value};
+  });
+  expect(before.light).toBe('evening');expect(before.size).toBe(1);
+  expect(before.brightest).toBeLessThan(140);
+  expect(before.mirror).toBeCloseTo(-4.7);
+  fail=false;
+  await page.locator('#toast-action').click();
+  await page.waitForFunction(({revision,hall})=>{
+    const a=window.__MINAS__!,air=a.atmosphere;
+    return air.light.skyMap.value!.image.width>1&&air.revision>revision&&air.hallRevision>hall&&a.readyToCapture;
+  },before);
+  expect(attempts).toBeGreaterThan(1);
+  await expect(page.locator('#toast')).toBeHidden();
+  const green=await page.evaluate(async()=>{
+    const blob=await window.__MINAS__!.photograph();
+    const bitmap=await createImageBitmap(blob);
+    const patch=document.createElement('canvas');patch.width=350;patch.height=80;
+    const ctx=patch.getContext('2d')!;
+    ctx.drawImage(bitmap,210,490,350,80,0,0,350,80);bitmap.close();
+    const rgba=ctx.getImageData(0,0,350,80).data;
+    let sum=0;
+    for(let i=1;i<rgba.length;i+=4)sum+=rgba[i];
+    return sum/(350*80);
+  });
+  expect(green).toBeGreaterThan(105);
+  expect(green).toBeLessThan(231);
+});

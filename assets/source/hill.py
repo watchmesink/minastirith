@@ -26,6 +26,7 @@ roof, tree), as architecture.py receives Batch.
 World metres: +X east, +Y up, -Z north.
 """
 import math
+from sculpture import ancestor
 from landforms import terrain_noise
 from circles import RADII, ARC, HEIGHTS, WALL_H, WALL_T
 
@@ -280,54 +281,43 @@ def precipice_x(z):
     return PRECIPICE_X-.0011*z*z+9*terrain_noise(z/95+2, 4.4)
 
 
-FACE_TOP = 1150.0
-
-
-def face_x(y, z):
-    """Plan position of the mountain's flank at height y.
-
-    Like the flank of Mindolluin behind the city in the film: a rock band near
-    68 degrees over the shoulder, then a steep, ribbed slope near 58 degrees.
-    Buttresses and gullies run down the fall line, slanting a little; faint
-    ledges come and go. It always retreats with height, so the terrain grid can
-    hold it.
-    """
-    x = precipice_x(z)+8*terrain_noise(z/41+3, 1.9)
-    h = max(0.0, y-STREET_Y)
-    x -= .4*min(h, 100.0)+.62*max(0.0, h-100.0)
-    zz = z+.05*y
-    x += 16*terrain_noise(zz/62+1.3, 2.7)+6*terrain_noise(zz/21+4, 5.5)
-    x -= 18*(1-abs(terrain_noise(zz/37+7, 3.9)))**5
-    band = 40+14*terrain_noise(z/150+2, 3.3)
-    q = (y-STREET_Y+9*terrain_noise(z/60, 1.1))/band
-    ledge = smoothstep(-.25, .45, terrain_noise(z/120+4, 6.0))
-    x -= 3.0*ledge*(math.floor(q)+smoothstep(.72, 1.0, q-math.floor(q)))
-    return x
-
-
 def precipice_cap(x, z):
-    """Upper bound on Mindolluin's mass: its flank over the shoulder, then the skirts.
+    """Eastern headwall over the shoulder, with a splayed foot on either side.
 
-    None where the mountain is untouched.
+    Keep the two measured gradients (68° / 58°) behind the Hallows.
+    Away from that contact follow the actual foot of each buttress
+    down to its talus rather than repeating the street level.
     """
-    lateral = smoothstep(380, 600, abs(z))
-    if lateral >= 1:
-        return None
-    skirt = max(0.0, 92+22*terrain_noise(z/130+5, 2.6)-.62*max(0.0, x-precipice_x(z)))
-    if face_x(FACE_TOP, z) >= x:
-        return None                     # west of the flank even at its top
-    if face_x(0.0, z) < x:
-        face = 0.0                      # east of the flank: only the skirts
-    else:
-        lo, hi = 0.0, FACE_TOP
-        for _ in range(26):
-            mid = (lo+hi)/2
-            if face_x(mid, z) >= x:
-                lo = mid
-            else:
-                hi = mid
-        face = lo
-    return max(face, skirt)+1e4*lateral
+    if abs(z)>660:return None
+    lateral = smoothstep(328, 636, abs(z)+21*terrain_noise(x/117,z/94))
+    if lateral>=1:return None
+    # Faults have a strike, a dip and a finite length. Adjacent buttresses
+    # separate, or join below the same block, on the way down to the skirts.
+    bank=precipice_x(z)
+    run=bank-x
+    if run>800:return None
+    broad=smoothstep(22,103,abs(z))
+    foot=bank+8*terrain_noise(z/41+3,1.9)
+    along=z-.31*run+27*terrain_noise(z/202+2.2,run/143)
+    cross=z+.48*run+15*terrain_noise(z/78+2.1,run/112-2)
+    buttress=terrain_noise(along/87+2.75,run/198-8)
+    scarp=abs(terrain_noise(cross/96+6.8,run/148-2))
+    cuts=abs(terrain_noise(along/49+7.7,run/156+5.5))
+    recess=(1-min(1,cuts*2.1))**2
+    slab=terrain_noise(cross/44+5,run/53+3)
+    form=34*buttress-29*max(0,.76-scarp)+11*slab-25*recess
+    # The walled shoulder runs west until it meets the precipice (V.1).
+    # Retain a predictable section under the western end of the enclosure.
+    axis=z+7.55
+    anchor=16*terrain_noise(axis/62+1.3,2.7)+6*terrain_noise(axis/21+4,5.5)
+    anchor-=18*(1-abs(terrain_noise(axis/37+7,3.9)))**5
+    d=foot-x+anchor+(form-anchor)*broad
+    # Above the steep lower band the bluff recedes into the massif.
+    # The change of slope follows a tilted bedding plane.
+    knee=40+broad*(18*buttress+11*terrain_noise(z/166,run/180))
+    face=STREET_Y+min(d,knee)*2.5+max(0,d-knee)/.62
+    apron=92+22*terrain_noise(z/130+5,2.6)-.62*max(0.,x-bank)
+    return max(0.,face,apron)+401*lateral
 
 
 def skirts(x, z):
@@ -445,12 +435,42 @@ def _block(b, x0, x1, z0, z1, top0, top1, bottom0, bottom1=None, mat='stone', to
     _face(b, [D, d, c, C], mat, (0, 0, zs), shade)
 
 
-def _dome(b, centre, radius, mat):
-    x, y, z = centre
-    for s in range(7):
-        a, c = s*PI/14, (s+1)*PI/14
-        b.tube((x, y+radius*math.sin(a), z), (x, y+radius*math.sin(c), z),
-               radius*math.cos(a), radius*math.cos(c), mat, 16)
+def _dome(b, centre, radius, grand=False):
+    """Pale roofs of the Silent Street (V.4). Carved ribs are conjectural."""
+    x,y,z=centre
+    n=16 if grand else 12
+    segments=4*n
+    rings=15 if grand else 12
+    def point(a,h,offset=0):
+        r=radius+offset
+        return (x+r*math.cos(a)*math.cos(h),y+r*math.sin(h),z+r*math.sin(a)*math.cos(h))
+    for k in range(segments):
+        a=k*math.tau/segments
+        u=(k+1)*math.tau/segments
+        tint=(.877,.918,.975,.985) if k%4==0 else (.919,.948,.983,1)
+        for step in range(rings):
+            s=1.532*step/rings
+            t=1.532*(step+1)/rings
+            b.face([point(a,s),point(a,t),point(u,t),point(u,s)],'trim',tint)
+            if k%4==0:
+                b.tube(point(a,s,.015),point(a,t,.015),.089,.086,'trim',6,.926)
+    # The stone cap and its openwork finial cover the top ring.
+    b.tube((x,y+radius-.127,z),(x,y+radius+.069,z),radius*.117,radius*.092,'trim',18)
+    b.tube((x,y+radius+.05,z),(x,y+radius+.19,z),radius*.097,radius*.099,'metal',18)
+    for i in range(n):
+        a=i*math.tau/n
+        px,pz=x+math.cos(a)*radius,z+math.sin(a)*radius
+        base=y-(2.56 if grand else 2.024)
+        b.tube((px,base,pz),(px,y-.27,pz),.11,.087,'trim',9)
+        b.tube((px,y-.477,pz),(px,y-.296,pz),.132,.174,'trim',9)
+        angle=a+PI/n
+        r=radius*(.954 if grand else .979)
+        xx,zz=x+math.cos(angle)*r,z+math.sin(angle)*r
+        width=.786 if grand else .579
+        h=1.25 if grand else 1.006
+        b.box((xx,base+.055+h*.5,zz),(width,h,.109),'dark',PI/2-angle,shade=.617)
+        b.arch((xx,base+.055,zz),width,h-width*.49,.129,.338,PI/2-angle,'trim',8)
+        b.box((xx,base+.053,zz),(width+.23,.14,.34),'trim',PI/2-angle)
 
 
 def _lantern(b, x, y, z, height=3.0):
@@ -470,12 +490,21 @@ def tomb(kit, origin, yaw, w, d, hb, grand=False):
     b.box(T((0, 1+hb/2, 0)), (w, hb, d), 'stone', yaw)
     b.box(T((0, 1+hb+.35, 0)), (w+.9, .7, d+.9), 'trim', yaw)
     b.box(T((0, 1+hb*.55, 0)), (w+.25, .45, d+.25), 'trim', yaw)
-    drum = min(w, d)*.33
+    drum = min(w, d)*(.415 if grand else .33)
     top = 1+hb+.7
     b.tube(T((0, top, 0)), T((0, top+2.0, 0)), drum, drum, 'stone', 16)
     b.tube(T((0, top+2.0, 0)), T((0, top+2.4, 0)), drum+.3, drum+.3, 'trim', 16)
-    _dome(b, T((0, top+2.4, 0)), drum*1.02, 'verdigris')
+    _dome(b, T((0, top+2.4, 0)), drum*1.02, grand)
     b.tube(T((0, top+2.4+drum, 0)), T((0, top+3.9+drum, 0)), .32, .08, 'trim', 6)
+    # Shallow panels flank the procession on both sides of the street.
+    for side in (-1,1):
+        for i in range(1,5):
+            zz=(i-2.5)*(d-.96)/4
+            b.box(T((side*(w*.5+.05),1+hb*.458,zz)),(.22,hb*.909,.46),'trim',yaw)
+            b.box(T((side*(w*.5+.076),1+hb*.888,zz)),(.43,.33,.64),'trim',yaw)
+        b.box(T((side*(w*.5+.06),1+hb*.871,0)),(.279,.613,d+.26),'trim',yaw)
+    for j in range(4):
+        b.box(T((0,1.03-.136*(j+1),d/2+.424+.33*j)),(4.54+.38*j,.178,.526),'trim',yaw)
     # Portal: a dark doorway under a carved arch, flanked by pilasters.
     door_w, door_h = (3.4, 5.6) if grand else (2.4, 4.2)
     b.box(T((0, 1+door_h/2, d/2+.07)), (door_w, door_h, .12), 'dark', yaw)
@@ -527,13 +556,13 @@ def house_of_kings(kit, origin, yaw, w, d, hb):
         door_w, door_h = (3.6, 6.4) if x == 0 else (2.4, 4.6)
         b.box(T((x, 1.2+door_h/2, d/2+.07)), (door_w, door_h, .12), 'dark', yaw)
         b.arch(T((x, 1.2, d/2+.35)), door_w+.4, door_h-door_w/2, .5, .7, yaw, 'trim', 10)
-    # A stepped attic and a low verdigris dome over the hall of biers.
+    # A stepped attic and a pale fluted dome over the hall of biers.
     b.box(T((0, 1.2+hb+1.4, 0)), (w*.7, 1.2, d*.7), 'stone', yaw)
     drum = min(w, d)*.3
     top = 1.2+hb+2.0
     b.tube(T((0, top, 0)), T((0, top+2.6, 0)), drum, drum, 'stone', 18)
     b.tube(T((0, top+2.6, 0)), T((0, top+3.0, 0)), drum+.35, drum+.35, 'trim', 18)
-    _dome(b, T((0, top+3.0, 0)), drum*1.04, 'verdigris')
+    _dome(b, T((0, top+3.0, 0)), drum*1.04, True)
     b.tube(T((0, top+3.0+drum, 0)), T((0, top+4.8+drum, 0)), .36, .08, 'trim', 6)
     return b
 
@@ -542,13 +571,10 @@ def statue(b, x, y, z, facing, k=1.0):
     """One of the images of men long dead: a cloaked figure on a plinth (k scales it)."""
     b.box((x, y+.7*k, z), (1.7*k, 1.4*k, 1.7*k), 'trim')
     b.box((x, y+1.5*k, z), (1.3*k, .2*k, 1.3*k), 'trim')
-    b.tube((x, y+1.6*k, z), (x, y+3.7*k, z), .58*k, .36*k, 'trim', 8)
-    b.box((x, y+3.75*k, z), (1.15*k, .35*k, .55*k), 'trim', facing)
-    b.tube((x, y+3.9*k, z), (x, y+4.35*k, z), .24*k, .2*k, 'trim', 7)
-    # A sword held point-down before the figure.
-    fx, fz = math.sin(facing)*.62*k, math.cos(facing)*.62*k
-    b.tube((x+fx, y+1.65*k, z+fz), (x+fx, y+3.1*k, z+fz), .07*k, .07*k, 'trim', 4)
-    b.box((x+fx, y+3.1*k, z+fz), (.6*k, .1*k, .12*k), 'trim', facing)
+    b.box((x,y+.211*k,z),(1.91*k,.422*k,1.91*k),'trim')
+    b.box((x,y+1.39*k,z),(1.85*k,.21*k,1.85*k),'trim')
+    variant=int(abs(x*2+z))%12
+    ancestor(b,(x,y+1.584*k,z),facing,1.53*k,variant,variant%3==0)
 
 
 def _pyramid(b, cx, cz, y0, half, height, mat='roof'):

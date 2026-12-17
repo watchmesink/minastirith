@@ -3,18 +3,37 @@
 East is +X. The hall is modelled facing local +Z, then rotated toward the
 fountain. Positions express the relationships in the text, not surveyed sites.
 """
+from city_plan import place
+
 from math import cos, sin, pi
+from sculpture import ancestor
+import royal
+import undercroft
+import chambers
+import high_city
+import hall_doors
 from citadel import arched_wall, facing
 
 HALL = (-20., 0.)
 TOWER = (-11., 0.)
-HOUSE = (-63., 0.)
+HOUSE = (-61.6, 0.)
+MESS = (13., -64.46)
+BUTTERY = (undercroft.HATCH, undercroft.AISLE+2.83)
+GUESTS = chambers.SITE
 FEAST = (-15., -39.)
 HALL_SCALE = (.80, .80, 1.)
 
 
 def precinct():
-    return dict(hall=HALL, tower=TOWER, residence=HOUSE, feastHall=FEAST,
+    street=undercroft.PAVEMENT
+    room_walk=[(x,street,z) for x,z in high_city.LANE]
+    room_walk.extend((x,street+y,z) for x,y,z in chambers.approach())
+    return dict(northWalk=room_walk,storesWalk=undercroft.approach(),hall=HALL, tower=TOWER, residence=HOUSE, feastHall=FEAST,
+                northGuestHouse=GUESTS, guardMess=MESS, buttery=BUTTERY,
+                northDoor=(undercroft.X,undercroft.PAVEMENT,undercroft.START-.66),
+                butteryFloor=undercroft.FLOOR,northLane=high_city.LANE,
+                northChamberFloor=street+chambers.FLOOR,
+                northWindows=tuple((GUESTS[0]+x,GUESTS[1]-chambers.DEPTH/2) for x in chambers.WINDOWS),
                 whiteTree=(36., 0.), fountain=(42., 0.), towerHeight=91.44,
                 source='ROTK V.1, VI.5-6; HoME IX, Many Partings; reconstruction')
 
@@ -39,65 +58,56 @@ def emblem(b, y, z, s):
 
 def effigy(b, x, z, variant):
     """Carved royal effigies, each on a plinth between two marble columns."""
-    def section(y, top, r, end, dx=0):
-        b.tube((x+dx,y,z), (x+dx,top,z), r, end, 'trim', 8, .94)
     b.box((x,1.66,z), (2.05,1.56,2.05), 'stone')
     b.box((x,2.53,z), (2.25,.21,2.25), 'trim')
-    section(2.63, 5.32, .91, .54)
-    section(5.32, 6.32, .54, .82)
-    section(6.32, 6.67, .82, .31)
-    section(6.65, 7.30, .30, .4)
-    # Profile, crown points and draped mantle, turned towards the nave.
-    inward=-1 if x>0 else 1
-    section(6.61,7.15,.22,.37,.11*inward)
-    section(6.14,6.87,.046,.265,.36*inward)
-    section(6.92,7.13,.089,.055,.48*inward)
-    for k in range(6):
-        a=k*pi/3
-        u,v=x+.37*cos(a),z+.37*sin(a)
-        b.tube((u,7.39,v),(u,7.81+.08*(k%2),v),.107,0,'trim',4)
-    b.tube((x-.3*inward,6.35,z),(x-.4*inward,2.68,z),.61,.95,'stone',7)
-    section(7.25, 7.57+variant*.08, .42, .49)
-    for side in (-1,1):
-        for k in range(3):
-            a = (k-1)*.65
-            b.tube((x+side*.54*cos(a),5.41,z+.54*sin(a)),
-                   (x+side*.88*cos(a),2.65,z+.88*sin(a)), .08,.15, 'trim',5)
-        b.tube((x,6.14,z+side*.68), (x*.96,5.51,z+side*.81), .22,.19,'trim',6)
-        b.tube((x*.96,5.51,z+side*.81),(x*.89,5.44+(.4 if side==variant else 0),z+side*.16),.19,.14,'trim',6)
+    b.box((x,1.19,z), (2.19,.48,2.19), 'trim')
+    b.box((x,2.29,z), (2.16,.23,2.16), 'trim')
+    ancestor(b,(x,2.634,z),-pi/2 if x>0 else pi/2,2.86,variant)
+
+
+def capital(b,x,z,sign):
+    """Carved foliage and the heads of beasts above the dark monoliths."""
+    for k in range(12):
+        a=k*pi/6
+        def at(y,r,d=0):
+            return (x+cos(a)*r-sin(a)*d,y,z+sin(a)*r+cos(a)*d)
+        # A bifurcated leaf, curled tip and raised central vein.
+        p=at(16.56,.91)
+        q=at(17.26,1.47)
+        tip=at(17.78,1.73)
+        for s in (-1,1):
+            edge=at(17.5,1.59,s*.31)
+            face=[p,at(17.13,1.34,s*.22),edge,tip,q]
+            b.face(face if s>0 else face[::-1],'gold',.88)
+        b.tube(p,q,.051,.086,'gold',5)
+        b.tube(q,tip,.086,.027,'gold',5)
+    # Two small lions looking out into the nave on each capital.
+    for s in (-1,1):
+        def head(out,y,offset=0):
+            return (x-sign*out,y,z+s*(.91+offset))
+        b.tube(head(1.26,17.28),head(1.69,17.32),.426,.326,'black_marble',8)
+        b.tube(head(1.66,17.23),head(1.92,17.12),.245,.19,'gold',7)
+        for ear in (-1,1):
+            b.tube(head(1.37,17.47,.22*ear),head(1.52,17.82,.35*ear),.17,.01,'gold',5)
+            b.tube(head(1.62,17.38,.16*ear),head(1.76,17.41,.18*ear),.068,.043,'gold',5)
 
 
 def gallery(b, transform, furnishings):
-    # The outer threshold, paved passage and open, metal-faced inner doors.
-    for sign in (-1,1):
-        b.box((sign*4.29,5.05,17.4),(1.38,8.35,10.2),'stone',shade=.79)
-        b.box((sign*3.43,4.76,15.58),(.28,7.7,5.55),'metal')
-        for y in (1.18,4.6,8.43):
-            b.box((sign*3.26,y,15.58),(.12,.2,5.55),'gold')
-        for z in (13.05,18.05):
-            b.box((sign*3.26,4.76,z),(.12,7.7,.16),'silver')
-        for z in (20.2,13.4):
-            b.tube((sign*3.1,4.4,z),(sign*3.1,5.15,z),.19,.29,'flame',8)
-            b.box((sign*3.32,4.28,z),(.73,.24,.63),'gold')
-    b.box((0,9.40,17.4),(10,.8,10.2),'trim')
-    arched_wall(b,transform,(0,0,12.76),0,42.5,29,.72,6.52,6.06,'stone',0,16)
-    b.arch((0,6.06,12.82),6.52,0,.26,.25,0,'gold',16)
-    # Paving with contrasting inlay all the way from the threshold to the dais.
-    b.box((0,.49,0),(42.7,.84,45.05),'paving')
-    b.box((0,.933,4.4),(5.4,.045,36.1),'trim')
-    for s in (-1,1):
-        b.box((s*2.88,.94,4.4),(.28,.06,36.1),'dark')
-        b.box((s*3.10,.942,4.4),(.09,.06,36.1),'gold')
-    for i in range(-2,5):
-        b.box((0,.963,i*4.8),(1.4,.055,1.4),'dark',pi/4)
-        b.box((0,1.002,i*4.8),(.74,.04,.74),'gold',pi/4)
+    hall_doors.passage(b,HALL_SCALE[0]/HALL_SCALE[2])
+    span=hall_doors.INNER_RADIUS*2
+    spring=hall_doors.INNER_SPRING
+    arched_wall(b,transform,(0,0,12.76),0,42.5,29,.72,span,spring,'stone',0,16)
+    b.arch((0,spring,12.82),span,0,.26,.25,0,'gold',16)
+    # The pattern runs through the white stone. A single flat upper
+    # surface keeps the reflected architecture continuous across the inlay.
+    b.box((0,.49,0),(42.7,.84,45.05),'hall_floor')
 
     # Soffit of the nave. A single continuous vault under the outer roof.
     for j in range(20):
         def p(k,z):
             a=pi*k/20
             return (8.5*cos(a),18+8.5*sin(a),z)
-        facing(b,[p(j,-22),p(j+1,-22),p(j+1,12.16),p(j,12.16)],'trim',(0,12,0),.88)
+        facing(b,[p(j,-22),p(j+1,-22),p(j+1,12.16),p(j,12.16)],'vault',(0,12,0),.88)
     b.box((0,14.4,-21.96),(42.6,28.8,.48),'stone')
     # Only the fittings inside the enclosed nave are streamed with proximity.
     # The floor, west wall, entry passage and vault stay with the outer shell.
@@ -108,15 +118,14 @@ def gallery(b, transform, furnishings):
         for side in (-1,1):
             x=8.5*side
             b.box((x,1.49,z),(2.65,1.22,2.65),'trim')
-            for lo,hi,r,t,mat in [(2.1,2.45,1.31,1.12,'gold'),(2.45,16.3,1.08,.82,'dark'),
-                                  (16.3,16.62,1.,1.,'gold'),(16.62,17.8,.85,1.57,'gold')]:
-                b.tube((x,lo,z),(x,hi,z),r,t,mat,12)
+            royal.monolith(b,x,z)
             b.box((x,17.95,z),(3.1,.38,3.1),'trim')
+            capital(b,x,z,side)
             for dx,dz in ((.9,0),(-.9,0),(0,.9),(0,-.9)):
                 b.tube((x+dx,16.55,z+dz),(x+dx*1.56,17.8,z+dz*1.56),.07,.27,'gold',5)
             if j:
                 b.arch((x,18,z-3.15),5.78,0,.55,1.51,pi/2,'trim',10)
-                effigy(b,x,z-3.15,1 if j%2 else -1)
+                effigy(b,x,z-3.15,j+(0 if x<0 else 5))
             # Direct light enters under the higher clerestory.
             b.box((side*14.75,21.5,z),(12.2,.6,.48),'trim')
     for side in (-1,1):
@@ -132,47 +141,16 @@ def gallery(b, transform, furnishings):
                         return (side*8.22*cos(a),18+8.22*sin(a),z-3.15+dx*3.15*(1-j/6))
                     b.tube(rib(k),rib(k+1),.098,.098,'gold',5)
             if side>0:b.tube((0,25.79,z-3.15),(0,26.35,z-3.15),.26,.45,'gold',8)
-    # A high empty seat beneath a crowned canopy. The Steward sits below it.
-    for j in range(13):
-        b.box((0,1.03+j*.245,-17.13-j*.225),(13.8-j*.41,.25,9.26-j*.45),'trim')
-    b.box((0,12.4,-21.53),(13.85,22.94,.26),'banner')
-    for sign in (-1,1):
-        for edge in (6.6,6.85):
-            b.box((sign*edge,12.34,-21.34),(.084,22.76,.08),'gold')
-    b.arch((0,17.52,-21.26),12.36,0,.31,.3,0,'gold',22)
-    emblem(b,14.61,-21.18,1.62)
-    for side in (-1,1):
-        for x,y in [(2.2,2.05),(1.7,2.7),(1,4.02),(1.65,3.34),(0,3.89)]:
-            if x==0 and side<0:continue
-            x*=1.62*side
-            y=y*1.62+14.61
-            for k in range(5):
-                a=k*pi*.4
-                b.tube((x,y,-21.1),(x+.52*cos(a),y+.52*sin(a),-21.1),.115,.012,'silver',5)
-        for k in range(5):
-            x=side*(1.46+.33*k)
-            z=-17.07+.15*k
-            b.tube((x,11.02,z),(x,11.56-.053*k,z),.18,.05,'gold',6)
-        b.tube((side*.96,5.13,-18.96),(side*.96,8.65,-18.96),.148,.104,'gold',8)
-        b.tube((side*.96,8.65,-18.96),(side*.96,9.32,-18.96),.19,.01,'gold',8)
-    b.box((0,6.64,-18.66),(1.61,3.16,.11),'banner')
-    emblem(b,5.93,-18.51,.262)
-    b.box((0,5.13,-18.12),(1.79,.24,1.48),'banner')
-    for x in (-2.89,2.89):
-        for z in (-16.82,-20.3):
-            b.tube((x,4,z),(x,10.6,z),.27,.2,'trim',8)
-            b.tube((x,10.36,z),(x,10.87,z),.24,.53,'gold',8)
-    b.box((0,11,-18.54),(6.79,.4,4.79),'trim')
-    for y,r,t in [(11.2,3.5,3.05),(12.2,3.05,1.76),(13.2,1.76,.42)]:
-        b.tube((0,y,-18.54),(0,y+1,-18.54),r,t,'trim',12)
-    for i in range(8):
-        x,z=2.98*cos(i*pi/4),-18.54+2.98*sin(i*pi/4)
-        b.tube((x,11.78,z),(x,13.75,z),.42,0,'gold',5)
-    for ground,z,w,height,mat in [(4.1,-18.2,2.42,4.33,'trim'),(1.15,-12.95,1.32,1.97,'dark')]:
-        b.box((0,ground+.45,z),(w,.91,w*.8),mat)
-        b.box((0,ground+height/2,z-w*.36),(w,height,.25),mat)
-        for side in (-1,1):
-            b.box((w*.43*side,ground+1.12,z),(.21,.47,w*.8),mat)
+    # Fine gilded interlace between the structural ribs of the high vault.
+    for i in (-3,-2,-1,1,2,3):
+        for line in (-1,1):
+            last=None
+            for j in range(85):
+                a=pi/2+i*.354+.128*line*sin(pi*j/8.4)
+                p=(8.28*cos(a),18+8.28*sin(a),-20+j*.375)
+                if last:b.tube(last,p,.047,.047,'gold',4)
+                last=p
+    royal.dais(b,emblem)
 
 
 def hall_sides(b, transform, Batch):
@@ -202,23 +180,112 @@ def hall_sides(b, transform, Batch):
         b.append(flank,(side*21.5,0,0),side*pi/2)
 
 
+def bell(b, yoke, scale):
+    """Lathed bell with a hollow mouth and a clapper. Local origin at its head."""
+    section=[(0,.012),(.65,.012),(.819,.094),(.893,.246),
+             (.921,.31),(.921,.4),(.895,.453),(.908,.664),(.948,1.04),
+             (1.024,1.432),(1.128,1.714),(1.189,1.794),(1.19,1.863),
+             (1.282,2.061),(1.465,2.225),(1.46,2.331),(1.383,2.419),
+             (1.217,2.389),(1.052,2.046),(.87,1.49),(.713,.59),(.625,.267),(0,.252)]
+    def at(r,v,a=0):return (r*cos(a)*scale,yoke-v*scale,r*sin(a)*scale)
+    def rib(t,k):
+        r,v=section[t]
+        return at(r,v,2*pi*k/40)
+    for i in range(1,len(section)):
+        mat='gold' if i in (5,12,15) else 'patina'
+        for j in range(40):
+            quad=[rib(i-1,j),rib(i-1,j+1),rib(i,j+1),rib(i,j)]
+            if i==1:quad.pop(0)
+            if i==len(section)-1:quad.pop()
+            b.face(quad,mat,.771 if i<17 else .58)
+    b.tube(at(0,.252),at(0,2.734),.076,.047,'metal')
+    b.tube(at(0,2.181),at(0,2.36),.138,.212,'metal',10)
+    b.tube(at(0,2.36),at(0,2.5),.211,.097,'metal',10)
+    for u in (-.456,.456):
+        b.tube(at(u,0),at(u,-.691),.094,.093,'metal',8)
+    return b
+
+
+def belfry(hall,Batch,transform,x,z):
+    """A roofed bell chamber over the outer vestibule (RotK V.1).
+    The two corner piers bear on the front and cross-wall, leaving the
+    tall end window unobstructed and admitting light to the lower bay.
+    """
+    b=Batch()
+    for side in (-1,1):
+        for foot in (-3.29,5.113):
+            b.box((side*2.97,14.989,foot),(1.19,29.96,.846),'stone')
+            b.box((side*2.98,18.71,foot),(1.349,.46,1.021),'trim')
+        b.arch((2.976*side,15.72,.911),7.64,0,.628,.981,pi/2,'trim',20)
+    b.box((0,19.81,.91),(7.11,.53,8.46),'trim')
+    b.box((0,31.6,0),(7.4,3.2,7.4),'stone')
+    b.box((0,33.146,0),(7.81,.408,7.83),'trim')
+    for yaw in (0,pi*.5,pi,pi*1.5):
+        face=Batch()
+        arched_wall(face,transform,(0,33.25,3.7),0,7.4,7.75,.799,3.46,4.932,'stone',0,20)
+        face.arch((0,38.182,3.81),3.46,0,.374,.301,0,'trim',20)
+        face.arch((0,38.182,3.752),4.225,0,.119,.359,0,'marble',20)
+        for s in (-1,1):
+            u=s*1.958
+            for lo,hi,w,t in [(33.29,33.94,.322,.297),(33.94,37.64,.215,.175),
+                              (37.64,37.944,.194,.339),(37.944,38.182,.339,.332)]:
+                face.tube((u,lo,3.759),(u,hi,3.759),w,t,'trim',12)
+            face.box((s*3.186,37.052,3.639),(.51,7.71,.497),'trim')
+            face.box((s*2.711,38,3.714),(1.88,.245,.53),'trim')
+        # A low stone rail keeps the centre of the opening free.
+        for j in range(-4,5):
+            face.tube((j*.368,33.29,3.433),(j*.368,34.29,3.433),.094,.074,'trim',7)
+        face.box((0,34.36,3.438),(3.67,.182,.405),'trim')
+        for j in range(-6,7):
+            face.box((j*.56,40.684,3.851),(.293,.52,.47),'trim')
+        b.append(face,yaw=yaw)
+    # The upper bell frame spans opposite piers, with diagonal braces.
+    frame=Batch()
+    for sx in (-2.134,2.134):
+        frame.box((sx,36.591,0),(.311,6.77,.498),'wood')
+        for side in (-1,1):
+            frame.tube((sx,36.41,0),(sx,33.518,side*1.638),.15,.179,'wood',4)
+    frame.box((0,39.105,0),(5.65,.42,.63),'wood')
+    for s in (-1,1):
+        frame.box((s*.45,39.113,0),(.174,.48,.699),'metal')
+    bell(frame,38.57,1.124 if x<0 else .938)
+    b.append(frame,yaw=pi/4 if x<0 else -pi/4)
+    # Open lantern on eight colonnettes. The dome bears on the upper ring.
+    for y,h,size in [(40.954,.152,8.28),(41.32,.592,8.72),(41.705,.217,8.874),(41.89,.24,8.43)]:
+        b.box((0,y,0),(size,h,size),'trim')
+    for k in range(8):
+        a=k*pi/4+pi/8
+        def q(y):return 2.719*cos(a),y,2.719*sin(a)
+        for v,u,r,d in [(41.97,42.33,.481,.457),(42.33,42.591,.45,.346),
+                        (42.59,45.14,.323,.27),(45.14,45.367,.29,.486),
+                        (45.367,45.627,.482,.467)]:
+            b.tube(q(v),q(u),r,d,'trim',10)
+    for y,h,r in [(45.6,.221,3.327),(45.821,.266,3.122),(46.087,.119,3.267)]:
+        b.tube((0,y,0),(0,y+h,0),r,r,'trim',8)
+    for j in range(12):
+        a,c=j*pi/24,(j+1)*pi/24
+        def rib(t,angle):return 3*cos(t)*cos(angle),46.2+3*sin(t),3*cos(t)*sin(angle)
+        for k in range(24):
+            lo,hi=k*pi/12,(k+1)*pi/12
+            if j==11:b.face([rib(a,lo),rib(c,lo),rib(a,hi)],'trim')
+            else:b.quad(rib(a,lo),rib(c,lo),rib(c,hi),rib(a,hi),'trim')
+            if k%3==0:b.tube(rib(a,lo),rib(c,lo),.082,.079,'marble',6)
+    b.tube((0,49,0),(0,49.55,0),.336,.233,'trim',10)
+    b.tube((0,49.43,0),(0,50.8,0),.167,.053,'gold',8)
+    hall.append(b,(x,0,z))
+
+
 def portico(b):
-    # The stair rises to the hall floor rather than stopping in the courtyard.
+    # Extend all four treads equally on the east. Keep the inner edge
+    # against the doors and a full landing in front of the portico piers.
     for j in range(4):
-        b.box((0,.32+j*.169,26.67-j*.288),(29.8,.17,8.33-j*.576),'trim')
+        b.box((0,.32+j*.169,27.01-j*.288),(29.8,.17,9.01-j*.576),'trim')
     for x in (-13.5,-4.5,4.5,13.5):
-        b.box((x,1.52,26.9),(2.25,1.23,2.25),'stone')
-        b.tube((x,2.13,26.9),(x,8.96,26.9),.93,.7,'trim',10)
-        b.tube((x,8.96,26.9),(x,9.86,26.9),.79,1.19,'trim',8)
-        b.box((x,10,26.9),(2.43,.34,2.43),'trim')
+        hall_doors.column(b,x,26.9,HALL_SCALE[0]/HALL_SCALE[2])
     for x in (-9,0,9):
         b.arch((x,10.08,26.9),7,0,1.16,1.84,0,'stone',16)
         b.arch((x,10.08,27.94),7,0,.28,.26,0,'trim',16)
-        for y in (2.03,4.8,7.67):
-            if x:
-                b.box((x,y,22.36),(4.8,.19,.16),'metal')
-        if x:
-            b.box((x,4.53,22.36),(.19,8.01,.16),'metal')
+    hall_doors.portico_doors(b,HALL_SCALE[0]/HALL_SCALE[2])
     for x in (-13.5,13.5):
         b.arch((x,10.05,24.73),3.12,0,.91,1.3,pi/2,'trim',10)
     b.box((0,14.77,25.22),(29.6,.68,5.88),'trim')
@@ -226,57 +293,54 @@ def portico(b):
     for x in range(-14,15,2):
         b.box((x,15.95,28),(.42,1.19,.5),'trim')
     b.box((0,16.54,28),(28.7,.23,.54),'trim')
-    for x in (-12.7,-5.7,5.7,12.7):
-        b.box((x,6.25,22.95),(1.19,7.55,.18),'banner')
-        b.box((x,10.08,22.98),(1.48,.14,.23),'gold')
-        emblem_at=type(b)()
-        emblem(emblem_at,0,.02,.218)
-        b.append(emblem_at,(x,6.72,23.08))
+    for x in (-12.061,-5.869,5.869,12.061):
+        hall_doors.hanging(b,x)
 
 
-def gardens(b, kit, h):
-    """Raised beds along the south walk, and the north-side guest lodging."""
-    # The north guest house has a private arcade at the edge of the high city.
-    guest=kit.Batch()
-    bays=(-10,-5,0,5,10)
-    windows=[(x-.84,x+.84,y,y+2.7,'dark') for x in bays for y in (1.55,6.1,10.05)]
-    front=[o for o in windows if not(o[0]<0<o[1] and o[2]<3)]
-    kit.facade(guest,26,14,(0,0,5.5),0,front+[(-1.3,1.3,0,3.98,'wood')])
-    kit.facade(guest,26,14,(0,0,-5.5),pi,windows)
-    for s in (-1,1):
-        kit.facade(guest,11,14,(13*s,0,0),s*pi/2,[o for o in windows if abs(o[0])<4])
-        guest.box((s*8.34,17,0),(1.2,5.2,1.19),'stone')
-        guest.box((s*8.34,19.65,0),(1.62,.38,1.54),'trim')
-    for y in (.4,5.26,9.52,13.8):
-        guest.box((0,y,0),(26.53,.39,11.52),'trim')
-    kit.roof(guest,26,11,14,4.2,True,'roof')
-    for x in bays:
-        arched_wall(guest,kit.transform,(x,0,8.5),0,5,5.4,.84,3.88,2.88,'stone',0,10)
-        guest.arch((x,2.88,8.52),3.88,0,.29,.34,0,'trim',10)
-    guest.box((0,5.5,6.99),(25.93,.36,3.53),'trim')
-    b.append(guest,(0,h,-66))
-    # A sheltered walk connects the private garden and the court. Keep the
-    # centreline between the old Tree and the entrance clear.
-    for i in range(-4,5):
-        x=i*6
-        for z in (50,56):
-            arched_wall(b,kit.transform,(x,h,z),pi,6,8.9,.94,4.88,5.35,'stone',0,10)
-            b.arch((x,h+5.35,z-.08),4.88,0,.32,.28,pi,'trim',10)
-    b.box((0,h+9,53.42),(55.5,.57,8.05),'trim')
-    g=kit.Batch()
-    kit.roof(g,7.86,55,9.28,2.65,True,'roof')
-    b.append(g,(0,h,53.43),pi/2)
-    for x in (-17.5,17.5):
-        b.box((x,h+.44,34),(24.5,.4,16.3),'trim')
-        b.box((x,h+.65,34),(23.55,.19,15.4),'garden')
-        for s in (-1,1):
-            b.box((x+s*11.52,h+.96,34),(.65,.62,15.15),'leaves',shade=.69)
-            b.box((x,h+.98,34+s*7.31),(22.58,.65,.59),'leaves',shade=.68)
-            for k in (-1,1):
-                kit.tree(b,x+s*9.5,h+.71,34+k*5.2,.72+.09*s*k,'cypress',int(x+18)+k)
-    for x,z in [(-54,24),(-52,-24),(-19,-56),(19,-56),(32,31),(32,42),(-34,44)]:
-        b.tube((x,h+.25,z),(x,h+.86,z),1.35,1.61,'trim',10)
-        kit.tree(b,x,h+.86,z,.84,'cypress',int(z))
+def service_halls(b, kit, h):
+    """The northern lodging, the guard mess and stores, and a paved south walk."""
+    place(b,'chamber',chambers.lodging(kit),(GUESTS[0],h+.25,GUESTS[1]))
+    high_city.upper_houses(b,kit,h)
+    undercroft.build(b,kit)
+    # The small mess of the guard is separate from Merethrond and
+    # from the subterranean buttery reached from the north tower door.
+    (x,z),width,depth,height=MESS,19.3,10,8.8
+    hall=kit.Batch()
+    openings=[(-1.45,1.45,.625,5.036,'oak')]
+    openings.extend((i-.64,i+.64,2.23,6.52,'dark')
+                    for i in (-7.56,-4.4,4.4,7.56))
+    kit.facade(hall,width,height,(0,0,depth/2),0,openings,arched=True)
+    kit.facade(hall,width,height,(0,0,-depth/2),pi,openings[1:],arched=True)
+    for side in (-1,1):
+        kit.facade(hall,depth,height,(side*width/2,0,0),pi/2*side,
+                   [(-.75,.75,3.69,6.23,'dark')],arched=True)
+        for u in (.271,.606,.967):
+            hall.box((side*u*width/2,height*.47,depth/2+.2),(.72,.93*height,.8),'stone')
+        hall.box((side*(width/2-2),height+1.62,-1.27),(1.25,5.2,1.4),'stone')
+        hall.box((side*(width/2-2),height+4.21,-1.27),(1.58,.42,1.69),'trim')
+    for k in range(2):
+        hall.box((0,.309+.13*k,depth/2+.315-k*.179),(3.74-.26*k,.136,.52),'trim')
+    hall.box((0,.35,0),(width+.55,.55,depth+.6),'stone',shade=.81)
+    hall.box((0,height-.1,0),(width+.68,.42,depth+.62),'trim')
+    gable=kit.Batch()
+    kit.roof(gable,depth,width,height,3.71,True,'roof')
+    hall.append(gable,yaw=pi/2)
+    place(b,'mess',hall,(x,h,z))
+    # The forecourt of the southern cloister is paved. The substantial
+    # greensward with living trees belongs to the Houses of Healing (V.8).
+    arcade=high_city.cloister(kit)
+    b.append(arcade,(0,h,0))
+    b.plan.update(arcade.plan)
+    for x in (-10.74,10.74):
+        for dx in (-6.26,6.26):
+            b.box((x+dx,h+.249,34.8),(.55,.05,16.8),'stone',shade=.64)
+        for dz in (-8.4,8.4):
+            b.box((x,h+.249,34.8+dz),(13.08,.05,.56),'stone',shade=.64)
+        for i in range(-3,4):
+            b.box((x+1.59*i,h+.26,34.8),(1.05,.045,1.05),'trim',pi/4,.79)
+        b.box((x,h+.74,45.6),(7,.2,1.26),'trim')
+        for j in (-1,1):
+            b.box((x+2.67*j,h+.46,45.6),(.83,.54,1.18),'stone')
     for x in (-3.81,3.81):
         for z in (24,45):
             b.append(kit.lamp,(x,h+.25,z))

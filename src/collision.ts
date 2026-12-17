@@ -1,4 +1,4 @@
-import { Object3D, Sphere, Triangle, Vector3 } from 'three';
+import { Box3, Object3D, Ray, Sphere, Triangle, Vector3 } from 'three';
 import { Octree } from 'three/addons/math/Octree.js';
 import type { Bounds } from './types';
 
@@ -75,6 +75,8 @@ export class CollisionWorld {
   private stack:number[]=[];
   private candidateIndices:number[]=[];
   private triangle=new Triangle();
+  private sight=new Ray();
+  private cell=new Box3();
   contacts = 0;
 
   constructor(private bounds: Bounds, readonly radius=1.15) {
@@ -128,6 +130,37 @@ export class CollisionWorld {
     if (!this.ready) return false;
     this.sphere.center.copy(position);
     return !!this.intersection();
+  }
+
+  /** Test the segment up to a landmark, including back-facing walls.
+   * Use the persistent hierarchy so the answer is independent of LOD. */
+  occluded(eye:Vector3,point:Vector3):boolean {
+    const range=eye.distanceTo(point)-.065;
+    if(!this.ready||range<=0)return false;
+    const ray=this.sight,hit=this.closest,limit=range*range;
+    ray.origin.copy(eye);
+    ray.direction.subVectors(point,eye).normalize();
+    if(!this.hierarchy){
+      this.triangles.length=0;
+      this.octree.getRayTriangles(ray,this.triangles);
+      for(const {a,b,c} of this.triangles){
+        if(ray.intersectTriangle(a,b,c,false,hit)&&eye.distanceToSquared(hit)<limit)return true;
+      }
+      return false;
+    }
+    const {boxes,nodes,positions}=this.hierarchy,box=this.cell,t=this.triangle;
+    this.stack.length=0;this.stack.push(0);
+    while(this.stack.length){
+      const node=this.stack.pop()!,b=node*6,n=node*4;
+      box.min.fromArray(boxes,b);box.max.fromArray(boxes,b+3);
+      if(!box.containsPoint(eye)&&(!ray.intersectBox(box,hit)||eye.distanceToSquared(hit)>limit))continue;
+      if(nodes[n]>=0){this.stack.push(nodes[n],nodes[n+1]);continue;}
+      for(let i=nodes[n+2],end=i+nodes[n+3];i<end;i++){
+        t.a.fromArray(positions,i*9);t.b.fromArray(positions,i*9+3);t.c.fromArray(positions,i*9+6);
+        if(ray.intersectTriangle(t.a,t.b,t.c,false,hit)&&eye.distanceToSquared(hit)<limit)return true;
+      }
+    }
+    return false;
   }
 
   /** Resolve the deepest face first so a coplanar triangle edge cannot snag flight. */

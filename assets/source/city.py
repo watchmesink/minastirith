@@ -4,25 +4,56 @@ Run: python3 assets/source/city.py. Reference authority: docs/REFERENCE-SPECIFIC
 import math
 import json
 import random
+from bisect import bisect_right
 import sys
+import subprocess
 import numpy as np
 from pathlib import Path
 from functools import lru_cache
 from mesh import Vector, Geometry, Object, Collection, export_glb
-from architecture import (HOUSE_KIT_COUNT, HOUSE_KITS, beacon, build_great_gate,
-                          broken_bridge, build_house, build_tower_and_court,
-                          causeway_fort, farmstead, harlond_quays, stable_yard, street_props)
+from architecture import (HOUSE_KIT_COUNT, HOUSE_KITS, build_great_gate,
+                          build_house, build_tower_and_court,
+                          stable_yard, street_props)
+from farms import farmstead
+import fields, verges
+import cooperage
+import provisions
+import ware
+from banks import broken_bridge, causeway_fort, gate_vault, harlond_quays
 from population import build_population
+import ways
+from tracery import round_light
 import citadel
+import upper_way
 from street import market_stall, drinking_fountain, fountain_court, SQUARE
 import circles
 from circles import (RADII, HEIGHTS, GATES, ARC, SPUR_SECTIONS, WALL_H, spur_width, street_radius,
                      ramp_angles, ramp_radius, side, MARKET, outer_back, inner_front, round_towers)
 from citadel import ApproachPath, PORTAL_T, PORTAL_FLOOR, HALF as APPROACH_HALF, WALL as APPROACH_WALL
 from landforms import (MINDOLLUIN_PEAK, WHITE_MOUNTAINS_SPINE, terrain_noise,
-                       white_mountains_height, eastern_mountains_height)
+                       white_mountains_height, ithilien_height, pelennor_height, northern_foothills, northern_gullies, southern_foothills, east_bank_height)
 import hill
+import mindolluin
+import weathering
 import rear
+import rills
+import lodgings
+import loggias
+import wards
+import arcades
+import carpentry
+import kindreds
+import masonry
+import oriels
+import posterns
+from trees import tree
+from garden_trees import tree as garden_tree
+from banklots import town_plan as osgiliath_layout, volunteers
+from osgiliath import waterfront
+from fields import PLAN as FIELD_PLAN, pasture_rows
+from geography import (river_centre, river_scale, east_road, north_road, harbour_road, gate_distance, rammas_segments,
+                       HARLOND, OSGILIATH, SHINGLE_Z, PORT_Z, PORT_GATE, PORT_YAW, CAUSEWAY, ROAD_YAW,
+                       NORTH_GATE, SOUTH_GATE, FORT_SITES, BOUNDS, WAY)
 ROOT=Path(__file__).resolve().parents[2]
 RAW=ROOT/'assets/source/exports'
 RAW.mkdir(parents=True,exist_ok=True)
@@ -45,18 +76,21 @@ RIDGE=[
     (-410,470,290,210,82,115),(-320,395,230,174,66,96),
 ]
 PALETTE = {
+    'marble': (.9,.89,.82), 'hall_floor': (.96,.95,.87), 'vault': (.57,.43,.25),
+    'statuary': (.82,.8,.72), 'basalt': (.073,.075,.078), 'jewel': (.7,.81,.92),
     'stone': (.72, .70, .64), 'trim': (.83, .81, .74),
     'roof': (.30, .34, .34), 'roof_warm': (.39, .29, .24),
-    'dark': (.08, .095, .092), 'wood': (.24, .18, .12),
+    'dark': (.08, .095, .092), 'glass': (.075,.1,.115), 'wood': (.24, .18, .12),
     'metal': (.12, .15, .16), 'rock': (.40, .42, .39),
     'paving': (.57, .55, .48), 'terrain': (.60, .66, .45),
-    'water': (.15, .33, .34), 'leaves': (.21, .32, .18),
-    'bark': (.25, .22, .17), 'white_bark': (.81, .80, .72),
+    'rill': (.11,.26,.25), 'water': (.15, .33, .34), 'leaves': (.21, .32, .18),
+    'canopy': (.41,.53,.24), 'bough': (.45,.54,.26), 'bark': (.25, .22, .17), 'white_bark': (.81, .80, .72), 'black_marble': (.074,.075,.083),
+    'high_track': (.49,.45,.38), 'young_leaf': (1,1,1),
     'garden': (.35, .43, .22), 'banner': (.10, .17, .19), 'mountain': (.54,.57,.55),
-    'hide': (1, 1, 1), 'gold': (.72, .55, .22), 'cloth': (.72, .69, .57),
+    'produce': (1, 1, 1), 'hide': (1, 1, 1), 'glaze': (1, 1, 1), 'gold': (.72, .55, .22), 'cloth': (.72, .69, .57),
     'white_banner': (.91, .90, .82), 'glow': (1, .69, .28), 'lamp': (.82, .64, .35),
-    'flame': (1, .74, .40), 'silver': (.86, .88, .90), 'patina': (.50, .60, .55),
-    'verdigris': (.36, .52, .46),
+    'anor': (.013,.014,.019), 'pearl': (.86,.92,.99), 'flame': (1, .74, .40), 'silver': (.86, .88, .90), 'patina': (.50, .60, .55),
+    'verdigris': (.36, .52, .46), 'wall_dark': (.065, .077, .085),
 }
 
 def collection(name):
@@ -79,6 +113,8 @@ class Batch:
         self.f.append(tuple(range(start, start + len(pts))))
         self.m.append(mat)
         self.colors.append(shade if isinstance(shade, tuple) else (shade, shade, shade, 1))
+        if uv is None and mat=='wood' and len(pts)==4:
+            uv=carpentry.board_uv(pts)
         if uv is None:
             a, b, c = (Vector(p) for p in pts[:3])
             normal = (b - a).cross(c - a)
@@ -91,6 +127,20 @@ class Batch:
             axes=(2,1) if axis==0 else (0,2) if axis==1 else (0,1)
             uv = [(p[axes[0]]/div,p[axes[1]]/div) for p in pts]
         self.uv.extend(uv)
+
+    def glazing(self, pts, lit=False, shade=1):
+        """Place a room behind an opening. The first edge is the sill.
+
+        Reserve the upper half of the UV square for glass with a light
+        behind it at dusk. This also works on the pointed lancet polygons.
+        """
+        x, y, z = pts[0]
+        dx, dz = pts[1][0]-x, pts[1][2]-z
+        width2 = dx*dx+dz*dz
+        height = max(q[1] for q in pts)-y
+        uv = [(((a-x)*dx+(c-z)*dz)/width2, (.55 if lit else 0)+.45*(b-y)/height)
+              for a,b,c in pts]
+        self.face(pts,'glass',shade,uv)
 
     def quad(self, a, b, c, d, mat='stone', shade=1):
         self.face([a, b, c, d], mat, shade)
@@ -156,8 +206,22 @@ def export(coll, filename):
 
 
 
-def river_centre(z):
-    return 5550+240*math.sin(z/2100)+90*math.sin(z/610)
+def strand(z, side):
+    # The width of the waterway changes smoothly around shingle bars at
+    # three scales. Leave the quays and the bridge in the original channel.
+    wave=terrain_noise(z/173,8.3+side)*14+terrain_noise(z/46,5.2+side)*6.1
+    wave+=terrain_noise(z/12+6,1.7+side)*2.9
+    meander=1-hill.smoothstep(174,226,abs(z+11025))
+    wave+=meander*(terrain_noise(z/4.47,1.17+side)*1.19+terrain_noise(z/1.77,3.28+side)*.51)
+    return max(-23.6,min(23.6,wave))*hill.smoothstep(124,238,min(abs(z-PORT_Z),abs(z-OSGILIATH[1])))
+
+
+def upper_plain(z):
+    """Flat foreshore upstream of the last quay at Osgiliath (V.1).
+    No surveyed cross section survives. The shallow grade preserves a
+    view across the water even from a very low angle in the north house.
+    """
+    return hill.smoothstep(16090,16850,-z)
 
 
 def riverbank_height(distance):
@@ -168,13 +232,83 @@ def riverbank_height(distance):
     return .025
 
 
+# Share the spacing and winding with the actual water and collision meshes.
+# The analytic profile only supplies vertices, not intermediate heights.
+BANK_ROWS=(*range(BOUNDS[2],-14990,32),*range(-14990,-11260,10),
+           *range(-11260,-10790),*range(-10790,-9870,10),
+           *range(-9870,-2050,31),*range(-2050,5990,13),*range(5990,BOUNDS[3],32),BOUNDS[3])
+
+
+@lru_cache(maxsize=8192)
+def bank_section(z,side):
+    shore=strand(z,side)
+    # On the west the graded tributaries cross the bank obliquely.
+    # Without these extra knots a triangle may bridge the entire cut.
+    xs=[145,170+shore,188+shore,191+shore,198+shore,208+shore,220+shore,253,270,330]
+    xs+=([373,415,456,493,525,565,609,650] if side<0 else [525,650])
+    result=[]
+    for d in xs:
+        x=river_centre(z)+side*d*river_scale(z)
+        result.append((x,base_height(x,z),z))
+    return tuple(result)
+
+
+def bank_surface(x,z):
+    """Section through the two triangles of each shingle quad.
+
+    On the west bank the winding reverses and switches the diagonal.
+    The coarse ground may break through the outer edge of a strip.
+    """
+    j=min(len(BANK_ROWS)-2,max(0,bisect_right(BANK_ROWS,z)-1))
+    a,c=BANK_ROWS[j:j+2]
+    t=(z-a)/(c-a)
+    side=1 if x>river_centre(z) else -1
+    near,far=bank_section(a,side),bank_section(c,side)
+    h=coarse_regional_height(x,z)
+    def section(p,q):
+        return (p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1]))
+    inner=section(near[0],far[0])
+    if side*(x-inner[0])<0:return h
+    for i in range(1,len(near)):
+        outer=section(near[i],far[i])
+        if side*(x-outer[0])>0:
+            inner=outer
+            continue
+        middle=section(near[i-1],far[i]) if side>0 else section(near[i],far[i-1])
+        if side*(x-middle[0])<0:outer=middle
+        else:inner=middle
+        dx=outer[0]-inner[0]
+        if abs(dx)<1.e-9:return max(h,inner[1])
+        return max(h,inner[1]+(x-inner[0])*(outer[1]-inner[1])/dx)
+    return h
+
+
 def surface_height(x,z):
-    distance=abs(x-river_centre(z))
-    if distance<=650:
+    # Allow for bends between successive banks in the coarse sector.
+    h=bank_surface(x,z) if abs(x-river_centre(z))<665*river_scale(z) else base_height(x,z)
+    return rills.with_banks(x,z,h)
+
+
+def base_height(x,z):
+    distance=abs(x-river_centre(z))/river_scale(z)
+    # A decimal point on the last bank ring may round beyond 650 at x=18 km.
+    if distance<=650+1e-8:
         coarse=coarse_regional_height(x,z)+.025
-        height=max(riverbank_height(distance),coarse)
+        shift=strand(z,1 if x>river_centre(z) else -1)*(1-hill.smoothstep(220,265,distance))
+        edge=riverbank_height(distance-shift)
+        # Hummocks, side channels and the transition from mud to grass.
+        relief=terrain_noise(z/27+13,(distance-shift)/14)*.51+terrain_noise(z/11,distance/8)*.22
+        relief*=hill.smoothstep(191,206,distance-shift)*(1-hill.smoothstep(217,248,distance-shift))
+        if x<river_centre(z) and z<-16090:
+            # Gravel on the inside of the bend, then a shallow, wet shelf.
+            # Retain the same outline at the water's edge.
+            flat=upper_plain(z)
+            level=-4.68+.0066*(distance-shift-191)
+            edge+=flat*(min(edge,level)-edge)
+            relief*=1-.79*flat
+        height=max(edge+relief,coarse)
         blend=max(0,min(1,(distance-525)/125))
-        return height*(1-blend)+coarse*blend
+        return max(coarse,rills.grade(x,z,height*(1-blend)+coarse*blend,bank=True))
     if hill_patch_contains(x,z):return hill_patch_height(x,z)
     if -3800<x<1400 and -2800<z<2800:return sample_grid_height(x,z,NEAR_BOUNDS,24,near_height)
     return coarse_regional_height(x,z)
@@ -321,13 +455,25 @@ def mountain_shoulder(x,z):
 
 
 @lru_cache(maxsize=196608)
-def terrain_height(x,z):
+def bedrock(x,z):
     base = -3 + 2.8*math.sin(x/370)*math.cos(z/530) + 1.7*math.sin((x+z)/110)
     # Mindolluin's mass behind the city ends in the precipice over the shoulder
     # (revision 3019.17); east of it only its lower skirts remain.
     mass=max(white_mountains_height(x,z),mountain_shoulder(x,z),citadel_shoulder(x,z),ridge_height(x,z))
     cap=hill.precipice_cap(x,z)
     if cap is not None:mass=min(mass,cap)
+    # Folded ribs on the crag above the saddle. Confine the shorter
+    # wavelengths to its refined 8 m grid and preserve the ridge crown.
+    if -1246<x<-599 and -516<z<540 and mass>78:
+        depth=min(x+1246,-599-x,z+516,540-z)
+        relief=hill.smoothstep(0.,98.,depth)*hill.smoothstep(78.,292.,mass)
+        relief*=hill.smoothstep(24.,97.,abs(z+.095*(-x-430)))
+        seam=x+.23*z+terrain_noise(x/172.,z/131.)*29.
+        channels=abs(terrain_noise(seam/34.,z/125.+12.))
+        shelves=terrain_noise(seam/66.,(z-.35*x)/23.)
+        ribs=abs(terrain_noise(seam/17.-25.,z/49.))
+        mass+=relief*(23.*(.38-channels)+6.6*shelves+7.*(.29-ribs))
+    mass=mindolluin.outcrops(x,z,mindolluin.flanks(x,z,mass))
     h=max(base,mass,hill.skirts(x,z))
     radius=math.hypot(x,z);angle=abs(math.atan2(z,x))
     if x<0 and angle>ARC+.02:
@@ -342,13 +488,49 @@ def terrain_height(x,z):
             inside=radius*math.sin(ARC-angle)
             relief*=1-hill.smoothstep(0,45+15*terrain_noise(radius/55+4,7.3),inside)
         h+=relief
-    h=max(h,eastern_mountains_height(x,z))
+    h=max(h,ithilien_height(x,z),northern_foothills(x,z),southern_foothills(x,z))
     river=river_centre(z)
-    d=abs(x-river)
+    d=abs(x-river)/river_scale(z)
+    if d>820 and radius>402 and x>-650:
+        # Lower folds on the cultivated western bank, then the distant
+        # wooded uplands. Preserve the plain immediately under the walls.
+        if x>=river:
+            folds=east_bank_height(x,z,d)
+        else:
+            folds=pelennor_height(x,z)*hill.smoothstep(820,1650,d)
+            # The Anduin turns sharply west below the city. True lateral
+            # distance to its banks is much smaller than the X separation.
+            # Ease the river terraces into a low alluvial shelf there.
+            # From the first floor of the north guest house the valley
+            # opens over Anduin (V.1). Upstream, recede into the shallow
+            # alluvial plain instead of extending the high terraces as
+            # far as the northern boundary. Keep the mapped river course.
+            # The alluvial flats run well past the causeway (V.1).
+            # Osgiliath at the great bend can be recognized all the way
+            # from the stone seat at the eastern end of the battlement.
+            flats=hill.smoothstep(7350,10600,x)*hill.smoothstep(4980,9150,-z)
+            # The low terrace continues downstream around the elbow
+            # of the Anduin. Measure its width across the channel rather
+            # than along the X axis, which is nearly parallel here.
+            flats=max(flats,hill.smoothstep(8750,11650,x)*hill.smoothstep(4700,2150,d))
+            shelf=4+.023*d-flats*(1.31+.0178*d)
+            folds=shelf*math.tanh(folds*(.3+.28*hill.smoothstep(1330,3350,abs(z)))/shelf)
+        # Shallow alluvial flats at the northern and southern ends of
+        # the enclosed Pelennor. The distant hills continue beyond them.
+        if x<river:
+            folds*=hill.smoothstep(235,1070,abs(abs(z)-5660))
+            if north_road(820)<x<PORT_GATE[0]:
+                folds*=hill.smoothstep(68,390,abs(z-harbour_road(x)))
+        h=max(h,folds)
     # The coarse regional grid stays beneath the separately authored riverbanks.
     # This prevents coarse triangles from protruding through the water surface.
-    if d<315:h=-10
-    elif d<525:h=min(h,-10*(1-(d-315)/210)**2)
+    if d<346:h=-17
+    elif d<525:h=min(h,-17*(525-d)/179)
+    if x<river and z<-16090 and d<5450:
+        # Let the margin of the main terrain mesh fall away too. The two
+        # overlapping sections share control points only out to 650 m.
+        shelf=-4.68+.00635*(d-191)
+        h+=upper_plain(z)*(1-hill.smoothstep(2720,5450,d))*(min(h,shelf)-h)
     if angle<ARC+.04 and radius<CLEARING:
         if fade>.99 and angle>ARC+.002:
             # The 4 m patch meets the level ends without the coarse grid's
@@ -362,7 +544,7 @@ def terrain_height(x,z):
         else:
             h=-2.0
     if fade>.99 and angle>ARC:
-        h=rear.footing(radius,angle,h)
+        h=rear.footing(radius,angle,h,z)
     if RADII[0]-5<x<RADII[0]+68 and abs(z)<36:
         h=-1.0
     return h
@@ -372,14 +554,32 @@ NEAR_BOUNDS=(-3800,1400,-2800,2800)
 NEAR_CELLS=(int((NEAR_BOUNDS[1]-NEAR_BOUNDS[0])/24),int((NEAR_BOUNDS[3]-NEAR_BOUNDS[2])/24))
 NEAR_DX=(NEAR_BOUNDS[1]-NEAR_BOUNDS[0])/NEAR_CELLS[0]
 NEAR_DZ=(NEAR_BOUNDS[3]-NEAR_BOUNDS[2])/NEAR_CELLS[1]
-# The Hill of Guard is sampled at 4 m inside whole 24 m cells, so its edge
-# vertices lie on the coarse triangles' edges and the two meshes meet exactly.
+# The Hill of Guard is sampled at 4 m inside whole 24 m cells. The adjacent
+# cells are split at every patch edge vertex (see terrain_cuts below).
 HILL_CELLS=(134,157,99,134)
 HILL_SPLIT=6
+# Include the summit and the saddle between the two upper buttresses.
+# This removes the former strip of coarse triangles across their skyline.
+CRAG_CELLS=(53,133,25,188)
+CRAG_SPLIT=3
 HILL_BOUNDS=(NEAR_BOUNDS[0]+HILL_CELLS[0]*NEAR_DX,NEAR_BOUNDS[0]+HILL_CELLS[1]*NEAR_DX,
              NEAR_BOUNDS[2]+HILL_CELLS[2]*NEAR_DZ,NEAR_BOUNDS[2]+HILL_CELLS[3]*NEAR_DZ)
 HILL_STEP=(NEAR_DX/HILL_SPLIT,NEAR_DZ/HILL_SPLIT)
 HILL_COUNT=((HILL_CELLS[1]-HILL_CELLS[0])*HILL_SPLIT,(HILL_CELLS[3]-HILL_CELLS[2])*HILL_SPLIT)
+
+
+@lru_cache(maxsize=1)
+def erosion():
+    return weathering.channels(bedrock,NEAR_BOUNDS[0],NEAR_BOUNDS[2],NEAR_DX,NEAR_DZ,CRAG_SPLIT)
+
+
+@lru_cache(maxsize=196608)
+def terrain_height(x,z):
+    h=bedrock(x,z)
+    if weathering.contains(x,z):
+        h+=erosion()(x,z)
+    # Cut the named streams last, keeping both graded banks in place.
+    return rills.grade(x,z,h)
 
 
 def hill_patch_contains(x,z):
@@ -427,9 +627,13 @@ def hill_patch_height(x,z):
     return h01*v+h10*u+h00*(1-u-v) if u+v<=1 else h11*(u+v-1)+h01*(1-u)+h10*(1-v)
 
 
+def hill_point(i,j):
+    return HILL_BOUNDS[0]+i*HILL_STEP[0],hill_vertex(i,j),HILL_BOUNDS[2]+j*HILL_STEP[1]
+
+
 def hill_patch_mesh(b):
     nx,nz=HILL_COUNT
-    P=lambda i,j:(HILL_BOUNDS[0]+i*HILL_STEP[0],hill_vertex(i,j),HILL_BOUNDS[2]+j*HILL_STEP[1])
+    P=hill_point
     c=(.89,.94,.88,1)
     for j in range(nz):
         for i in range(nx):
@@ -440,14 +644,106 @@ def hill_patch_mesh(b):
                 b.face([p0,p1,p3],'terrain',c);b.face([p1,p2,p3],'terrain',c)
 
 
-def sample_grid_height(x,z,extent,step=145,height_function=None):
+NORTH_SPLIT=7
+NORTH_GRID=(-3800,1400,BOUNDS[2],-2800)
+
+
+@lru_cache(maxsize=None)
+def ridge_grids(step,extent,seedbed=False):
+    """Local refinements as (first column, end, first row, end, split).
+
+    Regions are separated by at least one base cell. Its sides are split
+    to join the refined patch at every knot, as are the sector seams.
+    """
+    if step==24 and extent==NEAR_BOUNDS:return ((*CRAG_CELLS,CRAG_SPLIT),)
+    x0,x1,z0,z1=extent
+    if step!=145 or extent==NEAR_BOUNDS or (z0>=2800 and x0<0):return ()
+    nx,nz=int((x1-x0)/step),int((z1-z0)/step)
+    dx,dz=(x1-x0)/nx,(z1-z0)/nz
+    def col(x):return max(1,min(nx-1,int((x-x0)/dx)))
+    def row(z):return max(1,min(nz-1,int((z-z0)/dz)))
+    if x0>=0:
+        # Behind Osgiliath a second group of ridges meets the eastern
+        # sightline at Z = -19.9 km. The telephoto lens resolves its
+        # skyline from the projecting bastion at the top of the city.
+        if z1<0:
+            return ((col(19070),col(26670),row(-18090),row(-6090),3),
+                    (col(21280),col(26670),1,row(-18420),8))
+        if z0<0:return ((col(8730),col(20830),1,nz-1,2),)
+        # The westernmost of the three hills rises above the Harlond.
+        # Follow the long spur out from the far bank through the saddle.
+        return ((col(3210),col(19460),1,nz-1,3),)
+    # Successive snow peaks to the west, then the wooded folds behind
+    # the northern road. No change to the river, its tributaries or farms.
+    if not seedbed and extent==NORTH_GRID:
+        # At the head of the northern valley, resolve the shorter spurs
+        # and folds behind the Hill of Guard. The row left between the
+        # two grids is stitched to the boundary knots on both sides.
+        join=row(-5670)
+        return ((1,col(-567),row(-9940),join-1,3),
+                (1,col(-567),join,nz-1,NORTH_SPLIT))
+    xlo=-10300 if z1>0 else -7920
+    return ((col(xlo),col(-567),row(-9940),row(2420),4 if z1>0 else 3),)
+
+
+def subdivision(grids,i,j):
+    for a,b,c,d,k in grids:
+        if a<=i<b and c<=j<d:return k
+    return 1
+
+
+def seed_height(x,z):
+    return rills.grade(x,z,bedrock(x,z))
+
+
+@lru_cache(maxsize=98304)
+def crag_point(i,j,step,extent,k,seedbed=False):
+    x0,x1,z0,z1=extent
+    x=x0+(x1-x0)/int((x1-x0)/step)*(i/k)
+    z=z0+(z1-z0)/int((z1-z0)/step)*(j/k)
+    if seedbed and step==24:return x,seed_height(x,z),z
+    h=(near_height if step==24 else terrain_height)(x,z)
+    if extent==NORTH_GRID and k==NORTH_SPLIT:h=northern_gullies(x,z,h)
+    return x,h,z
+
+
+def crag_triangles(i,j,step,extent,k,seedbed=False):
+    # Keep placement, collision and the visible ridge on identical faces.
+    p=crag_point(i,j,step,extent,k,seedbed);q=crag_point(i,j+1,step,extent,k,seedbed)
+    r=crag_point(i+1,j+1,step,extent,k,seedbed);s=crag_point(i+1,j,step,extent,k,seedbed)
+    return ((p,q,r),(p,r,s)) if abs(p[1]-r[1])<abs(s[1]-q[1]) else ((p,q,s),(q,r,s))
+
+
+def sample_grid_height(x,z,extent,step=145,height_function=None,seedbed=False):
     x0,x1,z0,z1=extent
     nx,nz=int((x1-x0)/step),int((z1-z0)/step)
     dx,dz=(x1-x0)/nx,(z1-z0)/nz
     xi=max(0,min(nx-1,int((x-x0)/dx)));zi=max(0,min(nz-1,int((z-z0)/dz)))
     a,c=x0+xi*dx,z0+zi*dz;u=(x-a)/dx;v=(z-c)/dz
-    sample=height_function or terrain_height
+    sample=height_function or (seed_height if seedbed and step==24 else terrain_height)
     h00,h01,h11,h10=sample(a,c),sample(a,c+dz),sample(a+dx,c+dz),sample(a+dx,c)
+    grids=ridge_grids(step,extent,seedbed)
+    if grids:
+        triangles=None
+        split=subdivision(grids,xi,zi)
+        if split>1:
+            i=xi*split+min(split-1,max(0,int(u*split)))
+            j=zi*split+min(split-1,max(0,int(v*split)))
+            triangles=crag_triangles(i,j,step,extent,split,seedbed)
+        elif cuts:=terrain_cuts(step,extent,seedbed).get((xi,zi)):
+            # A cell can have extra vertices on two edges. Use the same
+            # split as the mesh for both vegetation and road placement.
+            pts=[(a,h00,c),(a,h01,c+dz),(a+dx,h11,c+dz),(a+dx,h10,c)]
+            triangles=split_terrain_cell(pts,cuts)
+        if triangles:
+            for p,q,r in triangles:
+                ex,ez=q[0]-p[0],q[2]-p[2]
+                fx,fz=r[0]-p[0],r[2]-p[2]
+                det=ex*fz-ez*fx
+                wq=((x-p[0])*fz-(z-p[2])*fx)/det
+                wr=(ex*(z-p[2])-ez*(x-p[0]))/det
+                if min(wq,wr,1-wq-wr)>=-1e-8:
+                    return p[1]*(1-wq-wr)+q[1]*wq+r[1]*wr
     return h00*(1-v)+h01*(v-u)+h11*u if v>=u else h00*(1-u)+h11*v+h10*(u-v)
 
 
@@ -456,7 +752,7 @@ def coarse_near_height(x,z):
 
 
 def coarse_regional_height(x,z):
-    xs=[-10500,-3800,1400,17500];zs=[-13500,-2800,2800,13500]
+    xs=[BOUNDS[0],-3800,1400,BOUNDS[1]];zs=[BOUNDS[2],-2800,2800,BOUNDS[3]]
     i=next((i for i in range(3) if xs[i]<=x<=xs[i+1]),2)
     j=next((j for j in range(3) if zs[j]<=z<=zs[j+1]),2)
     return sample_grid_height(x,z,(xs[i],xs[i+1],zs[j],zs[j+1]))
@@ -471,32 +767,117 @@ def near_height(x,z):
     return h
 
 
-def terrain_mesh(step=145, extent=(-10500,17500,-13500,13500)):
+@lru_cache(maxsize=None)
+def terrain_cuts(step,extent,seedbed=False):
+    """Extra edge vertices per cell, shared across every terrain resolution.
+
+    The near grid has 216 × 233 cells and its distant replacement 35 × 38.
+    Neither evenly divides the other. Both meshes and the outside sectors
+    need the union of their edge points, even when a point is collinear.
+    Edge numbers run clockwise from the western edge in the XZ plane.
+    """
+    x0,x1,z0,z1=extent
+    nx,nz=int((x1-x0)/step),int((z1-z0)/step)
+    left,right,bottom,top=NEAR_BOUNDS
+    cuts={}
+    def add(i,j,side,p):
+        cuts.setdefault((i,j),{}).setdefault(side,[]).append(p)
+
+    # Integer arithmetic skips shared endpoints without rounding or slivers.
+    def knots(count,neighbour):
+        for k in range(1,neighbour):
+            index,rem=divmod(k*count,neighbour)
+            if rem:yield index,k/neighbour
+
+    fine=extent==NEAR_BOUNDS and step==24
+    other_x,other_z=(int((right-left)/145),int((top-bottom)/145)) if fine else NEAR_CELLS
+    # The coarse knots are actual regional vertices. Evaluate them directly
+    # to avoid tiny interpolation residuals where the plain is exactly zero.
+    knot_height=terrain_height if fine else coarse_near_height
+    if (z0,z1)==(bottom,top):
+        for x,i,side in [(x0,0,0),(x1,nx-1,2)]:
+            if x not in (left,right):continue
+            for j,t in knots(nz,other_z):
+                z=z0+t*(z1-z0)
+                add(i,j,side,(x,knot_height(x,z),z))
+    if (x0,x1)==(left,right):
+        for z,j,side in [(z0,0,3),(z1,nz-1,1)]:
+            if z not in (bottom,top):continue
+            for i,t in knots(nx,other_x):
+                x=x0+t*(x1-x0)
+                add(i,j,side,(x,knot_height(x,z),z))
+
+    for a,b,c,d,k in ridge_grids(step,extent,seedbed):
+        for j in range(c,d):
+            for v in range(1,k):
+                add(a-1,j,2,crag_point(a*k,j*k+v,step,extent,k,seedbed))
+                add(b,j,0,crag_point(b*k,j*k+v,step,extent,k,seedbed))
+        for i in range(a,b):
+            for u in range(1,k):
+                add(i,c-1,1,crag_point(i*k+u,c*k,step,extent,k,seedbed))
+                add(i,d,3,crag_point(i*k+u,d*k,step,extent,k,seedbed))
+    if fine:
+        a,b,c,d=HILL_CELLS
+        for u,i,side in [(0,a-1,2),(HILL_COUNT[0],b,0)]:
+            for v in range(HILL_COUNT[1]):
+                if v%HILL_SPLIT:
+                    add(i,c+v//HILL_SPLIT,side,hill_point(u,v))
+        for v,j,side in [(0,c-1,1),(HILL_COUNT[1],d,3)]:
+            for u in range(HILL_COUNT[0]):
+                if u%HILL_SPLIT:
+                    add(a+u//HILL_SPLIT,j,side,hill_point(u,v))
+    return cuts
+
+
+def split_terrain_cell(pts,cuts):
+    """Keep the original diagonal. Split only triangles touching a seam."""
+    triangles=[(pts[0],pts[1],pts[2]),(pts[0],pts[2],pts[3])]
+    for side,extra in cuts.items():
+        a,b=pts[side],pts[(side+1)%4]
+        # At corners two edges of the same original triangle may be split.
+        triangle=next(t for t in triangles if a in t and b in t)
+        triangles.remove(triangle)
+        apex=triangle[(triangle.index(a)+2)%3]
+        edge=[a,*(reversed(extra) if side>=2 else extra),b]
+        triangles.extend((p,q,apex) for p,q in zip(edge,edge[1:]))
+    return triangles
+
+
+def terrain_mesh(step=145, extent=tuple(BOUNDS)):
     b=Batch();x0,x1,z0,z1=extent
     nx,nz=int((x1-x0)/step),int((z1-z0)/step)
     dx,dz=(x1-x0)/nx,(z1-z0)/nz
-    fine=extent==NEAR_BOUNDS and step<100
+    fine=extent==NEAR_BOUNDS and step==24
     if fine:hill_patch_mesh(b)
+    grids=ridge_grids(step,extent)
+    cuts=terrain_cuts(step,extent)
+    height=near_height if fine else terrain_height
+    # Reuse each row of samples along with the exact edge coordinates.
+    def row(j):
+        z=z0+j*dz
+        return [(x,height(x,z),z) for x in (x0+i*dx for i in range(nx+1))]
+    lower=row(0)
     for zi in range(nz):
+        upper=row(zi+1)
         for xi in range(nx):
             if fine and HILL_CELLS[0]<=xi<HILL_CELLS[1] and HILL_CELLS[2]<=zi<HILL_CELLS[3]:continue
-            pts=[]; shades=[]
-            for xx,zz in [(xi,zi),(xi,zi+1),(xi+1,zi+1),(xi+1,zi)]:
-                x,z=x0+xx*dx,z0+zz*dz;h=near_height(x,z) if extent==NEAR_BOUNDS and step<100 else terrain_height(x,z)
-                pts.append((x,h,z))
-            h=sum(p[1] for p in pts)/4
-            slope=(max(p[1] for p in pts)-min(p[1] for p in pts))/step
-            c=(.89,.94,.88,1)
-            mat='terrain'
-            # Rock/grass/scree blend continuously in the shared terrain shader.
-            b.face([pts[0],pts[1],pts[2]],mat,c)
-            b.face([pts[0],pts[2],pts[3]],mat,c)
+            split=subdivision(grids,xi,zi)
+            if split>1:
+                for j in range(zi*split,(zi+1)*split):
+                    for i in range(xi*split,(xi+1)*split):
+                        for triangle in crag_triangles(i,j,step,extent,split):
+                            b.face(triangle,'terrain',(.89,.94,.88,1))
+                continue
+            pts=[lower[xi],upper[xi],upper[xi+1],lower[xi+1]]
+            for triangle in split_terrain_cell(pts,cuts.get((xi,zi),{})):
+                b.face(triangle,'terrain',(.89,.94,.88,1))
+        lower=upper
     return b
 
 
 def outer_terrain():
     b=Batch()
-    xs=[-10500,-3800,1400,17500];zs=[-13500,-2800,2800,13500]
+    xs=[BOUNDS[0],-3800,1400,BOUNDS[1]];zs=[BOUNDS[2],-2800,2800,BOUNDS[3]]
     for i in range(3):
         for j in range(3):
             if i==1 and j==1:continue
@@ -518,45 +899,89 @@ def ring_floor(b,r,inner,y,bottom,mat='paving',segments=176):
         b.face(pts if a==ARC else list(reversed(pts)),'rock')
 
 
-def citadel_wall(b,solid):
+def citadel_wall(b,solid,quarters=None):
     """The seventh wall, closed behind the Tower Hall since revision 3019.17; its
     gatehouse and seven towers are in citadel.py."""
     r,h,gate=RADII[6],HEIGHTS[6],GATES[6]
-    bottom=HEIGHTS[5]-.3;wall_h=8.4
-    circles.ring_floor(b,r-3,0,h-.08,bottom,a0=-PI,a1=PI);circles.ring_floor(solid,r-3,0,h-.08,bottom,a0=-PI,a1=PI)
+    bottom=HEIGHTS[5]-.3;wall_h=WALL_H[6]
+    # The High Court (including its collider) has an actual entrance
+    # to the stores. Leave only the outer lip beneath the marble floor.
+    for batch in (b,solid):
+        circles.ring_floor(batch,r-3,r-4.6,h-.08,bottom,a0=-PI,a1=PI,outer=False)
+    from escarpment import facing
+    facing(b,solid,6,r-3)
     segments=round(r*TAU/3.5);gap=5.8/r
+    piers=masonry.gallery_supports(r,segments)
+    import bearings
+    footings=Batch() if quarters is not None else b
+    bearings.foundation(footings,solid,piers,segments)
+    if quarters is not None:
+        footings.object('Buttresses above the sixth street',quarters)
     for j in range(segments):
         a=-PI+TAU*j/segments;c=-PI+TAU*(j+1)/segments
         mid=(a+c)/2
+        masonry.gallery_base(b,solid,r,a,c,h)
         if abs(mid-gate)<gap:continue
-        pts=[radial(rr,aa,yy) for yy in [h,h+wall_h] for rr in [r-4,r] for aa in [a,c]]
-        for ids in [(0,1,3,2),(4,6,7,5),(2,3,7,6),(0,4,5,1)]:
-            b.face([pts[t] for t in reversed(ids)],'stone');solid.face([pts[t] for t in reversed(ids)],'stone')
+        for mesh in (b,solid):
+            circles.arc_box(mesh,r-4,r,a,c,h-.09,h+wall_h,'stone',faces='oit')
         length=(c-a)*r
-        b.box(radial(r-1.8,mid,h+wall_h+.38),(length+.1,.8,5.2),'trim',PI/2-mid)
-        b.box(radial(r+.12,mid,h+wall_h-.85),(length*.96,.5,.85),'trim',PI/2-mid)
-        if j%2==0:
-            b.box(radial(r-.2,mid,h+wall_h+1.85),(length*.65,2.3,1.7),'stone',PI/2-mid)
-        else:
-            b.box(radial(r+.1,mid,h+wall_h+1.7),(length*.5,1.3,.4),'trim',PI/2-mid)
-        if j%3==1:
-            b.box(radial(r+.05,mid,h+wall_h*.52),(.3,2.4,.12),'dark',PI/2-mid)
-        if j%7==0 and abs(mid-gate)>gap*3:
-            by=bottom+(h+wall_h-bottom)/2
-            b.box(radial(r+.5,mid,by),(1.7,h+wall_h-bottom,3.8),'stone',PI/2-mid,.9)
-            b.box(radial(r+.5,mid,h+wall_h+.5),(2.2,1,4.4),'trim',PI/2-mid)
+        wall_top=h+wall_h
+        walk=wall_top+circles.WALL_WALK
+        yaw=PI/2-mid
+        # The north lodging looks over the crenellations from the bench.
+        # Carry the string course, parapet and individual coping stones into
+        # the collision mesh, so sightlines use the full visible profile.
+        for mesh in (b,solid):
+            mesh.box(radial(r-1.8,mid,wall_top+.38),(length+.037,.8,5.2),'trim',yaw)
+            circles.arc_box(mesh,r-1.007,r+.197,a,c,walk-.031,walk+.866,'stone',faces='oit')
+            mesh.box(radial(r-.407,mid,walk+.908),(length+.017,.153,1.348),'trim',yaw)
+            if j%2==0:
+                mesh.box(radial(r-.409,mid,walk+1.409),(length*.624,.994,1.24),'stone',yaw)
+                mesh.box(radial(r-.409,mid,walk+1.927),(length*.653,.15,1.408),'trim',yaw)
+        b.box(radial(r+.12,mid,wall_top-.85),(length*.96,.5,.85),'trim',yaw)
+        if j%14==4 and all(abs(math.remainder(t-mid,TAU))*r>11
+                            for t in (*citadel.TOWER_ANGLES,0.)):
+            circles.pennon(b,radial(r-.409,mid,walk+1.972),0,1.021,white=True)
+        if j%3==1 and bearings.distance(mid)>3.19:
+            light=Batch()
+            masonry.lancet(light,0,-1.49,.026,.68,2.82,light=j%7==0)
+            b.append(light,radial(r,mid,h+wall_h*.52),PI/2-mid)
+        if abs(mid-gate)>gap*3:
+            masonry.high_gallery(b,mid,length,j,r,h,a in piers,c in piers)
+    shoulders=sorted(angle for angle in piers if 1.2<angle<2.)
+    for a,c in zip(shoulders,shoulders[1:]):
+        arch=Batch()
+        masonry.garden_arch(arch,r,a,c,bottom,h)
+        b.append(arch)
+        solid.append(arch)
+    for a in piers:
+        masonry.gallery_pier(b,solid,r,a,bottom,h,h+wall_h)
 
 
-def city_walls(detail=True):
+def city_walls(detail=True,quarters=None):
     """Walls, gatehouses, stairs and streets: visual batch, street batch and colliders.
 
-    Circles one to six are built by circles.py (revision 3019.14); the seventh wall
-    keeps its 3019.13 form."""
+    The upper wall is built separately to fit the gate, towers and the
+    sightlines from the northern lodging. All seven walks are solid."""
     b,solid=circles.build_walls(Batch,transform)
     rear.build(b,solid,transform,surface_height)
-    citadel_wall(b,solid)
+    # The rear courts can leave the frustum independently of the east gate.
+    trim=Batch() if quarters is not None else b
+    oriels.build(trim,solid,transform)
+    loggias.stairs(trim,solid,transform)
+    loggias.build(trim,solid,transform)
+    if quarters is not None:
+        trim.object('Overhanging chambers and vaulted stair undercrofts',quarters)
+    masonry.build_courts(b,solid,roof,surface_height,quarters)
+    import sixth_street
+    courts=Batch() if quarters is not None else b
+    sixth_street.build(courts,solid,citadel_kit())
+    sixth_street.channels(courts)
+    if quarters is not None:
+        courts.object('Service yards on the sixth street',quarters)
+    citadel_wall(b,solid,quarters)
     for i in range(1,6):
-        gv,gs=circles.gatehouse(Batch,transform,i,lamp=True);b.append(gv);solid.append(gs)
+        gv,gs=circles.gatehouse(Batch,transform,facade,i);b.append(gv);solid.append(gs)
     sv,ss=circles.build_stairs(Batch);b.append(sv);solid.append(ss)
     road,kerbs=circles.build_streets(Batch);b.append(kerbs)
     # The sixth-circle street passes the Houses of Healing and its prow tunnel, and
@@ -568,31 +993,10 @@ def city_walls(detail=True):
         n=210 if i==5 else 150
         for j in range(n):
             a=lo+(hi-lo)*j/n;c=lo+(hi-lo)*(j+1)/n
-            road.quad(radial(street_r-5,a,h+.025),radial(street_r-5,c,h+.025),radial(street_r+5,c,h+.025),radial(street_r+5,a,h+.025),'paving',1.09)
+            r1=street_r+(upper_way.street_shift(a) if i==5 else 0.)
+            r2=street_r+(upper_way.street_shift(c) if i==5 else 0.)
+            road.quad(radial(r1-5,a,h+.025),radial(r2-5,c,h+.025),radial(r2+5,c,h+.025),radial(r1+5,a,h+.025),'paving',1.09)
     return b,road,solid
-
-
-def wall_decor():
-    """Siege engines and raised bastion details, intentionally non-colliding."""
-    b=Batch()
-    for level,(r,h,gate) in enumerate(zip(RADII,HEIGHTS,GATES)):
-        wall_h=15.5 if level==0 else 8.4
-        for angle in [-1.72,1.72]:
-            if abs(angle-gate)<.35:continue
-            origin=radial(r-2.7,angle,h+wall_h+1.6);yaw=PI/2-angle
-            b.box(origin,(7.2,.7,4.2),'wood',yaw)
-            for side in [-1,1]:
-                for x in [-2.7,2.7]:
-                    b.tube(transform((x,0,side*1.35),origin,yaw),
-                           transform((x,3.8,side*1.35),origin,yaw),.22,.16,'wood',6)
-            b.tube(transform((-2.5,3.5,0),origin,yaw),
-                   transform((2.5,3.5,0),origin,yaw),.25,.25,'wood',8)
-            b.tube(transform((0,3.5,0),origin,yaw),
-                   transform((0,6.6,0),origin,yaw),.36,.2,'wood',8)
-            b.tube(transform((0,6.6,0),origin,yaw),
-                   transform((0,7.1,2.0),origin,yaw),.12,.08,'wood',5)
-            b.box(transform((0,1.0,2.5),origin,yaw),(2.6,.7,1.6),'stone',yaw)
-    return b
 
 
 def tower_prop(height,radius=3.0,cap='cone'):
@@ -624,41 +1028,37 @@ def tower_prop(height,radius=3.0,cap='cone'):
 
 
 def city_spires():
-    """Slender square towers raised against the tier walls, plus plain collision shafts."""
-    b=Batch();solid=Batch();records=[]
+    """Inner street towers, with the actual heads and roofs in the flight mesh."""
+    from turrets import tower
+    b=Batch()
+    records=[]
     for site in spire_layout():
-        x,y,z=site['position'];s=site['size'];height=site['height']
-        b.append(circles.square_tower(Batch,s,height,site['cap']),(x,y,z),site['yaw'])
-        solid.box((x,y+(height+2)/2,z),(s+1.2,height+2,s+1.2),'stone',site['yaw'])
+        x,y,z=site['position']
+        s=site['size']
+        shaft,apex=tower(Batch,facade,site)
+        b.append(shaft,(x,y,z),site['yaw'])
+        if site['cap']=='court':
+            circles.pennon(b,(x,y+apex,z),site['index']+3,1.07)
         records.append({'level':site['level']+1,'position':[round(x,3),y,round(z,3)],
-                        'height':round(height,3),'radius':round(s/2,3),'size':s,'cap':site['cap']})
-    return b,solid,records
+                        'height':site['height'],'radius':round(s/2,3),'size':s,'cap':site['cap'],
+                        'top':round(max(h for _,h,_ in shaft.v),3),'covering':site['covering']})
+    return b,b,records
 
 
 def spire_layout():
-    """Square towers in the inner house rows of circles one to five (circles.row_layout)."""
+    """Square towers in the inner house rows of circles one to five."""
+    from turrets import design
     _,towers=circles.terrace_layout()
-    return [dict(t,index=j) for j,t in enumerate(towers)]
+    return [design(dict(t,index=j)) for j,t in enumerate(towers)]
 
 
 def ramp_plan(i,t):
-    """Plan position of ramp i: circles 1-5 hug their wall; the seventh keeps 3019.13."""
+    """External approach plan. The last climb turns west into the rock."""
     if i<6:return circles.ramp_plan(i,t)
-    sign=1 if GATES[i]>=0 else -1
-    start=GATES[i]+sign*1.35
-    angle=start+(GATES[i]-start)*t
-    r0=(RADII[i-1]+RADII[i])/2
-    r=r0+(RADII[i]-2-r0)*(t*t)
-    return r*math.cos(angle),r*math.sin(angle)
+    return upper_way.plan(t*upper_way.LENGTH/PORTAL_T)[:2]
 
 
-def _seventh_approach():
-    """The sixth-circle ramp's continuation inside the prow (see citadel.py)."""
-    a,c=ramp_plan(6,PORTAL_T-1e-5),ramp_plan(6,PORTAL_T+1e-5)
-    return ApproachPath(ramp_plan(6,PORTAL_T),math.atan2(c[1]-a[1],c[0]-a[0]))
-
-
-APPROACH=_seventh_approach()
+APPROACH=ApproachPath()
 
 
 def ramp_path(i,t):
@@ -676,18 +1076,7 @@ def ramps():
     b=Batch();solid=Batch()
     for i in range(1,6):
         rv,rs=circles.build_ramp(Batch,i);b.append(rv);solid.append(rs)
-    i=6;stations=[PORTAL_T*j/44 for j in range(45)]
-    for t0,t1 in zip(stations,stations[1:]):
-        p=Vector(ramp_path(i,t0));q=Vector(ramp_path(i,t1))
-        tangent=(q-p).normalized();side_=Vector((-tangent.z,0,tangent.x)).normalized()
-        p1,p2=p-side_*4.8,p+side_*4.8;q1,q2=q-side_*4.8,q+side_*4.8
-        for bt in (b,solid):
-            bt.face([tuple(p2),tuple(q2),tuple(q1),tuple(p1)],'paving')
-            for a,c in [(p1,q1),(q2,p2)]:
-                d=Vector((a.x,HEIGHTS[i-1]-.25,a.z));e=Vector((c.x,HEIGHTS[i-1]-.25,c.z))
-                bt.face([tuple(a),tuple(c),tuple(e),tuple(d)],'stone',.89)
-        for a,c in [(p1,q1),(q2,p2)]:
-            b.tube(tuple(a+Vector((0,.65,0))),tuple(c+Vector((0,.65,0))),.36,.36,'trim',4)
+    upper_way.open_climb(b,solid)
     return b,solid
 
 
@@ -712,7 +1101,7 @@ def roof(b,w,d,h,rise=4,hip=False,mat='roof'):
     b.tube(ends[0],ends[1],.23,.23,'trim',4)
 
 
-def facade(b,width,height,origin,yaw,windows,door=False):
+def facade(b,width,height,origin,yaw,windows,door=False,*,arched=False):
     openings=[] if not isinstance(windows,list) else list(windows)
     floors=max(1,round(height/3.35))
     cols=max(1,round(width/3.0))
@@ -740,8 +1129,15 @@ def facade(b,width,height,origin,yaw,windows,door=False):
             quad([(x1,y1,0),(x2,y1,0),(x2,y2,0),(x1,y2,0)])
     for x1,x2,y1,y2,mat in openings:
         if mat=='open':continue
-        depth=.35 if mat=='dark' else .22
-        quad([(x1,y1,-depth),(x2,y1,-depth),(x2,y2,-depth),(x1,y2,-depth)],mat,.8)
+        if mat in ('oak','air') or (arched and mat in ('dark','glow') and y1>.35 and y2-y1>(x2-x1)*.5+.3):
+            round_light(b,transform,origin,yaw,(x1,x2,y1,y2,mat))
+            continue
+        depth=.35 if mat in ('dark','glow') else .22
+        pane=[(x1,y1,-depth),(x2,y1,-depth),(x2,y2,-depth),(x1,y2,-depth)]
+        if mat in ('dark','glow') and y1>.35 and x2-x1<2.26:
+            b.glazing([transform(p,origin,yaw) for p in pane],mat=='glow',.8)
+        else:
+            quad(pane,mat,.8)
         quad([(x1,y1,0),(x1,y1,-depth),(x1,y2,-depth),(x1,y2,0)],'trim')
         quad([(x2,y1,-depth),(x2,y1,0),(x2,y2,0),(x2,y2,-depth)],'trim')
         quad([(x1,y2,-depth),(x2,y2,-depth),(x2,y2,0),(x1,y2,0)],'trim')
@@ -751,8 +1147,8 @@ def facade(b,width,height,origin,yaw,windows,door=False):
         if mat in ('dark','glow'):
             b.box(transform(((x1+x2)/2,(y1+y2)/2,-.2),origin,yaw),(.08,y2-y1,.13),'trim',yaw)
             shoulder=y2-(x2-x1)*.52;mid=(x1+x2)/2
-            quad([(x1,shoulder,-depth),(x1,y2,-depth),(mid,y2,-depth)],'stone')
-            quad([(mid,y2,-depth),(x2,y2,-depth),(x2,shoulder,-depth)],'stone')
+            quad([(x1,shoulder,.01-depth),(x1,y2,.01-depth),(mid,y2,.01-depth)],'stone')
+            quad([(mid,y2,.01-depth),(x2,y2,.01-depth),(x2,shoulder,.01-depth)],'stone')
             b.box(transform((mid,y2+.16,.1),origin,yaw),(.3,.46,.3),'trim',yaw)
 
 
@@ -769,40 +1165,31 @@ def near_ramp(i,x,z,margin=12):
     return False
 
 
-def sixth_circle_houses():
-    """The sixth circle's single 3019.13 row, rebuilt from the terraced kits."""
-    houses=[];shade=random.Random(301912);level=5
-    r,h=RADII[level],HEIGHTS[level];rr=r-14;a=-PI;j=0
-    post=circles.postern_angle(5)
-    while a<PI-.05:
-        variant=list(range(8))[(j*3+level)%8]
-        width,depth,height,_=HOUSE_KITS[variant]
-        a+=width/(2*rr)
-        x,z=rr*math.cos(a),rr*math.sin(a)
-        reserved=circles.in_prow(x,z,h,14)
-        reserved|=abs(a-GATES[level])*rr<19 or near_ramp(level,x,z,17)
-        reserved|=-72<x<72 and z>70           # the Houses of Healing
-        reserved|=abs(a-post)*rr<9             # the postern from the fifth circle
-        reserved|=hill.angle_from_fen(a)*rr<17   # Fen Hollen and the porter's house (3019.17)
-        reserved|=(j+level*3)%23 in (0,1)
-        if not reserved:
-            floors=max(3,min(6,round((height-circles.GROUND)/circles.STOREY)+1))
-            houses.append({'level':level,'row':'outer','position':[x,h,z],'angle':a,'yaw':PI/2-a,
-                           'kit':[width,round(depth),floors,variant*3+1,True],'shade':round(shade.uniform(.86,1.05),4)})
-        a+=(width+2.7)/rr;j+=1
-    return houses
+@lru_cache(maxsize=6)
+def street_standards(level):
+    if level<5:
+        sites=circles.street_lamps(level)
+    else:
+        sites=[]
+        for k in range(-15,16):
+            a=k*24/114.2
+            x,y,z=radial(114.2,a,HEIGHTS[5])
+            if abs(a)>PI-.02 or circles.in_prow(x,z,y+4,4) or abs(a-GATES[5])*114<14:continue
+            if hill.angle_from_fen(a)*114<18 or near_ramp(5,x,z,10) or (-80<x<80 and z>62):continue
+            sites.append((x,y,z))
+    return list(wards.lit_street(level,sites))
 
 
 def house_layout():
-    """Terraced rows on circles one to five (circles.row_layout) and the sixth circle's row."""
-    houses,_=circles.terrace_layout()
-    return [dict(a) for a in houses]+sixth_circle_houses()
+    """Only the inhabited stock. The older, empty houses have a separate plan."""
+    return wards.plan()[0]
 
 
 @lru_cache(maxsize=None)
-def house_kit(key,detail):
+def house_kit(key,detail,extension=(),stairs=False,collision=False,sills=(0,0,0,0)):
     w,d,floors,style,back=key
-    return circles.house_kit(Batch,w,d,floors,style,back,detail,facade=facade,transform=transform,roof=roof)
+    return circles.house_kit(Batch,w,d,floors,style,back,detail,facade=facade,transform=transform,roof=roof,
+                             wing=dict(extension),stairs=stairs,collision=collision,sills=sills)
 
 
 def house_size(key):
@@ -831,83 +1218,117 @@ def citadel_works():
 
 
 def white_tree():
-    b=Batch();root=Vector((36,214.36,0));r=random.Random(1327)
+    b=Batch();root=Vector((36,213.69,0));r=random.Random(1327)
     def limb(points,radii):
         """A continuous tapered sweep, with a stable frame through each bend."""
-        rings=[];previous=None;count=10
+        thick=max(radii)
+        count=32 if thick>.42 else 21 if thick>.21 else 14 if thick>.117 else 9 if thick>.032 else 5
+        # The long limbs turn gradually. Interpolate the centre line
+        # between the surveyed forks, leaving the water-bearing ends fixed.
+        if thick>.103:
+            old,old_r=points,radii
+            points=[old[0]]
+            radii=[old_r[0]]
+            steps=4 if thick>.4 else 2
+            for j in range(len(old)-1):
+                a,c=old[j:j+2]
+                da=(c-old[max(0,j-1)])*.5
+                dc=(old[min(j+2,len(old)-1)]-a)*.5
+                for k in range(1,steps+1):
+                    t=k/steps
+                    points.append(a+(c-a)*(t*t*(3-2*t))+da*(t*(1-t)**2)-dc*(t*t*(1-t)))
+                    radii.append(old_r[j]*(1-t)+old_r[j+1]*t)
+        rings=[];previous=None;v=[]
+        # Keep bark parallel to the grain through a bend. A whole
+        # number of turns hides the seam on the back of each limb.
+        phase=float(points[0].x*3.07+points[0].y*.748+points[0].z*1.89)%TAU
+        turns=max(1,round(TAU*thick/1.69))
+        length=max(.76,min(TAU*thick,1.93))
         for i,p in enumerate(points):
+            v.append((v[-1]+(p-points[i-1]).length/length) if i else phase/TAU)
             tangent=(points[min(i+1,len(points)-1)]-points[max(0,i-1)]).normalized()
             if previous is None:
                 side=tangent.cross(Vector((1,0,0))).normalized()
             else:
                 side=(previous-tangent*float(np.dot(previous,tangent))).normalized()
             across=tangent.cross(side).normalized();previous=side
-            rings.append([tuple(p+(side*math.cos(j*TAU/count)+across*math.sin(j*TAU/count))*radii[i]*(1+.055*math.sin(j*3+i*.4))) for j in range(count)])
+            ring=[]
+            for j in range(count):
+                a=j*TAU/count
+                # Folds run mainly lengthwise and become deeper where
+                # the roots splay into the bank of turf.
+                u=a+.087*math.sin(v[i]*3+phase)
+                flute=.083*math.sin(u*3+phase)+.047*math.sin(5*u+.31*v[i])
+                if count>12:flute+=.035*math.sin(8*u-phase)
+                if count>20:flute+=.026*math.sin(13*u+.74*v[i])
+                radius=radii[i]*(1+flute)
+                ring.append(tuple(p+(side*math.cos(a)+across*math.sin(a))*radius))
+            rings.append(ring)
         for i in range(len(rings)-1):
-            for j in range(count):b.quad(rings[i][j],rings[i][(j+1)%count],rings[i+1][(j+1)%count],rings[i+1][j],'white_bark')
-        b.face(list(reversed(rings[0])),'white_bark');b.face(rings[-1],'white_bark')
+            for j in range(count):
+                k=(j+1)%count
+                a=turns*j/count+phase/TAU;c=a+turns/count
+                uv=[(a,v[i]),(c,v[i]),(c,v[i+1]),(a,v[i+1])]
+                soil=1-hill.smoothstep(213.65,214.28,points[i].y)
+                tint=.963-.43*soil+.033*math.sin(4.5*v[i]+phase)
+                b.face([rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j]],
+                       'white_bark',tint,uv)
+        b.face(list(reversed(rings[0])),'white_bark',.69)
+        b.face(rings[-1],'white_bark',.54)
     def branch(p,d,length,radius,depth):
         bend=Vector((r.uniform(-.5,.5),r.uniform(-.15,.2),r.uniform(-.5,.5)))
         curl=Vector((r.uniform(-.4,.4),r.uniform(-.05,.3),r.uniform(-.4,.4)))
-        points=[p+d*length*t+bend*math.sin(t*PI)+curl*t*t for t in [j/7 for j in range(8)]]
-        limb(points,[radius*(1-.33*j/7) for j in range(8)])
-        end=points[-1]
+        n=10 if depth>3 else 6 if depth>1 else 4
+        points=[]
+        radii=[]
+        rough=min(.075,.083*length)
+        for k in range(n+1):
+            t=k/n
+            elbow=Vector(tuple(rough*r.uniform(-1,1) for _ in range(3)))
+            points.append(p+d*length*t+min(1.,length*.73)*(bend*math.sin(t*PI)+curl*t*t)+elbow*math.sin(PI*t))
+            swell=.22*math.exp(-14*t)+.109*math.sin(15*t)**2
+            radii.append(radius*((1-(.37 if depth else .82)*t)+swell))
+        limb(points,radii)
         if depth<=0:return
-        count=3 if depth>2 else 2
+        count=3 if depth>=3 else 2
+        start=r.random()*TAU
         for j in range(count):
-            angle=r.uniform(0,TAU)
-            nd=(d*.55+Vector((math.cos(angle)*r.uniform(.4,1),r.uniform(-.03,.64),math.sin(angle)*r.uniform(.4,1)))).normalized()
-            branch(end-d*radius*.45,nd,length*r.uniform(.61,.80),radius*.44,depth-1)
-    branch(root,Vector((-.1,1,.06)).normalized(),3.8,.61,5)
+            angle=start+2.4*j+r.uniform(-.5,.5)
+            # Stagger the forks. The old tree has lost terminal buds and
+            # carries many small side shoots along each weathered bough.
+            k=n if j==0 else round(n*r.uniform(.49,.91))
+            nd=(d*(.92 if j==0 else .39)+Vector((math.cos(angle)*r.uniform(.42,1),
+                r.uniform(-.29,.65),math.sin(angle)*r.uniform(.39,1)))).normalized()
+            scale=r.uniform(.58,.84)
+            branch(points[k]-nd*radius*.17,nd,length*scale,radius*(.56 if j==0 else .415),depth-1)
+    branch(root,Vector((-.1,1,.06)).normalized(),3.74,.62,6)
+    # Broken bough over the water (V.1). Start inside the trunk and
+    # taper every fork to a blunt broken end, keeping the tree leafless.
+    def bough(nodes):
+        limb([root+Vector(v[:3]) for v in nodes],[v[3] for v in nodes])
+    bough([(0,2.5,0,.4),(.85,3.45,.38,.34),(1.6,4.27,.52,.27),
+           (3.4,4.7,.35,.19),(4.34,4.65,.18,.16),(5.1,4.19,-.34,.1),(5.8,4.07,-.4,.065)])
+    bough([(3.36,4.7,.36,.15),(3.9,5.6,1.3,.1),(4.65,5.88,1.7,.07),(5.3,5.51,2.24,.03)])
+    bough([(4.33,4.65,.19,.1),(4.8,4.15,1.3,.07),(5.28,3.3,1.46,.052),(5.2,2.65,1.38,.025)])
+    bough([(5.04,4.23,-.28,.075),(5.51,3.64,-1.23,.047),(5.66,2.58,-1.74,.026)])
+    # The remaining limbs fan sideways. Young terminal forks are dry,
+    # the long break over the bowl is bare. Never dress the tree in leaf.
+    shoots = [((.16,2.21,-.04),(.66,.59,-.73),2.94,.273,4),
+              ((.17,2.63,.18),(-.77,.47,.81),2.59,.215,5),
+              ((.21,3.14,.12),(-.51,.68,-.89),2.63,.236,4),
+              ((1.65,4.22,.48),(.18,.52,.86),1.62,.102,4),
+              ((3.44,4.65,.32),(.19,.49,-.85),1.89,.114,3),
+              ((4.35,4.61,.16),(.61,.75,.31),.81,.058,2)]
+    for base,axis,length,width,order in shoots:
+        branch(root+Vector(base),Vector(axis).normalized(),length,width,order)
     for j in range(7):
-        a=j*TAU/7
-        foot=root+Vector((math.cos(a)*1.65,-.5,math.sin(a)*1.65))
-        limb([foot,foot*.5+(root+Vector((0,.10,0)))*.5,root+Vector((0,.65,0))],[.11,.25,.31])
+        a=j*TAU/7+.126*math.sin(j*3.61)
+        spread=1+.161*math.cos(j*2.67)
+        def knee(y,dist,twist):return root+Vector((math.cos(a+twist)*dist,y,math.sin(a+twist)*dist))
+        limb([knee(-.05,2.1*spread,.23),knee(.002,1.44*spread,.19),knee(.107,.91*spread,.03),
+              knee(.26,.54,0),knee(.82,.31,-.12),knee(1.7,.14,-.26)],
+              [.041,.134,.23,.34,.29,.172])
     return b
-
-
-def tree(b,x,y,z,scale=1,kind='cypress',variant=0):
-    """Original evergreen/cultivated tree kits with branches and irregular closed crowns."""
-    rng=random.Random(4729+variant*107+(0 if kind=='cypress' else 31 if kind=='pine' else 67))
-    p=lambda dx,dy,dz:(x+dx*scale,y+dy*scale,z+dz*scale)
-    b.tube(p(0,0,0),p(.14,7,0),.36*scale,.14*scale,'bark',7)
-    def crown(centre,size,seed):
-        rings=[];segments=9;bands=5
-        for j in range(1,bands):
-            phi=PI*j/bands;ring=[]
-            for k in range(segments):
-                a=k*TAU/segments;rough=1+.15*math.sin(k*2.7+j*1.9+seed)+.065*math.sin(k*5.1-j+seed)
-                ring.append(p(centre[0]+math.cos(a)*math.sin(phi)*size[0]*rough,
-                              centre[1]+math.cos(phi)*size[1]*rough,
-                              centre[2]+math.sin(a)*math.sin(phi)*size[2]*rough))
-            rings.append(ring)
-        for j in range(len(rings)-1):
-            for k in range(segments):
-                kk=(k+1)%segments;tone=.73+rng.random()*.25
-                b.face([rings[j][k],rings[j][kk],rings[j+1][kk],rings[j+1][k]],'leaves',(tone*.92,tone,tone*.82,1))
-        top=p(centre[0],centre[1]+size[1],centre[2]);bottom=p(centre[0],centre[1]-size[1],centre[2])
-        for k in range(segments):
-            kk=(k+1)%segments
-            b.face([top,rings[0][kk],rings[0][k]],'leaves',(.89,.97,.80,1))
-            b.face([bottom,rings[-1][k],rings[-1][kk]],'leaves',(.64,.74,.57,1))
-    if kind=='cypress':
-        for j,(cy,rx,ry) in enumerate([(3.8,1.15,2.3),(6.1,1.32,2.5),(8.1,.95,2.4)]):
-            crown((.08*j,cy,0),(rx,ry,rx*.83),j+variant)
-    elif kind=='pine':
-        b.tube(p(.14,6,0),p(.24,13,0),.20*scale,.025*scale,'bark',6)
-        for j,(cy,r) in enumerate([(4.6,3.0),(6.7,2.7),(8.8,2.1),(10.6,1.45)]):
-            for k in range(7):
-                a=k*TAU/7+j*.61;length=r*rng.uniform(.7,1.15)
-                tip=(math.cos(a)*length,cy-.5,math.sin(a)*length)
-                b.tube(p(.1,cy,0),p(*tip),.08*scale,.025*scale,'bark',4)
-            crown((.13*j,cy+.8,0),(r,1.65,r*.84),j+variant+3)
-    else:
-        for j in range(5):
-            a=j*TAU/5+variant*.37;reach=rng.uniform(1.6,2.65)
-            tip=(math.cos(a)*reach,rng.uniform(5.8,7.7),math.sin(a)*reach)
-            b.tube(p(0,3.3+j*.3,0),p(*tip),.16*scale,.06*scale,'bark',5)
-            crown((tip[0],tip[1]+.6,tip[2]),(2.25,2.05,2.1),j+variant)
-        crown((.15,8.75,-.2),(2.65,2.1,2.35),9+variant)
 
 
 def horse(b,coat,pose):
@@ -958,106 +1379,123 @@ def horse(b,coat,pose):
 
 
 def healing_gardens():
-    b=Batch();h=HEIGHTS[5];origin=(-28,h,100)
-    # Two wings frame an east-facing, planted courtyard on the sixth level.
-    for pos,size in [((-23,7,0),(13,14,41)),((0,7,-16),(48,14,11))]:
-        wing=Batch();w,hh,d=size
-        for width,offset,yaw in [(w,(0,0,d/2),0),(w,(0,0,-d/2),PI),(d,(w/2,0,0),PI/2),(d,(-w/2,0,0),-PI/2)]:
-            facade(wing,width,hh,offset,yaw,True,True)
-        b.append(wing,transform((pos[0],0,pos[2]),origin))
-        rb=Batch();roof(rb,size[0],size[2],14,5.5,True)
-        b.append(rb,transform((pos[0],0,pos[2]),origin))
-    for z in [-8,1,10]:
-        b.arch(transform((-15,0,z),origin),7,5.8,.7,3.2,PI/2,'trim',12)
-        b.box(transform((-15,2.9,z+4.0),origin),(3.2,5.8,1.15),'stone')
-    for x in [-12,-3,6,15]:
-        b.arch(transform((x,0,-9),origin),7,5.8,.7,3,0,'trim',12)
-        b.box(transform((x+4,2.9,-9),origin),(1.15,5.8,3),'stone')
-    b.box(transform((5,.05,6),origin),(33,.12,27),'paving')
-    for x in [-5,14]:
-        for z in [1,15]:
-            b.box(transform((x,.2,z),origin),(11,.4,7),'garden')
-            for side in [-1,1]:b.box(transform((x+side*5.7,.5,z),origin),(.4,1,7.6),'trim')
-            tree(b,*transform((x,0,z),origin),.65,'cypress')
-    for z in [-4,7,20]:b.box(transform((26,.65,z),origin),(2.1,1.3,4),'trim')
-    rail(b,transform((-9,0,24),origin),transform((29,0,24),origin),1.4)
-    rail(b,transform((29,0,-8),origin),transform((29,0,24),origin),1.4)
-    return b
+    from healing import build
+    return build(Batch, facade, roof, garden_tree)
 
 
 def hallows():
     """Fen Hollen, the winding road and Rath Dinen on the shoulder behind the Citadel."""
     from types import SimpleNamespace
-    kit=SimpleNamespace(Batch=Batch,transform=transform,surface_height=surface_height,roof=roof,tree=tree)
+    kit=SimpleNamespace(Batch=Batch,transform=transform,surface_height=surface_height,roof=roof,tree=garden_tree)
     return hill.rath_dinen(kit)
 
 
-def rammas_segments():
-    segments=[]
-    for j in range(480):
-        a=j*TAU/480;c=(j+1)*TAU/480
-        z,zz=5750*math.sin(a),5750*math.sin(c)
-        x=min(2300+3550*math.cos(a),river_centre(z)-260)
-        xx=min(2300+3550*math.cos(c),river_centre(zz)-260)
-        mx,mz=(x+xx)/2,(z+zz)/2
-        length=math.hypot(xx-x,zz-z)
-        east_gate=mx>4900 and abs(mz+max(0,mx-900)*.34)<55
-        road_gate=abs(mz)>4000 and abs(mx-(570+130*math.sin(mz/2900)))<length*.52+12
-        if min(x,xx)<-520 or east_gate or road_gate:continue
-        segments.append((j,(x,z),(xx,zz)))
-    return segments
-
-
-def osgiliath_layout():
-    r=random.Random(543);ruins=[]
-    for j in range(78):
-        side=-1 if j%2==0 else 1;z=-1780+r.uniform(-300,300)
-        x=river_centre(z)+side*r.uniform(295,570)
-        ruins.append((x,z,r.uniform(12,26),r.uniform(12,30),r.uniform(6,22)))
-    return ruins
-
-
 def clear_of_roads(x,z,margin=25):
-    if x>RADII[0]-5 and abs(z+max(0,x-900)*.34)<margin:return False
-    if abs(x-(570+130*math.sin(z/2900)))<margin:return False
+    if RADII[0]-5<x<WAY['end'] and abs(z-east_road(x))<margin:return False
+    dx=x-north_road(z)
+    if -margin<dx<margin+(ways.RIDE if ways.EDGE<z<SOUTH_GATE[1] else 0):return False
+    if north_road(820)-margin<x<PORT_GATE[0]+margin and abs(z-harbour_road(x))<margin:return False
     return True
 
 
+@lru_cache(maxsize=1)
 def field_boundaries():
     r=random.Random(42);lines=[]
     for j in range(40):
         x,z=r.uniform(720,4800),r.uniform(-4300,4300)
-        if abs(z)<90:continue
-        lines.append((x,z,r.uniform(55,190)))
+        length=r.uniform(55,190)
+        if abs(z)<90 or x+length>river_centre(z)-565*river_scale(z):continue
+        if any(rills.near(k,z,25) for k in range(int(x)-6,int(x+length)+16,8)):continue
+        if any(not clear_of_roads(k,z,28) for k in range(int(x)-6,int(x+length)+16,8)):continue
+        lines.append((x,z,length))
     return lines
 
 
+@lru_cache(maxsize=1)
 def farm_layout():
     r=random.Random(892);farms=[]
-    while len(farms)<46:
-        x,z=r.uniform(650,4600),r.uniform(-4200,4200)
-        if not clear_of_roads(x,z,38):continue
-        farms.append({'position':[x,surface_height(x,z),z],'yaw':r.uniform(0,TAU)})
+    # Place the court on a bench. The byre, oast and fold need level
+    # thresholds even where the fields beyond them begin to climb.
+    preferred=[(826,1121,-2.29),(1012,-733,.64),(758,322,1.8),(954,-1163,1.29)]
+    for j in range(12000):
+        if len(farms)==62:break
+        x,z,yaw=preferred[j] if j<len(preferred) else (r.uniform(650,5700),r.uniform(-4680,4420),r.uniform(0,TAU))
+        if x>river_centre(z)-765*river_scale(z) or not clear_of_roads(x,z,71):continue
+        if rills.near(x,z,59) or near_rammas(x,z,66):continue
+        if x<1575 and abs(z-orchard_track(x))<57:continue
+        if math.hypot(x-1100,z+18)<77:continue
+        if any(abs(z-wz)<36 and wx-36<x<wx+length+44 for wx,wz,length in field_boundaries()):continue
+        if any(math.hypot(x-f['position'][0],z-f['position'][2])<171 for f in farms):continue
+        samples=[surface_height(x+dx,z+dz) for dx in range(-21,22,7) for dz in range(-21,22,7)]
+        if max(samples)-min(samples)>.83:continue
+        farms.append({'position':[x,max(samples)+.08,z],'yaw':yaw,'variant':len(farms)%4})
+    if len(farms)<62:raise RuntimeError('Too few suitable farm terraces')
     return farms
 
 
+def orchard_track(x):
+    t=x-375
+    return .64*t+20*math.sin(t/76)+6.7*math.sin(t/23)
+
+
+@lru_cache(maxsize=1)
+def wall_index():
+    cells={}
+    for _,a,c in rammas_segments():
+        k=(math.floor(a[0]/100),math.floor(a[1]/100))
+        cells.setdefault(k,[]).append((a,c))
+    return cells
+
+
+def near_rammas(x,z,radius):
+    i,j=math.floor(x/100),math.floor(z/100)
+    for ii in range(i-1,i+2):
+        for jj in range(j-1,j+2):
+            for (ax,az),(bx,bz) in wall_index().get((ii,jj),()):
+                vx,vz=bx-ax,bz-az
+                u=max(0,min(1,((x-ax)*vx+(z-az)*vz)/(vx*vx+vz*vz)))
+                if math.hypot(x-ax-u*vx,z-az-u*vz)<radius:return True
+    return False
+
+
+@lru_cache(maxsize=1)
 def vegetation_layout():
     """Reconstructed groves, cultivated orchard rows and sparse field/bank planting."""
     r=random.Random(310925);plants=[];cells={};farms=farm_layout();walls=field_boundaries()
+    def grade(x,z):
+        # Place large stands on the broad contours. A small scree ledge
+        # on a fine triangle should not redistribute the orchard rows and
+        # the riparian woodland elsewhere. Root placement uses the actual
+        # triangles of the finer surveyed surface below.
+        if NORTH_GRID[0]<x<NORTH_GRID[1] and z<NORTH_GRID[3]:
+            return sample_grid_height(x,z,NORTH_GRID,seedbed=True)
+        if weathering.contains(x,z,32.) and not hill_patch_contains(x,z):
+            return rills.with_banks(x,z,sample_grid_height(x,z,NEAR_BOUNDS,24,seedbed=True))
+        return surface_height(x,z)
     def plant(x,z,kind,scale,zone):
-        if math.hypot(x,z)<470 or x>river_centre(z)-242 or not clear_of_roads(x,z):return False
+        if math.hypot(x,z)<(392 if zone=='outer fields' else 470) or not clear_of_roads(x,z):return False
+        if zone!='rill grove' and rills.near(x,z,13):return False
+        if math.hypot(x-STABLE_XZ[0]+3,z-STABLE_XZ[1]-1)<31:return False
+        if any(math.hypot(x-fx,z-fz)<28 for fx,fz,_ in FORT_SITES):return False
+        if zone!='ruin gardens':
+            if zone not in ('riverbank grove','Ithilien grove') and x>river_centre(z)-442*river_scale(z):return False
+            if abs(z-PORT_Z)<208 or abs(z-OSGILIATH[1])<496:
+                if abs(x-river_centre(z))<725*river_scale(z):return False
+        if near_rammas(x,z,11):return False
+        if 390<x<1500 and abs(z-orchard_track(x))<4.7:return False
         if any(math.hypot(x-f['position'][0],z-f['position'][2])<24 for f in farms):return False
         if any(abs(z-wz)<6 and wx-6<x<wx+length+18 for wx,wz,length in walls):return False
-        height=surface_height(x,z)
-        if height>820:return False
-        slope=max(abs(surface_height(x+5,z)-surface_height(x-5,z)),abs(surface_height(x,z+5)-surface_height(x,z-5)))/10
+        height=grade(x,z)
+        if height>820 or (x< -810 and z>407 and mindolluin.on_path(x,z)):return False
+        slope=max(abs(grade(x+5,z)-grade(x-5,z)),abs(grade(x,z+5)-grade(x,z-5)))/10
         if slope>(1.0 if kind=='pine' else .72):return False
         cell=(math.floor(x/9),math.floor(z/9))
         for cx in range(cell[0]-1,cell[0]+2):
             for cz in range(cell[1]-1,cell[1]+2):
                 if any(math.hypot(x-px,z-pz)<7.5 for px,pz in cells.get((cx,cz),[])):return False
         cells.setdefault(cell,[]).append((x,z))
-        plants.append({'position':[round(x,3),round(height-.06,3),round(z,3)],'kind':kind,
+        x,z=round(x,3),round(z,3)
+        plants.append({'position':[x,round(surface_height(x,z)-.06,3),z],'kind':kind,
                        'scale':round(scale,3),'yaw':r.uniform(0,TAU),'variant':r.randrange(3),'zone':zone})
         return True
 
@@ -1074,8 +1512,7 @@ def vegetation_layout():
             if accepted>=70:break
 
     # Compact orchard parcels read as cultivation from both street and aerial views.
-    for gx,gz in [(730,440),(940,-610),(1100,1020),(1330,-1140),(1910,-430),
-                  (2390,710),(2900,-1460),(3370,1730),(3910,-2640),(1770,2390)]:
+    for gx,gz in fields.ORCHARDS:
         for row in range(7):
             for col in range(8):
                 x=gx+(col-3.5)*17+row*2+r.uniform(-1.1,1.1)
@@ -1091,11 +1528,206 @@ def vegetation_layout():
         plant(x,z,'broad',r.uniform(.85,1.45),'scattered pasture')
     for gz in [-3550,-2850,-820,430,1450,2580,3440]:
         for j in range(34):
-            z=gz+r.gauss(0,100);x=river_centre(z)-r.uniform(330,520)
+            z=gz+r.gauss(0,100);x=river_centre(z)-r.uniform(330,520)*river_scale(z)
             plant(x,z,'broad',r.uniform(.8,1.4),'riverbank grove')
-    return plants
+    # Denser, broken stands below the tree line. Preserve the open plain
+    # along the east road, and follow the graded west bank down to Harlond.
+    for gx,gz,sx,sz in groves:
+        for patch in range(6):
+            px,pz = gx+r.gauss(0,sx*.53),gz+r.gauss(0,sz*.53)
+            for j in range(39):
+                x,z = px+r.gauss(0,31),pz+r.gauss(0,27)
+                kind = 'pine' if x < -320 or r.random()<.16 else 'broad'
+                plant(x,z,kind,r.uniform(.76,1.64),'foothill grove')
+    for j in range(1380):
+        z = r.uniform(-4850,4750)
+        x = river_centre(z)-(r.uniform(248,339)+abs(math.sin(z/288))*32)*river_scale(z)
+        plant(x,z,'broad',r.uniform(.72,1.42),'riverbank grove')
+    for j in range(34):
+        gx,gz = r.uniform(770,4290),r.uniform(-3840,3930)
+        for k in range(23):
+            plant(gx+r.gauss(0,41),gz+r.gauss(0,25),'broad',r.uniform(.63,1.43),'scattered pasture')
+    # Windbreaks beside the roads, occasional avenues of columnar trees.
+    # Pass through both reservations used by paths, pasture stock and farms.
+    for start,length,sign in [(650,185,-1),(704,243,1),(1110,470,-1),(1370,640,1),
+                              (1900,820,-1),(2760,620,1),(3030,750,-1),(4220,580,1)]:
+        for k in range(int(length/10)):
+            if r.random()<.12:continue
+            x=start+10*k+r.uniform(-1,1)
+            z=east_road(x)+sign*(29+2.2*math.sin(k*.15)+r.uniform(-.96,.96))
+            if (x-1100)**2+(z+18)**2<39**2:continue
+            if min(math.hypot(x-fx,z-fz) for fx,fz,_ in FORT_SITES)<31:continue
+            plant(x,z,'broad' if (k+start)%9==1 else 'cypress',r.uniform(.91,1.47),'field boundary')
+    for j in range(85):
+        x,z=r.uniform(610,4750),r.uniform(-4720,4300)
+        angle=r.uniform(-.65,.83)
+        if j%3:angle+=PI*.5
+        for k in range(r.randint(9,26)):
+            xx=x+math.cos(angle)*k*10+r.uniform(-2.1,2.1)
+            zz=z+math.sin(angle)*k*10+r.uniform(-2.1,2.1)
+            if (xx-1100)**2+(zz+18)**2<39**2:continue
+            if min(math.hypot(xx-fx,zz-fz) for fx,fz,_ in FORT_SITES)<31:continue
+            if r.random()<.83:plant(xx,zz,'cypress' if j%4==0 else 'broad',r.uniform(.72,1.42),'field boundary')
+    # Openings in the shelter belt reveal the city from the old farm track.
+    for j in range(1050):
+        x=r.uniform(659,1288)
+        if 719<x<803 or 935<x<1002:continue
+        sign=1 if r.random()<.48 else -1
+        dist=r.uniform(6.5,39)
+        if x<833 and sign<0:dist+=21
+        if 835<x<921 and sign<0 and x<889:dist+=18
+        z=orchard_track(x)+sign*dist
+        plant(x,z,'pine' if r.random()<.68 else 'broad',r.uniform(.73,1.54),'foothill grove')
+    # Broken riparian woodland on both sides, including the sloping beach
+    # in front of the Rammas. The crossings stay open.
+    for side in (-1,1):
+        for patch in range(144):
+            midz=r.uniform(-15230,6260)
+            if abs(midz-OSGILIATH[1])<500 or abs(midz-PORT_Z)<265:continue
+            for k in range(16):
+                z=midz+r.gauss(0,38)
+                d=strand(z,side)+r.uniform(201,241)
+                x=river_centre(z)+side*d*river_scale(z)
+                if side<0 and d>248:continue
+                plant(x,z,'broad' if r.random()<.89 else 'cypress',r.uniform(.58,1.24),'riverbank grove')
+    # Short, varied willows compose the near reach of the Anduin.
+    for side in (-1,1):
+        for k in range(130):
+            z=SHINGLE_Z+r.uniform(-295,865)
+            d=strand(z,side)+r.uniform(196,220)
+            plant(river_centre(z)+side*d*river_scale(z),z,'broad',r.uniform(.67,1.36),'riverbank grove')
+    # Discontinuous tree lines along the low northern ridges. Keep the
+    # near foot of the city open and the main roads free.
+    for group in range(44):
+        zc=r.uniform(-4870,-1590)
+        xc=r.uniform(-3810,-575)
+        for j in range(42):
+            x=xc+r.gauss(0,94)
+            z=zc+r.gauss(0,45)
+            plant(x,z,'pine' if r.random()<.82 else 'broad',r.uniform(.9,1.79),'foothill grove')
+    # Hedgerows follow exactly the same strips as the shader. Grouped
+    # patches leave stretches of open turf unlike a uniform random scatter.
+    for x,z,size in pasture_rows(r):
+        if x>531:
+            plant(x,z,'cypress' if r.random()<.044 else 'broad',size,'hedgerow')
+    for n in range(65):
+        x,z=r.uniform(740,5690),r.uniform(-4180,4800)
+        sx,sz=r.uniform(19,68),r.uniform(22,83)
+        for j in range(72):
+            u,v=x+r.gauss(0,sx),z+r.gauss(0,sz)
+            if v>105 or v< -105:
+                plant(u,v,'broad',r.uniform(.76,1.69),'pasture grove')
+    # A denser bank of wooded foothills in Ithilien. Leave the road and
+    # port clear and keep vegetation off the eastward islands of shingle.
+    for n in range(92):
+        z=r.uniform(-3250,6070)
+        x=river_centre(z)+r.uniform(378,2060)*river_scale(z)
+        for j in range(53):
+            u,v=x+r.gauss(0,75),z+r.gauss(0,41)
+            if u>river_centre(v)+253*river_scale(v):
+                plant(u,v,'broad' if r.random()<.8 else 'pine',r.uniform(.96,1.76),'Ithilien grove')
+    # Willows and shelter at the little streams. Draw these last so the
+    # established orchards and roads keep their original random sequence.
+    for brook in rills.CHANNELS:
+        for station in range(brook.start+72,brook.end-500,55):
+            if station>1850 and r.random()<.38:continue
+            for _ in range(r.randint(3,12)):
+                u=station+r.gauss(0,19)
+                if not brook.start+30<u<brook.end-330:continue
+                sign=1 if r.random()<.5 else -1
+                v=brook.course(u)+sign*(brook.width_at(u)+r.uniform(2.8,17.8))
+                plant(u,v,'pine' if u<175 and r.random()<.42 else 'broad',r.uniform(.58,1.39),'rill grove')
+    # Broken coppices and rows of fruit trees beyond the open strip by
+    # the first wall. Preserve the sightline down the road from the east.
+    from fields import plot_point
+    for row in range(-6,7):
+        for col in range(-5,9):
+            for side in (0,1):
+                size=r.uniform(.52,1.22)
+                if r.random()<.32:continue
+                for j in range(18 if side else 12):
+                    t=(j+r.uniform(.1,.73))/(18 if side else 12)
+                    x,z=plot_point(row,col+t if side else col,0 if side else t)
+                    if not (-205<x<642 and 392<math.hypot(x,z)<846) or abs(z)<47:continue
+                    if r.random()<.22:continue
+                    plant(x+r.gauss(0,1.42),z+r.gauss(0,1.8),'broad' if j%7 else 'cypress',
+                          size*r.uniform(.67,1.21),'outer fields')
+    du,dv=FIELD_PLAN['spacing']
+    for cx,cz,angle in FIELD_PLAN['orchards']:
+        s,c=math.sin(angle),math.cos(angle)
+        for j in range(8):
+            for k in range(6):
+                u,v=(j-3.5)*du,(k-2.5)*dv
+                plant(cx+c*u-s*v+r.gauss(0,.63),cz+s*u+c*v+r.gauss(0,.83),
+                      'broad',r.uniform(.52,.86),'outer fields')
+    # TT IV.4. Small resinous woods alternate with open glades, spreading
+    # oaks and scrub. A grove shares a dominant tree form, age and slope.
+    # Keep the banks beside the crossing itself open (the ruined city).
+    for _ in range(93):
+        z=r.uniform(-13100,-7400)
+        x=river_centre(z)+river_scale(z)*r.uniform(331,2240)
+        main=r.choice(('broad','pine','broad','broad','cypress','pine'))
+        reach=r.uniform(32,117)
+        scale=r.uniform(.91,1.67)
+        for j in range(42):
+            u,v=x+r.gauss(0,reach),z+r.gauss(0,reach*.48)
+            if u<=river_centre(v)+261*river_scale(v):continue
+            kind=main if r.random()<.73 else r.choice(('broad','pine','broad','cypress'))
+            plant(u,v,kind,scale*r.uniform(.66,1.36),'Ithilien grove')
+    for _ in range(64):
+        z=SHINGLE_Z+r.uniform(-540,1290)
+        side=-1 if r.random()<.21 else 1
+        d=r.uniform(213,318)
+        for j in range(17):
+            v=z+r.gauss(0,18)
+            delta=max(202,d+r.gauss(0,13))
+            u=river_centre(v)+side*(strand(v,side)+delta)*river_scale(v)
+            plant(u,v,'broad' if r.random()<.9 else 'cypress',r.uniform(.62,1.54),'riverbank grove')
+    # Pines collect in runs parallel to the eroded folds, interspersed
+    # with lower patches of deciduous canopy and breaks of exposed rock.
+    # Separate seed so a change in a grove cannot move the orchards.
+    r=random.Random(190604)
+    for _ in range(129):
+        gx,gz=r.uniform(-2180,-664),r.uniform(-5000,-2840)
+        length=r.uniform(17,97)
+        width=length*r.uniform(.27,.75)
+        angle=r.gauss(.61,.29)
+        c,s=math.cos(angle),math.sin(angle)
+        scale=r.uniform(.73,1.52)
+        conifers=r.random()>.19
+        for _ in range(r.randint(29,67)):
+            u,v=r.gauss(0,length),r.gauss(0,width)
+            x,z=gx+c*u-s*v,gz+s*u+c*v
+            if not -2450<x<-538 or not -5190<z<-2565:continue
+            h=surface_height(x,z)
+            if h<44 or h>647:continue
+            slope=max(abs(surface_height(x+4,z)-surface_height(x-4,z)),
+                      abs(surface_height(x,z+4)-surface_height(x,z-4)))/8
+            if slope>.80:continue
+            kind='pine' if h>337 or conifers==(r.random()<.89) else 'broad'
+            plant(x,z,kind,scale*r.uniform(.70,1.41),'northern combes')
+    # Fields towards the Causeway and the North Gate. Large trees yield
+    # to pollards at the exposed high points on the northern plain.
+    r=random.Random(51127)
+    for x,z,kind,size in fields.outer_margins(random.Random(71225),rammas_segments()):
+        h=surface_height(x,z)
+        if h< -1. or h>94.:continue
+        if h>58:size*=.73
+        plant(x,z,kind,size,'outer parishes')
+    for x,z,kind,size in volunteers():
+        plant(x,z,kind,size,'ruin gardens')
+    # Reject exposed roots on the freshly fractured face only after
+    # laying out the stands. This keeps the separate valley parcels fixed.
+    def rooted(p):
+        x,y,z=p['position']
+        if not weathering.contains(x,z,32.):return True
+        slope=max(abs(surface_height(x+5,z)-surface_height(x-5,z)),
+                  abs(surface_height(x,z+5)-surface_height(x,z-5)))/10
+        return y+.06<=820 and slope<=(1. if p['kind']=='pine' else .72)
+    return [p for p in plants if rooted(p)]
 
 
+@lru_cache(maxsize=1)
 def horse_layout():
     """Place reconstructed pasture herds without consuming the shared RNG stream."""
     r=random.Random(301918);horses=[];occupied={};tree_cells={}
@@ -1110,8 +1742,9 @@ def horse_layout():
         accepted=0
         for _ in range(1600):
             x,z=cx+r.gauss(0,56),cz+r.gauss(0,56)
-            if not (620<=x<=4600 and abs(z)<=4400):continue
-            if math.hypot(x,z)<520 or x>river_centre(z)-242 or not clear_of_roads(x,z):continue
+            if not (620<=x<=4600 and abs(z)<=4400) or rills.near(x,z,16):continue
+            if math.hypot(x-STABLE_XZ[0]+3,z-STABLE_XZ[1]-1)<31:continue
+            if math.hypot(x,z)<520 or x>river_centre(z)-242*river_scale(z) or not clear_of_roads(x,z):continue
             if any(math.hypot(x-f['position'][0],z-f['position'][2])<=24 for f in farms):continue
             if any(abs(z-wz)<6 and wx-6<x<wx+length+18 for wx,wz,length in walls):continue
             if any(math.hypot(x-px,z-pz)<3.5 for ix in range(math.floor(x/3.5)-1,math.floor(x/3.5)+2)
@@ -1132,71 +1765,192 @@ def horse_layout():
     return horses
 
 
-def landscape_details():
-    b=Batch();r=random.Random(42)
-    # Crops and furrows are shaded directly on the continuous terrain surface.
-    # Nearby field boundaries have real low dry-stone walls and planting.
+@lru_cache(maxsize=1)
+def field_edges():
+    """Keep gateways, footpaths and stock clear of low boundary walls."""
+    occupied={}
+    def reserve(points,r):
+        for site in points:
+            x,_,z=site['position']
+            occupied.setdefault((math.floor(x/12),math.floor(z/12)),[]).append((x,z,r))
+    reserve(vegetation_layout(),2.29)
+    reserve(horse_layout(),4.21)
+    farms=farm_layout()
+    def clear(x,z,stone):
+        if math.hypot(x,z)<393 or x< -203 or not clear_of_roads(x,z,18):return False
+        if rills.near(x,z,13) or x>river_centre(z)-470 or near_rammas(x,z,11):return False
+        if 366<x<1520 and abs(z-orchard_track(x))<9:return False
+        if math.hypot(x-STABLE_XZ[0]+3,z-STABLE_XZ[1]-1)<38:return False
+        if any(math.hypot(x-f['position'][0],z-f['position'][2])<29 for f in farms):return False
+        if any(abs(z-wz)<4 and wx-11<x<wx+length+20 for wx,wz,length in field_boundaries()):return False
+        a,c=math.floor(x/12),math.floor(z/12)
+        for dx in range(a-1,a+2):
+            for dz in range(c-1,c+2):
+                for u,v,r in occupied.get((dx,dz),()):
+                    if math.hypot(x-u,z-v)<(r if stone or r>4 else 1.46):return False
+        return True
+    return verges.boundaries(surface_height,clear)
+
+
+def orchard_works(vegetation,colliders):
+    walls,thorns=field_edges()
+    b=Batch()
+    rng=random.Random(39138)
+    for path in walls:verges.stone_wall(b,path,rng)
+    b.object('Dry stone walls between orchards and fields',vegetation)
+    colliders.append(b)
+    kits=[]
+    for k in range(3):
+        batch=Batch()
+        verges.crown(batch,k)
+        geom=Geometry(batch,True)
+        geom.kit='thorn_'+str(k)
+        kits.append(geom)
+    for j,p in enumerate(thorns):
+        node=Object(f'Thorn hedge {j}',kits[p.kind])
+        node.position=p.x,p.y,p.z
+        node.scale=p.width,p.height,.81*p.width
+        node.yaw=p.yaw
+        vegetation.objects.append(node)
+
+
+def pasture_walls():
+    # Old cadastral endpoints are unchanged. Follow the surveyed grade
+    # at 2.4 m instead of setting level twelve-metre blocks on a hillside.
     for x,z,length in field_boundaries():
-        for k in range(math.ceil(length/12)):
-            xx=x+k*12;h=surface_height(xx,z)
-            b.box((xx,h+.65,z),(12.15,1.3,1.1),'stone',0,.81)
-    # The east road continues from the Great Gate towards Osgiliath.
-    for j in range(143):
-        x=RADII[0]+20+j*48;xx=x+48
-        z=-max(0,x-900)*.34;zz=-max(0,xx-900)*.34
-        if min(abs(x-river_centre(z)),abs(xx-river_centre(zz)))<193:continue
-        pts=[(x,surface_height(x,z-7)+.18,z-7),(x,surface_height(x,z+7)+.18,z+7),(xx,surface_height(xx,zz+7)+.18,zz+7),(xx,surface_height(xx,zz-7)+.18,zz-7)]
-        b.face(pts,'paving',.83)
-    # North / south roads at the foot of the hill.
-    for j in range(220):
-        z=-7600+j*68;zz=z+68
-        x=570+130*math.sin(z/2900);xx=570+130*math.sin(zz/2900)
-        b.face([(x-5,terrain_height(x-5,z)+.2,z),(x-5,terrain_height(x-5,zz)+.2,zz),(xx+5,terrain_height(xx+5,zz)+.2,zz),(x+5,terrain_height(x+5,z)+.2,z)],'paving',.85)
-    # The enclosure remains on the western bank and opens at the actual roads.
-    for j,(x,z),(xx,zz) in rammas_segments():
-        h=surface_height(x,z);hh=surface_height(xx,zz)
-        mid=((x+xx)/2,(h+hh)/2+3,(z+zz)/2);length=math.hypot(xx-x,zz-z)
-        b.box(mid,(length+1,6,2.2),'stone',math.atan2(-(zz-z),xx-x),.82)
-        if j%9==0:b.box((x,h+5,z),(5.5,10,5.5),'stone')
-    # Explicit graded banks meet the water, over a deeply cut coarse channel.
-    for j in range(664):
-        z=-13200+j*40;zz=z+40
-        x=river_centre(z);xx=river_centre(zz)
-        b.face([(x-191,-4.7,z),(xx-191,-4.7,zz),(xx+191,-4.7,zz),(x+191,-4.7,z)],'water')
-        for sign in [-1,1]:
-            for d,dd in zip([178,191,220,270,330,525],[191,220,270,330,525,650]):
-                p=(x+sign*d,surface_height(x+sign*d,z),z);q=(x+sign*dd,surface_height(x+sign*dd,z),z)
-                pp=(xx+sign*d,surface_height(xx+sign*d,zz),zz);qq=(xx+sign*dd,surface_height(xx+sign*dd,zz),zz)
-                pts=[p,pp,qq,q]
-                b.face(pts if sign==1 else list(reversed(pts)),'terrain',(1.02,.98,.87,1))
-    # Osgiliath is a background ruin on both banks, northeast of the city.
-    for j,(x,z,w,d,h) in enumerate(osgiliath_layout()):
-        y=surface_height(x,z);shade=r.uniform(.65,.83)
-        b.box((x,y+.15,z),(w,.3,d),'paving',0,shade)
-        # Broken wall runs, open arches and column stumps retain a ruin silhouette.
-        for side in [-1,1]:
-            height=h*r.uniform(.45,1)
-            b.box((x+side*w/2,y+height/2,z+d*.12),(1.6,height,d*.76),'stone',0,shade)
-        b.box((x-w*.2,y+h*.32,z+d/2),(w*.6,h*.64,1.6),'stone',0,shade)
-        if j%3!=2:
-            width=w*.45;spring=3.2
-            b.arch((x,y,z-d/2),width,spring,1.1,1.8,0,'stone',10)
-            for side in [-1,1]:b.box((x+side*(width/2+.6),y+spring/2,z-d/2),(1.2,spring,1.8),'stone',0,shade)
-        if j%4==0:
-            for side in [-1,1]:b.tube((x+side*w*.28,y,z-d*.2),(x+side*w*.28,y+h*.65,z-d*.2),1.15,.92,'trim',8,shade)
+        us=[x-6+2.4*j for j in range(5*math.ceil(length/12)+1)]
+        yield tuple((u,surface_height(u,z),z) for u in us)
+
+
+def landscape_details():
+    b=Batch()
+    rng=random.Random(193)
+    for path in pasture_walls():verges.stone_wall(b,path,rng)
+    roads_and_verges(b,wall=b)
+    outwall(b)
+    rills.parapets(b)
+    rills.build(b)
+    floodplain(b)
     return b
 
 
-# West of the palace cliff's buried cap (X=-1080), where the terrain is the top surface.
-BEACON_SITES=[(-1090,-70),(-1320,-105),(-1790,-235),(-2250,-460),(-2870,-820),(-3180,-940),(-3500,-1070)]
-FORT_SITES=[(604,-82,0),(1500,-158,PI)]
+def roads_and_verges(b,wall=None):
+    # The flat stone causeway rises beyond the twin towers. Transitions
+    # to the deck are continuous, respecting the gap in the old bridge.
+    def road_section(t,way):
+        east=way=='east'
+        if east:x,z=t,east_road(t)
+        elif way=='north':x,z=north_road(t),t
+        else:x,z=t,harbour_road(t)
+        pts=[]
+        width={'north':5,'east':7,'port':4.3}[way]
+        for side in (-1,1):
+            xx,zz=(x-side*width,z) if way=='north' else (x,z+side*width)
+            xx,zz=rills.approach(way,t,side,xx,zz)
+            height=surface_height(xx,zz)+(.18 if east else .12)
+            if east:
+                height=ways.east_paving(x,height)
+                if x>CAUSEWAY[0]-260:
+                    height=max(height,.18+1.66*hill.smoothstep(CAUSEWAY[0]-45,CAUSEWAY[0]+180,x))
+                ramp=1-hill.smoothstep(300,650,abs(x-OSGILIATH[0]))
+                height=height*(1-ramp)+4.8*ramp
+            if way=='north' and abs(t)<879:
+                height=ways.carriageway(surface_height,t)
+            if way=='port':
+                if x>PORT_GATE[0]-88:height=max(.16,height)
+                height+=.045*hill.smoothstep(PORT_GATE[0],HARLOND[0],x)
+            pts.append((xx,rills.deck(way,t,height),zz))
+        return pts
+    for way,start,stop in [('east',369,OSGILIATH[0]-300),('east',OSGILIATH[0]+300,WAY['end']),
+                           ('north',BOUNDS[2]+2,-ways.EDGE),('north',ways.EDGE,BOUNDS[3]-2),
+                           ('port',north_road(820),HARLOND[0]-9)]:
+        count=math.ceil((stop-start)/9)
+        stations={start,stop,*(start+j*(stop-start)/count for j in range(1,count))}
+        stations.update(ways.approach_stations(way,start,stop))
+        for name,t,*_,k in rills.bridges():
+            if name==way and start<t<stop:
+                stations.update(t+sign*d/k for sign in (-1,1) for d in (13.5,19,24,32,40,51,62,73))
+        stations=sorted(stations)
+        sections=[road_section(t,way) for t in stations]
+        courses=ways.paving_courses(sections,way=='north')
+        a,d=sections[0]
+        for j,(left,right) in enumerate(zip(stations,stations[1:])):
+            p,q=sections[j+1]
+            b.face([a,d,q,p],'paving',.83,uv=courses[j]+courses[j+1][::-1])
+            centre=(left+right)*.5
+            if any(way==name and abs(t-centre)*k<13.49 for name,t,*_,k in rills.bridges()):
+                a,d=p,q
+                continue
+            banked=(way=='port' and centre>PORT_GATE[0]-88 or way=='east' and centre>CAUSEWAY[0]-260)
+            def verge(pt,opposite,t):
+                x,y,z=pt
+                spread=.92 if banked else min(6.,.79+1.35*max(0.,y-surface_height(x,z)))
+                for name,centre,*_,k in rills.bridges():
+                    if name==way:spread=min(spread,.64+5.36*hill.smoothstep(13.5,30.,abs(t-centre)*k))
+                dx,dz=x-opposite[0],z-opposite[2]
+                factor=spread/math.hypot(dx,dz)
+                x+=factor*dx
+                z+=factor*dz
+                return x,min(y-.24,surface_height(x,z)-.35),z
+            mat='stone' if banked else 'terrain'
+            f,g=a,p
+            if way=='north' and ways.EDGE<=left<SOUTH_GATE[1]:
+                f,g=ways.south_ride(b,wall,surface_height,a,p,left,right)
+            b.face([f,g,verge(g,q,right),verge(f,d,left)],mat,.73)
+            b.face([q,d,verge(d,a,left),verge(q,p,right)],mat,.73)
+            a,d=p,q
+
+
+def outwall(b):
+    # A ruled wall fits the hills and the graded bank, including
+    # changes of slope within a single stretch of the Rammas Echor.
+    for j,(x,z),(xx,zz) in rammas_segments():
+        length=math.hypot(xx-x,zz-z);nx,nz=(z-zz)/length,(xx-x)/length
+        drain=rills.conduit(b,x,z,xx,zz)
+        def pier(t):
+            a,c=x+(xx-x)*t,z+(zz-z)*t
+            h=surface_height(a,c)
+            return [(a+dx*nx,h+dy,c+dx*nz) for dx,dy in ((-1.1,-1.7),(1.1,-1.7),(1.1,6),(-1.1,6))]
+        runs=[(-.58,length+.58)] if drain is None else [(-.58,drain[0]),(drain[1],length+.58)]
+        for lo,hi in runs:
+            count=math.ceil((hi-lo)/13)
+            p=pier(lo/length)
+            for k in range(count):
+                q=pier((lo+(hi-lo)*(k+1)/count)/length)
+                for t in (1,2,3):
+                    b.face([p[t],q[t],q[(t+1)%4],p[(t+1)%4]],'stone',.82)
+                if k==0:b.face(p,'stone')
+                if k==count-1:b.face(q[::-1],'stone')
+                p=q
+        if j%9==0 and clear_of_roads(x,z,22) and not rills.near(x,z,11):
+            y=surface_height(x,z)
+            b.box((x,y+3.3,z),(6,13.4,6),'stone')
+            b.box((x,y+9.85,z),(6.6,.54,6.6),'trim')
+
+
+def floodplain(b, knots=None):
+    # At the wooded meander, map the gravel bars down to one metre.
+    if knots is None:knots=BANK_ROWS
+    level=-4.7
+    def surface(ground):
+        # Signed depth above this exact gravel triangle, in metres. The
+        # substrate and its water share the same diagonal and barycentrics.
+        b.face([(x,level,z) for x,y,z in ground],'water',
+               uv=[(level-y,0.) for _,y,_ in ground])
+    banks=[bank_section(knots[0],s) for s in (-1,1)]
+    for z,zz in zip(knots,knots[1:]):
+        following=[bank_section(zz,s) for s in (-1,1)]
+        surface([banks[0][1],following[0][1],following[1][1],banks[1][1]])
+        for sign,prev,front in zip((-1,1),banks,following):
+            for index,(p,q,pp,qq) in enumerate(zip(prev,prev[1:],front,front[1:])):
+                pts=[p,pp,qq,q] if sign==1 else [q,qq,pp,p]
+                b.face(pts,'terrain',(1.02,.98,.87,1))
+                if index>=1 and min(pt[1] for pt in pts)<=level+.12:
+                    surface(pts)
+        banks=following
+
+
 STABLE_XZ=(1100,-18)
-
-
-def beacon_base(x,z):
-    """Founded below the lowest ground under the 4.2 m base, so no side floats."""
-    ring=[(x+4.2*math.cos(k*PI/4),z+4.2*math.sin(k*PI/4)) for k in range(8)]+[(x,z)]
-    return min(surface_height(px,pz) for px,pz in ring)-.3
 
 
 def stable_site():
@@ -1221,6 +1975,7 @@ def wall_walk_clear(level,angle):
     r=RADII[level];x,z=r*math.cos(angle),r*math.sin(angle)
     if (level<circles.FULL_RING and abs(angle)>ARC-.1) or abs(angle-GATES[level])*r<(27 if level==0 else 17):return False
     if 1<=level<=5 and any(abs(angle-t)*r<6.5 for t in round_towers(level)):return False
+    if level==6 and any(abs(math.remainder(angle-t, TAU))*(r-3.6)<6.8 for t in citadel.TOWER_ANGLES):return False
     return not (SPUR_SECTIONS[0][0]<=x<=SPUR_SECTIONS[-1][0] and abs(z)<spur_width(x,HEIGHTS[level])+4.5)
 
 
@@ -1231,8 +1986,8 @@ def pasture_checker(planting,farms,walls,horses,stable):
         x,_,z=plant['position'];cells.setdefault((math.floor(x/4),math.floor(z/4)),[]).append((x,z))
     sx,_,sz=stable['position']
     def clear(x,z):
-        if math.hypot(x,z)<520 or x>river_centre(z)-242 or not clear_of_roads(x,z,14):return False
-        if any(math.hypot(x-f['position'][0],z-f['position'][2])<13 for f in farms):return False
+        if math.hypot(x,z)<520 or x>river_centre(z)-242*river_scale(z) or not clear_of_roads(x,z,14):return False
+        if rills.near(x,z,16) or any(math.hypot(x-f['position'][0],z-f['position'][2])<23 for f in farms):return False
         if any(abs(z-wz)<3 and wx-3<x<wx+length+3 for wx,wz,length in walls):return False
         if any(math.hypot(x-h['position'][0],z-h['position'][2])<3.5 for h in horses):return False
         if math.hypot(x-sx,z-sz)<40 or any(math.hypot(x-fx,z-fz)<32 for fx,fz,_ in FORT_SITES):return False
@@ -1270,6 +2025,7 @@ def population_layout():
                             wall_clear=wall_walk_clear,pasture_clear=clear,
                             market=market_layout(),stable=stable,
                             street_radius=street_radius,grand=grand_route(),
+                            cross_lanes=[link.angle for link in wards.plan()[2]],
                             extra_streets=[(f'street-1-outer-{j+1}',0,r) for j,(r,_) in enumerate(circles.outer_streets(0))])
 
     # Seed fires independently so changes to the housing stock never change traffic.
@@ -1277,9 +2033,9 @@ def population_layout():
     rng=random.Random(301918)
     for house in house_layout():
         w,d,floors,style,_=house['kit']
-        if style % 8 not in (0,1,5,6) or rng.random()>.13:
+        mouth=circles.flue_mouth(w,d,floors,style)
+        if not mouth or rng.random()>.096:
             continue
-        mouth=(-w*.29+.18,circles.kit_height(floors)+2.66,-d*.21)
         origin=transform(mouth,house['position'],house['yaw'])
         if all(math.dist(other,origin)>19 for other in fires):
             fires.append([round(v,3) for v in origin])
@@ -1288,31 +2044,18 @@ def population_layout():
 
 
 def regional_landmarks():
-    """Regional silhouettes, visual-only except the stable's separate collision massing."""
     b=Batch()
-    for x,z in BEACON_SITES:
-        b.append(beacon(Batch,28),(x,beacon_base(x,z),z),PI/8)
-    # Watch-forts beside the east road, portals toward it, clear of roads and planting.
-    for x,z,yaw in FORT_SITES:
-        b.append(causeway_fort(Batch),(x,surface_height(x,z),z),yaw)
-    site=stable_site()
-    b.append(stable_yard(Batch)[0],tuple(site['position']),site['yaw'])
-    bridge_z=-1780
-    b.append(broken_bridge(Batch),(river_centre(bridge_z),5.2,bridge_z))
-    quay_z=4300
-    quay_x=river_centre(quay_z)-205
-    b.append(harlond_quays(Batch),(quay_x,surface_height(quay_x,quay_z),quay_z))
+    for x,z,yaw in FORT_SITES:b.append(causeway_fort(Batch),(x,surface_height(x,z),z),yaw)
+    for (x,z),yaw,width,depth,spring in [
+        (CAUSEWAY,ROAD_YAW,15.8,13,6),(NORTH_GATE,PI/2,12,5,4.6),
+        (SOUTH_GATE,PI/2,14,5,4.6),(PORT_GATE,PORT_YAW,12.6,4.7,4.5)]:
+        b.append(gate_vault(Batch,width,depth,spring),(x,surface_height(x,z),z),yaw)
+    b.append(broken_bridge(Batch),(OSGILIATH[0],0,OSGILIATH[1]))
+    b.append(harlond_quays(Batch),(HARLOND[0],0,HARLOND[1]),PORT_YAW)
     return b
 
 
-SPUR_PORTAL_RADIUS=6.6
 SPUR_SLOT=(citadel.GATE_END[0],citadel.HAIRPIN_X)
-
-
-def spur_portal():
-    """Rock opening behind the Citadel entrance: centre x, floor and springing."""
-    x,_,_=APPROACH.plan(3.4)
-    return x,PORTAL_FLOOR-.3,PORTAL_FLOOR+3.6
 
 
 def prow_relief(x,y):
@@ -1328,6 +2071,9 @@ def prow_relief(x,y):
     cleft=(1-abs(terrain_noise(wx/9.5,y/48+2)))**5
     column=hill.smoothstep(-.2,.6,terrain_noise(wx/27+7,y/120))
     ledge=hill.smoothstep(.4,.85,terrain_noise(wx/24+1,y/10+5))
+    # Preserve the lintel and the first bend behind the entrance.
+    neck=hill.smoothstep(84.,91.,x)*(1-hill.smoothstep(122.,129.,x))
+    fade*=1-neck*hill.smoothstep(183.,194.,y)
     return fade*(3.4*cleft+2.2*column+1.2*ledge)
 
 
@@ -1343,6 +2089,26 @@ def _zip(b,left,right,mat,toward,shade_of):
         hill._face(b,tri,mat,toward,shade_of(cx,cy))
 
 
+def keel_vertex(x,y,sign):
+    """A thin, chipped arris right down to the foot of the eastern pier.
+
+    The construction envelope still reserves the full width for the
+    adjacent streets. Only the last 13 m beyond the second tunnel draw
+    in. The tip and both sides share vertices so the edge cannot split.
+    """
+    z=max(.4,spur_width(x,y)-prow_relief(x,y))
+    if x<=233.5:return x,y,sign*z
+    fold=hill.smoothstep(233.5,247,x)
+    run=hill.smoothstep(2,17,y)*(1-hill.smoothstep(195,212,y))
+    chip=terrain_noise(y/3.64,7.19)*.39+terrain_noise(y/17.8,.51)*.61
+    # An arris under two metres thick, joining the lower, wider flank.
+    arris=.704+.265*chip*run
+    plan=arris+(247-x)*(.62+.59*max(0,1-y/213.36))
+    z=min(z,plan+(1-fold)*3.18)
+    drift=.75*terrain_noise(y/8.92,13.4)
+    return x-fold*run*(.86+.88*chip),y,sign*z+fold*run*drift
+
+
 def make_spur(coll):
     """A closed rock shell, with five open road tunnels, the Citadel entrance in its
     south flank and the open cutting that leads to the Seventh Gate.
@@ -1356,38 +2122,47 @@ def make_spur(coll):
     sections=SPUR_SECTIONS;top=213.36
     # The first circle is not divided by the prow (Book V.1), so five tunnels.
     tunnels=[(street_radius(i),HEIGHTS[i]-.4,6.3,6.5) for i in range(1,6)]
-    px,pfloor,pspring=spur_portal();pr=SPUR_PORTAL_RADIUS
-    xs=set(x for x,w in sections)|set(np.arange(sections[0][0],sections[-1][0],4.0))|set(SPUR_SLOT)
+    from upper_way import WEST,EAST,SILL,SOFFIT,BACK
+    xs=set(x for x,w in sections)|set(np.arange(sections[0][0],80.,4.0))|set(SPUR_SLOT)
+    xs.update(np.arange(80.,233.,2.4))
+    xs.update(np.arange(233.5,247.,.9))
     for cx,base,r,spring in tunnels:
         for j in range(19):
             x=cx-r*math.cos(PI*j/18)
             if sections[0][0]<x<sections[-1][0]:xs.add(x)
-    for j in range(25):xs.add(px-pr*math.cos(PI*j/24))
-    xs=sorted(round(x,6) for x in xs)
+    xs.update((WEST,EAST))
+    xs=sorted({round(x,6) for x in xs})
     # Clefts run up and down the face, so rows can be coarser than columns.
-    rows=set(float(y) for y in np.arange(-3,top,6.0))|{top}
+    rows=set(float(y) for y in np.arange(-3,top,3.0))|{top}
     for cx,base,r,spring in tunnels:rows|={base,base+spring}
-    rows|={pfloor,pspring}
+    rows|={SILL,SOFFIT}
     rows=sorted(rows)
     slot=APPROACH_HALF+APPROACH_WALL
+    @lru_cache(maxsize=None)
     def width(x,y):return max(.4,spur_width(x,y)-prow_relief(x,y))
     def tunnel_at(x):
         return next(((cx,base,r,spring) for cx,base,r,spring in tunnels if abs(x-cx)<=r+1e-4),None)
+    def arc_rise(x,centre,radius):
+        # Section coordinates are rounded to micrometres above. Snap the
+        # springers too so both flank faces and the vault share one edge.
+        dx=abs(x-centre)
+        return 0. if dx>=radius-1e-6 else math.sqrt(radius**2-dx**2)
     def opening(x,sign):
         """The open interval (lo, hi) on line x of one flank, or None."""
         t=tunnel_at(x)
         if t:
             cx,base,r,spring=t
-            return base,base+spring+math.sqrt(max(0,r*r-(x-cx)**2))
-        if sign>0 and abs(x-px)<=pr+1e-4:
-            return pfloor,pspring+math.sqrt(max(0,pr*pr-(x-px)**2))
+            return base,base+spring+arc_rise(x,cx,r)
         return None
     def line(x,sign):
         """Every breakpoint on line x of a flank, including its opening's edges."""
         ys=list(rows);o=opening(x,sign)
         if o:ys=sorted(set(ys)|set(o))
         return ys
-    def P(x,y,sign):return (x,y,sign*width(x,y))
+    @lru_cache(maxsize=None)
+    def P(x,y,sign):
+        if x>233.5:return keel_vertex(x,y,sign)
+        return (x,y,sign*width(x,y))
     def shade(cx,cy):return .92+.035*terrain_noise(cx/29,cy/41)
     for x,xx in zip(xs,xs[1:]):
         mid=(x+xx)/2
@@ -1395,26 +2170,56 @@ def make_spur(coll):
             toward=(0,0,sign)
             la,lb=line(x,sign),line(xx,sign)
             t=tunnel_at(mid) if tunnel_at(mid) and abs(mid-tunnel_at(mid)[0])<tunnel_at(mid)[2] else None
-            hole=t is not None or (sign>0 and abs(mid-px)<pr)
-            if hole:
+            # A second, much higher opening sits directly over the
+            # sixth tunnel. Leave the web of rock between the two.
+            strips=[(-3,top,-3,top)]
+            if t:
                 oa,ob=opening(x,sign),opening(xx,sign)
-                # Below and above the opening, each side stitched to its own line.
-                for lo_a,hi_a,lo_b,hi_b in ((-3,oa[0],-3,ob[0]),(oa[1],top,ob[1],top)):
-                    A=[P(x,y,sign) for y in la if lo_a-1e-9<=y<=hi_a+1e-9]
-                    B=[P(xx,y,sign) for y in lb if lo_b-1e-9<=y<=hi_b+1e-9]
-                    _zip(b,A,B,'rock',toward,shade)
-            else:
-                _zip(b,[P(x,y,sign) for y in la],[P(xx,y,sign) for y in lb],'rock',toward,shade)
+                strips=[(-3,oa[0],-3,ob[0]),(oa[1],top,ob[1],top)]
+            if sign>0 and WEST<mid<EAST:
+                low,_,other,_=strips.pop()
+                strips.extend([(low,SILL,other,SILL),(SOFFIT,top,SOFFIT,top)])
+                # Return the hollow through to the carved east-facing
+                # entrance. Its southern edge follows the natural flank.
+                for y,dy in ((SILL,1),(SOFFIT,-1)):
+                    hill._face(b,[P(x,y,1),P(xx,y,1),(xx,y,BACK),(x,y,BACK)],
+                               'rock',(0,dy,0),.8)
+                _zip(b,[(x,y,BACK) for y in rows if SILL<=y<=SOFFIT],
+                     [(xx,y,BACK) for y in rows if SILL<=y<=SOFFIT],
+                     'rock',(0,0,1),shade)
+            for lo_a,hi_a,lo_b,hi_b in strips:
+                A=[P(x,y,sign) for y in la if lo_a-1e-9<=y<=hi_a+1e-9]
+                B=[P(xx,y,sign) for y in lb if lo_b-1e-9<=y<=hi_b+1e-9]
+                _zip(b,A,B,'rock',toward,shade)
         # The deck, cut open above the walled approach to the Seventh Gate.
         wa,wb=width(x,top),width(xx,top)
         if SPUR_SLOT[0]<=mid<=SPUR_SLOT[1]:
             b.quad((x,top,-wa),(x,top,-slot),(xx,top,-slot),(xx,top,-wb),'rock',1.12)
             b.quad((x,top,slot),(x,top,wa),(xx,top,wb),(xx,top,slot),'rock',1.12)
+        elif -38 < mid < 10:
+            # Make room for the stair AND the undercroft. Lower the rock
+            # under the paving. Keep the top edges shared on all four
+            # sides so the collision shell has no hanging nodes.
+            from undercroft import FLOOR
+            def section(u,w):
+                if u in (-38,10):return [(u,top,-w),(u,top,w)]
+                base=FLOOR-.68 if -30<=u<=6 else top
+                return [(u,top,-w),(u,top,-26),(u,base,-24),(u,base,6),(u,top,8),(u,top,w)]
+            a,c=section(x,wa),section(xx,wb)
+            if len(a)==len(c):
+                for i in range(len(a)-1):
+                    b.quad(a[i],a[i+1],c[i+1],c[i],'rock')
+            elif len(a)==2:
+                b.quad(a[0],a[1],c[-1],c[-2],'rock')
+                for i in range(len(c)-2):b.face([a[0],c[i+1],c[i]],'rock')
+            else:
+                b.quad(a[-2],a[-1],c[1],c[0],'rock')
+                for i in range(len(a)-2):b.face([a[i],a[i+1],c[0]],'rock')
         else:b.quad((x,top,-wa),(x,top,wa),(xx,top,wb),(xx,top,-wb),'rock',1.12)
         t=tunnel_at(mid)
         if t and abs(mid-t[0])<t[2]:
             cx,base,r,spring=t
-            arch=lambda p:base+spring+math.sqrt(max(0,r*r-(p-cx)**2))
+            arch=lambda p:base+spring+arc_rise(p,cx,r)
             y,yy=arch(x),arch(xx)
             b.quad((x,y,-width(x,y)),(xx,yy,-width(xx,yy)),(xx,yy,width(xx,yy)),(x,y,width(x,y)),'stone',.82)
             b.quad((x,base,-width(x,base)),(x,base,width(x,base)),(xx,base,width(xx,base)),(xx,base,-width(xx,base)),'paving')
@@ -1426,43 +2231,99 @@ def make_spur(coll):
             ys=[y for y in line(x,1) if base-1e-9<=y<=base+spring+1e-9]
             L=[(x,y,-width(x,y)) for y in ys];R=[(x,y,width(x,y)) for y in ys]
             _zip(b,L,R,'stone',(-sign,0,0),lambda cx_,cy_:1)
+    # East end of the recess. Its west end is the entry arch.
+    heights=[y for y in rows if SILL<=y<=SOFFIT]
+    _zip(b,[P(EAST,y,1) for y in heights],[(EAST,y,BACK) for y in heights],
+         'rock',(-1,0,0),shade)
     # End caps, through the same breakpoints as the flanks.
     for x in (sections[0][0],sections[-1][0]):
         ys=line(x,1)
         t=tunnel_at(x)
-        if t:ys=[y for y in ys if y>=t[1]+t[3]+math.sqrt(max(0,t[2]**2-(x-t[0])**2))-1e-9]
-        L=[(x,y,-width(x,y)) for y in ys];R=[(x,y,width(x,y)) for y in ys]
+        if t:ys=[y for y in ys if y>=t[1]+t[3]+arc_rise(x,t[0],t[2])-1e-9]
+        L=[P(x,y,-1) for y in ys];R=[P(x,y,1) for y in ys]
         _zip(b,L,R,'rock',(-1 if x==sections[0][0] else 1,0,0),lambda cx_,cy_:1)
     # Flat-shaded, so the clefts and ledges read as broken rock rather than plaster.
     obj=b.object('Eastern rock prow, five open arched tunnels and the Citadel entrance',coll,False)
-    obj['reference']='ROTK V.1; film arrival; Weta 003 / 006'
+    obj['reference']='ROTK V.1: east-facing keel. The clefts and rock fracture are inferred.'
     return obj
 
 
+def landmark_pins(views):
+    """Place labels at visible features. A lens target may sit behind a wall."""
+    import palace
+    reconstructed={'guesthouse','messengers','healing','hallows','fen-hollen','alley',
+                   'market','potters','fountain','stables','seventh-gate','prow','paved-way',
+                   'throne','kings-house','high-court','tenements','vaults','ascent',
+                   'seedling','threshold','anor','lampwrights','arcade','fourth-street','fifth-street',
+                   'ward','viaduct','merethrond','cloister','north-way','mess','north-room','north-window','greensward','stores','wall-walk'}
+    points={
+        **{name+'-gate':radial(RADII[i]+1.1,GATES[i],HEIGHTS[i]+11.6)
+           for i,name in enumerate(('second','third','fourth','fifth','sixth'),1)},
+        'gate':(RADII[0]+10,26.92,0),
+        'arcade':radial(275.1,-.25,8.9),
+        'merethrond':(palace.FEAST[0],239.4,palace.FEAST[1]),
+        'north-room':(palace.GUESTS[0],233.4,palace.GUESTS[1]),
+        'north-way':(-7.61,219.3,-59.12),
+        'mess':(palace.MESS[0],225.4,palace.MESS[1]),
+        'stores':(-8.75,217.91,-23.56),
+        'ward':(38.,195.,88.9),
+        'terraces':radial(RADII[3]+3,GATES[3],HEIGHTS[3]+25),
+        'citadel':(42,HEIGHTS[-1]+2.6,0),
+        'tree':(36,HEIGHTS[-1]+12.8,0),
+        'anor':(palace.TOWER[0]+2.92,293.,palace.TOWER[1]+1.26),
+        'high-court':(6.7,227.5,0),
+        'kings-house':(palace.HOUSE[0],237.5,palace.HOUSE[1]),
+        'seventh-gate':(citadel.GATE_END[0]+5.,citadel.GATE_SPRING+7.4,0),
+        'prow':(citadel.PROW_TIP+.6,HEIGHTS[-1]+1.4,0),
+        'healing':(26.,201.,92.),
+        'hallows':(-403.,hill.STREET_Y+32.,0),
+        'fen-hollen':(-RADII[5]-1,HEIGHTS[5]+6,0),
+        'guesthouse':(lodgings.INN[0],17.,lodgings.INN[2]),
+        'messengers':(lodgings.STABLE[0],lodgings.STABLE[1]+16.,lodgings.STABLE[2]),
+        'threshold':(RADII[0]-15.6,10.,7.),
+        'fountain':(283.89,4.42,-7.79),
+    }
+    pins=[dict(id='tower',name='Tower of Ecthelion',viewpoint='afterglow',
+               position=[palace.TOWER[0],305.,palace.TOWER[1]],reference='ROTK-V.1',
+               reconstruction=False)]
+    for v in views:
+        if v['category'] not in ('landmark','street'):continue
+        key=v['id']
+        pins.append(dict(id=key,name=v['title'],viewpoint=key,reference=v['reference'],
+                         position=points.get(key,v.get('subject',v['target'])),
+                         reconstruction=key in reconstructed or v['reference']=='reconstruction'))
+    return pins
+
+
 def build():
+    import healing
     structures=collection('Seven circles and connecting routes')
-    walls,roads,wall_solids=city_walls(True)
+    courts=collection('Vaults and service courts')
+    walls,roads,wall_solids=city_walls(True,courts)
     walls.object('Seven walled levels, gatehouses and wall stairs',structures)
     roads.object('Reconstructed streets',structures)
-    wall_decor().object('Non-colliding trebuchets and wall-walk details',structures)
     spires,spire_solids,spire_records=city_spires()
     spires.object('Square towers raised against the tier walls',structures)
     ramp,ramp_solids=ramps();ramp.object('Ramps against the walls and the sixth-circle climb',structures)
     spur=make_spur(structures)
     export(structures,'structure.glb')
+    export(courts,'courts.glb')
 
     landmarks=collection('Individually authored landmarks')
     works,citadel_record=citadel_works()
     furnishings=Batch()
-    landmark_batches=[great_gate(),tower_and_court(furnishings),works,white_tree(),healing_gardens(),hallows()]
+    landmark_batches=[great_gate(),tower_and_court(furnishings),works,white_tree(),healing_gardens(),hallows(),
+                      lodgings.guesthouse(Batch,facade,roof),lodgings.messengers(Batch,facade,roof)]
     names=['Great Gate','Tower of Ecthelion and Court of the Fountain',
            'Citadel approach, Seventh Gate, seven towers, prow battlement and halls',
-           'Old White Tree','Houses of Healing and gardens','Fen Hollen, the winding road and Rath Dinen']
+           'Old White Tree','Houses of Healing and gardens','Fen Hollen, the winding road and Rath Dinen',
+           'Old Guesthouse on Rath Celerdain','Stables and lodgings of the errand-riders']
     for name,batch in zip(names,landmark_batches):
-        batch.object(name,landmarks,name=='Old White Tree')
+        node=batch.object(name,landmarks,name=='Old White Tree')
+        if batch is landmark_batches[1]:node['towerHall']=True
     export(landmarks,'landmarks.glb')
     interior=collection('Tower Hall interior')
-    furnishings.object('Kings, columns, throne and gilded vault ribs',interior)
+    furnishings.object('Kings, columns, throne and gilded vault ribs',interior)['towerHall']=True
     export(interior,'tower-hall.glb')
 
     landscape=collection('Regional landscape')
@@ -1470,21 +2331,47 @@ def build():
     obj=terrain_mesh(145,NEAR_BOUNDS).object('Near terrain distant LOD',landscape,True)
     obj['nearTerrainLow']=True
     regional_details=landscape_details()
-    regional_details.object('Pelennor farmland, roads, Rammas Echor, Anduin and Osgiliath',landscape)
-    regional_landmarks().object('Seven beacons, causeway forts, Harlond quays and broken Osgiliath bridge',landscape)
+    regional_details.object('Pelennor farmland, roads, Rammas Echor and Anduin',landscape)
+    ruins=waterfront(Batch,surface_height)
+    ruins.object('Osgiliath, deserted streets on both banks',landscape)
+    crossings=regional_landmarks()
+    crossings.object('Outwall gates, Causeway Forts, Harlond quays and broken bridge of Osgiliath',landscape)
+    site=stable_site()
+    stable=Batch()
+    stable.append(stable_yard(Batch)[0],tuple(site['position']),site['yaw'])
+    stable.object('Stables on the eastern road',landscape)
     export(landscape,'landscape-low.glb')
     near=collection('Terrain near the city')
     near_terrain=terrain_mesh(24,(-3800,1400,-2800,2800))
+    import strata, frost
+    # Split the rock and its bearing surface together. The same
+    # frost-shattered solids are reused by the collision mesh below.
+    ledges=frost.refine(strata.build(near_terrain,base_height))
+    near_terrain=frost.refine(near_terrain)
     near_terrain.object('Detailed Mindolluin terrain',near,True)
+    ledges.object('Exposed strata of Mindolluin',near)
     export(near,'landscape-near.glb')
+    ascent=collection('The high field of Mindolluin')
+    climb,bank=mindolluin.populate(Batch,ascent,surface_height)
+    export(ascent,'landscape-ascent.glb')
 
     layout=house_layout()
     market_props=street_props(Batch)
     sectors=[];distant=collection('Complete distant city')
     colliders=Batch();colliders.append(wall_solids);colliders.append(ramp_solids);colliders.append(spire_solids)
-    for batch in landmark_batches:colliders.append(batch)
+    for batch in landmark_batches:
+        if 'bough' not in batch.m:
+            colliders.append(batch)
+            continue
+        # Alpha-cut leaf sprays are porous. Keep the actual limbs and
+        # roots as solid geometry, with a free path between crowns.
+        for face,m in zip(batch.f,batch.m):
+            if m!='bough':
+                colliders.face([batch.v[k] for k in face],m,uv=[batch.uv[k] for k in face])
     colliders.append(furnishings)
     colliders.append(regional_details)
+    colliders.append(crossings)
+    colliders.append(ruins)
     site=stable_site();colliders.append(stable_yard(Batch)[1],tuple(site['position']),site['yaw'])
     market=market_layout()
     for level in range(6):
@@ -1498,15 +2385,36 @@ def build():
             def belongs(x,z):
                 return (z<0)==(half=='north') and min(parts-1,int(abs(math.atan2(z,x))/span))==index
             high=Batch();medium=Batch()
+            doors=[]
             chosen=[a for a in layout if a['level']==level and belongs(a['position'][0],a['position'][2])]
             for a in chosen:
                 kit=tuple(a['kit'])
-                high.append(house_kit(kit,True),a['position'],a['yaw'],shade=a['shade'])
-                low=house_kit(kit,False)
+                extension=tuple(a.get('wing',{}).items())
+                stairs=a.get('stairs',False)
+                home=house_kit(kit,True,extension,stairs,sills=a['sillLimits'])
+                high.append(home,a['position'],a['yaw'],shade=a['shade'])
+                doors.append((a['position'],a['yaw'],home.doors))
+                low=house_kit(kit,False,extension,stairs,sills=a['sillLimits'])
                 medium.append(low,a['position'],a['yaw'],shade=a['shade'])
-                colliders.append(low,a['position'],a['yaw'])
+                colliders.append(house_kit(kit,False,extension,stairs,collision=True),a['position'],a['yaw'])
+            for site in wards.plan()[1]:
+                p=site['position']
+                if site['level']!=level or not belongs(p[0],p[2]):continue
+                high.append(kindreds.building(citadel_kit(),site),p,site['yaw'])
+                lod=kindreds.building(citadel_kit(),site,False)
+                medium.append(lod,p,site['yaw'])
+                colliders.append(lod,p,site['yaw'])
+            if level==0:
+                for link in wards.plan()[2]:
+                    x,_,z=link.origin
+                    if not belongs(x,z):continue
+                    yaw=PI/2-link.angle
+                    high.append(arcades.bridge(citadel_kit(),link),link.origin,yaw)
+                    arch_lod=arcades.bridge(citadel_kit(),link,False)
+                    medium.append(arch_lod,link.origin,yaw)
+                    colliders.append(arch_lod,link.origin,yaw)
             if level==0 and half=='north' and not index:
-                court, seats=fountain_court(Batch,tree)
+                court, seats=fountain_court(Batch)
                 high.append(court)
                 medium.append(court)
                 colliders.append(seats)
@@ -1520,31 +2428,38 @@ def build():
                     origin=tuple(stall['position']);yaw=stall['yaw']
                     high.append(market_stall(Batch,j),origin,yaw)
                     medium.append(market_stall(Batch,j,False),origin,yaw)
-                    colliders.box(transform((0,.49,.69),origin,yaw),(4.85,1.02,1.14),'wood',yaw)
-                    high.append(market_props['barrel' if j%2 else 'crate'],transform((3.4,0,-.4),origin,yaw),yaw,shade=.94)
-                    if j%3==0:high.append(market_props['crate'],transform((-3.3,0,.5),origin,yaw),yaw+.4,shade=.9)
+                    colliders.box(transform((0,.49,.69),origin,yaw),(4.88,1.044,1.12),'wood',yaw)
+                    colliders.box(transform((0,1.23,-1.36),origin,yaw),(4.86,.11,.44),'wood',yaw)
+                    for dx in (-2.41,2.41):
+                        for dz,top in ((-1.42,3.34),(1.44,2.74)):
+                            colliders.box(transform((dx,top*.5-.04,dz),origin,yaw),(.125,top+.08,.125),'wood',yaw)
+                    loads=[('barrel' if j%2 else 'crate',3.4,-.4,0)]
+                    if j%3==0:loads.append(('crate',-3.3,.5,.4))
+                    for prop,dx,dz,turn in loads:
+                        pos=transform((dx,-.016,dz),origin,yaw)
+                        high.append(market_props[prop],pos,yaw+turn,shade=.94)
+                        for b in (medium,colliders):
+                            if prop=='crate':
+                                b.box(transform((0,.546,0),pos),(1,1.092,1),'wood',yaw+turn)
+                            else:b.tube(pos,transform((0,1.05,0),pos),.423,.423,'wood',12)
                 radius=outer_back(level)-5.0
-                for angle,prop,turn in [(MARKET[1]+.012,'cart',0),(MARKET[2]-.02,'well',0)]:
-                    x,z=radius*math.cos(angle),radius*math.sin(angle)
-                    high.append(market_props[prop],(x,HEIGHTS[level],z),PI/2-angle+turn,shade=.95)
-            # Lamp standards line the street edges; small trees stand inside each gate.
-            if level==5:
-                # Sixth-circle street lamps, clear of the prow, the gate, the climb and the Healing gardens.
-                for k in range(-15,16):
-                    a=k*24/116;x,z=116*math.cos(a),116*math.sin(a)
-                    if abs(a)>PI-.02 or circles.in_prow(x,z,HEIGHTS[5]+4,4) or abs(a-GATES[5])*116<14:continue
-                    if hill.angle_from_fen(a)*116<18:continue
-                    if near_ramp(5,x,z,10) or (-80<x<80 and z>62) or (z<0)!=(half=='north'):continue
-                    high.append(market_props['lamp'],(x,HEIGHTS[5],z),0,shade=1)
-                    medium.append(market_props['lamp'],(x,HEIGHTS[5],z),0,shade=1)
-            if level<5:
-                for x,y,z in circles.street_lamps(level):
-                    if belongs(x,z):high.append(market_props['lamp'],(x,y,z),0,shade=1)
-                g=GATES[level];rr=outer_back(level)-2.5
-                for off in (-13.5,13.5):
-                    a=g+off/rr;x,z=rr*math.cos(a),rr*math.sin(a)
-                    if level>0 and belongs(x,z):tree(high,x,HEIGHTS[level],z,random.uniform(.55,.75))
-            hc=collection(key+' detailed');high.object(key,hc);export(hc,key+'-high.glb')
+                for angle,kit in [(MARKET[1]+.012,cooperage.wain),(MARKET[2]-.02,cooperage.well)]:
+                    pos=(radius*math.cos(angle),HEIGHTS[level]-.016,radius*math.sin(angle))
+                    for batch in (high,medium,colliders):
+                        batch.append(kit(Batch,batch is high,batch is colliders),pos,PI/2-angle,shade=.95)
+            for x,y,z in street_standards(level):
+                if not belongs(x,z):continue
+                high.append(market_props['lamp'],(x,y,z))
+                if level==5:medium.append(market_props['lamp'],(x,y,z))
+                colliders.tube((x,y,z),(x,y+.5,z),.24,.15,'stone',8)
+                colliders.tube((x,y+.5,z),(x,y+3.15,z),.113,.09,'metal',6)
+                colliders.tube((x,y+3.15,z),(x,y+3.94,z),.194,.273,'metal',6)
+            hc=collection(key+' detailed');high.object(key,hc)
+            carpentry.add_doors(hc,doors,Batch,transform)
+            if level==MARKET[0] and half=='south':
+                provisions.stock(hc,market,Batch,transform)
+                ware.place(hc,market,Batch,transform)
+            export(hc,key+'-high.glb')
             mc=collection(key+' distant');mo=medium.object(key+' massing',mc);mo['sector']=key
             export(mc,key+'-mid.glb');distant.objects.append(mo.copy())
             r=RADII[level]
@@ -1552,7 +2467,7 @@ def build():
                 'angles':[-stop,-start] if half=='north' else [start,stop], 'houses':len(chosen),
                 'bounds':{'min':[-r,HEIGHTS[level],-r if half=='north' else 0],'max':[r,HEIGHTS[level]+36,0 if half=='north' else r]},
                 'lods':[{'url':f'assets/{key}-mid.glb','distance':1800,'kind':'medium'},{'url':f'assets/{key}-high.glb','distance':210,'kind':'high'}],
-                'collision':'assets/collision.glb','reconstruction':True,'references':['film-arrival','weta-003','ROTK-V.1']})
+                'collision':'assets/collision.glb','reconstruction':True,'references':['ROTK-V.1','ROTK-V.4','tolkien-city-sketch','Kings-Letter','reconstruction']})
     export(distant,'city-distant.glb')
 
     vegetation=collection('Instanced foothill groves, orchards, farms and horses')
@@ -1561,11 +2476,13 @@ def build():
         for variant in range(3):
             tb=Batch();tree(tb,0,0,0,1,kind,variant)
             tree_kits[(kind,variant)]=Geometry(tb,True)
+            tree_kits[(kind,variant)].kit=f'grove_{kind}_{variant}'
     horse_kits={}
     for coat in ['bay','chestnut','grey','black']:
         for pose in ['grazing','standing']:
             hb=Batch();horse(hb,coat,pose)
             horse_kits[(coat,pose)]=Geometry(hb,True)
+            horse_kits[(coat,pose)].kit=f'pasture_{coat}_{pose}'
     planting=vegetation_layout()
     for j,item in enumerate(planting):
         node=Object(f'{item["zone"]} tree {j}',tree_kits[(item['kind'],item['variant'])])
@@ -1581,52 +2498,71 @@ def build():
         vegetation.objects.append(node)
         x,y,z=node.position
         colliders.box((x,y+1.08,z),(1.75,.7,.8),'hide',node.yaw)
-    farm_kit=farmstead(Batch)
-    farm_geometry=Geometry(farm_kit,True)
+    farm_kits=[(Geometry(mesh),solid) for mesh,solid in (farmstead(Batch,i) for i in range(4))]
+    for i,(geo,_) in enumerate(farm_kits):geo.kit=f'farmyard_{i}'
     for j,item in enumerate(farm_layout()):
+        farm_geometry,farm_kit=farm_kits[item['variant']]
         node=Object(f'Pelennor farm {j}',farm_geometry);node.position=tuple(item['position']);node.yaw=item['yaw']
         vegetation.objects.append(node)
         colliders.append(farm_kit,node.position,node.yaw)
+    orchard_works(vegetation,colliders)
     export(vegetation,'farms-and-orchards.glb')
 
     population=population_layout()
-    (ROOT/'public/population.json').write_text(json.dumps(population,separators=(',',':')))
+    # The offline crossing solver shares the viewer's lane geometry.
+    # Publish the JSON only after verifying every relative arrival time.
+    traffic=subprocess.run(['node','--experimental-strip-types',str(ROOT/'scripts/arrange-traffic.mjs')],
+                           input=json.dumps(population),text=True,stdout=subprocess.PIPE,check=True,cwd=ROOT)
+    (ROOT/'public/population.json').write_text(traffic.stdout)
 
     collision=collection('Collision geometry')
     colliders.object('Walls, roofs, gates, courts and connecting routes',collision)
     near_terrain.object('Near terrain collision',collision)
+    ledges.object('Mindolluin rock ledges',collision)
+    climb.object('Steps to the high field',collision)
+    bank.object('Ledge on the high field',collision)
     outer.object('Regional terrain collision',collision)
     collision.objects.append(spur.copy())
     export(collision,'collision.glb')
 
     views=json.loads((ROOT/'assets/source/viewpoints.json').read_text())
     manifest={
-        'version':1,'revision':'3019.19','units':'metres','orientation':{'east':'+X','up':'+Y','north':'-Z'},
-        'initialAssets':['assets/landscape-low.glb','assets/structure.glb','assets/landmarks.glb','assets/city-distant.glb'],
-        'interior':{'url':'assets/tower-hall.glb','centre':[-20,224,0],'enter':155,'leave':210},
-        'landscapeDetail':'assets/landscape-near.glb','vegetation':'assets/farms-and-orchards.glb',
-        'population':{'path':'population.json','counts':population['counts']},
-        'collisionGeometry':'assets/collision.glb','collisionIndex':'assets/collision-index.bin.gz','bounds':{'min':[-10400,-20,-13000],'max':[17000,4800,13000]},
+        'version':1,'revision':'3019.21','units':'metres','orientation':{'east':'+X','up':'+Y','north':'-Z'},
+        'initialAssets':['assets/landscape-low.glb','assets/structure.glb','assets/courts.glb','assets/landmarks.glb','assets/city-distant.glb'],
+        'interior':{'url':'assets/tower-hall.glb','centre':[-20,224,0],'halfSize':[25,12,18],'enter':68,'leave':168},
+        'ascent':mindolluin.AREA,
+        'healing':healing.survey(transform),
+        'landscapeDetail':'assets/landscape-near.glb','vegetation':'assets/farms-and-orchards.glb','vegetationDetail':'assets/woodland.glb',
+        'population':{'path':'population.json','figures':'assets/figures.glb','counts':population['counts']},
+        'collisionGeometry':'assets/collision.glb','collisionIndex':'assets/collision-index.bin.gz','bounds':{'min':[BOUNDS[0]+100,-20,BOUNDS[2]+500],'max':[BOUNDS[1]-500,4800,BOUNDS[3]-500]},
+        'region':{'reference':'ROTK V.1, V.4 and Gondor map. Curves inferred.',
+                  'rammasLength':round(sum(math.dist(a,c) for _,a,c in rammas_segments()),2),
+                  'causeway':CAUSEWAY,'forts':[s[:2] for s in FORT_SITES],'northGate':NORTH_GATE,
+                  'southGate':SOUTH_GATE,'portGate':PORT_GATE,'osgiliath':OSGILIATH,'harlond':HARLOND,
+                  'causewayDistance':round(gate_distance(*CAUSEWAY),2)},
         'levels':[{'id':i+1,'radius':r,'height':h,'gateAngle':g,'gatePosition':list(radial(r,g,h))} for i,(r,h,g) in enumerate(zip(RADII,HEIGHTS,GATES))],
         'tunnels':[{'level':i+1,'centre':[street_radius(i),HEIGHTS[i]+4,0],'exitHalfWidth':spur_width(street_radius(i),HEIGHTS[i]+4)+4,'clearWidth':12.6} for i in range(1,6)],
         'routes':{'reference':'ROTK-V.1; reconstruction','ramps':[{'gate':i+1,'level':i,'foot':[round(v,3) for v in ramp_path(i,0)],'landing':[round(v,3) for v in ramp_path(i,1)],'length':round(circles.ramp_length(i),2),'grade':round(circles.ramp_grade(i),4),'stepped':circles.ramp_grade(i)>circles.STEP_GRADE} for i in range(1,6)],
-                  'stairs':[{'level':k+1,'centre':round(circles.stair_angles(k)[0],4),'posternLevel':k+2} for k in range(5)]},
-        'sectors':sectors,'viewpoints':views,
-        'landmarks':[{'id':v['id'],'name':v['title'],'position':v['target'],'viewpoint':v['id'],'reference':v['reference'],'reconstruction':v['id'] in ['healing','hallows','fen-hollen','alley','market','potters','fountain','stables','seventh-gate','prow','paved-way','throne','kings-house','high-court']} for v in views if v['category'] in ['landmark','street']],
+                  'archedLanes':[dict(angle=p.angle,row=p.row,centre=[round(v,3) for v in p.origin],width=round(p.span,3),deck=p.deck,gallery=p.upper) for p in wards.plan()[2]],
+                  'stairs':[posterns.schedule(k) for k in range(5)]},
+        'sectors':sectors,'viewpoints':views,'farmyards':farm_layout(),
+        'landmarks':landmark_pins(views),
         'citadel':{'source':'assets/source/citadel.py','reference':'ROTK-V.1; reconstruction',
                    'portal':[round(v,3) for v in APPROACH.point(0)],'gate':list(citadel.GATE_END),
+                   'portalDirection':citadel_record['portalDirection'],'recessX':citadel_record['recessX'],
                    'approachLength':round(APPROACH.length,2),'coveredLength':round(APPROACH.covered,2),
                    'royalPrecinct':citadel_record['royalPrecinct'],'towers':citadel_record['towers']},
-        'counts':{'houses':len(layout),'houseKits':len({tuple(a['kit']) for a in layout}),'towers':len(spire_records),'terraces':7,'districts':len(sectors),
-                  'authoredSurfaceSets':6,'landscapeTrees':len(planting),'horses':len(horses),
+        'counts':{'houses':len(layout),'wings':sum('wing' in a for a in layout),
+                  'raised':sum('addedFloors' in a for a in layout),'addedFloors':sum(a.get('addedFloors',0) for a in layout),'outsideStairs':sum('stairs' in a for a in layout),'crossLaneArches':len(wards.plan()[2]),'emptyCourts':len(wards.plan()[1]),'houseKits':len({tuple(a['kit']) for a in layout}),'towers':len(spire_records),'terraces':7,'districts':len(sectors),
+                  'authoredSurfaceSets':7,'scannedSurfaceSets':10,'ruinedLots':len(osgiliath_layout()),'thornBushes':len(field_edges()[1]),'fieldWalls':len(field_edges()[0])+len(field_boundaries()),'landscapeTrees':len(planting),'horses':len(horses),
                   'population':len(population['agents'])},
-        'terrain':{'westernWalls':rear.contacts(surface_height),'source':'assets/source/city.py:terrain_height','nearStep':24,'distantStep':145,'mindolluinPeak':list(MINDOLLUIN_PEAK[:3]),'shoulder':'narrow shoulder at the height of the fifth wall from the Hill of Guard to the precipice of Mindolluin; the Citadel stands free',
+        'terrain':{'westernWalls':rear.contacts(surface_height),'source':'assets/source/city.py:terrain_height','nearStep':24,'cragStep':8,'regionalRidgeSplits':[2,3,4],'distantStep':145,'mindolluinPeak':list(MINDOLLUIN_PEAK[:3]),'shoulder':'narrow shoulder at the height of the fifth wall from the Hill of Guard to the precipice of Mindolluin; the Citadel stands free',
                    'ridgeSource':'assets/source/landforms.py','whiteMountainsSpine':[list(p[:3]) for p in WHITE_MOUNTAINS_SPINE],
                    'placement':'White Mountains extend west-northwest from Mindolluin; Ephel Duath lies east of Anduin and runs north-south',
-                   'reference':'film-arrival-amc; tolkien-1948; exact crest positions and elevations reconstructed',
+                   'reference':'tolkien-1948; ROTK V.1; exact crest positions and elevations reconstructed',
                    'precipice':{'source':'assets/source/hill.py:precipice_cap','axisX':hill.PRECIPICE_X,'footX':hill.ENCLOSURE_WEST,'gapFromCitadelWall':round(-RADII[6]-hill.ENCLOSURE_WEST,1),'reference':'ROTK V.1, VI.5; reconstruction'},
-                   'citadelShoulder':{'source':'assets/source/city.py:citadel_shoulder','westX':CITADEL_SHOULDER_WEST,'eastX':CITADEL_SHOULDER_EAST,'summit':[-770,-30],'saddle':[-1000,-60],'reference':'reconstruction; film-arrival-amc'},
-                   'hillPatch':{'source':'assets/source/hill.py:hill_relief','bounds':[round(v,3) for v in HILL_BOUNDS],'step':[round(v,3) for v in HILL_STEP],'reference':'reconstruction; Weta environment and film arrival'},
+                   'citadelShoulder':{'source':'assets/source/city.py:citadel_shoulder','westX':CITADEL_SHOULDER_WEST,'eastX':CITADEL_SHOULDER_EAST,'summit':[-770,-30],'saddle':[-1000,-60],'reference':'ROTK V.1; local contours reconstructed'},
+                   'hillPatch':{'source':'assets/source/hill.py:hill_relief','bounds':[round(v,3) for v in HILL_BOUNDS],'step':[round(v,3) for v in HILL_STEP],'reference':'ROTK V.1, tolkien-1948; local relief reconstructed'},
                    'rathDinen':{'source':'assets/source/hill.py:rath_dinen','fenHollen':[round(-RADII[5],2),hill.SIXTH_Y,0.0],
                                 'road':{'bends':2*hill.LANE_WAVES,'length':round(hill.lane_length(),1),'grade':round(hill.lane_grade(),4),'from':hill.SIXTH_Y,'to':hill.STREET_Y,'halfWidth':hill.LANE_HALF,
                                         'line':[[round(x,2),round(y,2),round(z,2)] for x,y,z,_,_ in hill.lane_points(8.0)]},
@@ -1635,14 +2571,25 @@ def build():
                                           'line':[[round(float(x),2),round(hill.street_z(float(x)),2)] for x in np.arange(hill.STREET_EAST-3,hill.STREET_WEST-1,-4)]},
                                 'tombs':len(hill.tomb_footprints()),'statues':len(hill.statue_sites()),
                                 'reference':'ROTK V.1, V.4, V.7; reconstruction'}},
-        'sources':{'film-arrival':'https://en.wikipedia.org/wiki/Minas_Tirith#Film','film-arrival-amc':'https://www.amctheatres.com/movies/lord-of-the-rings-return-of-the-king-2024-76432','weta-003':'https://www.wetanz.com/us/minas-tirith','tolkien-1948':'https://www.tolkienestate.com/painting/maps/','tolkien-city-sketch':'https://tolkiengateway.net/wiki/File:J.R.R._Tolkien_-_Minas_Tirith.jpg','ROTK-V.1':'The Return of the King, Book V, chapter 1','ROTK-V.4':'The Return of the King, Book V, chapter 4','ROTK-V.7':'The Return of the King, Book V, chapter 7','ROTK-V.8':'The Return of the King, Book V, chapter 8','ROTK-VI.5':'The Return of the King, Book VI, chapter 5','reconstruction':'Original reconstruction; not directly shown by primary sources'},
+        'sources':{'Kings-Letter':'https://www.tolkienestate.com/painting/calligraphy/','Letter-211':'https://www.tolkienestate.com/letters/letter-to-a-reader-rhona-beare-oct-1958/','FOTR-II.2':'The Fellowship of the Ring, Book II, chapter 2','HoME-IX':'Sauron Defeated, Many Partings, the plan of the Citadel','film-arrival':'https://en.wikipedia.org/wiki/Minas_Tirith#Film','film-arrival-amc':'https://www.amctheatres.com/movies/lord-of-the-rings-return-of-the-king-2024-76432','weta-003':'https://www.wetanz.com/us/minas-tirith','tolkien-1948':'https://www.tolkienestate.com/painting/maps/','tolkien-city-sketch':'https://tolkiengateway.net/wiki/File:J.R.R._Tolkien_-_Minas_Tirith.jpg','ROTK-V.1':'The Return of the King, Book V, chapter 1','ROTK-V.4':'The Return of the King, Book V, chapter 4','ROTK-V.7':'The Return of the King, Book V, chapter 7','ROTK-V.8':'The Return of the King, Book V, chapter 8','ROTK-VI.5':'The Return of the King, Book VI, chapter 5','TTT-IV.4':'The Two Towers, Book IV, chapter 4','reconstruction':'Original reconstruction; not directly shown by primary sources'},
     }
-    (ROOT/'public/scene-manifest.json').write_text(json.dumps(manifest,indent=2))
+    # The public index needs delivery lengths after mesh optimization.
+    # Keep the last complete version available during an asset rebuild.
+    draft=RAW/'.scene-manifest.tmp'
+    draft.write_text(json.dumps(manifest,indent=2))
+    draft.replace(RAW/'.scene-manifest.pending')
+    import city_plan
+    city_plan.save(city_plan.gather(layout,works,landmark_batches[1],citadel_record,surface_height))
+    (ROOT/'assets/source/ancient-courts.json').write_text(json.dumps(wards.plan()[1],indent=2))
     (ROOT/'assets/source/house-layout.json').write_text(json.dumps([dict(a,size=[round(v,3) for v in house_size(tuple(a['kit']))]) for a in layout],indent=2))
-    (ROOT/'assets/source/planting-layout.json').write_text(json.dumps(planting,indent=2))
+    entries=',\n'.join('  '+json.dumps(row,separators=(',',':')) for row in wards.routes())
+    (ROOT/'assets/source/entrances.json').write_text('[\n'+entries+'\n]\n')
+    # Keep one planting record per line for readable diffs in this large plan.
+    lines=(',\n').join('  '+json.dumps(t,separators=(',',':')) for t in planting)
+    (ROOT/'assets/source/planting-layout.json').write_text('[\n'+lines+'\n]\n')
     (ROOT/'assets/source/horse-layout.json').write_text(json.dumps(horses,indent=2))
     (ROOT/'assets/source/spire-layout.json').write_text(json.dumps(spire_records,indent=2))
-    (ROOT/'assets/source/model.json').write_text(json.dumps({'generator':'city.py','seed':3019,'units':'metres','up':'+Y','radii':RADII,'heights':HEIGHTS,'gateAngles':GATES,'materials':PALETTE,'views':'viewpoints.json','layout':'house-layout.json','reference':'../../docs/REFERENCE-SPECIFICATION.md'},indent=2))
+    (ROOT/'assets/source/model.json').write_text(json.dumps({'generator':'city.py','seed':3019,'units':'metres','up':'+Y','radii':RADII,'heights':HEIGHTS,'gateAngles':GATES,'materials':PALETTE,'views':'viewpoints.json','layout':'house-layout.json','vacant':'ancient-courts.json','reference':'../../docs/REFERENCE-SPECIFICATION.md'},indent=2))
     (ROOT/'assets/source/citadel-layout.json').write_text(json.dumps(citadel_record,indent=2))
     print(f'COMPLETE: {len(layout)} houses; {len(sectors)} independent districts; no DCC dependency.',flush=True)
 

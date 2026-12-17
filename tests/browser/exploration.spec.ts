@@ -22,8 +22,9 @@ test('loads the city, landmarks, lighting, overhead view and keyboard controls',
   await expect(page.locator('#view-title')).toHaveText('The Great Gate');
   await page.waitForFunction(()=>!window.__MINAS__!.flight.transitioning);
   const exact=await page.evaluate(()=>window.__MINAS__!.camera.position.toArray());
-  // The Great Gate camera stands 66 m outside the first wall (316 m since revision 3019.17).
-  expect(exact[0]).toBeCloseTo(382);expect(exact[1]).toBeCloseTo(16);
+  // Wide framing from the east road, in the light falling on the gate.
+  expect(exact[0]).toBeCloseTo(393);expect(exact[1]).toBeCloseTo(8);
+  await expect(page.locator('#light-label')).toHaveText('Morning');
   await page.keyboard.press('o');await page.waitForFunction(()=>!window.__MINAS__!.flight.transitioning);
   const overhead=await page.evaluate(()=>{
     const a=window.__MINAS__!;const d=a.camera.position.clone();a.camera.getWorldDirection(d);return d.toArray();
@@ -32,7 +33,7 @@ test('loads the city, landmarks, lighting, overhead view and keyboard controls',
   await page.locator('#light-toggle').click();await expect(page.locator('#light-label')).toHaveText('Evening');
   await page.locator('#light-toggle').click();await expect(page.locator('#light-label')).toHaveText('Daylight');
   await page.keyboard.press('r');await page.waitForFunction(()=>!window.__MINAS__!.flight.transitioning);
-  expect((await page.evaluate(()=>window.__MINAS__!.camera.position.toArray()))[0]).toBeCloseTo(815);
+  expect((await page.evaluate(()=>window.__MINAS__!.camera.position.toArray()))[0]).toBeCloseTo(640);
   await page.getByRole('button',{name:'Navigation help',exact:true}).focus();await page.keyboard.press('Enter');
   await expect(page.locator('#help-dialog')).toBeVisible();await page.keyboard.press('Escape');
   await expect(page.locator('#help-dialog')).toBeHidden();
@@ -49,10 +50,18 @@ test('flies through the Great Gate, stops at walls, releases capture, and stops 
   });
   await page.locator('#mode-drone').click();
   await page.waitForFunction(()=>!!document.pointerLockElement);
-  await page.keyboard.down('w');await page.waitForTimeout(1800);await page.keyboard.up('w');
+  await page.keyboard.down('w');
+  // Reproduce lock acquisition being reported after the first keydown.
+  // The document is already locked and must keep its current input.
+  const held=await page.evaluate(()=>{
+    document.dispatchEvent(new Event('pointerlockchange'));
+    return window.__MINAS__!.flight.keys.has('KeyW');
+  });
+  expect(held).toBe(true);
+  await page.waitForTimeout(1800);await page.keyboard.up('w');
   await page.waitForTimeout(700);
   const entered=await page.evaluate(()=>window.__MINAS__!.camera.position.toArray());
-  // Through the Great Gate (X=280) and stopped short of the prow's keel (X=247), revision 3019.14.
+  // From the forecourt inside the Great Gate, stop short of the keel at X=247.
   expect(entered[0]).toBeLessThan(280);expect(entered[0]).toBeGreaterThan(246);
   await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.pointerLockElement);
   expect(await page.evaluate(()=>window.__MINAS__!.flight.velocity.length())).toBe(0);
@@ -173,4 +182,34 @@ test('explains WebGL unavailability and exposes a keyboard accessible retry',asy
   await page.goto('/?webgl=off');await expect(page.locator('#fatal-error')).toBeVisible();
   await expect(page.locator('#error-title')).toHaveText('This view needs WebGL 2.');
   await expect(page.locator('#retry-button')).toBeFocused();await expect(page.locator('#loading')).toBeHidden();
+});
+
+test('presents the city and allows flight while optional high ground is delayed',async({page})=>{
+  let resume!:()=>void;
+  const waiting=new Promise<void>(resolve=>{resume=resolve;});
+  let requested=false;
+  await page.route('**/assets/landscape-near.glb',async route=>{
+    requested=true;
+    await waiting;
+    await route.continue();
+  });
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  try{
+    await page.goto('/');
+    await ready(page);
+    expect(requested).toBe(true);
+    const before=await page.evaluate(()=>{
+      const a=window.__MINAS__!;
+      return [a.detailReady,a.assets.loaded.has(a.manifest.landscapeDetail),a.renderer.info.render.triangles>0];
+    });
+    expect(before).toEqual([false,false,true]);
+    await page.locator('#mode-drone').click();
+    await page.waitForFunction(()=>!!document.pointerLockElement);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('1');
+  }finally{resume();}
+  await page.waitForFunction(()=>window.__MINAS__?.detailReady&&window.__MINAS__.readyToCapture,undefined,{timeout:90000});
+  expect(await page.evaluate(()=>window.__MINAS__!.renderer.getContext().getError())).toBe(0);
+  expect(errors).toEqual([]);
 });

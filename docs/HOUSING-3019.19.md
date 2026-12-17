@@ -1,5 +1,7 @@
 # Housing capacity of Minas Tirith in 3019.19
 
+> **Historical estimate for 3019.19.** Revision 3019.21 changes the house plans, storey counts, wings and external stairs. See the [current assumptions](SOURCES-3019.21.md), [six residential circles](seven-circles.html#levels) and [plot survey](validation/plan-3019.21.json).
+
 The working estimate was **15,700 residents**. The same buildings could accommodate about 27,700 if half the ground floors and almost all upper floors were occupied as housing, with 6 m² per person. This would require many shared houses and courtyards. The project set a target of 25,000–30,000 residents. Tolkien gives no city census for this calculation.
 
 ## Measurements

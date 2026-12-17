@@ -21,7 +21,8 @@ export const BENCHMARK_ROUTE: { position: Vec3; target: Vec3 }[] = [
   { position:[267,325,240], target:[0,211,0] },
   { position:[90,270,80], target:[-18,240,-4] },
   { position:[76,230,36], target:[-18,246,-4] },
-  { position:[80,242,-38], target:[-11,264,0] },
+  // Pass inside the wall tower beside the Seventh Gate.
+  { position:[67,242,-38], target:[-11,264,0] },
   { position:[68,270,-75], target:[-11,264,0] },
   { position:[1,980,.1], target:[0,40,0] },
   { position:[680,340,-580], target:[0,134,0] },

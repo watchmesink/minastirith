@@ -8,10 +8,12 @@ module has no exporter dependency. Evidence and the reconstruction decisions are
 recorded in docs/REFERENCE-SPECIFICATION.md.
 """
 import math
-from street import frontage
+from street import bay_depth, frontage
+import roofs
 import random
 from functools import lru_cache
 from landforms import terrain_noise
+from geography import PLAN
 
 PI = math.pi
 TAU = 2*PI
@@ -21,7 +23,7 @@ TAU = 2*PI
 # first circle is the widest, of several streets, as the book has it: the
 # enemy's fire fell within it (ROTK V.4). The first wall moves from 280 m to
 # 316 m; diameter : court height becomes 2.96 : 1. See REFERENCE-SPECIFICATION.md.
-RADII = [316, 244, 212, 184, 158, 134, 86]
+RADII = [PLAN["greatGateX"], 244, 212, 184, 158, 134, 86]
 HEIGHTS = [round(213.36*i/6, 2) for i in range(7)]
 # Book V.1: the Great Gate faces east, "the next faced half south, and the third
 # half north, and so to and fro upwards". The exact angles are reconstruction.
@@ -33,7 +35,9 @@ ARC = 2.28
 FULL_RING = 5
 FEN_HOLLEN = PI
 FEN_GAP = 4.0     # metres either side of Fen Hollen left to its frame (hill.py)
-WALL_H = [15.5]+[8.4]*6
+# The top walk and merlons have to clear the three northern sightlines
+# in V.1, including their capstones. Individual wall heights are inferred.
+WALL_H = [15.5]+[8.4]*5+[7.18]
 WALL_T = 4.0
 WALL_WALK = .78
 # The prow divides "all the circles of the City save the first" (Book V.1). Its
@@ -333,7 +337,10 @@ def blocked(k, row, a0, a1, rr0, rr1):
 WIDTHS = (5.6, 6.8, 8.0, 9.2, 10.6, 12.0)
 GROUND = 4.2
 STOREY = 3.3
-ROOFS = ('flat_dark', 'flat_crenel', 'hip', 'dome', 'turret', 'terrace', 'flat_dark', 'hip')
+# Keep open terraces and watch platforms in clusters amid steeper lead roofs.
+ROOFS = ('flat_dark','hip','hip','dome','turret','terrace','hip','hip',
+         'hip','flat_crenel','hip','hip','flat_dark','turret','hip','hip',
+         'hip','terrace','hip','dome','flat_crenel','hip','flat_dark','hip')
 
 
 def kit_height(floors):
@@ -348,19 +355,68 @@ def ground_kind(style):
     return ('arcade', 'door', 'carriage')[(style//2) % 3]
 
 
+def shopfront(w,style):
+    """Allocate a private entrance beside the workshops on an arcade.
+    The return or stair reserves the opposite side of a narrow court.
+    """
+    kind=ground_kind(style)
+    if kind=='arcade':
+        n=max(2,round(w/3.0))
+        bay=w/n
+        width=min(2.4,bay-.9)
+        doorway=n-1 if style%2 else 0
+        row=[]
+        for j in range(n):
+            x=(j+.5)*bay-w/2
+            if j==doorway:
+                half=min(.82,width/2)
+                row.append((x-half,x+half,0,2.88,'wood'))
+            else:
+                row.append((x-width/2,x+width/2,0,3.35,'dark'))
+        return row
+    if kind=='carriage':
+        return [(-1.45,1.45,0,3.5,'wood')]
+    lights=[(s*w*.3-.45,s*w*.3+.45,1.3,2.75,'dark') for s in (-1,1)] if w>=6.8 else []
+    return [(-.85,.85,0,2.8,'wood'),*lights]
+
+
+def doors(w,style,wing=None,stairs=False):
+    """Public entrance schedule, also used for the street approach survey."""
+    from dwellings import court_front
+    row=shopfront(w,style)
+    if wing or stairs:row=court_front(row,w,wing,stairs)
+    return [((a+b)/2,c,b-a) for a,b,c,_,material in row if material=='wood']
+
+
+def balcony_width(w):
+    return min(w-1.0,max(2.4,w*.6))
+
+
+def roof_section(w,d,floors,style):
+    return roofs.section(w,d,floors,style,roof_kind(style))
+
+
+def flue_mouth(w, d, floors, style):
+    """Smoke starts inside the right-hand flue of the weather cap."""
+    mouth=roof_section(w,d,floors,style).stack
+    if mouth:
+        x,y,z=mouth
+        return (x+.21,kit_height(floors)+y,z)
+    return None
+
+
 def kit_total_height(floors, style, w, d):
-    h = kit_height(floors)
-    kind = roof_kind(style)
-    if kind == 'hip':
-        return h+.24*min(w, d)+.4
-    if kind == 'dome':
-        return h+1.4+min(w, d)*.3+1.2
-    if kind == 'turret':
-        return h+4.6
-    return h+2.2
+    return kit_height(floors)+roof_section(w,d,floors,style).height
 
 
-def house_facade(b, width, height, origin, yaw, openings, transform):
+def arch_head(style, span, lo, hi):
+    """Rise of a cut window arch. The upper loggia has its own arcade."""
+    if lo<.5 or span>1.73 or style%6 in (0,4):
+        return 0.
+    return min((hi-lo)*.38,span*(.38 if style%3==0 else .57))
+
+
+def house_facade(b, width, height, origin, yaw, openings, transform, style):
     """A wall cut by recessed openings: thin sills, hood moulds and arched heads."""
     ys = sorted(set([0, height]+[o[t] for o in openings for t in (2, 3)]))
     q = lambda pts, mat='stone', shade=1: b.face([transform(p, origin, yaw) for p in pts], mat, shade)
@@ -372,33 +428,56 @@ def house_facade(b, width, height, origin, yaw, openings, transform):
                 q([(left,y1,0),(right,y1,0),(right,y2,0),(left,y2,0)])
             left = end
     for x1, x2, y1, y2, mat in openings:
-        depth = .38 if mat in ('dark', 'glow') else .25
-        q([(x1, y1, -depth), (x2, y1, -depth), (x2, y2, -depth), (x1, y2, -depth)], mat, .8)
+        shop = mat=='dark' and y1==0
+        depth = bay_depth(x2-x1) if shop else (.38 if mat in ('dark', 'glow') else .25)
+        pane=[(x1,y1,-depth),(x2,y1,-depth),(x2,y2,-depth),(x1,y2,-depth)]
+        glass=mat in ('dark','glow') and y1>.35 and x2-x1<2.26
+        rise=arch_head(style,x2-x1,y1,y2) if glass else 0.
+        mid=(x1+x2)*.5
+        if rise:
+            # Keep the reveals, intrados and pane on the same curved
+            # boundary. A pointed head and a lower segmental one alternate.
+            positions=(-1.,-.72,0.,.72,1.)
+            hoop=[(mid+u*(x2-x1)*.5,y2-rise*abs(u)**(1.35 if style%3 else 2.06))
+                  for u in positions]
+            pane=pane[:2]+[(x,y,-depth) for x,y in reversed(hoop)]
+            def lip(x,y):
+                return (x+.094*(x-mid)*2/(x2-x1),y+.122,.083)
+            for (a,lo),(c,hi) in zip(hoop,hoop[1:]):
+                face=[(a,lo,0),(c,hi,0)]
+                if hi<y2:face.append((c,y2,0))
+                if lo<y2:face.append((a,y2,0))
+                q(face)
+                q([(a,lo,-depth),(c,hi,-depth),(c,hi,0),(a,lo,0)],'trim',.72)
+                q([(a,lo,.012),(c,hi,.012),lip(c,hi),lip(a,lo)],'trim',.95)
+        if glass:
+            b.glazing([transform(p,origin,yaw) for p in pane],mat=='glow',.8)
+        else:
+            q(pane,'stone' if shop else mat,.64 if shop else .8)
         q([(x1, y1, 0), (x1, y1, -depth), (x1, y2, -depth), (x1, y2, 0)], 'trim', .92)
         q([(x2, y1, -depth), (x2, y1, 0), (x2, y2, 0), (x2, y2, -depth)], 'trim', .92)
-        q([(x1, y2, -depth), (x2, y2, -depth), (x2, y2, 0), (x1, y2, 0)], 'trim', .85)
+        if not rise:q([(x1, y2, -depth), (x2, y2, -depth), (x2, y2, 0), (x1, y2, 0)], 'trim', .85)
         q([(x1, y1, 0), (x2, y1, 0), (x2, y1, -depth), (x1, y1, -depth)], 'trim')
         if mat in ('dark', 'glow'):
             if y1 > .5:
                 b.box(transform(((x1+x2)/2, y1-.05, .06), origin, yaw), (x2-x1+.2, .1, .14), 'trim', yaw)
-            b.box(transform(((x1+x2)/2, y2+.07, .05), origin, yaw), (x2-x1+.24, .13, .1), 'trim', yaw)
-            mid = (x1+x2)/2
-            shoulder = y2-(x2-x1)*.5
-            q([(x1, shoulder, -depth+.01), (mid-(x2-x1)*.18, y2, -depth+.01), (x1, y2, -depth+.01)], 'stone')
-            q([(mid+(x2-x1)*.18, y2, -depth+.01), (x2, shoulder, -depth+.01), (x2, y2, -depth+.01)], 'stone')
-            if x2-x1 > 1.0:
-                b.box(transform((mid, (y1+shoulder)/2, -depth+.08), origin, yaw), (.09, shoulder-y1, .1), 'trim', yaw)
+            if not rise:
+                b.box(transform((mid,y2+.07,.05),origin,yaw),(x2-x1+.24,.13,.1),'trim',yaw)
+            if glass and x2-x1>1.0:
+                b.box(transform((mid,(y1+y2)/2,-depth+.08),origin,yaw),(.09,y2-y1,.1),'trim',yaw)
 
 
-def house_kit(Batch, w, d, floors, style, back, detail, *, facade, transform, roof):
+def house_kit(Batch, w, d, floors, style, back, detail, *, facade, transform, roof, wing=None, stairs=False, collision=False, sills=(0,0,0,0)):
     """A terraced house: street front at +z, back at -z, party walls at +/-x."""
     b = Batch()
     h = kit_height(floors)
+    # The terrace is 80 mm below the nominal storey datum outside the
+    # paved thoroughfares. Return the masonry below grade on all four sides.
+    b.box((0,-.073,0),(w+.012,.151,d+.012),'stone',shade=.756)
     rng = random.Random(int(w*10)*1000003+int(d*10)*1009+floors*97+style*13+int(back))
-    kind = roof_kind(style)
     paired = style % 5 in (1, 3)
     loggia = floors >= 3 and style % 7 == 2
-    balcony = floors >= 3 and style % 4 == 1
+    balcony = floors >= 3 and style % 4 == 1 and not (wing or stairs)
     cols = max(1, round(w/2.7))
 
     def upper_openings(with_loggia):
@@ -420,38 +499,37 @@ def house_kit(Batch, w, d, floors, style, back, detail, *, facade, transform, ro
                     openings.append((cx-ww/2, cx+ww/2, y0, y0+wh, mat))
         return openings
 
+    def street_openings():
+        front=upper_openings(loggia)+shopfront(w,style)
+        if wing or stairs:
+            from dwellings import court_front
+            return court_front(front,w,wing,stairs)
+        if balcony:
+            # The first upper landing needs a door even when the window
+            # pattern has an even number of bays. Keep it inside the rail.
+            x=0 if cols%2 else min(w/(cols*2),balcony_width(w)/2-.67)
+            front=[o for o in front if abs(o[2]-GROUND-.85)>.01 or o[1]<x-.6 or o[0]>x+.6]
+            front.append((x-.493,x+.493,GROUND,GROUND+2.55,'wood'))
+        return front
+
     if detail:
-        front = upper_openings(loggia)
-        g = ground_kind(style)
-        if g == 'arcade':
-            n = max(1, round(w/3.0))
-            bay = w/n
-            aw = min(2.4, bay-.9)
-            for j in range(n):
-                cx = (j+.5)*bay-w/2
-                front.append((cx-aw/2, cx+aw/2, 0, 3.35, 'dark'))
-        elif g == 'door':
-            front.append((-.85, .85, 0, 2.8, 'wood'))
-            if w >= 6.8:
-                for sx in (-1, 1):
-                    front.append((sx*w*.3-.45, sx*w*.3+.45, 1.3, 2.75, 'dark'))
-        else:
-            front.append((-1.45, 1.45, 0, 3.5, 'wood'))
-        house_facade(b, w, h, (0, 0, d/2), 0, front, transform)
+        front = street_openings()
+        house_facade(b, w, h, (0, 0, d/2), 0, front, transform, style)
         if back:
-            house_facade(b, w, h, (0, 0, -d/2), PI, upper_openings(False), transform)
+            house_facade(b, w, h, (0, 0, -d/2), PI, [o for o in upper_openings(False) if o[2]>sills[2]], transform, style)
         else:
             b.face([(w/2, 0, -d/2), (-w/2, 0, -d/2), (-w/2, h, -d/2), (w/2, h, -d/2)], 'stone')
         for sx in (-1, 1):
-            if d >= 8 and floors >= 3:
+            if d >= 5.4 and floors >= 3:
                 side_open = [(-.45, .45, GROUND+STOREY*(k-1)+.85, GROUND+STOREY*(k-1)+2.45, 'dark')
-                             for k in range(2, floors)]
-                house_facade(b, d, h, (sx*w/2, 0, 0), sx*PI/2, side_open, transform)
+                             for k in range(2, floors) if GROUND+STOREY*(k-1)+.85>sills[int(sx>0)]]
+                house_facade(b, d, h, (sx*w/2, 0, 0), sx*PI/2, side_open, transform, style)
             else:
                 pts = [(sx*w/2, 0, d/2), (sx*w/2, 0, -d/2), (sx*w/2, h, -d/2), (sx*w/2, h, d/2)]
                 b.face(pts if sx > 0 else list(reversed(pts)), 'stone')
         # Plinth, string courses at each floor and a corbelled cornice.
-        frontage(b, w, d, h, style, front, rng)
+        wing_edge=(-w/2+wing['width'],kit_height(wing['floors'])+1.4) if wing else None
+        b.doors = frontage(b, w, d, h, style, front, rng, court=bool(wing or stairs), wing=wing_edge)
         left = -w/2
         for right,end in sorted((a,c) for a,c,y,_,_ in front if y == 0)+[(w/2,w/2)]:
             if right > left:
@@ -459,7 +537,11 @@ def house_kit(Batch, w, d, floors, style, back, detail, *, facade, transform, ro
             left = end
         for k in range(1, floors):
             y = GROUND+STOREY*(k-1)-.06
-            b.box((0, y, d/2+.1), (w+.08, .22, .26), 'trim')
+            left=-w/2-.04
+            for end,start in sorted((a-.04,c+.04) for a,c,bottom,_,mat in front
+                                    if abs(bottom-y)<.1 and mat=='wood')+[(w/2+.04,0)]:
+                if end>left:b.box(((end+left)*.5,y,d/2+.1),(end-left,.22,.26),'trim')
+                left=start
             if back:
                 b.box((0, y, -d/2-.1), (w+.08, .22, .26), 'trim')
         b.box((0, h-.05, d/2+.22), (w+.3, .42, .5), 'trim')
@@ -471,7 +553,7 @@ def house_kit(Batch, w, d, floors, style, back, detail, *, facade, transform, ro
                 b.box((x, h-.42, d/2+.3), (.3, .32, .42), 'trim')
         if balcony:
             y = GROUND-.05
-            bw = min(w-1.0, max(2.4, w*.6))
+            bw = balcony_width(w)
             b.box((0, y, d/2+.5), (bw, .24, 1.0), 'trim')
             b.box((0, y+.21, d/2+.95), (bw, .19, .16), 'stone')
             count = round(bw/.32)
@@ -485,109 +567,87 @@ def house_kit(Batch, w, d, floors, style, back, detail, *, facade, transform, ro
                 b.box((x, y-.35, d/2+.3), (.25, .5, .5), 'trim')
         if loggia:
             y0 = GROUND+STOREY*(floors-2)+.7
-            for x in [-w*.36+(w*.72)*j/4 for j in range(5)]:
-                b.box((x, y0+1.15, d/2-.18), (.26, 2.3, .26), 'trim')
+            n=max(3,round(w*.72/1.58))
+            bay=w*.72/n
+            spring=2.34-bay*.5
+            for j in range(n+1):
+                x=(j-n*.5)*bay
+                b.box((x,y0+spring*.5,d/2-.062),(.176,spring,.21),'trim')
+                b.box((x,y0+spring,d/2-.062),(.31,.11,.32),'trim')
+                if j<n:b.arch((x+bay*.5,y0,d/2-.062),bay-.15,spring,.127,.23,steps=6)
+            b.box((0,y0+.29,d/2-.096),(w*.72,.58,.16),'stone')
+            b.box((0,y0+.59,d/2-.096),(w*.72,.12,.28),'trim')
     else:
         b.box((0, h/2, 0), (w, h, d), 'stone')
-        for k in range(1, floors):
-            y = GROUND+STOREY*(k-1)+.85
-            for j in range(cols):
-                cx = (j+.5)*w/cols-w/2
-                for zz, sign in ((d/2+.02, 1), (-d/2-.02, -1)):
-                    if sign < 0 and not back:
+        if not collision:
+            # Use the same apertures, groups and occupied rooms on both
+            # LODs. At a distance a hood and sill read as two narrow strips.
+            for sign in ([1,-1] if back else [1]):
+                wall=Batch()
+                def strip(a,c,y,top,z,mat='trim',tint=.84):
+                    wall.face([(a,y,z),(c,y,z),(c,top,z),(a,top,z)],mat,tint)
+                for x1,x2,y1,y2,mat in (street_openings() if sign>0 else upper_openings(False)):
+                    if mat=='wood' or y1==0:
+                        strip(x1,x2,y1+.018,y2,.047,mat,.63)
+                        if mat=='wood':strip(x1-.13,x2+.13,y2,y2+.14,.083)
                         continue
-                    pts = [(cx-.45, y, zz), (cx+.45, y, zz), (cx+.45, y+1.6, zz), (cx-.45, y+1.6, zz)]
-                    b.face(pts if sign > 0 else list(reversed(pts)), 'dark')
-        b.box((0, 1.7, d/2+.02), (w*.7, 3.0, .04), 'dark')
+                    if sign<0 and y1<=sills[2]:continue
+                    rise=arch_head(style,x2-x1,y1,y2)
+                    mid=(x1+x2)*.5
+                    if x2-x1>2.26:
+                        count=max(3,round((x2-x1)/1.58))
+                        for j in range(count):
+                            cell=(x2-x1)/count
+                            left=x1+j*cell
+                            strip(left+.09,left+cell-.09,y1+.59,y2-.14,.042,'dark')
+                    else:
+                        pane=[(x1,y1,.039),(x2,y1,.039),(x2,y2-rise,.039)]
+                        if rise:pane.append((mid,y2,.039))
+                        pane.append((x1,y2-rise,.039))
+                        wall.glazing(pane,mat=='glow',.76)
+                    strip(x1-.12,x2+.12,y1-.1,y1,.101)
+                    if x2-x1>1.02 and x2-x1<2.26:
+                        strip(mid-.05,mid+.05,y1,y2-.04,.079,'trim',.74)
+                for k in range(1,floors):
+                    y=GROUND+STOREY*(k-1)
+                    strip(-w*.5,w*.5,y-.161,y+.047,.149)
+                b.append(wall,(0,0,sign*d*.5),0 if sign==1 else PI)
+            if d>=5.4:
+                for k in range(2,floors):
+                    y=GROUND+STOREY*(k-1)+.85
+                    for sign in (-1,1):
+                        if y<=sills[int(sign>0)]:continue
+                        x=sign*(w*.5+.032)
+                        b.glazing([(x,y,.45*sign),(x,y,-.45*sign),(x,y+1.59,-.45*sign),(x,y+1.59,.45*sign)])
+            b.box((0,h-.17,0),(w+.22,.39,d+.65),'trim')
+        if balcony:
+            b.box((0,GROUND+.37,d/2+.45),(w*.6,.91,.94),'stone')
 
-    # Roofs: mostly flat with parapets and terraces, low lead hips, small domes.
-    if kind in ('flat_dark', 'flat_crenel', 'dome', 'turret', 'terrace'):
-        pale = kind in ('flat_crenel', 'terrace')
-        b.box((0, h+.12, 0), (w+.1, .24, d+.1), 'paving' if pale else 'roof')
-        if detail:
-            for zz in (-d/2+.25, d/2-.25):
-                b.box((0, h+.65, zz), (w, 1.1, .5), 'stone')
-                b.box((0, h+1.25, zz), (w+.15, .14, .62), 'trim')
-            for xx in (-w/2+.25, w/2-.25):
-                b.box((xx, h+.65, 0), (.5, 1.1, d-1.0), 'stone')
-            if kind == 'flat_crenel':
-                n = max(2, round(w/2.2))
-                for j in range(n):
-                    x = -w/2+(j+.5)*w/n
-                    b.box((x, h+1.75, d/2-.25), (w/n*.55, .9, .5), 'stone')
-        else:
-            b.box((0, h+.65, 0), (w, 1.1, d), 'stone')
-        if kind == 'dome':
-            rr = min(w, d)*.3
-            b.tube((0, h, -d*.08), (0, h+1.4, -d*.08), rr+.25, rr+.25, 'stone', 12 if detail else 8)
-            b.tube((0, h+1.35, -d*.08), (0, h+1.55, -d*.08), rr+.45, rr+.45, 'trim', 12 if detail else 8)
-            bands = 6 if detail else 3
-            for j in range(bands):
-                a0, a1 = j*PI/2/bands, (j+1)*PI/2/bands
-                b.tube((0, h+1.5+rr*math.sin(a0), -d*.08), (0, h+1.5+rr*math.sin(a1), -d*.08),
-                       rr*math.cos(a0), rr*math.cos(a1), 'patina', 12 if detail else 8)
-            b.tube((0, h+1.5+rr, -d*.08), (0, h+1.5+rr+1.1, -d*.08), .14, .04, 'trim', 6)
-        elif kind == 'turret':
-            tx, tz = w/2-1.6, -d/2+1.6
-            b.box((tx, h+2.0, tz), (2.8, 4.0, 2.8), 'stone')
-            b.box((tx, h+4.05, tz), (3.2, .3, 3.2), 'trim')
-            if detail:
-                b.box((tx, h+2.4, tz+1.42), (.7, 1.4, .06), 'dark')
-                b.box((tx-1.42, h+2.4, tz), (.06, 1.4, .7), 'dark')
-            b.tube((tx, h+4.2, tz), (tx, h+5.6, tz), 2.15, .05, 'roof', 4)
-        elif kind == 'terrace' and detail:
-            px = w/2-.6
-            for xx in (-px, px):
-                for zz in (-d*.1, -d*.42):
-                    b.box((xx, h+1.4, zz), (.28, 2.4, .28), 'trim')
-            b.box((0, h+2.7, -d*.26), (w-.6, .22, d*.4), 'roof')
-    else:
-        rise = .24*min(w, d)
-        b.box((0, h+.12, 0), (w+.2, .24, d+.2), 'trim')
-        roof(b, w, d, h+.2, rise, True, 'roof_warm' if style % 9 == 6 else 'roof')
-        if detail and floors >= 3 and w >= 8:
-            b.box((w*.25, h+rise*.6, -d*.2), (.9, 2.6+rise*.4, .9), 'stone')
-            b.box((w*.25, h+rise*.6+1.4+rise*.2, -d*.2), (1.1, .25, 1.1), 'trim')
-    return b
-
-
-def square_tower(Batch, s, height, cap, detail=True):
-    """Slender square tower raised against a tier wall, as on the collectible."""
-    b = Batch()
-    b.box((0, height/2, 0), (s, height, s), 'stone')
-    if detail:
-        for y in range(7, int(height-4), 7):
-            b.box((0, y, 0), (s+.24, .3, s+.24), 'trim')
-            for k in range(4):
-                a = k*PI/2
-                if math.cos(a) < -.5:
-                    continue  # the back face stands against the wall
-                ox, oz = math.sin(a)*(s/2+.02), math.cos(a)*(s/2+.02)
-                b.box((ox, y+2.4, oz), (.36 if abs(oz) > .1 else .08, 2.2, .08 if abs(oz) > .1 else .36), 'dark')
-    # Corbelled, machicolated head with merlons.
-    b.box((0, height-.35, 0), (s+.5, .5, s+.5), 'trim')
-    b.box((0, height+.6, 0), (s+1.2, 1.4, s+1.2), 'stone')
-    b.box((0, height+1.33, 0), (s+1.35, .16, s+1.35), 'trim')
-    if detail:
-        for k in range(4):
-            for j in range(3):
-                off = (j-1)*(s+1.2)/3
-                a = k*PI/2
-                cx, cz = math.sin(a)*(s/2+.35)+math.cos(a)*off, math.cos(a)*(s/2+.35)-math.sin(a)*off
-                b.box((cx, height+1.95, cz), (.95, 1.1, .95), 'stone')
-                b.box((math.sin(a)*(s/2+.35)+math.cos(a)*off*.8, height-.85, math.cos(a)*(s/2+.35)-math.sin(a)*off*.8),
-                      (.42, .6, .42), 'trim')
-    top = height+1.3
-    if cap == 'dome':
-        rr = s*.36
-        b.tube((0, top, 0), (0, top+1.6, 0), rr+.2, rr+.2, 'stone', 12)
-        for j in range(6):
-            a0, a1 = j*PI/12, (j+1)*PI/12
-            b.tube((0, top+1.6+rr*math.sin(a0), 0), (0, top+1.6+rr*math.sin(a1), 0),
-                   rr*math.cos(a0), rr*math.cos(a1), 'patina', 12)
-        b.tube((0, top+1.6+rr, 0), (0, top+2.9+rr, 0), .15, .04, 'trim', 6)
-    elif cap == 'pyramid':
-        b.tube((0, top, 0), (0, top+s*.8, 0), s*.72, .05, 'roof', 4)
+    if wing or stairs:
+        from dwellings import court
+        court(b, w, d, style, wing, stairs, detail, transform, sills[3], collision)
+    roofs.build(b,w,d,h,roof_section(w,d,floors,style),detail,collision,back and h>sills[2])
+    # Cap the cantilever at shared lot lines. Leave the 12 cm joints
+    # between neighbours and the gap behind the paired houses open
+    # all the way to the roof. Project freely towards the street.
+    def eave(u,limit,room):
+        excess=u-limit
+        return u if excess<=0 else limit+room*excess/(excess+.124)
+    b.v=[(math.copysign(eave(abs(x),w*.5,.024),x),y,-eave(-z,d*.5,.063)) for x,y,z in b.v]
+    if not collision:
+        # The residential ashlar is smaller than a block of the great
+        # curtain walls. Keep the same bond in the high and distant meshes.
+        scale=1.44+.086*(style%4)
+        # On stone the unused alpha component encodes the proportion
+        # of lime finish that survives above the damp lower wall.
+        finish=(.12,.59,.26,.04,.47,.84,.39,.08)[(style+floors+round(3*w))%8]
+        for i,(face,mat) in enumerate(zip(b.f,b.m)):
+            if mat=='stone':
+                low=max(b.v[j][1] for j in face)<GROUND-.06
+                b.colors[i]=(*b.colors[i][:3],1-finish*(.29 if low else 1.))
+                for j in face:
+                    u,v=b.uv[j]
+                    b.uv[j]=(u*scale,v*scale)
     return b
 
 
@@ -635,9 +695,8 @@ def row_layout(k, row):
             mid = (a+a1)/2
             tall = rng.random() < .6
             height = (HEIGHTS[k+1]-h+WALL_H[k+1]+rng.uniform(3, 6)) if tall else rng.uniform(24, 30)
-            cap = ('dome', 'crenel', 'pyramid', 'dome')[len(towers) % 4]
             towers.append({'level': k, 'position': [cr*math.cos(mid), h, cr*math.sin(mid)],
-                           'angle': mid, 'yaw': PI/2-mid, 'size': s, 'height': round(height, 3), 'cap': cap})
+                           'angle': mid, 'yaw': PI/2-mid, 'size': s, 'height': round(height, 3)})
             last_tower = mid
             a = a1+.3/rf
             run += 1
@@ -692,7 +751,7 @@ def oriented(b, pts, mat, toward, shade=1):
     b.face(list(pts), mat, shade)
 
 
-def ring_floor(b, r, inner, y, bottom, mat='paving', segments=176, a0=-ARC, a1=ARC):
+def ring_floor(b, r, inner, y, bottom, mat='paving', segments=176, a0=-ARC, a1=ARC, outer=True):
     for j in range(segments):
         a = a0+(a1-a0)*j/segments
         c = a0+(a1-a0)*(j+1)/segments
@@ -702,7 +761,8 @@ def ring_floor(b, r, inner, y, bottom, mat='paving', segments=176, a0=-ARC, a1=A
         for lo,hi in zip(bands,bands[1:]):
             pts = [radial(lo,a,y), radial(lo,c,y), radial(hi,c,y), radial(hi,a,y)]
             b.face(pts[1:] if lo == 0 else pts,mat)
-        b.quad(radial(r, a, bottom), radial(r, a, y), radial(r, c, y), radial(r, c, bottom), 'stone', .91)
+        if outer:
+            b.quad(radial(r, a, bottom), radial(r, a, y), radial(r, c, y), radial(r, c, bottom), 'stone', .91)
     if a1-a0 >= TAU-1e-9:
         return  # a closed ring has no ends
     for a in (a0, a1):
@@ -713,10 +773,17 @@ def ring_floor(b, r, inner, y, bottom, mat='paving', segments=176, a0=-ARC, a1=A
 def arc_box(b, r0, r1, a0, a1, y0, y1, mat, shade=1, faces='all'):
     """A curved block between two radii and angles; outward-facing quads."""
     P = lambda r, a, y: radial(r, a, y)
+    # Keep horizontal courses continuous around bends. Dominant-axis
+    # projection used to switch between x and z at every 45-degree meridian.
+    def course(radius, start, end):
+        corners = [(start,y0), (start,y1), (end,y1), (end,y0)]
+        repeat = max(1, round(TAU*radius/4))
+        b.face([P(radius,t,y) for t,y in corners], mat, shade,
+               [(t*repeat/TAU,y/4) for t,y in corners])
     if 'o' in faces or faces == 'all':
-        b.quad(P(r1, a0, y0), P(r1, a0, y1), P(r1, a1, y1), P(r1, a1, y0), mat, shade)
+        course(r1, a0, a1)
     if 'i' in faces or faces == 'all':
-        b.quad(P(r0, a1, y0), P(r0, a1, y1), P(r0, a0, y1), P(r0, a0, y0), mat, shade)
+        course(r0, a1, a0)
     if 't' in faces or faces == 'all':
         b.quad(P(r0, a0, y1), P(r0, a1, y1), P(r1, a1, y1), P(r1, a0, y1), mat, shade)
     if 'b' in faces or faces == 'all':
@@ -756,51 +823,78 @@ def wall_zone(i, a):
     return None
 
 
+def wall_angles(i):
+    """Snap the last bay on both sides to a seat within the gate tower.
+
+    Selecting whole bays by midpoint used to leave slots up to a metre
+    wide beside the jambs. Keep every other division on its old bearing.
+    """
+    lo, hi = level_arc(i)
+    r = RADII[i]
+    n = max(8, round(r*(hi-lo)/3))
+    angles = [lo+(hi-lo)*j/n for j in range(n+1)]
+    for sign in (-1, 1):
+        # 0.6 m of bearing at the street, then a short return inside.
+        stop = GATES[i]+sign*math.asin((18.35 if i==0 else 11.0)/r)
+        j = round((stop-lo)*n/(hi-lo))
+        angles[j] = stop
+    return angles
+
+
 def build_walls(Batch, transform):
     """Visual and collision batches for walls 0-5 and their terraces."""
+    import masonry, oriels, posterns
     vis, solid = Batch(), Batch()
     for i in range(6):
         r, h, wh = RADII[i], HEIGHTS[i], WALL_H[i]
         bottom = -3 if i == 0 else HEIGHTS[i-1]-.3
         top = h+wh
         arc_lo, arc_hi = level_arc(i)
-        ring_floor(vis, r, 0, h-.08, bottom, a0=arc_lo, a1=arc_hi)
-        ring_floor(solid, r, 0, h-.08, bottom, a0=arc_lo, a1=arc_hi)
-        n = max(8, round(r*(arc_hi-arc_lo)/3.0))
+        for mesh in (vis,solid):
+            ring_floor(mesh,r,0,h-.08,bottom,a0=arc_lo,a1=arc_hi,outer=i<3)
+        if i>=3:
+            from escarpment import facing
+            facing(vis,solid,i,r,arc_lo,arc_hi)
+        angles = wall_angles(i)
+        skin = "wall_dark" if i == 0 else "stone"
         post = postern_angle(i) if i >= 1 else None
-        for j in range(n):
-            a = arc_lo+(arc_hi-arc_lo)*j/n
-            c = arc_lo+(arc_hi-arc_lo)*(j+1)/n
+        if post is not None:
+            opening=posterns.offset(i)
+            posterns.portal(vis,solid,i,transform)
+        for j, (a,c) in enumerate(zip(angles, angles[1:])):
             mid = (a+c)/2
             if abs(mid-GATES[i]) < gate_half(i) or near_fen_hollen(i, mid, FEN_GAP):
                 continue
             length = (c-a)*r
             yaw = PI/2-mid
-            y0 = h-.1
-            if post is not None and abs(mid-post)*r < 1.9:
-                # Postern doorway under the parapet, with jambs beside the 2.6 m opening.
-                y0 = h+3.6
-                door = 1.3/r
-                for lo, hi in ((a, min(c, post-door)), (max(a, post+door), c)):
-                    if hi > lo:
-                        arc_box(vis, r-WALL_T, r, lo, hi, h-.1, y0, 'stone', faces='oie')
-                        arc_box(solid, r-WALL_T, r, lo, hi, h-.1, y0, 'stone', faces='oie')
-                vis.arch(radial(r-2, post, h), 2.6, 2.3, .45, 4.3, PI/2-post, 'trim', 8)
-            arc_box(vis, r-WALL_T, r, a, c, y0, top, 'stone', faces='oitb' if y0 > h else 'oit')
-            arc_box(solid, r-WALL_T, r, a, c, y0, top, 'stone', faces='oit')
+            if post is not None and a<post+opening and c>post-opening:
+                for mesh in (vis,solid):
+                    posterns.masonry(mesh,i,a,c)
+            else:
+                if masonry.slit(i,a,c,j):
+                    masonry.curtain_light(vis,i,a,c,j)
+                else:
+                    arc_box(vis,r-WALL_T,r,a,c,h-.1,top,skin,faces='o')
+                arc_box(vis,r-WALL_T,r,a,c,h-.1,top,'stone',faces='it')
+                arc_box(solid,r-WALL_T,r,a,c,h-.1,top,'stone',faces='oit')
             # Wall walk and cornice lip, then a corbel table under a crenellated parapet.
-            vis.box(radial(r-1.8, mid, top+.38), (length+.08, .8, 5.2), 'trim', yaw)
-            vis.box(radial(r+.15, mid, h-.28), (length+.06, .5, .34), 'trim', yaw)
-            # A continuous breastwork between the merlons with a projecting drip course.
-            arc_box(vis,r-.34,r+.58,a,c,top+.74,top+1.54,'stone',.91,faces='oit')
-            arc_box(vis,r-.4,r+.63,a,c,top+1.54,top+1.7,'trim',faces='oit')
-            if j % 2 == 0:
-                vis.box(radial(r+.35, mid, top+1.75), (min(1.7, length*.56), 1.95, .7), 'stone', yaw)
+            # Use the same deck for foot placement, flight and the visible stone.
+            # Keep the openings between the merlons clear for views from the wall.
+            walk=top+WALL_WALK
+            parapet=list(oriels.parapet(i,a,c))
+            for mesh in (vis,solid):
+                # The walk oversails the outer face only. The houses back
+                # directly onto the inside of the four-metre curtain.
+                arc_box(mesh,r-WALL_T,r+.8,a,c,top-.02,walk,'trim',faces='oitb')
+                for u,v in parapet:
+                    arc_box(mesh,r-.34,r+.58,u,v,walk,top+1.54,skin,.91,faces='oit')
+                    arc_box(mesh,r-.4,r+.63,u,v,top+1.54,top+1.7,'trim',faces='oit')
+                if j % 2 == 0 and parapet==[(a,c)]:
+                    mesh.box(radial(r+.35, mid, top+1.75), (min(1.7, length*.56), 1.95, .7), skin, yaw)
+            arc_box(vis,r-.12,r+.34,a,c,h-.53,h-.03,'trim' if i else skin,.83,faces='otb')
             vis.box(radial(r+.32, mid, top-.62), (length*.42, .5, .72), 'trim', yaw)
             vis.box(radial(r+.2, mid, top-1.12), (length*.28, .5, .48), 'trim', yaw)
             vis.box(radial(r+.1, mid, top-1.6), (length*.15, .46, .26), 'trim', yaw)
-            if j % 3 == 1:
-                vis.box(radial(r+.04, mid, h+wh*.5), (.3, 2.2, .1), 'dark', yaw)
         # Pilasters, buttress turrets and casement windows on the retaining face.
         if i >= 1:
             rise = h-bottom
@@ -809,13 +903,17 @@ def build_walls(Batch, transform):
                 a = (s*13.4+6.7)/r
                 if abs(a) > (span-.03 if span < PI else PI):
                     continue
-                zone = wall_zone(i, a)
-                if zone:
+                big = s % 3 == 0
+                if not masonry.free_wall(i,a,1.92 if big else .98,top+4):
+                    if not wall_zone(i,a):
+                        masonry.wall_panels(vis,i,s,a,bottom,h)
                     continue
                 yaw = PI/2-a
-                if s % 3 == 0:
-                    vis.box(radial(r+.8, a, (bottom+top+3.2)/2), (3.2, top+3.2-bottom, 1.6), 'stone', yaw, .97)
-                    solid.box(radial(r+.8, a, (bottom+top+3.2)/2), (3.2, top+3.2-bottom, 1.6), 'stone', yaw)
+                if big:
+                    foot=masonry.sprung_pier(vis,solid,i,a,3.2,1.6,bottom)
+                    masonry.pier_courses(vis,r,a,foot,top,3.2,1.6)
+                    vis.box(radial(r+.71, a, (foot+top+3.2)/2), (3.2, top+3.2-foot, 1.78), 'stone', yaw, .97)
+                    solid.box(radial(r+.71, a, (foot+top+3.2)/2), (3.2, top+3.2-foot, 1.78), 'stone', yaw)
                     vis.box(radial(r+.8, a, top+3.35), (3.7, .3, 2.1), 'trim', yaw)
                     vis.box(radial(r+.8, a, top-.4), (3.6, .5, 2.0), 'trim', yaw)
                     if (s//3) % 2:
@@ -828,15 +926,16 @@ def build_walls(Batch, transform):
                             a0, a1 = k*PI/8, (k+1)*PI/8
                             vis.tube((cx, top+3.5+rr*math.sin(a0), cz), (cx, top+3.5+rr*math.sin(a1), cz),
                                      rr*math.cos(a0), rr*math.cos(a1), 'patina', 8)
-                    for yy in (bottom+rise*.55, bottom+rise*.8):
-                        vis.box(radial(r+1.62, a, yy), (.32, 1.9, .08), 'dark', yaw)
+                    for yy in (bottom+rise*.55, bottom+rise*.8,top-6.7):
+                        if yy<foot+2.51:continue
+                        panel=Batch()
+                        masonry.round_light(panel,0,0,.033,.662,2.72)
+                        vis.append(panel,radial(r+1.6,a,yy),yaw)
                 else:
-                    vis.box(radial(r+.35, a, (bottom+top-1.9)/2), (1.25, top-1.9-bottom, .7), 'stone', yaw, .95)
-                    for yy in (bottom+rise*.66, bottom+rise*.84):
-                        for dx in (-3.3, 3.3):
-                            p = transform((dx, 0, 0), radial(r+.03, a, yy), yaw)
-                            vis.box(p, (.95, 1.65, .1), 'dark', yaw)
-                            vis.box((p[0], yy+.95, p[2]), (1.25, .2, .22), 'trim', yaw)
+                    foot=masonry.sprung_pier(vis,solid,i,a,1.25,.7,bottom)
+                    vis.box(radial(r+.26, a, (foot+top-1.9)/2), (1.25, top-1.9-foot, .88), 'stone', yaw, .95)
+                    masonry.pier_courses(vis,r,a,foot,top,1.25,.7)
+                    masonry.wall_panels(vis,i,s,a,bottom,h)
             for t in round_towers(i):
                 round_tower(vis, solid, r, t, bottom, top, i)
         else:
@@ -846,112 +945,149 @@ def build_walls(Batch, transform):
                 a = (s*16+8)/r
                 if abs(a) > ARC-.03 or wall_zone(0, a):
                     continue
-                vis.box(radial(r+.3, a, (bottom+top-1.9)/2), (1.1, top-1.9-bottom, .6), 'stone', PI/2-a, .95)
+                vis.box(radial(r+.3, a, (bottom+top-1.9)/2), (1.1, top-1.9-bottom, .6), skin, PI/2-a, .95)
     return vis, solid
 
 
+def pennon(b, origin, index, scale=1., *, white=False):
+    """Towers bright with banners (Fellowship II.10). Dye and cut inferred.
+
+    The hoist runs along UV x = 0. Wind is in one world direction even
+    when a tower itself faces the other side of the city.
+    """
+    x, y, z = origin
+    h = 5.7*scale
+    b.tube((x,y-.21,z),(x,y+h,z),.112*scale,.059*scale,'metal',7)
+    b.tube((x,y+h,z),(x,y+h+.47*scale,z),.16*scale,.01,'gold',7)
+    dyes = ((.11,.26,.29,1),(.68,.18,.09,1),(.82,.78,.65,1),(.085,.18,.29,1),
+            (.89,.85,.74,1),(.23,.36,.26,1),(.57,.10,.068,1))
+    dye = dyes[index%len(dyes)]
+    phase = x*.17+z*.087
+    def point(u,v):
+        if white:
+            along = u*(4.79-.185*(1-abs(v*2-1))**2)
+            down = 2.48*v
+        elif index%3:
+            along = u*(4.3-.97*(1-abs(v*2-1))**2)
+            down = v*1.96
+        else:
+            along = u*5.21
+            down = .57*u+v*(1-.975*u)*1.86
+        wave = math.sin(9*u-v+phase)
+        return (x+scale*along,y+h-scale*(.21+down+.62*u+.22*math.sin(PI*u)-u*.12*wave),
+                z+scale*u*(.74+.45*wave+u*.146*math.sin(17*u+phase+2*v)))
+    for k in range(15):
+        for j in range(6):
+            uv = [(k/15,j/6),((k+1)/15,j/6),((k+1)/15,(j+1)/6),(k/15,(j+1)/6)]
+            tone = (.79,.53,.224,1) if j in (0,5) and index%2 else dye
+            b.face([point(*v) for v in uv],'white_banner',1 if white else tone,uv)
+
+
 def round_tower(vis, solid, r, angle, bottom, top, i):
+    import masonry
     tx, _, tz = radial(r+.6, angle, 0)
     th = top+4.0
-    vis.tube((tx, bottom, tz), (tx, th, tz), 4.2, 3.9, 'stone', 14)
-    solid.tube((tx, bottom, tz), (tx, th, tz), 4.2, 3.9, 'stone', 10)
-    for frac in (.35, .62, .86):
-        y = bottom+(th-bottom)*frac
-        vis.tube((tx, y, tz), (tx, y+.45, tz), 4.18, 4.18, 'trim', 14)
-    vis.tube((tx, th-.6, tz), (tx, th, tz), 4.6, 4.6, 'trim', 14)
-    vis.tube((tx, th, tz), (tx, th+1.3, tz), 4.55, 4.55, 'stone', 14)
+    sides=20
+    step=TAU/sides
+    height=th-bottom
+    def radius(y):
+        return 4.2-.3*(y-bottom)/height
+    vis.tube((tx, bottom, tz), (tx, th, tz), 4.2, 3.9, 'stone', sides)
+    solid.tube((tx, bottom, tz), (tx, th, tz), 4.2, 3.9, 'stone', 12)
+    vis.tube((tx,bottom,tz),(tx,bottom+2.31,tz),4.67,4.42,'stone',sides,.81)
+    for frac in (.047,.35,.62,.86):
+        y=bottom+height*frac
+        vis.tube((tx,y,tz),(tx,y+.23,tz),radius(y)+.16,radius(y)+.34,'trim',sides)
+        vis.tube((tx,y+.23,tz),(tx,y+.55,tz),radius(y)+.31,radius(y)+.31,'trim',sides,.84)
+    vis.tube((tx, th-.98, tz), (tx, th-.57, tz), 3.94, 4.53, 'trim', sides,.93)
+    vis.tube((tx, th-.6, tz), (tx, th, tz), 4.6, 4.6, 'trim', sides)
+    vis.tube((tx, th, tz), (tx, th+1.3, tz), 4.55, 4.55, 'stone', sides)
+    # Pin all three rows to facet centres, at the exact local taper.
+    centre=math.floor(angle/step)+.5
+    for k in (-3.5,-1.5,1.5,3.5):
+        a=(centre+k)*step
+        def rib(y,z=0):
+            return (tx+(radius(y)+z)*math.cos(a),y,tz+(radius(y)+z)*math.sin(a))
+        vis.tube(rib(bottom+2),rib(th-.53),.21,.167,'trim',7,.87)
+        vis.tube(rib(th-2.02),rib(th-.42,.29),.19,.432,'trim',7)
+    for j,frac in enumerate((.109,.241,.49,.732,.924)):
+        y=bottom+height*frac-1.23
+        for k in (-2,0,2):
+            a=(centre+k)*step
+            light=type(vis)()
+            if (i+j)%3==0:
+                masonry.round_light(light,0,0,0,.714,2.68,lit=(j+k+i==6))
+            else:
+                masonry.lancet(light,0,0,0,.66 if j<3 else .849,2.83,light=(i+j==6 and k==0))
+            z=radius(y)*math.cos(.5*step)+.039
+            vis.append(light,(tx+z*math.cos(a),y,tz+z*math.sin(a)),PI/2-a)
     for k in range(12):
         a = k*TAU/12
-        vis.box((tx+4.2*math.cos(a), th+1.95, tz+4.2*math.sin(a)), (1.1, 1.3, 1.1), 'stone', -a)
-    if i % 2:
+        vis.box((tx+4.124*math.cos(a), th+1.95, tz+4.124*math.sin(a)), (.784, 1.3, 1.1), 'stone', -a)
+    index = i+(5 if angle<0 else 0)
+    cap_base = th+1.26
+    # Some watch chambers rise above the parapet. The dark paired
+    # courses and the flared, coloured caps follow the early sketch.
+    if index in (2, 4, 6, 9):
+        level = cap_base + (4.32 if i<4 else 5.47)
+        rr = 2.66
+        vis.tube((tx,cap_base,tz),(tx,level,tz),rr,rr-.04,'stone',16)
+        for dy in (.37,.72):
+            vis.tube((tx,level-dy-.16,tz),(tx,level-dy,tz),rr+.1,rr+.1,'stone',16,.62)
+        for j in range(8):
+            a = (j+.25)*PI/4
+            def p(rad,y):return (tx+rad*math.cos(a),y,tz+rad*math.sin(a))
+            vis.box(p(rr,level-2.36),(.75,1.84,.24),'dark',PI/2-a)
+            vis.tube(p(rr-.1,level-1.44),p(rr+.12,level-1.44),.375,.375,'dark',8)
+            vis.arch(p(rr+.11,level-1.44),.75,0,.21,.23,PI/2-a,'trim',7)
+            vis.box(p(rr+.08,level-3.35),(1.09,.18,.37),'trim',PI/2-a)
+        roof = 'roof_warm' if index==2 else 'verdigris' if index==9 else 'roof'
+        vis.tube((tx,level-.25,tz),(tx,level,tz),rr+.1,rr+.59,'trim',16)
+        vis.tube((tx,level,tz),(tx,level+.84,tz),rr+.67,2.29,roof,16)
+        cap_base = level+5.42
+        vis.tube((tx,level+.84,tz),(tx,cap_base,tz),2.29,.07,roof,16)
+        solid.tube((tx,th,tz),(tx,level,tz),rr,rr,'stone',10)
+        solid.tube((tx,level,tz),(tx,cap_base,tz),rr+.62,.15,'roof',10)
+    elif i % 2:
         rr = 3.0
         for k in range(6):
             a0, a1 = k*PI/12, (k+1)*PI/12
             vis.tube((tx, th+.4+rr*math.sin(a0), tz), (tx, th+.4+rr*math.sin(a1), tz),
                      rr*math.cos(a0), rr*math.cos(a1), 'patina', 12)
-        vis.tube((tx, th+.4+rr, tz), (tx, th+2.2+rr, tz), .16, .05, 'trim', 6)
-    for yy in range(int(bottom)+8, int(th)-3, 7):
-        for off in (-.6, 0, .6):
-            vis.box((tx+4.15*math.cos(angle+off), yy, tz+4.15*math.sin(angle+off)), (.3, 2.2, .5), 'dark', -angle-off)
+        cap_base = th+.4+rr
+    pennon(vis,(tx,cap_base,tz),index,1.12 if i>3 else 1.)
 
 
 def first_wall_tower(vis, solid, r, angle, transform):
-    """Rectangular towers along the outer wall, as in the film arrival."""
+    """Dark outer face and a pale return along the actual walk."""
+    from outer_wall import tower
     yaw = PI/2-angle
-    o = radial(r+1.8, angle, 0)
-    top = WALL_H[0]+6.0
-    vis.box(transform((0, (top-3)/2, 0), o, yaw), (9.0, top+3, 5.8), 'stone', yaw)
-    solid.box(transform((0, (top-3)/2, 0), o, yaw), (9.0, top+3, 5.8), 'stone', yaw)
-    vis.box(transform((0, top-.3, .2), o, yaw), (9.8, .6, 6.4), 'trim', yaw)
-    vis.box(transform((0, top+.55, .2), o, yaw), (10.2, 1.1, 6.8), 'stone', yaw)
-    for k in range(4):
-        vis.box(transform((-3.6+k*2.4, top+1.65, 3.25), o, yaw), (1.2, 1.1, .7), 'stone', yaw)
-    for k in range(3):
-        vis.box(transform((-3.3+k*3.3, top-1.1, 3.05), o, yaw), (.6, .8, .7), 'trim', yaw)
-    for y in (6.5, 13.0):
-        for dx in (-2.2, 2.2):
-            vis.box(transform((dx, y, 2.93), o, yaw), (.3, 1.9, .1), 'dark', yaw)
+    o = radial(r+1.8,angle,0)
+    j = round(angle*r/48)
+    model,volume,deck = tower(type(vis),transform,j)
+    vis.append(model,o,yaw)
+    solid.append(volume,o,yaw)
+    if j%3==1 or j==-1:
+        pennon(vis,(o[0],deck,o[2]),j,.94)
 
 
 # ---------------------------------------------------------------------------
 # Gatehouses for gates 1-5 and the ramps that rise to them.
 
-def gatehouse(Batch, transform, i, lamp=None):
-    """Twin-towered gatehouse straddling wall i, with open bronze-bound doors."""
-    vis, solid = Batch(), Batch()
-    g = GATES[i]
-    o = radial(RADII[i], g, HEIGHTS[i])
-    yaw = PI/2-g
-    T = lambda x, y, z: transform((x, y, z), o, yaw)
-    z0, z1 = -9.0, .6
-    zc, depth = (z0+z1)/2, z1-z0
-    for sx in (-1, 1):
-        cx = sx*7.4
-        for bt in (vis, solid):
-            bt.box(T(cx, 7.5, zc), (8.4, 15.0, depth), 'stone', yaw)
-        vis.box(T(cx, 14.6, zc+.1), (9.2, .5, depth+.6), 'trim', yaw)
-        vis.box(T(cx, 15.55, zc+.1), (9.4, 1.3, depth+.8), 'stone', yaw)
-        for k in range(4):
-            vis.box(T(cx-3.3+k*2.2, 16.75, z1+.35), (1.1, 1.1, .6), 'stone', yaw)
-            vis.box(T(cx-3.3+k*2.2, 16.75, z0-.35), (1.1, 1.1, .6), 'stone', yaw)
-        for k in range(3):
-            vis.box(T(cx+sx*4.35, 16.75, zc-3+k*3), (.6, 1.1, 1.1), 'stone', yaw)
-            vis.box(T(cx-1.8+k*1.8, 13.8, z1+.3), (.5, .7, .5), 'trim', yaw)
-        for y in (6.0, 10.4):
-            vis.box(T(cx, y, z1+.03), (.34, 1.9, .1), 'dark', yaw)
-        # A dark banner of the Tower Guard hangs on each tower face.
-        vis.face([T(cx-1.1, 12.6, z1+.06), T(cx+1.1, 12.6, z1+.06), T(cx+1.1, 7.0, z1+.06),
-                  T(cx, 6.2, z1+.06), T(cx-1.1, 7.0, z1+.06)], 'banner')
-        vis.box(T(cx, 12.75, z1+.12), (2.6, .14, .14), 'metal', yaw)
-        vis.tube(T(cx, 8.0, z1+.1), T(cx, 11.4, z1+.1), .07, .05, 'trim', 5)
-        for bs in (-1, 1):
-            vis.tube(T(cx, 10.0, z1+.1), T(cx+bs*.75, 11.0, z1+.1), .05, .03, 'trim', 5)
-        if lamp is not None:
-            vis.tube(T(sx*4.0, 4.3, z1), T(sx*4.0, 4.3, z1+.75), .06, .06, 'metal', 5)
-            vis.box(T(sx*4.0, 4.0, z1+.85), (.42, .62, .42), 'lamp', yaw)
-        # Bronze-bound leaves folded open against the passage walls.
-        lx = sx*2.95
-        vis.box(T(lx, 3.5, -5.6), (.42, 7.0, 3.2), 'wood', yaw)
-        for y in (1.2, 3.4, 5.6):
-            vis.box(T(lx-sx*.23, y, -5.6), (.06, .22, 3.1), 'gold', yaw)
-        for dz in (-1.0, 0, 1.0):
-            vis.box(T(lx-sx*.24, 3.5, -5.6+dz), (.07, 6.8, .12), 'metal', yaw)
-    vis.arch(T(0, 0, zc), 6.4, 4.6, 1.4, depth, yaw, 'trim', 16)
-    solid.arch(T(0, 0, zc), 6.4, 4.6, 1.4, depth, yaw, 'trim', 10)
-    for bt in (vis, solid):
-        bt.box(T(0, 10.1, zc), (6.4, 4.6, depth), 'stone', yaw)
-    vis.box(T(0, 12.65, zc), (6.6, .5, depth+.2), 'trim', yaw)
-    for k in range(3):
-        vis.box(T(-2.2+k*2.2, 13.45, z1+.25), (1.1, 1.1, .6), 'stone', yaw)
-    # Machicolation over the portal and the White Tree on the keystone.
-    vis.box(T(0, 11.2, z1+.55), (7.6, 1.6, 1.1), 'stone', yaw)
-    for k in range(4):
-        vis.box(T(-2.9+k*1.93, 10.15, z1+.45), (.55, .55, .9), 'trim', yaw)
-    vis.arch(T(0, 0, z1+.15), 6.6, 4.6, .55, .3, yaw, 'trim', 16)
-    vis.tube(T(0, 8.1, z1+.4), T(0, 9.9, z1+.4), .1, .06, 'trim', 5)
-    for bs in (-1, 1):
-        vis.tube(T(0, 8.9, z1+.4), T(bs*.8, 9.8, z1+.4), .07, .03, 'trim', 5)
-    return vis, solid
+def gatehouse(Batch, transform, facade, i):
+    from inner_gates import build, TOP, PROFILES
+    v,c=build(Batch,transform,facade,i)
+    o=radial(RADII[i],GATES[i],HEIGHTS[i])
+    yaw=PI/2-GATES[i]
+    vis,solid=Batch(),Batch()
+    vis.append(v,o,yaw)
+    solid.append(c,o,yaw)
+    for j,profile in enumerate(PROFILES[i]):
+        if profile!='walk':continue
+        # Let the wind catch all the flags from the same direction.
+        origin=transform(((1-2*j)*7.4,TOP[i],-4.2),o,yaw)
+        pennon(vis,origin,2*i+j,.856,white=True)
+    return vis,solid
 
 
 def _ramp_frame(i, a):
@@ -1015,26 +1151,8 @@ def build_ramp(Batch, i):
         a = foot+(land-foot)*(count*tread/length)
         y = lo+(hi-lo)*(count*tread/length)
         oriented(vis, [P(r0, a, y), P(r0, land, hi), P(r1-RAMP_PARAPET, land, hi), P(r1-RAMP_PARAPET, a, y)], 'paving', (0, 1, 0))
-    # String course under the parapet, pilasters and the open end of the landing.
-    m = max(4, math.ceil(length/12))
-    for k in range(1, m):
-        a = foot+(land-foot)*k/m
-        y = lo+(hi-lo)*k/m
-        if y-base > 3:
-            vis.box(radial(r1+.25, a, (base+y-.6)/2), (1.0, y-.6-base, .5), 'stone', PI/2-a, .96)
-    # Blind arcading relieves the tall outer face between the pilasters.
-    for k in range(m):
-        ac = foot+(land-foot)*(k+.5)/m
-        yc = lo+(hi-lo)*(k+.5)/m
-        width = length/m-2.4
-        spring = yc-base-3.4-width/2
-        if spring < 2.5:
-            continue
-        yaw = PI/2-ac
-        vis.arch(radial(r1+.1, ac, base), width, spring, .5, .2, yaw, 'trim', 10)
-        for dx in (-width/2-.25, width/2+.25):
-            vis.box(_offset(radial(r1+.1, ac, base+spring/2), ac, dx), (.5, spring, .2), 'trim', yaw)
-        vis.box(radial(r1+.04, ac, base+spring*.55), (width-.4, spring*1.1, .06), 'stone', yaw, .86)
+    # The outer face is articulated in loggias.py. Keep the structural
+    # road continuous even while the smaller chambers are not loaded.
     for bt in (vis, solid):
         oriented(bt, [P(r0, end, base), P(r1, end, base), P(r1, end, hi+1.1), P(r0, end, hi+1.1)], 'stone',
                  (-math.sin(end)*side(i)*-1, 0, math.cos(end)*side(i)*-1))
@@ -1049,6 +1167,8 @@ def _flight(vis, solid, rin, width, a_start, a_end, y_start, y_end, k_landings, 
     rise = y_end-y_start
     steps = max(1, round(rise/STAIR_RISE))
     r0, r1 = rin, rin+width
+    if k_landings:r0-=.109  # bed the treads into the retaining face
+    riser = rise/steps
     run = abs(a_end-a_start)*(rin+width/2)
     land_run = LANDING_RUN if k_landings else 0
     step_run = (run-k_landings*land_run)/steps
@@ -1061,13 +1181,13 @@ def _flight(vis, solid, rin, width, a_start, a_end, y_start, y_end, k_landings, 
     for s in range(steps):
         a = a_start+direction*pos/rm
         c = a_start+direction*(pos+step_run)/rm
-        oriented(vis, [radial(r0, a, y+STAIR_RISE), radial(r0, c, y+STAIR_RISE),
-                       radial(r1, c, y+STAIR_RISE), radial(r1, a, y+STAIR_RISE)], 'paving', (0, 1, 0))
+        oriented(vis, [radial(r0, a, y+riser), radial(r0, c, y+riser),
+                       radial(r1, c, y+riser), radial(r1, a, y+riser)], 'paving', (0, 1, 0))
         dirv = (-math.sin(a)*direction, 0, math.cos(a)*direction)
-        oriented(vis, [radial(r0, a, y), radial(r1, a, y), radial(r1, a, y+STAIR_RISE), radial(r0, a, y+STAIR_RISE)],
+        oriented(vis, [radial(r0, a, y), radial(r1, a, y), radial(r1, a, y+riser), radial(r0, a, y+riser)],
                  'trim', (-dirv[0], 0, -dirv[2]))
         pos += step_run
-        y += STAIR_RISE
+        y = y_start+(s+1)*riser
         profile.append((c, y))
         if k_landings and (s+1) % per == 0 and (s+1) < steps and (s+1)//per <= k_landings:
             a = c
@@ -1076,27 +1196,22 @@ def _flight(vis, solid, rin, width, a_start, a_end, y_start, y_end, k_landings, 
             pos += land_run
             profile.append((c, y))
     # Solid mass beneath the flight, its outer face, parapet and the collision slope.
+    from posterns import rail
     base = y_start-.2
-    for (a, ya), (c, yc) in zip(profile, profile[1:]):
-        outward = (math.cos(a), 0, math.sin(a))
-        oriented(vis, [radial(r1, a, base), radial(r1, c, base), radial(r1, c, yc), radial(r1, a, ya)], 'stone',
-                 outward, .8)
-        oriented(solid, [radial(r0, a, ya), radial(r0, c, yc), radial(r1, c, yc), radial(r1, a, ya)], 'paving', (0, 1, 0))
-        oriented(solid, [radial(r1, a, base), radial(r1, c, base), radial(r1, c, yc), radial(r1, a, ya)], 'stone', outward)
+    rim,side=(r1,1) if k_landings else (r0,-1)
+    for j,((a,ya),(c,yc)) in enumerate(zip(profile,profile[1:])):
+        outward=(side*math.cos(a),0,side*math.sin(a))
+        for mesh in (vis,solid):
+            oriented(mesh,[radial(rim,a,base),radial(rim,c,base),radial(rim,c,yc),radial(rim,a,ya)],
+                     'stone',outward,.883)
+        oriented(solid,[radial(r0,a,ya),radial(r0,c,yc),radial(r1,c,yc),radial(r1,a,ya)],'paving',(0,1,0))
         if parapet:
-            # A projecting coped parapet on a corbel course draws the flight on the wall face.
-            oriented(vis, [radial(r1-.4, a, ya+1.1), radial(r1-.4, c, yc+1.1), radial(r1+.25, c, yc+1.1),
-                           radial(r1+.25, a, ya+1.1)], 'trim', (0, 1, 0))
-            oriented(vis, [radial(r1-.4, a, ya), radial(r1-.4, c, yc), radial(r1-.4, c, yc+1.1),
-                           radial(r1-.4, a, ya+1.1)], 'stone', (-outward[0], 0, -outward[2]))
-            oriented(vis, [radial(r1+.25, a, ya-.55), radial(r1+.25, c, yc-.55), radial(r1+.25, c, yc+1.1),
-                           radial(r1+.25, a, ya+1.1)], 'trim', outward)
-            oriented(vis, [radial(r1, a, ya-.55), radial(r1, c, yc-.55), radial(r1+.25, c, yc-.55),
-                           radial(r1+.25, a, ya-.55)], 'trim', (0, -1, 0))
+            rail(vis,solid,rim,side,a,c,ya,yc,first=j==0)
     return profile
 
 
 def build_stairs(Batch):
+    from posterns import rail,return_landing
     vis, solid = Batch(), Batch()
     for k in range(5):
         centre, half = stair_angles(k)
@@ -1111,27 +1226,113 @@ def build_stairs(Batch):
         # Top landing before the postern, with a parapet on its outer edge.
         a0, a1 = centre-top_half, centre+top_half
         for bt in (vis, solid):
-            oriented(bt, [radial(rin, a0, hi), radial(rin, a1, hi), radial(rin+2*STAIR_HALF, a1, hi),
+            oriented(bt, [radial(rin-.109, a0, hi), radial(rin-.109, a1, hi), radial(rin+2*STAIR_HALF, a1, hi),
                           radial(rin+2*STAIR_HALF, a0, hi)], 'paving', (0, 1, 0))
             oriented(bt, [radial(rin+2*STAIR_HALF, a0, lo-.2), radial(rin+2*STAIR_HALF, a1, lo-.2),
                           radial(rin+2*STAIR_HALF, a1, hi), radial(rin+2*STAIR_HALF, a0, hi)], 'stone',
                      (math.cos(centre), 0, math.sin(centre)))
-        arc_box(vis, rin+2*STAIR_HALF-.35, rin+2*STAIR_HALF+.05, a0, a1, hi, hi+.95, 'stone', faces='oit')
-        # Flights from each street up to the outer wall walk.
-        if k < 5:
-            rr = RADII[k]-WALL_T-.05-2*WALK_STAIR_HALF
-            for a, d in walk_stairs(k):
-                run = walk_stair_run(k)
-                stop = a+d*run/(rr+WALK_STAIR_HALF)
-                _flight(vis, solid, rr, 2*WALK_STAIR_HALF, a, stop, HEIGHTS[k], HEIGHTS[k]+WALL_H[k]+WALL_WALK, 0)
+        rail(vis,solid,rin+2*STAIR_HALF,1,a0,centre,hi,hi)
+        rail(vis,solid,rin+2*STAIR_HALF,1,a1,centre,hi,hi)
+        # Each short stair climbs on the inside of its own wall.
+        rr = RADII[k]-WALL_T+.147-2*WALK_STAIR_HALF
+        for a,d in walk_stairs(k):
+            stop=a+d*walk_stair_run(k)/(rr+WALK_STAIR_HALF)
+            _flight(vis,solid,rr,2*WALK_STAIR_HALF,a,stop,HEIGHTS[k],HEIGHTS[k]+WALL_H[k]+WALL_WALK,0)
+            return_landing(vis,solid,k,rr,rr+2*WALK_STAIR_HALF,stop,d)
     return vis, solid
 
 
 # ---------------------------------------------------------------------------
 # Streets: paved carriageways with kerbs between the rows.
 
+@lru_cache(maxsize=16)
+def kerb_approaches(k,edge):
+    """Leave breaks opposite each actual threshold or carriageway.
+    The landing or the wing may occupy a section of the kerb itself.
+    """
+    import wards
+    gaps=[]
+    for row in wards.plan()[:2]:
+        for plot in row:
+            if plot['level']!=k:continue
+            x,_,z=plot['position']
+            r=math.hypot(x,z)
+            lane=wards.street(plot)
+            if not min(r,lane)<edge<max(r,lane):continue
+            sign=1 if r<edge else -1
+            intervals=[]
+            if 'kit' not in plot:intervals.append((-2.36,2.36))
+            else:
+                w,_,_,style,_=plot['kit']
+                wing,stairs=plot.get('wing'),plot.get('stairs',False)
+                if wing or stairs:
+                    intervals.append((-w/2-.246,w/2+.237))
+                else:
+                    for u,y,span in doors(w,style):
+                        if y==0:intervals.append((u-span*.5-.386,u+span*.5+.386))
+                    if style%5==1:intervals.append((w/2-.896,w/2+.08))
+            for u,v in intervals:
+                # Local +X goes south for an inward-facing front.
+                start,end=sorted(plot['angle']-sign*math.asin(i/edge) for i in (u,v))
+                gaps.append(((start+end)*.5,(end-start)*.5))
+    if edge<street_radius(k):
+        for tower in terrace_layout()[1]:
+            if tower['level']==k:gaps.append((tower['angle'],1.496/edge))
+    return sorted(gaps)
+
+
+def kerb_segments(k,r,a,b):
+    """An unbroken kerb across a lane, postern or gate cuts its approach."""
+    gaps=[(GATES[k],(AVENUE_HALF if not k else 6.08)/r),*kerb_approaches(k,r)]
+    if k==0:
+        if row_front(0,'mid_in')-.71<=r<=row_front(0,'mid_out')+.71:
+            gaps.extend((angle,2.935/r) for angle in LANES)
+    else:
+        gaps.append((postern_angle(k),2.64/r))
+    gaps.append((ramp_angles(k+1)[0],5.21/r))
+    for middle,half in sorted(gaps):
+        start,end=middle-half,middle+half
+        if end<=a:continue
+        if start>=b:break
+        if start>a+.06/r:yield a,start
+        a=max(a,end)
+    if a<b-.06/r:yield a,b
+
+
+def pave_lanes(road,edges):
+    """Lay out water channels, gutter inlets and edge stones along the
+    paved cross lanes. Keep a clear strip through each arch and curb cut.
+    """
+    inner=row_front(0,'mid_in')-.59
+    outer=row_front(0,'mid_out')+.53
+    for angle in LANES:
+        if abs(angle)>2.16:continue
+        yaw=PI/2-angle
+        def point(x,r,h):
+            return (r*math.cos(angle)+x*math.sin(angle),h,
+                    r*math.sin(angle)-x*math.cos(angle))
+        for x,w,y,tint in ((0,3.76,.041,1.093),(-2.317,.812,.044,.934),(2.317,.812,.044,.934)):
+            a,b=x-w/2,x+w/2
+            road.quad(point(a,inner,y),point(a,outer,y),point(b,outer,y),point(b,inner,y),'paving',tint)
+        for s in (-1,1):
+            x=s*1.894
+            for j in range(9):
+                width=(outer-inner)/9
+                r=inner+(j+.5)*width
+                edges.box(point(x,r,.044),(.139,.049,width-.023),'trim',yaw,.85)
+            for r in (inner+1.225,outer-1.225):
+                edges.box(point(s*2.203,r,.044),(.366,.032,.717),'dark',yaw)
+                for j in range(7):
+                    edges.box(point(s*2.203,r+.103*(j-3),.068),(.382,.033,.059),'metal',yaw,.643)
+
+
 def build_streets(Batch):
     road, kerbs = Batch(), Batch()
+    def edge_stones(k,edge,a,c):
+        for lo,hi in kerb_segments(k,edge,a,c):
+            middle=(lo+hi)*.5
+            kerbs.box(radial(edge,middle,HEIGHTS[k]+.07),((hi-lo)*edge+.02,.14,.3),'trim',PI/2-middle)
+    pave_lanes(road,kerbs)
     for k in range(5):
         rs, ws, h = street_radius(k), street_width(k), HEIGHTS[k]
         n = 160
@@ -1146,7 +1347,7 @@ def build_streets(Batch):
             road.quad(radial(rs-.35, a, h+.035), radial(rs-.35, c, h+.035),
                       radial(rs+.35, c, h+.035), radial(rs+.35, a, h+.035), 'paving', .84)
             for edge in (rs-ws/2+.3, rs+ws/2-.3):
-                kerbs.box(radial(edge, mid, h+.07), ((c-a)*edge+.02, .14, .3), 'trim', PI/2-mid)
+                edge_stones(k,edge,a,c)
         for ro, wo in outer_streets(k):
             for j in range(n):
                 a = -ARC+2*ARC*j/n
@@ -1157,7 +1358,7 @@ def build_streets(Batch):
                 road.quad(radial(ro-wo/2+.3, a, h+.025), radial(ro-wo/2+.3, c, h+.025),
                           radial(ro+wo/2-.3, c, h+.025), radial(ro+wo/2-.3, a, h+.025), 'paving', 1.09)
                 for edge in (ro-wo/2+.3, ro+wo/2-.3):
-                    kerbs.box(radial(edge, mid, h+.07), ((c-a)*edge+.02, .14, .3), 'trim', PI/2-mid)
+                    edge_stones(k,edge,a,c)
         if k in MID_ROWS:
             # The paved avenue from the Great Gate across the first circle.
             r0, r1, half = inner_front(k), outer_front(k), AVENUE_HALF-1.5
@@ -1190,13 +1391,14 @@ def build_streets(Batch):
 
 
 def street_lamps(k):
-    """Visual-only lamp standards along the street edges of terrace k."""
+    """Candidate posts. wards.lit_street fits them between actual doors."""
     out = []
     rs, ws = street_radius(k), street_width(k)
     for j in range(-40, 41):
         a = j*26.0/rs
         if abs(a) > ARC-.1:
             continue
+        if not k and any(abs(a-lane)*rs<3.36 for lane in LANES):continue
         rr = rs+(ws/2-.9)*(1 if j % 2 else -1)
         x, z = rr*math.cos(a), rr*math.sin(a)
         if in_prow(x, z, HEIGHTS[k]+4, 4) or abs(a-GATES[k])*rs < 14:
@@ -1212,6 +1414,7 @@ def street_lamps(k):
             a = j*26.0/ro
             if abs(a) > ARC-.1 or abs(a-GATES[k])*ro < 14:
                 continue
+            if not k and any(abs(a-lane)*ro<3.36 for lane in LANES):continue
             rr = ro+(wo/2-.9)*(1 if j % 2 else -1)
             out.append((rr*math.cos(a), HEIGHTS[k], rr*math.sin(a)))
     return out

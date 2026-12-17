@@ -1,0 +1,71 @@
+// A lamp index and 90 x 90 spherical depth map per emitter, generated
+// by scripts/lanterns.mjs. All records and offsets count RGB texels.
+uniform highp sampler2D lamplight;
+ivec3 lampBytes(int k){
+  return ivec3(255.*texelFetch(lamplight,ivec2(k%1024,k/1024),0).rgb+.5);
+}
+float shadeAt(int start,ivec2 pos,float d){
+  int k=pos.x+90*pos.y;
+  float depth=float(lampBytes(start+k/3)[k%3])*.05;
+  return smoothstep(-.062,.046,depth-d);
+}
+float flameShadow(int id,vec3 ray,float distanceToLight,float cosine){
+  vec3 v=ray/dot(abs(ray),vec3(1.));
+  vec2 oct=v.y>=0.?v.xz:(1.-abs(v.zx))*mix(vec2(-1.),vec2(1.),step(vec2(0.),v.xz));
+  vec2 st=clamp((oct*.5+.5)*90.-.5,0.,88.999);
+  ivec2 ij=ivec2(st);
+  vec2 f=fract(st);
+  // Slope dependent offset for a quantised depth comparison. A fixed
+  // large bias loses the short shadow of a cup on a workshop counter.
+  float slope=min(.123,.039*(1.-cosine)/max(.14,cosine));
+  float dist=distanceToLight*(.984-slope)-.036;
+  int t=923648+id*2700;
+  return mix(mix(shadeAt(t,ij,dist),shadeAt(t,ij+ivec2(1,0),dist),f.x),
+             mix(shadeAt(t,ij+ivec2(0,1),dist),shadeAt(t,ij+ivec2(1),dist),f.x),f.y);
+}
+vec3 lamplitSurface(vec3 p,vec3 n,vec3 eye,vec3 albedo,float roughness,vec3 light,float evening){
+  if(textureSize(lamplight,0).x<1024)return light;
+  vec3 origin=vec3(336.,6.,336.);
+  ivec3 cell=ivec3(floor((p+origin)/5.25));
+  if(any(lessThan(cell,ivec3(0)))||any(greaterThanEqual(cell,ivec3(128,48,128))))return light;
+  float fade=1.-smoothstep(144.,268.,dot(eye,eye)/268.);
+  if(fade<=0.)return light;
+  ivec3 head=lampBytes(cell.x+128*(cell.z+128*cell.y));
+  int count=head.z%16;
+  if(count==0)return light;
+  int start=792576+head.x+256*head.y+65536*(head.z/16);
+  vec3 sum=vec3(0.);
+  for(int i=0;i<12;i++){
+    if(i>=count)break;
+    ivec3 index=lampBytes(start+i);
+    if(index.z==0&&evening<.5)continue;
+    int id=index.x+256*index.y;
+    int rec=786432+id*3;
+    vec3 centre=vec3(lampBytes(rec)+lampBytes(rec+1)*256)/96.-origin;
+    vec3 delta=p-centre;
+    vec3 data=vec3(lampBytes(rec+2));
+    float d2=max(.0001,dot(delta,delta));
+    float r=data.z*.05;
+    if(d2>=r*r)continue;
+    float d=sqrt(d2);
+    vec3 toLamp=-delta/d;
+    float nl=clamp(dot(toLamp,n),0.,1.);
+    float border=1.-d2/(r*r);
+    float shadow=flameShadow(id,delta,d,nl);
+    float power=data.x*data.x*(1./3970.);
+    // Pierced side panels transmit more than the opaque cap and pan.
+    float throughGlass=1.-.83*smoothstep(.62,.986,abs(toLamp.y));
+    float intensity=power*border*border*shadow*throughGlass/(d2+.289);
+    vec3 halfRay=normalize(toLamp+normalize(eye));
+    float spec=pow(max(0.,dot(n,halfRay)),mix(87.,7.,roughness));
+    vec3 diffuse=albedo*(.108+.892*nl);
+    sum+=intensity*(diffuse+.63*nl*spec*(1.-roughness));
+  }
+  // The eye adapts along the covered climb. Let that response fall
+  // away before leaving either mouth, even when looking into the sun.
+  float cover=smoothstep(191.,195.,p.y)*(1.-smoothstep(210.,215.,p.y))*
+              (1.-smoothstep(97.,105.,p.x))*(1.-smoothstep(24.,32.,abs(p.z)))*
+              smoothstep(36.,48.,p.x);
+  float strength=mix(mix(1.82,2.68,evening),3.17,cover);
+  return light+sum*vec3(1.,.496,.169)*fade*strength;
+}

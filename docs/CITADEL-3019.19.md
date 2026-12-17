@@ -1,6 +1,6 @@
 # The western walls and the Citadel
 
-Revision 3019.19 shows the city before the siege, with the old White Tree and the Stewards’ white standard. Five new viewpoints appear in **Places**. The links below use the local preview server on port 4173.
+Revision 3019.19 shows the city before the siege, with the old White Tree and the Stewards’ white standard. Five new viewpoints appear in **Places**. The links below use the local preview server on port 4173. See [the current source survey](SOURCES-3019.21.md) for subsequent revisions.
 
 ## Where the walls end
 

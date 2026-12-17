@@ -1,0 +1,75 @@
+MINAS TIRITH     /     3019.21
+
+Extract the entire archive. Open Minas-Tirith.html in a desktop browser
+with hardware acceleration and WebGL 2. File loading has been tested on
+macOS in Chrome 158, WebKit 26 and Firefox 141. The first launch of the
+large HTML file can take a while.
+
+Press V to start the 96-second tour of 16 locations.
+Press G to visit a place by name.
+
+Places to visit
+
+The Hill of Guard   The city seen from a ledge on Mindolluin
+Above the Citadel   The upper circles against the Pelennor
+The Seventh Circle  The Citadel in plan, north at the top
+The White Tree      The fountain, the old Tree and the guards
+The Tower Hall      The throne, the Steward’s chair and the marble floor
+The Outer Stair     Upper homes and outdoor stairs in the first circle
+
+Controls
+
+V           Start or leave the tour
+Space       Pause or resume
+[ and ]     Previous or next shot
+G           Choose a viewpoint
+Shift + M   Open the detailed plan of the seven circles
+1           Orbit with the mouse
+2           Fly with the mouse and W, A, S, D
+Q and E     Descend and climb
+X           Hold to move at walking speed
+Z           Hold for 9× magnification
+L           Cycle through morning, daylight and evening
+H           Hide or show the controls
+P           Save an image without the controls
+R           Return to the view from the eastern road
+?           Open help
+
+The keys refer to their positions on the Latin keyboard. In free flight,
+click the view to steer and press Escape to release the pointer. Hold the
+camera still for a moment to let the finer detail resolve.
+
+Open the sliders icon and keep Balanced and Adjust resolution during
+flight for a smooth flight. High shows more detail close up. For a slower
+GPU try Performance or lower Rendering resolution. Anamorphic lens
+adjusts the optical effects. Exposure changes the brightness. The browser
+may remember your last settings.
+
+Seven-Circles.html opens the illustrated atlas. Choose the Citadel, one
+of the six residential circles or a roof on the plan. The section through
+the White Tower shows house heights and terrace widths at one scale.
+Compare views of two versions and visit any of 806 addresses, including
+792 occupied houses and 14 vacant estates. Building layout and Seven wall
+towers relate the upper court to the description of Tolkien’s sketch.
+Keep both HTML files together under their original names.
+
+The film and the full-resolution album are separate downloads. To see the
+complete exhibition, put Gallery.html, the Stills and Posters folders,
+Minas-Tirith.mp4 and Minas-Tirith-1080p.mp4 beside the two viewer files.
+Open Gallery.html to watch the film, switch resolutions without losing
+your place and examine a photograph at full size. Visit in 3D opens the
+matching view and light in the viewer.
+
+In the gallery, Posters contains seven numbered 6000 x 3375 prints.
+Wallpapers contains the same views without lettering. Cinema presents
+fourteen views composed for a 5160 x 2160 frame. Use Save for the original
+PNG, or 100% to examine one native pixel per CSS pixel. Use the arrow keys
+to move through a series and Escape to return to the gallery.
+
+Links to publications need an internet connection. Measurements and
+notes at the end of the atlas are available offline. Relative links from
+those notes to source code or individual test reports require the project.
+
+The model shows the city before the siege, in early March 3019. Tolkien’s
+writing and drawings establish the main landmarks. Plot boundaries and
+population estimates are interpretations specific to this reconstruction.

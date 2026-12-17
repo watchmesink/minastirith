@@ -15,6 +15,14 @@ function fixture(){
 }
 
 describe('swept flight collision',()=>{
+  it('tests only the line segment to a label, including the backs of faces',()=>{
+    const w=fixture(),eye=new Vector3(8,5,10);
+    expect(w.occluded(eye,new Vector3(8,5,-9))).toBe(true);
+    expect(w.occluded(eye,new Vector3(8,5,1))).toBe(false);
+    expect(w.occluded(new Vector3(8,5,0),eye)).toBe(true);
+    expect(w.occluded(new Vector3(0,5,8),new Vector3(0,5,-8))).toBe(false);
+    expect(w.occluded(eye,eye)).toBe(false);
+  });
   it('permits passage through a gate opening',()=>{
     const w=fixture(),p=new Vector3(0,5,10);w.move(p,new Vector3(0,0,-25));
     expect(p.toArray()).toEqual([0,5,-15]);expect(w.contacts).toBe(0);

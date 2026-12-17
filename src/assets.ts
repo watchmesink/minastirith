@@ -1,9 +1,9 @@
-import { Box3, Group, InstancedMesh, Mesh, MeshStandardMaterial, Object3D, Vector3 } from 'three';
+import { Box3, PlaneGeometry, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshStandardMaterial, Object3D, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Materials } from './materials';
 import { assetURL } from './types';
-import type { SceneManifest, Sector } from './types';
+import type { Proximity, SceneManifest, Sector } from './types';
 
 export class AssetError extends Error {
   constructor(readonly path: string, message: string) { super(message); this.name = 'AssetError'; }
@@ -128,6 +128,22 @@ interface SectorState {
   highMaterials?: MeshStandardMaterial[];
 }
 
+function districtMaterial(source:MeshStandardMaterial,fade:SectorState['fade'],high:boolean):MeshStandardMaterial{
+  const material=source.clone();
+  material.onBeforeCompile=(shader,renderer)=>{
+    source.onBeforeCompile(shader,renderer);
+    shader.uniforms.uDetail=fade;
+    shader.uniforms.uNearDistrict={value:high};
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float uDetail; uniform bool uNearDistrict;');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
+      float lodNoise=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+      if ((lodNoise >= uDetail) == uNearDistrict) discard;
+    `);
+  };
+  material.customProgramCacheKey=()=>source.customProgramCacheKey()+'-district';
+  return material;
+}
+
 /** Distance to a city's annular district, including its finite angular extent. */
 export function districtDistance(position: Vector3, inner: number, outer: number, north: boolean, minY: number, maxY: number, angles?: [number,number]): number {
   const angle = Math.atan2(position.z, position.x);
@@ -151,7 +167,7 @@ export class SectorStreamer {
   private maxLoaded = 5;
   private lastUpdate = 0;
   private lastPosition = new Vector3();
-  private lowMaterials = new Set<MeshStandardMaterial>();
+  private residentMaterials = new Set<MeshStandardMaterial>();
   private disposed = false;
   onChange = () => {};
   // Reusable arrays to avoid per-frame allocations.
@@ -169,14 +185,59 @@ export class SectorStreamer {
         inner:manifest.levels[definition.level]?.radius ?? 0, outer:manifest.levels[definition.level-1].radius, fade:{value:0} };
       const clones = new Map<MeshStandardMaterial,MeshStandardMaterial>();
       low.forEach(object=>this.dissolve(object,state,false,clones));
-      clones.forEach(material=>this.lowMaterials.add(material));
+      clones.forEach(material=>this.residentMaterials.add(material));
       this.distanceEntries.push({s:state,distance:Infinity});
       return state;
     });
   }
 
+  /** Keep a reference to each instanced program even after the last
+   * nearby quarter using it has been evicted. Draw a single swatch of each. */
+  async prepareFittings(compile:(root:Object3D)=>Promise<void>,hall:MeshStandardMaterial[]=[]):Promise<void>{
+    const names=new Set(['MT_gold','MT_wood','MT_metal','MT_patina','MT_glaze','MT_produce']);
+    const batch=new Group();
+    const geometry=new PlaneGeometry(1,1);
+    geometry.setAttribute('color',new Float32BufferAttribute(new Float32Array(16).fill(1),4));
+    // The black throne and its ornaments first enter view at the summit.
+    for(const material of hall)batch.add(new Mesh(geometry,material));
+    const instances:InstancedMesh[]=[];
+    const prime=(material:MeshStandardMaterial)=>{
+      const sample=new InstancedMesh(geometry,material,1);
+      instances.push(sample);batch.add(sample);
+    };
+    for(const material of this.residentMaterials){
+      if(names.delete(material.name))prime(material);
+      if(!names.size)break;
+    }
+    // Small items on the market stalls only exist in the close model.
+    // Compile the same crossfade variant that will be used on arrival.
+    for(const name of names){
+      const material=districtMaterial(this.materials.get(name),{value:1},true);
+      this.residentMaterials.add(material);
+      prime(material);
+    }
+    try{
+      if(batch.children.length)await compile(batch);
+    }finally{
+      for(const sample of instances)sample.dispose();
+      geometry.dispose();
+    }
+  }
+
   get loadedCount(): number { return this.loadedCountValue; }
   get loadingCount(): number { return this.active; }
+  /** Include the short prefetch delay and crossfade, during which no
+   * requests may be outstanding. A failed sector retains its far model. */
+  get settled(): boolean {
+    if(this.active||!this.lastUpdate)return false;
+    for(const sector of this.sectors){
+      if(sector.failed)continue;
+      if(this.desiredSet.has(sector)){
+        if(!sector.high||sector.fade.value<1)return false;
+      }else if(sector.high)return false;
+    }
+    return true;
+  }
   get geometryBytes(): number {
     let n=0;
     for(const s of this.sectors)if(s.high)n+=s.bytes;
@@ -258,17 +319,8 @@ export class SectorStreamer {
       const materials=old.map(source=>{
         const existing=clones.get(source);
         if(existing)return existing;
-        const material=(source as MeshStandardMaterial).clone();clones.set(source,material);
-        material.onBeforeCompile=(shader,renderer)=>{
-          source.onBeforeCompile(shader,renderer);
-          shader.uniforms.uDetail=state.fade;
-          shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float uDetail;');
-          shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
-            float lodNoise=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-            if (${high?'lodNoise >= uDetail':'lodNoise < uDetail'}) discard;
-          `);
-        };
-        material.customProgramCacheKey=()=>source.customProgramCacheKey()+(high?'-detail-high':'-detail-low');
+        const material=districtMaterial(source,state.fade,high);
+        clones.set(source,material);
         return material;
       });
       object.material=Array.isArray(object.material)?materials:materials[0];
@@ -337,31 +389,42 @@ export class SectorStreamer {
     this.disposed=true;
     for (const s of this.sectors) { this.cancelLoad(s); this.releaseSector(s); }
     this.active=0;
-    this.lowMaterials.forEach(material=>material.dispose());
-    this.lowMaterials.clear();
+    this.residentMaterials.forEach(material=>material.dispose());
+    this.residentMaterials.clear();
     this.onChange=()=>{};
   }
 }
 
-/** Independently stream a landmark interior, including on Low. The exterior
- * stays complete and collisions always use the same offline hierarchy. */
-export class NearbyInterior {
+/** Stream a small landmark or an elongated landscape detail on approach.
+ * The static envelope and the offline collision hierarchy stay resident. */
+export class NearbyDetail {
   private centre:Vector3;
   private generation=0;
   private state:'away'|'loading'|'ready'|'failed'='away';
   private disposed=false;
 
-  constructor(private definition:NonNullable<SceneManifest['interior']>,
+  constructor(private definition:Proximity,
     private assets:AssetLibrary,private attach:(scene:Group)=>void,
-    private changed:()=>void,private onError:(message:string,retry:()=>Promise<void>)=>void){
+    private changed:()=>void,private onError:(message:string,retry:()=>Promise<void>)=>void,
+    private failure='The Tower Hall furnishings could not be loaded.'){
     this.centre=new Vector3().fromArray(definition.centre);
   }
 
   get loading():boolean{return this.state==='loading';}
 
+  distance(position:Vector3):number{
+    const size=this.definition.halfSize;
+    if(!size)return this.centre.distanceTo(position);
+    return Math.hypot(Math.max(0,Math.abs(position.x-this.centre.x)-size[0]),
+      Math.max(0,Math.abs(position.y-this.centre.y)-size[1]),
+      Math.max(0,Math.abs(position.z-this.centre.z)-size[2]));
+  }
+
+  approaching(position:Vector3):boolean{return this.distance(position)<=this.definition.enter;}
+
   update(position:Vector3):Promise<void>|undefined {
     if(this.disposed)return;
-    const distance=this.centre.distanceTo(position);
+    const distance=this.distance(position);
     if(distance>this.definition.leave){
       if(this.state!=='away')this.release();
     }else if(distance<=this.definition.enter&&this.state==='away')return this.request();
@@ -381,7 +444,7 @@ export class NearbyInterior {
       this.assets.release(this.definition.url);
       this.state='failed';
       if(propagate)throw e;
-      this.onError('The Tower Hall furnishings could not be loaded.',async()=>{
+      this.onError(this.failure,async()=>{
         if(this.state==='failed')await this.request(true);
       });
     }

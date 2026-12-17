@@ -1,0 +1,490 @@
+{
+  "records": [
+    {
+      "engine": "webkit",
+      "version": "26.0",
+      "source": "file",
+      "viewport": {
+        "width": 1320,
+        "height": 825
+      },
+      "networkPolicy": "blocked HTTP(S)",
+      "network": [],
+      "views": [
+        {
+          "id": "arrival",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 61.932
+        },
+        {
+          "id": "gate",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 65.65
+        },
+        {
+          "id": "tenements",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 61.743
+        },
+        {
+          "id": "tree",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 82.661
+        },
+        {
+          "id": "throne",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 42.403
+        },
+        {
+          "id": "high-ledge",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 60.741
+        },
+        {
+          "id": "watch",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 65.344
+        },
+        {
+          "id": "riverbank",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "riverLuma": 180.51,
+          "channelDeviation": 78.237
+        }
+      ],
+      "errors": [],
+      "renderer": {
+        "type": "WebGL 2.0",
+        "reversed": true,
+        "hdr": true,
+        "quality": "balanced",
+        "revision": "3019.21"
+      },
+      "paused": true,
+      "notices": []
+    },
+    {
+      "engine": "webkit",
+      "version": "26.0",
+      "source": "http",
+      "viewport": {
+        "width": 1320,
+        "height": 825
+      },
+      "networkPolicy": "same origin only",
+      "network": [],
+      "views": [
+        {
+          "id": "arrival",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 61.933
+        },
+        {
+          "id": "gate",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 65.65
+        },
+        {
+          "id": "tenements",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 61.622
+        },
+        {
+          "id": "tree",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 82.673
+        },
+        {
+          "id": "throne",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 42.18
+        },
+        {
+          "id": "high-ledge",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 60.741
+        },
+        {
+          "id": "watch",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 65.293
+        },
+        {
+          "id": "riverbank",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "riverLuma": 180.89,
+          "channelDeviation": 78.199
+        }
+      ],
+      "errors": [],
+      "renderer": {
+        "type": "WebGL 2.0",
+        "reversed": true,
+        "hdr": true,
+        "quality": "balanced",
+        "revision": "3019.21"
+      },
+      "paused": true,
+      "notices": []
+    },
+    {
+      "engine": "firefox",
+      "version": "141.0",
+      "source": "file",
+      "viewport": {
+        "width": 1320,
+        "height": 825
+      },
+      "networkPolicy": "offline and blocked HTTP(S)",
+      "network": [],
+      "views": [
+        {
+          "id": "arrival",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 61.973
+        },
+        {
+          "id": "gate",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 65.66
+        },
+        {
+          "id": "tenements",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 61.62
+        },
+        {
+          "id": "tree",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 82.691
+        },
+        {
+          "id": "throne",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 42.099
+        },
+        {
+          "id": "high-ledge",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 60.486
+        },
+        {
+          "id": "watch",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 65.269
+        },
+        {
+          "id": "riverbank",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "riverLuma": 181.49,
+          "channelDeviation": 78.236
+        }
+      ],
+      "errors": [],
+      "renderer": {
+        "type": "WebGL 2.0",
+        "reversed": false,
+        "hdr": true,
+        "quality": "balanced",
+        "revision": "3019.21"
+      },
+      "paused": true,
+      "notices": [
+        "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+        "THREE.WebGLProgram: Program Info Log: WARNING: Output of vertex shader 'webgl_variable' not read by fragment shader"
+      ]
+    },
+    {
+      "engine": "firefox",
+      "version": "141.0",
+      "source": "http",
+      "viewport": {
+        "width": 1320,
+        "height": 825
+      },
+      "networkPolicy": "same origin only",
+      "network": [],
+      "views": [
+        {
+          "id": "arrival",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 61.933
+        },
+        {
+          "id": "gate",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 65.622
+        },
+        {
+          "id": "tenements",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 61.415
+        },
+        {
+          "id": "tree",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 82.724
+        },
+        {
+          "id": "throne",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 42.396
+        },
+        {
+          "id": "high-ledge",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 60.571
+        },
+        {
+          "id": "watch",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 65.24
+        },
+        {
+          "id": "riverbank",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "riverLuma": 179.89,
+          "channelDeviation": 78.264
+        }
+      ],
+      "errors": [],
+      "renderer": {
+        "type": "WebGL 2.0",
+        "reversed": false,
+        "hdr": true,
+        "quality": "balanced",
+        "revision": "3019.21"
+      },
+      "paused": true,
+      "notices": [
+        "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+        "THREE.WebGLProgram: Program Info Log: WARNING: Output of vertex shader 'webgl_variable' not read by fragment shader"
+      ]
+    }
+  ]
+}

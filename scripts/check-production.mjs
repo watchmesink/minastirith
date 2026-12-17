@@ -31,11 +31,27 @@ try{
     await page.waitForFunction(()=>!document.pointerLockElement);
     await page.keyboard.press('1');
     const flightReady=await page.evaluate(()=>window.__MINAS__.collision.ready);
+    await page.keyboard.press('Shift+M');
+    const dialog=page.locator('#plan-dialog[open]');
+    await dialog.locator('[data-level="1"]').click();
+    await dialog.locator('#plan-choice').selectOption('h12');
+    const survey=await dialog.locator('#plan-atlas').evaluate(a=>a.href);
+    const expected=base+'Seven-Circles.html?plot=house-013#plots';
+    if(survey!==expected)throw Error('Unexpected survey link '+survey);
+    await page.goto(survey,{waitUntil:'load'});
+    const links=await page.evaluate(async()=>{
+      const anchor=id=>document.getElementById(id).href;
+      const image=new Image();image.src=document.getElementById('roof-sheet').getAttribute('href');
+      await image.decode();
+      return {entrance:anchor('front-link'),roof:anchor('roof-link'),coverage:[image.naturalWidth,image.naturalHeight]};
+    });
+    if(links.entrance!==base+'?view=house-013'||links.roof!==base+'?view=house-013-roof')
+      throw Error('Unexpected return path '+JSON.stringify(links));
     await page.goto(base+'?webgl=off');
     await page.locator('#fatal-error').waitFor({state:'visible'});
     const fallback=await page.locator('#error-title').textContent();
     const passed=errors.length===0&&external.length===0&&gzip.status===200&&flightReady&&fallback.includes('WebGL 2');
-    const record={base,passed,initial,gzip,flightReady,fallback,external,errors};checks.push(record);
+    const record={base,passed,initial,gzip,flightReady,survey,links,fallback,external,errors};checks.push(record);
     console.log(JSON.stringify(record));await page.close();
   }
 }finally{
