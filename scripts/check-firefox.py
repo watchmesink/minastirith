@@ -58,8 +58,10 @@ try:
         return truth('const a=window.__MINAS__,v=a.camera.position.clone();a.camera.getWorldDirection(v);return v.y < -.999;')
     check('Directly overhead keyboard view',overhead)
     def lighting():
-        click('#light-toggle');truth('return window.__MINAS__.options.light==="evening"');click('#light-toggle')
-    check('Daylight and evening presets',lighting)
+        for preset in ('evening','night','morning','daylight'):
+            click('#light-toggle')
+            truth(f'return window.__MINAS__.options.light==="{preset}"')
+    check('Time of day presets',lighting)
     def flight():
         run('window.__MINAS__.teleport([445,6,0],[380,6,0]);window.__MINAS__.flight.setSpeed(30);')
         click('#mode-drone');wait('return !!document.pointerLockElement',10);keys('w',1700)

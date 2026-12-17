@@ -28,12 +28,18 @@ test('the local atlas, plan and housing estimate work at phone and desktop width
     await expect(page.locator('header a[href="#compare"]:visible')).toHaveCount(1);
   }
   await page.setViewportSize({width:393,height:852});
-  for(const mode of ['morning','evening','daylight']){
+  for(const mode of ['morning','evening','night','daylight']){
     const btn=page.locator(`#sun [data-mode=${mode}]`);
     await btn.click();
     await expect(btn).toHaveAttribute('aria-pressed','true');
     await page.locator('#cover').evaluate((img:HTMLImageElement)=>img.decode());
+    await expect(page.locator('#open-city')).toHaveJSProperty('href',offline+'?view=arrival&light='+mode);
+    if(mode==='night'){
+      await expect(page.locator('#cover')).toHaveAttribute('src',/night-watch\.webp$/);
+      await expect(page.locator('.cta')).toHaveJSProperty('href',offline+'?tour=1&hud=off&light=night');
+    }
   }
+  await expect(page.locator('.light-views [data-scene]').last()).toHaveJSProperty('href',offline+'?view=tree&light=night');
   expect(await page.locator('.cta').evaluate((a:HTMLAnchorElement)=>a.href)).toBe(offline+'?tour=1&hud=off');
   await expect(page.locator('#plate .pin')).toHaveCount(10);
   await expect(page.locator('#plate .turret')).toHaveCount(7);

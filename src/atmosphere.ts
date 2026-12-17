@@ -8,6 +8,16 @@ import { easternRange } from './renderer/ranges';
 import { workshopLayer } from './renderer/workshop';
 import { hallLayer } from './renderer/hall';
 import { Radiance, skyGLSL } from './renderer/radiance';
+import nightSky from './renderer/night-sky.glsl?raw';
+
+// The directional light also casts the moon's shadows. Its colour and
+// the hemisphere are in sRGB, their intensities in scene-linear units.
+const illumination = {
+  morning:  {key:0xffcc90, strength:5.35, sky:0xb0d5f5, ground:0xab967c, ambient:1.02, horizon:0xc3d9ed},
+  daylight: {key:0xffe7c7, strength:6.59, sky:0xb0d5f5, ground:0xab967c, ambient:1.19, horizon:0xc3d9ed},
+  evening:  {key:0xffae68, strength:5.17, sky:0x90a6d9, ground:0x96715f, ambient: .99, horizon:0xf4c89f},
+  night:    {key:0xb7ccff, strength:1.08, sky:0x91aaf1, ground:0x888faf, ambient: .52, horizon:0x3c507c},
+};
 
 const vertex = /* glsl */ `
 varying vec3 vDirection;
@@ -22,8 +32,14 @@ const fragment = /* glsl */ `
 varying vec3 vDirection;
 ${skyGLSL}
 ${cloudDisc}
+${nightSky}
 void main(){
   vec3 d=normalize(vDirection);
+  if(night){
+    vec3 sky=moonlitSky(d)+celestialLights(d);
+    gl_FragColor=vec4(cloudRadiance(d,cameraPosition,0.,sky,horizon,max(0.,dot(d,sunDirection))),1.);
+    return;
+  }
   vec3 sky=skyRadiance(d,0.);
   // Solar diameter ~32 arcminutes. High radiance is retained through the
   // bloom and anamorphic passes, above the range of the display.
@@ -122,24 +138,28 @@ export class Atmosphere {
 
   setPreset(preset: LightPreset): void {
     this.preset=preset;
-    const evening=preset==='evening', morning=preset==='morning', l=this.light;
+    const evening=preset==='evening', night=preset==='night', l=this.light;
+    const light=illumination[preset];
     const map=evening?this.skies.dusk:this.skies.day;
     this.skyVersion=map.version;
     this.bankVersion=l.cumulusMap.value!.version;
     this.shadeVersion=l.cumulusShade.value!.version;
     l.skyMap.value=map;
     l.dusk.value=evening?1:0;
-    l.horizon.value.set(evening?0xf4c89f:0xc3d9ed);
-    this.sun.color.set(evening?0xffae68:morning?0xffcc90:0xffe7c7);
-    this.sun.intensity=evening?5.17:morning?5.35:6.59;
-    l.sunTint.value.copy(this.sun.color);
+    l.night.value=night;
+    if(night)l.fillTint.value.setRGB(.091,.123,.234);
+    else l.fillTint.value.setScalar(1);
+    l.horizon.value.set(light.horizon);
+    this.sun.color.set(light.key);
+    this.sun.intensity=light.strength;
+    l.sunTint.value.copy(this.sun.color).multiplyScalar(night?.098:1);
     const [bearing,elevation]=sun[preset];
     const azimuth=THREE.MathUtils.degToRad(bearing);
     l.skyAngles.value.set(elevation/90,(evening?4.6142578:47.878418)/90);
     l.sunDirection.value.set(Math.cos(azimuth),Math.tan(THREE.MathUtils.degToRad(elevation)),Math.sin(azimuth)).normalize();
-    this.hemisphere.groundColor.set(evening?0x96715f:0xab967c);
-    this.hemisphere.color.set(evening?0x90a6d9:0xb0d5f5);
-    this.hemisphere.intensity=evening?.99:morning?1.02:1.19;
+    this.hemisphere.groundColor.set(light.ground);
+    this.hemisphere.color.set(light.sky);
+    this.hemisphere.intensity=light.ambient;
     this.placeSun();
   }
   private placeSun(following=false):void {

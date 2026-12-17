@@ -3,9 +3,41 @@ import clay from '../../assets/source/jar.json' with {type:'json'};
 import type { Atmosphere } from '../atmosphere';
 import type { PopulationData } from '../life';
 import type { Quality } from '../types';
+import type { Radiance } from './radiance';
 
 export const workshopLayer=9;
 interface Counter{centre:THREE.Vector3; angle:THREE.Vector2}
+
+// Six-sided oil lamps brought out onto the counters after dark. One
+// instanced draw includes the turned foot, glazed body and brass cap.
+function counterLamps(count:number){
+  const profile=[
+    [0,-.165],[.071,-.165],[.074,-.15],[.045,-.137],[.044,-.12],[.073,-.103],[.073,-.092],
+    [.065,-.091],[.069,.091],[.079,.092],[.081,.107],[.043,.142],[.026,.144],[.024,.16],[0,.16],
+  ].map(([r,y])=>new THREE.Vector2(r,y));
+  const mesh=new THREE.InstancedMesh(new THREE.LatheGeometry(profile,6),new THREE.ShaderMaterial({
+    vertexShader:`
+      varying vec2 pane;
+      void main(){
+        pane=vec2(uv.x*6.,position.y);
+        gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      varying vec2 pane;
+      void main(){
+        float glass=step(abs(pane.y),.091)*step(abs(fract(pane.x)-.5),.454);
+        float fire=exp(-19.*abs(pane.y));
+        float rim=1.-smoothstep(.001,.006,abs(abs(pane.y)-.102));
+        vec3 brass=vec3(.15,.077,.022)*(.23+.77*fire+rim);
+        vec3 glow=vec3(3.2,1.34,.31)+vec3(3.5,2.1,.64)*fire;
+        gl_FragColor=vec4(mix(brass,glow,glass),1.);
+      }`,
+  }),count);
+  mesh.name='Market oil lamps';
+  mesh.layers.enable(workshopLayer);
+  mesh.count=0;mesh.visible=false;
+  return mesh;
+}
 
 /** A single small HDR cube serves the nine stalls. Keep moving people out
  * of the static map and the jar and its handles inside the near plane.
@@ -16,11 +48,18 @@ export class MarketProbe{
   private active?:Counter;
   private revision=-1;
 
-  constructor(private type:THREE.TextureDataType){}
+  private lamps:ReturnType<typeof counterLamps>;
+  constructor(private type:THREE.TextureDataType,scene:THREE.Scene,private light:Radiance){
+    this.lamps=counterLamps(light.counterLamps.value.length);
+    scene.add(this.lamps);
+  }
 
   setStands(data:PopulationData):void{
     const positions=new Map(data.paths.map(path=>[path.id,path.points[0]]));
     this.counters=[];
+    const lights=this.light.counterLamps.value;
+    for(const p of lights)p.set(0,-1000,0);
+    this.lamps.count=0;
     for(const a of data.agents){
       if(!/^stall-\d+-trader$/.test(a.path))continue;
       const origin=positions.get(a.path);
@@ -29,13 +68,25 @@ export class MarketProbe{
       const depth=clay.depth+clay.setback;
       this.counters.push({centre:new THREE.Vector3(s*depth,clay.base-clay.floor+.194,c*depth)
         .add(new THREE.Vector3(...origin)),angle:new THREE.Vector2(c,s)});
+      // Halfway between the trays on the metre-high counter in provisions.py.
+      const lamp=lights[this.lamps.count];
+      if(lamp){
+        const z=clay.setback+.55;
+        lamp.set(.735*c+z*s,1.0125-clay.floor+.165,-.735*s+z*c).add(new THREE.Vector3(...origin));
+        this.lamps.setMatrixAt(this.lamps.count++,new THREE.Matrix4().makeRotationY(a.yaw).setPosition(lamp));
+      }
     }
+    this.lamps.instanceMatrix.needsUpdate=true;
+    this.lamps.computeBoundingSphere();
+    const {center,radius}=this.lamps.boundingSphere!;
+    this.light.marketBounds.value.set(center.x,center.y,center.z,radius+3.2);
     this.active=undefined;
   }
 
   render(device:THREE.WebGLRenderer,scene:THREE.Scene,eye:THREE.Camera,
          air:Atmosphere,quality:Quality,moving:boolean):void{
     const light=air.light;
+    this.lamps.visible=light.night.value&&this.lamps.count>0;
     light.stallMap.value=null;
     light.stallBlend.value=0;
     let nearest:Counter|undefined,distance=100;
@@ -45,7 +96,7 @@ export class MarketProbe{
     }
     if(!nearest||quality==='low'){
       if(this.camera&&(quality==='low'||this.camera.position.distanceToSquared(eye.position)>48**2))
-        this.dispose();
+        this.releaseProbe();
       return;
     }
     const size=quality==='high'?192:128;
@@ -54,7 +105,7 @@ export class MarketProbe{
     if(this.camera?.renderTarget.width!==size||this.revision!==air.revision||this.active!==nearest){
       if(moving)return;
       if(this.camera?.renderTarget.width!==size){
-        this.dispose();
+        this.releaseProbe();
         const target=new THREE.WebGLCubeRenderTarget(size,{
           type:this.type,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,
         });
@@ -78,11 +129,17 @@ export class MarketProbe{
     light.stallBlend.value=1-THREE.MathUtils.smoothstep(distance,25,100);
   }
 
-  dispose():void{
+  private releaseProbe():void{
     this.camera?.renderTarget.dispose();
     this.camera=undefined;
     this.active=undefined;
     this.revision=-1;
+  }
+
+  dispose():void{
+    this.releaseProbe();
+    this.lamps.removeFromParent();
+    this.lamps.dispose();this.lamps.geometry.dispose();this.lamps.material.dispose();
   }
 }
 

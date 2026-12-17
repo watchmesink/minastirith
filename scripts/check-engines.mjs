@@ -70,11 +70,22 @@ async function sample(engine,file) {
         // This patch is on the river below the open sky, west of the
         // shoreline in the 1320 x 825 frame. A cached fallback sky can
         // turn the entire reflection into a white sheet on the first visit.
-        const water=await sharp(bytes).extract({left:210,top:490,width:350,height:80})
-          .greyscale().raw().toBuffer();
-        const mean=water.reduce((sum,x)=>sum+x,0)/water.length;
+        const riverLuma=async image=>{
+          const water=await sharp(image).extract({left:210,top:490,width:350,height:80})
+            .greyscale().raw().toBuffer();
+          return water.reduce((sum,x)=>sum+x,0)/water.length;
+        };
+        const mean=await riverLuma(bytes);
         assert.ok(mean>105&&mean<231,'Missing river reflection in '+name);
         data.riverLuma=+mean.toFixed(2);
+        // The reflection must also leave the evening sky behind when
+        // the light changes without a camera move.
+        await page.keyboard.press('l');
+        await page.waitForFunction(()=>window.__MINAS__.options.light==='night'&&window.__MINAS__.readyToCapture);
+        const night=await page.screenshot({path:resolve(folder,`${name}-${result.source}-night.png`),timeout:60000});
+        const moonlit=await riverLuma(night);
+        assert.ok(moonlit>15&&moonlit<mean*.8,'Stale or missing moonlit river in '+name+' at '+moonlit);
+        data.nightLuma=+moonlit.toFixed(2);
       }
       const {channels}=await sharp(bytes).stats();
       const contrast=Math.max(...channels.map(c=>c.stdev));

@@ -1,7 +1,7 @@
 export type Vec3 = [number, number, number];
 export type CameraMode = 'helicopter' | 'drone';
 export type Quality = 'low' | 'balanced' | 'high';
-export const lights = ['morning','daylight','evening'] as const;
+export const lights = ['morning','daylight','evening','night'] as const;
 export type LightPreset = typeof lights[number];
 export type Stage = 'structure' | 'landmarks' | 'final';
 

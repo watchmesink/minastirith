@@ -3029,6 +3029,60 @@
       "collisionReady": true
     }
   ],
+  "night": [
+    {
+      "view": "tree",
+      "position": [
+        43.65,
+        216.22,
+        -14.96
+      ],
+      "target": [
+        37.58,
+        218.46,
+        0.05
+      ],
+      "fov": 51.5,
+      "zoom": 1,
+      "light": "night",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    },
+    {
+      "view": "watch",
+      "position": [
+        -218.99999999999994,
+        292.0000000000001,
+        -233.9999999999999
+      ],
+      "target": [
+        72.00000000000001,
+        205.00000000000006,
+        -22.000000000000004
+      ],
+      "fov": 45,
+      "zoom": 1,
+      "light": "night",
+      "viewport": [
+        1920,
+        1200
+      ],
+      "quality": "high",
+      "samples": 16,
+      "moment": 2.5,
+      "glError": 0,
+      "clipped": false,
+      "collisionReady": true
+    }
+  ],
   "telescope": [
     {
       "view": "north-window",

@@ -15,6 +15,7 @@ uniform vec3 meterPosition,sunDirection;
 uniform highp sampler2D depthMap;
 uniform sampler2D radiance, lastMeter;
 uniform float adapt, focusDistance;
+uniform bool night;
 uniform vec2 sunUV;
 uniform float radius, aspect, inFront;
 float subject(vec2 offset){
@@ -43,7 +44,8 @@ void main(){
     vec3 x=texture2D(radiance,uv).rgb;
     meter+=log2(clamp(dot(x,vec3(.213,.715,.072)),.003,1.6));
   }
-  float gain=1.-smoothstep(-5.82,-2.93,meter/96.);
+  // Hold a dark sky while still letting the eye adjust inside a room.
+  float gain=night?.48*(1.-smoothstep(-7.45,-4.43,meter/96.)):1.-smoothstep(-5.82,-2.93,meter/96.);
   vec4 memory=texture2D(lastMeter,vec2(.5));
   // Median of three lines ignores an isolated leaf or an opening
   // between railings. Meter focus in reciprocal metres, on the GPU.
@@ -61,11 +63,14 @@ const downsample = /* glsl */ `
 varying vec2 vUv;
 uniform sampler2D image;
 uniform vec2 spread;
-uniform bool extract;
+uniform bool extract, night;
 vec3 sampleLight(vec2 delta){
   vec3 c=texture2D(image,vUv+spread*delta).rgb;
   if(!extract)return c;
   float b=max(c.r,max(c.g,c.b));
+  // A candle behind a distant pane can cover only a fraction of a
+  // pixel. Gather its amber light below the daytime bloom threshold.
+  if(night&&c.r>c.b)return c*smoothstep(.034,.32,c.r-c.b)*min(3.8,2.8/max(.01,b));
   return c*smoothstep(.77,2.01,b)*min(1.,10./max(.01,b));
 }
 void main(){
@@ -101,15 +106,16 @@ export class Lens {
     focal:{value:0}, exposure:{value:1}, effects:{value:1},moving:{value:0},reproject:{value:false},texel:{value:new THREE.Vector2()},
   };
   private solar:ScreenPass;
-  private bloom=new ScreenPass('Anamorphic bloom pyramid',downsample,this.filter);
+  private bloom:ScreenPass;
   private film:ScreenPass;
   private shutter?:Shutter;
   private sunView=new THREE.Vector3();
   private aim=new THREE.Vector3();
 
   constructor(type:THREE.TextureDataType, private light:Radiance){
+    this.bloom=new ScreenPass('Anamorphic bloom pyramid',downsample,{...this.filter,night:light.night});
     this.solar=new ScreenPass('Visible solar disc',solar,{
-      ...this.sunlight,sunDirection:light.sunDirection,cloudMap:light.cloudMap,cloudStrength:light.cloudStrength,
+      ...this.sunlight,sunDirection:light.sunDirection,cloudMap:light.cloudMap,cloudStrength:light.cloudStrength,night:light.night,
     });
     this.blur=Array.from({length:4},(_,i)=>surface('Glare '+i,type));
     const glare=Object.fromEntries(this.blur.map((t,i)=>['glare'+i,{value:t.texture}]));
@@ -150,7 +156,7 @@ export class Lens {
       }
       s.depthMap.value=depth;
       s.meterPosition.value.setFromMatrixPosition(camera.matrixWorld);
-      s.inFront.value=d.z<-.04?1:0;
+      s.inFront.value=!this.light.night.value&&d.z<-.04?1:0;
       s.sunUV.value.set(.5+.5*d.x*m[0]/Math.max(.04,-d.z),.5+.5*d.y*m[5]/Math.max(.04,-d.z));
       s.radius.value=.002325*m[5]/Math.max(.45,-d.z);
       const now=this.light.time.value;

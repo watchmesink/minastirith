@@ -76,8 +76,8 @@ vec3 riverSky(vec3 mtPoint,vec3 incident,float lateral,float clockTime,float vis
   float skyWeight=min(exposed,sky.r/max(.001,gap.b));
   float depth=1.-exp(-limits.z*.000041);
   vec3 mist=horizon*(.74+.27*visibility);
-  vec3 remote=mix(vec3(.038,.069,.049),mist,depth);
-  vec3 local=mix(vec3(.021,.038,.025),vec3(.083,.129,.104),.46+.51*breeze);
+  vec3 remote=mix(vec3(.038,.069,.049)*fillTint,mist,depth);
+  vec3 local=mix(vec3(.021,.038,.025),vec3(.083,.129,.104),.46+.51*breeze)*fillTint;
   // Recover the mean elevation only for the sky visible above both
   // banks. The rest sees the near bank or the wooded hillside behind it.
   float up=clamp(sky.g/max(sky.r,.0001)+lift,.007,.99998);

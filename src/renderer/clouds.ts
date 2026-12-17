@@ -113,7 +113,8 @@ export class CloudShade {
   }
   render(renderer:THREE.WebGLRenderer,enabled:boolean):void{
     const l=this.l, map=l.skyMap.value,shade=l.cumulusShade.value;
-    if(!enabled||!map||(map.image?.width??0)<16){l.cloudStrength.value=0;return;}
+    // The projected shadows are baked for the three solar bearings.
+    if(!enabled||l.night.value||!map||(map.image?.width??0)<16){l.cloudStrength.value=0;return;}
     if(this.lastPlate!==map||this.version!==map.version||
        this.lastShade!==shade||this.shadeVersion!==(shade?.version??-1)||
        !this.lastSun.equals(l.sunDirection.value)||!this.lastAngles.equals(l.skyAngles.value)){

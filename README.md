@@ -29,6 +29,7 @@ Follow the local URL printed by Vite. The examples below assume the default port
 
 - [Arrival](http://127.0.0.1:5173/) opens the interactive model. [Guided flight](http://127.0.0.1:5173/?tour=1&hud=off) follows sixteen shots over 96 seconds, from the surrounding countryside to the court and the mountain.
 - [View from Mindolluin](http://127.0.0.1:5173/?view=high-ledge&light=morning&hud=off) works in landscape or portrait. [Looking west](http://127.0.0.1:5173/?view=palace) shows the Great Hall and the buildings behind the White Tower.
+- [Night over the Citadel](http://127.0.0.1:5173/?view=watch&light=night) looks east across the lit windows to the moon above the Anduin. [From the riverbank](http://127.0.0.1:5173/?view=riverbank&light=night) you can see its reflection.
 - [Plan of the Citadel](http://127.0.0.1:5173/?plan=7) and the [annotated view of the Citadel](http://127.0.0.1:5173/docs/seven-circles.html?scheme=1&site=merethrond#citadel) distinguish the textual constraints from the inferred footprints.
 - [Cross-section through the White Tower](http://127.0.0.1:5173/docs/seven-circles.html#profile) shows both flanks of every terrace. The drawing preserves the same horizontal and vertical scale.
 - [Inspect a plot](http://127.0.0.1:5173/docs/seven-circles.html?plot=house-294#plots), then go to its [entrance](http://127.0.0.1:5173/?view=house-294) or [roof](http://127.0.0.1:5173/?view=house-294-roof). Every occupied or vacant plot has both views.
@@ -55,12 +56,15 @@ For a portable copy run `npm run standalone`. Double-click `dist/Minas-Tirith.ht
 | Explore by name | `G` for Places, `[` and `]` for adjacent views |
 | Read the map | `M` toggles the inset, Shift + `M` opens the detailed plan, `O` looks down on the whole city |
 | Inspect a distant landmark | Hold `Z` for 9× magnification |
-| Photograph | `L` changes the light, `H` hides or restores the controls, `P` saves a clean PNG |
+| Change the light | Press `L` or click the light button to cycle through Morning, Daylight, Evening and Night. Choose a time directly in Settings. |
+| Photograph | `H` hides or restores the controls, `P` saves a clean PNG |
 | Return and get help | `R` returns to Arrival, `?` opens help |
 
 The default is Balanced with adaptive resolution in motion. The renderer tracks the subject, combines samples across frames and limits the contribution of old geometry when the camera moves past an edge. Stop to let the scene refine at native resolution with eight samples per pixel. High uses sixteen samples. Both require floating-point colour buffers. The viewer keeps a distant version of the city while it streams detailed districts. Collision data loads separately. Free flight becomes available once the index is ready. Preferences are stored locally. Settings include quality, resolution, optics, reduced camera motion, markers and performance statistics.
 
-`?view=` accepts the 80 IDs in [the manifest](public/scene-manifest.json). A hash such as `#north-window` takes precedence over the view query. Per-address IDs are `house-001` through `house-792` and `estate-01` through `estate-14`. Append `-roof` for the elevated view. Use `?plan=1` through `?plan=7` for a particular circle. `?tour=1` takes precedence over opening the plan. Combine with `light=morning`, `daylight` or `evening` and `hud=off`. For isolation checks use `stage=structure`, `stage=landmarks`, `stage=final` or `webgl=off`.
+`?view=` accepts the 80 IDs in [the manifest](public/scene-manifest.json). A hash such as `#north-window` takes precedence over the view query. Per-address IDs are `house-001` through `house-792` and `estate-01` through `estate-14`. Append `-roof` for the elevated view. Use `?plan=1` through `?plan=7` for a particular circle. `?tour=1` takes precedence over opening the plan. For isolation checks use `stage=structure`, `stage=landmarks`, `stage=final` or `webgl=off`.
+
+Select Night to keep the moonlight as you browse places or fly the guided tour. The tour normally runs from morning to sunset. A link can set one time for the whole visit with `light=morning`, `daylight`, `evening` or `night`. For example, [fly at night with the controls hidden](http://127.0.0.1:5173/?tour=1&light=night&hud=off).
 
 ## Working on the model
 
@@ -120,7 +124,7 @@ The MP4 carries a seekable chapter for each shot, including the first-circle hou
 
 `P` holds the current pose, water, smoke and cloth while the renderer takes a fresh set of samples. The catalogue uses this same shutter. `MINAS_MOMENT` selects the time in seconds within the 9,216-second street cycle. The default is 2.5 seconds, except on the east approach where 31 seconds puts the nearest horse and walker fully in frame. `MINAS_HUD=on` records a live screenshot with controls.
 
-To check the standalone and served viewer with two other engines, run `npx playwright install webkit firefox` once, then `npm run test:engines` with the same `MINAS_URL` and a fresh standalone build. The check covers eight viewpoints per engine and delivery method, including first arrival at the river in evening light. The file test blocks network requests.
+To check the standalone and served viewer with two other engines, run `npx playwright install webkit firefox` once, then `npm run test:engines` with the same `MINAS_URL` and a fresh standalone build. The check covers eight viewpoints per engine and delivery method, including the change from evening to night on the river. The file test blocks network requests.
 
 [The reproduction notes](docs/RENDERER-3019.21.md) cover the fixed-camera pairs, exposure times, 4K export, GPU measurements and their limits. To rebuild only the offline survey after editing a caption or a linked document, run `npm run atlas`.
 

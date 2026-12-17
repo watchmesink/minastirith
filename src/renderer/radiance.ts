@@ -9,6 +9,10 @@ const strip=columns/2+2*gutter;
 export class Radiance {
   readonly sunDirection = { value: new THREE.Vector3(1,1,0).normalize() };
   readonly sunTint = { value: new THREE.Color() };
+  // Scale the diffuse fill built into the materials separately from
+  // directional light, reflected radiance and local flames.
+  readonly fillTint = { value: new THREE.Color() };
+  readonly night = { value: false };
   readonly horizon = { value: new THREE.Color() };
   readonly cumulusMap = { value: null as THREE.Texture | null };
   readonly cumulusShade = { value: null as THREE.Texture | null };
@@ -17,6 +21,8 @@ export class Radiance {
   readonly dusk = { value: 0 };
   readonly time = { value: 0 };
   readonly lamplight = { value: null as THREE.Texture|null };
+  readonly counterLamps = { value: Array.from({length:9},()=>new THREE.Vector3(0,-1000,0)) };
+  readonly marketBounds = { value: new THREE.Vector4(0,0,0,0) };
   readonly cityTransfer = { value: null as THREE.Texture|null };
   readonly hallTransfer = { value: null as THREE.Texture|null };
   readonly stallMap = { value: null as THREE.CubeTexture|null };
@@ -54,6 +60,11 @@ export class Radiance {
   readonly localDepth = { value: null as THREE.DepthTexture | null };
   readonly localMatrix = { value: new THREE.Matrix4() };
   readonly localTexel = { value: 0 };
+
+  get lightUniforms(){
+    const {sunDirection,sunTint,horizon,fillTint,dusk,night}=this;
+    return {sunDirection,sunTint,horizon,fillTint,dusk,night};
+  }
 }
 
 // Match the photograph to the light in the solar half of the sky.
@@ -71,11 +82,16 @@ vec2 domeUV(vec3 d) {
   return vec2(u,mix(y,v,towardSun));
 }`;
 
+export const lightUniforms = /* glsl */ `
+uniform vec3 sunDirection, sunTint, horizon, fillTint;
+uniform float dusk;
+uniform bool night;
+`;
+
 const sky = /* glsl */ `
+${lightUniforms}
 uniform sampler2D skyMap;
 uniform vec2 skyAngles;
-uniform vec3 sunDirection, sunTint, horizon;
-uniform float dusk;
 
 ${skyCoordinates}
 #ifndef MT_PLATE_ONLY
@@ -114,12 +130,31 @@ vec3 cloudRadiance(vec3 d,vec3 eye,float lod,vec3 sky,vec3 air,float facing){
   vec3 rim=mix(sunTint,vec3(1.),.477-.315*dusk);
   vec3 low=mix(vec3(.109,.192,.236),vec3(.183,.132,.124),dusk);
   vec3 cloud=low+rim*light*(1.66+.78*forward);
+  if(night){
+    cloud=vec3(.007,.012,.026)+sunTint*light*(.42+.85*forward);
+    opacity*=.84*smoothstep(-.014,.042,d.y);
+  }
   cloud=mix(cloud,air,mix(.59,.181,smoothstep(.024,.112,d.y)));
   return mix(sky,cloud,opacity*(.94-.187*dusk));
 }
 #endif
 
+// A moonlit horizon fades into a much darker zenith. Use the same
+// radiance for rough glass, the river and the directly visible sky.
+vec3 moonlitSky(vec3 d){
+  float height=max(0.,d.y);
+  vec3 sky=mix(vec3(.002,.004,.014),horizon,exp(-6.8*height));
+  float angle=length(d-sunDirection);
+  return sky+sunTint*(.57*exp(-5.*angle)+.92*exp(-35.*angle)+1.4*exp(-143.*angle));
+}
 vec3 skyRadianceAt(vec3 d, float lod,vec3 eye) {
+  if(night){
+    vec3 sky=moonlitSky(d);
+#ifndef MT_PLATE_ONLY
+    sky=cloudRadiance(d,eye,lod,sky,horizon,max(0.,dot(d,sunDirection)));
+#endif
+    return sky;
+  }
   vec2 uv=domeUV(d);
   vec3 radiance = textureLod(skyMap,uv,lod).rgb;
   radiance = .25 * (exp2(7.*radiance)-1.);

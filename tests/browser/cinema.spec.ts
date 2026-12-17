@@ -342,6 +342,15 @@ test('reflects the market canopy in the glaze and reuses the six views until lig
   const sunset=await state();
   expect(sunset).toMatchObject({faces:6,centre:first.centre,error:0});
   expect(sunset.version).toBeGreaterThan(first.version);
+  const lamps=()=>page.evaluate(()=>window.__MINAS__!.scene.getObjectByName('Market oil lamps')?.visible);
+  expect(await lamps()).toBe(false);
+  await page.keyboard.press('l');
+  await page.waitForFunction(()=>window.__MINAS__?.readyToCapture);
+  expect(await lamps()).toBe(true);
+  expect((await state()).version).toBeGreaterThan(sunset.version);
+  await page.keyboard.press('l');
+  await page.waitForFunction(()=>window.__MINAS__?.readyToCapture);
+  expect(await lamps()).toBe(false);
   await page.evaluate(()=>window.__MINAS__!.visit('arrival',true));
   await page.waitForFunction(()=>window.__MINAS__?.readyToCapture);
   expect(await state()).toMatchObject({faces:0,blend:0,error:0});

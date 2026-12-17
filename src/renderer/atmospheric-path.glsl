@@ -16,7 +16,7 @@ vec3 airTransmission(float travel,float start,float end,float duskMix){
   return exp(-haze*(1.+.104*duskMix)*vec3(.904,1.,1.098));
 }
 vec3 pathRadiance(float travel,float facing,float duskMix,vec3 tint,vec3 skyLine,out vec3 farAir){
-  vec3 skylight=mix(vec3(.279,.445,.527),vec3(.38,.32,.37),duskMix);
+  vec3 skylight=mix(vec3(.279,.445,.527),vec3(.38,.32,.37),duskMix)*fillTint;
   vec3 colour=mix(skylight,skyLine,.095+.78*smoothstep(1950.,9550.,travel));
   colour+=tint*(.324*pow(facing,5.)+1.54*pow(facing,24.));
   farAir=skyLine+tint*((.31+.28*duskMix)*pow(facing,6.)+.22*pow(facing,23.)+.85*pow(facing,490.));
@@ -45,10 +45,10 @@ float mistLength(vec3 origin,vec3 segment,vec3 centre,vec3 radii){
 // Elevation and prevailing wind confine most of the cool dawn layer
 // to the base of Mindolluin, the northern orchards and the river vale.
 // Integrate on both sides of a mirror with identical world coordinates.
-vec3 valleyAir(vec3 eye,vec3 segment,float distanceToPoint,float elevation,float night){
-  vec3 t=airTransmission(distanceToPoint,eye.y,eye.y+segment.y,night);
+vec3 valleyAir(vec3 eye,vec3 segment,float distanceToPoint,float elevation,float duskMix){
+  vec3 t=airTransmission(distanceToPoint,eye.y,eye.y+segment.y,duskMix);
   if(distanceToPoint<28.)return t;
-  float dawn=(1.-smoothstep(.26,.44,elevation))*(1.-night);
+  float dawn=night?0.:(1.-smoothstep(.26,.44,elevation))*(1.-duskMix);
   float slope=mistLength(eye,segment,vec3(-702.,116.,-26.),vec3(478.,203.,1490.));
   float stream=mistLength(eye,segment,vec3(330.,29.,-635.),vec3(1325.,78.,827.));
   float plain=mistLength(eye,segment,vec3(3660.,52.,1140.),vec3(2448.,101.,4378.));

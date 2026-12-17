@@ -7,6 +7,8 @@ large HTML file can take a while.
 
 Press V to start the 96-second tour of 16 locations.
 Press G to visit a place by name.
+For a moonlit flight, choose Night in Scene settings before pressing V.
+Try Above the Citadel to see the moon reflected in the Anduin.
 
 Places to visit
 
@@ -29,7 +31,7 @@ Shift + M   Open the detailed plan of the seven circles
 Q and E     Descend and climb
 X           Hold to move at walking speed
 Z           Hold for 9× magnification
-L           Cycle through morning, daylight and evening
+L           Cycle through morning, daylight, evening and night
 H           Hide or show the controls
 P           Save an image without the controls
 R           Return to the view from the eastern road

@@ -4,7 +4,7 @@ import { cloudSampling } from './clouds';
 import relief from '../../assets/source/ephel-duath.json';
 import heath from './heath.glsl?raw';
 import atmosphere from './atmospheric-path.glsl?raw';
-import type { Radiance } from './radiance';
+import { lightUniforms, type Radiance } from './radiance';
 
 /** Tolkien's c.1948 Rohan/Gondor/Mordor grid. 329 px = 100 map miles
  * on the 1569 px reference in docs/references. The strokes constrain
@@ -123,14 +123,13 @@ void main(){
 
 const fragment=`
 ${common}
+${lightUniforms}
 ${atmosphere}
 ${heath}
 uniform sampler2D meadow,gravel;
 ${cloudSampling}
 varying vec3 line;
 varying vec2 st;
-uniform vec3 sunDirection,sunTint,horizon;
-uniform float dusk;
 void main(){
   vec3 look=normalize(line);
   float d=length(line);
@@ -159,7 +158,7 @@ void main(){
   vec3 land=mix(rock,vec3(.036,.059,.046),woods);
   vec3 direct=mix(vec3(.268,.273,.315),vec3(.184,.211,.123),woods);
   light*=sunThroughCloud(line+cameraPosition,sunDirection);
-  vec3 mountain=land*(.32+.48*up.y+.18*ndl)+sunTint*direct*max(ndl,0.)*light;
+  vec3 mountain=land*fillTint*(.32+.48*up.y+.18*ndl)+sunTint*direct*max(ndl,0.)*light;
   float join=1.-smoothstep(35370.,50100.,line.x+cameraPosition.x);
   vec2 point=origin+extent*st;
   vec2 dx=dFdx(point),dy=dFdy(point);
@@ -168,7 +167,7 @@ void main(){
     float sunny=max(0.,ndl)*light;
     vec3 hemi=mix(vec3(.215,.275,.389),vec3(.277,.245,.307),dusk);
     float intensity=mix(mix(2.096,1.703,1.-smoothstep(.22,.47,sunDirection.y)),1.646,dusk);
-    vec3 local=pasture*(hemi+sunTint*intensity*sunny);
+    vec3 local=pasture*(hemi*fillTint+sunTint*intensity*sunny);
     mountain=mix(mountain,local,join);
   }
   float weight=mix(1.,smoothstep(-540.,1060.,ground),smoothstep(19300.,72400.,d));
@@ -186,7 +185,7 @@ export function easternRange(l:Radiance,field:THREE.Texture,meadow:THREE.Texture
   const material=new THREE.ShaderMaterial({
     name:'Ephel Duath · atmospheric horizon',vertexShader:vertex,fragmentShader:fragment,
     uniforms:{cloudMap:l.cloudMap,cloudStrength:l.cloudStrength,
-      sunDirection:l.sunDirection,sunTint:l.sunTint,horizon:l.horizon,dusk:l.dusk,
+      ...l.lightUniforms,
       heightField:{value:field},meadow:{value:meadow},gravel:{value:gravel},activeTiles:{value:selection.active}},
     depthWrite:false,side:THREE.DoubleSide
   });

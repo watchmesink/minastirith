@@ -43,6 +43,8 @@
   for(const button of times)button.onclick=()=>{
     const mode=button.dataset.mode;
     byId('cover').src=pictures(mode==='daylight'?'watch':mode+'-watch');
+    byId('open-city').href=viewer+'?view=arrival&light='+mode;
+    document.querySelector('.hero .cta').href=viewer+'?tour=1&hud=off'+(mode==='night'?'&light=night':'');
     for(const b of times)b.setAttribute('aria-pressed',String(b===button));
   };
 

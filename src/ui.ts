@@ -123,7 +123,7 @@ export class Interface {
       if(app.tour&&!app.tour.paused)this.revealTour();
     },events);
     $('photo').onclick=()=>void this.photograph();
-    $('light-toggle').onclick=()=>this.light(app.options.light==='daylight'?'evening':'daylight');
+    $('light-toggle').onclick=()=>this.light(lights[(lights.indexOf(app.options.light)+1)%lights.length]);
     for(const preset of lights)$(`preset-${preset}`).onclick=()=>this.light(preset);
     for(const [id,key] of [['adaptive','adaptive'],['use-optics','optics']] as const){
       const control=$<HTMLInputElement>(id);
@@ -426,6 +426,12 @@ export class Interface {
     }
   }
 
+  private description():void {
+    const view=this.app.currentView;
+    const night=this.app.options.light==='night';
+    $('view-description').textContent=night&&view.id==='riverbank'?'Moonlight among the reeds of the western bank':
+      night&&view.id==='afterglow'?'Stars above the Tower of Ecthelion':view.subtitle;
+  }
   private view(view:Viewpoint):void {
     $('view-title').textContent=view.title;
     $('tour-title').textContent=view.title;
@@ -433,7 +439,7 @@ export class Interface {
       $<HTMLButtonElement>('tour-prev').disabled=this.app.tour.index<=0;
       $<HTMLButtonElement>('tour-next').disabled=this.app.tour.index>=sequence.length-1;
     }
-    $('view-description').textContent=view.subtitle;
+    this.description();
     const index=address(view.id),home=plots[index];
     const number=home?index+1:this.app.manifest.viewpoints.findIndex(v=>v.id===view.id)+1;
     const total=home?plots.length:this.app.manifest.viewpoints.length;
@@ -498,8 +504,11 @@ export class Interface {
   }
   private settings():void {
     const p=this.app.options;
+    this.description();
     $('light-label').textContent=p.light.charAt(0).toUpperCase()+p.light.slice(1);
-    document.getElementById('light-icon')!.setAttribute('href',p.light==='daylight'?'#i-sun':'#i-evening');
+    $('light-toggle').setAttribute('aria-description',`Current light is ${p.light}. Press L to switch.`);
+    const icon=$(`preset-${p.light}`).querySelector('use')!;
+    $('light-icon').setAttribute('href',icon.href.baseVal);
     for(const preset of lights) {
       const button=$(`preset-${preset}`);button.classList.toggle('selected',p.light===preset);button.setAttribute('aria-pressed',String(p.light===preset));
     }

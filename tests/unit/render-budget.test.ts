@@ -207,6 +207,36 @@ describe('visibility and detail budgets',()=>{
     pass.dispose();
   });
 
+  it('moves the shadows with the moon and restores the daylight projection and fill',()=>{
+    const air=new Atmosphere(new THREE.Scene(),()=>new THREE.Texture());
+    const light=air.light,clouds=new CloudShade(light);
+    const draw=vi.fn(),device={setRenderTarget:vi.fn(),render:draw} as unknown as THREE.WebGLRenderer;
+    light.skyMap.value!.image={width:1024,height:256};
+    clouds.render(device,true);
+    const day=light.sunDirection.value.clone(),intensity=air.sun.intensity;
+    air.setPreset('evening');
+    const revision=air.landscapeRevision;
+    air.setPreset('night');
+    clouds.render(device,true);
+    expect(air.landscapeRevision).toBeGreaterThan(revision);
+    expect(light.night.value).toBe(true);
+    expect(light.dusk.value).toBe(0);
+    expect(light.cloudStrength.value).toBe(0);
+    expect(light.fillTint.value.b).toBeGreaterThan(light.fillTint.value.r);
+    expect(air.sun.intensity).toBeLessThan(intensity);
+    expect(light.sunDirection.value.equals(day)).toBe(false);
+    const moon=air.sun.position.clone().sub(air.sun.target.position).normalize();
+    expect(moon.distanceTo(light.sunDirection.value)).toBeLessThan(1e-6);
+    air.setPreset('daylight');
+    clouds.render(device,true);
+    expect(light.night.value).toBe(false);
+    expect(light.fillTint.value.toArray()).toEqual([1,1,1]);
+    expect(light.sunDirection.value).toEqual(day);
+    expect(light.cloudStrength.value).toBe(clouds.strength);
+    expect(draw).toHaveBeenCalledOnce();
+    clouds.dispose();air.dispose();
+  });
+
   it('projects the loaded sky once and shares its footprint until the sky or light changes',()=>{
     const light=new Radiance(),clouds=new CloudShade(light);
     const draw=vi.fn();
@@ -568,7 +598,9 @@ describe('photographic pipeline',()=>{
     expect(frames[2]).toBeCloseTo(jitter[1][0]*2/1000);
     expect(renders.filter(v=>v==='Visible solar disc')).toHaveLength(3);
     expect(renders.filter(v=>v==='Anamorphic bloom pyramid')).toHaveLength(12);
-    air.setPreset('evening');renderer.render(184);
+    air.setPreset('evening');
+    expect(renderer.sampleCount).toBe(0);
+    renderer.render(184);
     expect(renderer.samples).toBe(1);
     renderer.resize(1440,900);
     expect(renderer.samples).toBe(0);
