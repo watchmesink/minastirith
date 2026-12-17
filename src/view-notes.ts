@@ -58,6 +58,7 @@ const notes:Record<string,string>={
   'kings-house':'The royal residence stands behind the Tower Hall. Merethrond lies north of it. The roof lantern, windows and small courts are interpretations.',
   tree:'The old White Tree still stands by the fountain, leafless, with a broken branch over the water. The new sapling comes later, in Book VI, chapter 5.',
   'seventh-gate':'The east-facing gate bears the head of a crowned king. The carving here borrows the swept wings and high crown from Tolkien’s sketch in Letter 211.',
+  'prow-passage':'Follow the dark bands through the arch south of the Seventh Gate. They lead around the cutting to the stone seat at the prow. The position and form of this small gate are inferred.',
   prow:'The edge of the rock projects east like a ship’s keel. Five lower streets pass through it. The first circle remains open across its foot.',
   healing:'The wards and their lawns lie on the south of the sixth circle, close to the Citadel gate. The garden looks south and east, as in Book VI, chapter 5.',
   hallows:'The Silent Street runs west among pale domes and stone figures. The House of the Stewards has a great dome. The ribbing and the individual tomb sites are inferred.',

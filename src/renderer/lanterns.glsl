@@ -1,6 +1,8 @@
 // A lamp index and 90 x 90 spherical depth map per emitter, generated
 // by scripts/lanterns.mjs. All records and offsets count RGB texels.
 uniform highp sampler2D lamplight;
+uniform vec3 counterLamps[9];
+uniform vec4 marketBounds;
 ivec3 lampBytes(int k){
   return ivec3(255.*texelFetch(lamplight,ivec2(k%1024,k/1024),0).rgb+.5);
 }
@@ -23,12 +25,26 @@ float flameShadow(int id,vec3 ray,float distanceToLight,float cosine){
   return mix(mix(shadeAt(t,ij,dist),shadeAt(t,ij+ivec2(1,0),dist),f.x),
              mix(shadeAt(t,ij+ivec2(0,1),dist),shadeAt(t,ij+ivec2(1),dist),f.x),f.y);
 }
-vec3 lamplitSurface(vec3 p,vec3 n,vec3 eye,vec3 albedo,float roughness,vec3 light,float evening){
+vec3 lamplitSurface(vec3 p,vec3 n,vec3 eye,vec3 albedo,float roughness,vec3 light){
+  // Portable lamps share the positions of their glass in the market.
+  // Their short pools end at the counter top and never reach the next stall.
+  if(night&&distance(p,marketBounds.xyz)<marketBounds.w){
+    for(int i=0;i<9;i++){
+      vec3 delta=counterLamps[i]-p;
+      float d2=dot(delta,delta);
+      if(d2>=10.24)continue;
+      float falloff=(1.-smoothstep(.17,.24,delta.y))*(1.-smoothstep(2.,10.24,d2));
+      float diffuse=.105+.895*max(0.,dot(n,delta)*inversesqrt(d2+.001));
+      light+=albedo*vec3(1.,.51,.18)*(.69*diffuse*falloff/(d2+.113));
+    }
+  }
   if(textureSize(lamplight,0).x<1024)return light;
   vec3 origin=vec3(336.,6.,336.);
   ivec3 cell=ivec3(floor((p+origin)/5.25));
   if(any(lessThan(cell,ivec3(0)))||any(greaterThanEqual(cell,ivec3(128,48,128))))return light;
-  float fade=1.-smoothstep(144.,268.,dot(eye,eye)/268.);
+  // Keep the pools of light along the terraces visible from the valley.
+  float fade=night?1.-smoothstep(900.,1800.,dot(eye,eye)/1800.):
+                   1.-smoothstep(144.,268.,dot(eye,eye)/268.);
   if(fade<=0.)return light;
   ivec3 head=lampBytes(cell.x+128*(cell.z+128*cell.y));
   int count=head.z%16;
@@ -38,7 +54,7 @@ vec3 lamplitSurface(vec3 p,vec3 n,vec3 eye,vec3 albedo,float roughness,vec3 ligh
   for(int i=0;i<12;i++){
     if(i>=count)break;
     ivec3 index=lampBytes(start+i);
-    if(index.z==0&&evening<.5)continue;
+    if(index.z==0&&!night&&dusk<.5)continue;
     int id=index.x+256*index.y;
     int rec=786432+id*3;
     vec3 centre=vec3(lampBytes(rec)+lampBytes(rec+1)*256)/96.-origin;
@@ -66,6 +82,6 @@ vec3 lamplitSurface(vec3 p,vec3 n,vec3 eye,vec3 albedo,float roughness,vec3 ligh
   float cover=smoothstep(191.,195.,p.y)*(1.-smoothstep(210.,215.,p.y))*
               (1.-smoothstep(97.,105.,p.x))*(1.-smoothstep(24.,32.,abs(p.z)))*
               smoothstep(36.,48.,p.x);
-  float strength=mix(mix(1.82,2.68,evening),3.17,cover);
+  float strength=mix(night?3.48:mix(1.82,2.68,dusk),3.17,cover);
   return light+sum*vec3(1.,.496,.169)*fade*strength;
 }

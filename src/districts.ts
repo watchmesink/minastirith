@@ -40,6 +40,7 @@ export interface CityPlan {
   spur:Point[];
   towers:[number,number,number][];
   lane:Point[];
+  prowWalk:Point[];
 }
 export const plan=layout as unknown as CityPlan;
 export const numerals=['I','II','III','IV','V','VI','VII'];

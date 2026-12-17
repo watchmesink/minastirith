@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { Vector3 } from 'three';
 import { CollisionWorld } from '../../src/collision';
-import { preparePath, travel } from '../../src/population-path';
+import { preparePath, travel, type PopulationPath } from '../../src/population-path';
 import { BenchmarkFlight } from '../../src/benchmark';
 import { compose, sequence } from '../../src/tour';
 import { address, houseId, houseView, plots, plan } from '../../src/districts';
@@ -95,7 +95,7 @@ describe('exported city collision',()=>{
     const p=new Vector3(),tangent=new Vector3(),probe=new Vector3();
     let total=0;
     for(const item of data.paths){
-      if(!/^(street-|cross-lane-|yard-|stable-apron|market-errands|grand-route|errand-riders|east-road|harlond-wharf|pier-guard-round)/.test(item.id))continue;
+      if(!/^(street-|cross-lane-|yard-|stable-apron|market-errands|grand-route|errand-riders|east-road|harlond-wharf|pier-guard-round|pier-guard-messages)/.test(item.id))continue;
       const agents=data.agents.filter((a:{path:string})=>a.path===item.id);
       const lanes=new Set<number>(agents.map((a:{lane?:number})=>a.lane??0));
       for(const width of lanes){
@@ -573,10 +573,43 @@ describe('exported city collision',()=>{
       expect(Math.hypot(p.x-x,p.z-z),`tower at ${x}, ${z}`).toBeGreaterThan(radius*.84);
     }
   });
+  it('walks from the end of the ascent past the fountain to the prow seat and back',()=>{
+    const {paths,agents}:{paths:PopulationPath[];agents:{path:string;lane:number}[]}=
+      JSON.parse(readFileSync('public/population.json','utf8'));
+    const ascent=paths.find(p=>p.id==='grand-route')!.points;
+    const watch=paths.find(p=>p.id==='pier-guard-messages')!;
+    const outward=watch.points.slice(0,watch.points.length/2+1);
+    expect(outward.map(([x,,z])=>[x,z])).toEqual(plan.prowWalk);
+    expect(outward[0][0]).toBeLessThan(60);
+    expect(outward.at(-1)![0]).toBeGreaterThan(240);
+    const points:PopulationPath['points']=[ascent[ascent.length/2],...outward,[245,213.45,0]];
+    const eye=new Vector3(),next=new Vector3();
+    const foot=new CollisionWorld(manifest.bounds,.05);
+    foot.loadIndex(index);
+    eye.fromArray(points[0]);eye.y+=1.64;
+    expect(world.intersects(eye)).toBe(false);
+    for(const point of [...points.slice(1),...points.slice(0,-1).reverse()]){
+      next.fromArray(point);next.y+=1.64;
+      expect(world.move(eye,next.clone().sub(eye)),String(point)).toBe(false);
+      expect(eye.distanceTo(next)).toBeLessThan(.001);
+    }
+    // Sample the centreline up to the seat as well as both guard lanes
+    // and their return arcs. The central strip rises 20 mm above the flags.
+    const walk=preparePath({id:'court-to-seat',points,closed:false});
+    const patrol=preparePath(watch,agents.find(a=>a.path===watch.id)!.lane);
+    const p=new Vector3(),tangent=new Vector3(),drop=new Vector3(0,-.35,0);
+    for(const route of [walk,patrol])for(let s=0;s<route.total;s+=.16){
+      travel(route,s,p,tangent);
+      const probe=p.clone();probe.y+=.21;
+      expect(foot.move(probe,drop),String(p.toArray())).toBe(true);
+      expect(Math.abs(probe.y-p.y-.052)).toBeLessThan(.022);
+    }
+  });
+
   it('keeps the watch above the prow on the actual paving, clear of the cutting and cornice',()=>{
     const data=JSON.parse(readFileSync('public/population.json','utf8'));
-    const routes=data.paths.filter((s:{id:string})=>s.id.startsWith('pier-guard-'));
-    expect(routes).toHaveLength(15);
+    const routes=data.paths.filter((s:{id:string})=>/^pier-guard-(post|round)/.test(s.id));
+    expect(routes).toHaveLength(14);
     for(const {points,id} of routes){
       const a=new Vector3(...points[0]),b=new Vector3(...(points[1]??points[0]));
       for(let k=0;k<=(points.length>1?54:0);k++){

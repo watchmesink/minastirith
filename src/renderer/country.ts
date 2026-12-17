@@ -222,12 +222,12 @@ void main(){
 
 const fragment=`
 ${common}
+${skyGLSL}
 ${atmosphere}
 ${heath}
 ${contour}
 ${watercourse}
 uniform sampler2D meadow,gravel;
-${skyGLSL}
 ${cloudSampling}
 ${bankHorizon}
 uniform float flowTime;
@@ -257,7 +257,7 @@ void main(){
   vec3 sky=mix(vec3(.215,.275,.389),vec3(.277,.245,.307),dusk)*(.6+.43*up.y);
   float intensity=mix(mix(2.096,1.703,1.-smoothstep(.22,.47,sunDirection.y)),1.646,dusk);
   light*=sunThroughCloud(vec3(p.x,h,p.y),sunDirection);
-  vec3 colour=land*(sky+sunTint*light*intensity);
+  vec3 colour=land*(sky*fillTint+sunTint*light*intensity);
   vec2 course=riverBeyond(p.y);
   float river=abs(p.x-course.x)*inversesqrt(1.+course.y*course.y);
   float width=max(33.,min(315.,fwidth(river)));
@@ -266,7 +266,7 @@ void main(){
     float lateral=(p.x-course.x)*inversesqrt(1.+course.y*course.y);
     float gloss,flash;
     vec3 reflected=riverSky(vec3(p.x,-4.7,p.y),look,lateral,flowTime,1.,gloss,flash);
-    vec3 water=mix(vec3(.024,.069,.079),reflected,gloss);
+    vec3 water=mix(vec3(.024,.069,.079)*fillTint,reflected,gloss);
     water+=sunTint*flash*(.8+6.8*pow(max(0.,1.+look.y),5.));
     colour=mix(colour,water,surface);
   }
@@ -287,8 +287,7 @@ export function outerCountry(l:Radiance,field:THREE.Texture,meadow:THREE.Texture
   const material=new THREE.ShaderMaterial({
     name:'Anórien and the vales of Gondor',vertexShader:vertex,fragmentShader:fragment,
     uniforms:{tiles:{value:1},tileList:{value:selector.active},countryDetail:{value:0},
-      sunDirection:l.sunDirection,sunTint:l.sunTint,horizon:l.horizon,dusk:l.dusk,
-      cloudMap:l.cloudMap,cloudStrength:l.cloudStrength,
+      ...l.lightUniforms,cloudMap:l.cloudMap,cloudStrength:l.cloudStrength,
       riverLight:l.riverLight,flowTime:l.time,skyMap:l.skyMap,skyAngles:l.skyAngles,cumulusMap:l.cumulusMap,
       country:{value:field},meadow:{value:meadow},gravel:{value:gravel}},
     depthWrite:false,side:THREE.DoubleSide,

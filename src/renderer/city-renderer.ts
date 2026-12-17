@@ -14,6 +14,7 @@ import { HallProbe } from './hall';
 import { CloudShade, cloudSampling } from './clouds';
 import { RoofHorizon, StreetShadow, ValleyShadow, PlanarReflection } from './secondary';
 import { depthGLSL } from './depth';
+import { lightUniforms } from './radiance';
 import { ScreenPass, surface } from './pass';
 import { primeFlight } from './preflight';
 import airPathGLSL from './atmospheric-path.glsl?raw';
@@ -164,15 +165,15 @@ export class CityRenderer {
     this.mirror=new PlanarReflection(type);
     this.windows=new WindowReflections(type,blockers);
     this.hall=new HallProbe(type);
-    this.market=new MarketProbe(type);
+    this.market=new MarketProbe(type,scene,air.light);
     this.lens=new Lens(type,air.light);
     this.clouds=new CloudShade(air.light);
     if(final)this.spray=new FountainSpray(scene,air.light);
-    const source=depthGLSL+cloudSampling+airPathGLSL+resolveGLSL;
+    const source=depthGLSL+lightUniforms+cloudSampling+airPathGLSL+resolveGLSL;
     const uniforms={
       cloudMap:air.light.cloudMap,cloudStrength:air.light.cloudStrength,
-      ...this.uniforms,...this.crowd.uniforms,sunDirection:air.light.sunDirection,sunTint:air.light.sunTint,
-      horizon:air.light.horizon,dusk:air.light.dusk,hallLit:air.light.hallLit,woodland:air.light.woodland,
+      ...this.uniforms,...this.crowd.uniforms,...air.light.lightUniforms,
+      hallLit:air.light.hallLit,woodland:air.light.woodland,
     };
     this.resolve=new ScreenPass('Aerial perspective and temporal resolve',source,uniforms);
     this.lit=surface('Illuminated moving samples',type);
@@ -203,7 +204,12 @@ export class CityRenderer {
     this.lens.openShutter(samples);
   }
   get targetSamples():number{return this.quality==='low'||!this.hdr?1:this.quality==='high'?16:8;}
-  get sampleCount():number{return this.moving?0:Math.min(this.targetSamples,this.samples||1);}
+  get sampleCount():number{
+    // A light switch can happen between frames. The last exposure still
+    // belongs to the previous sky until render() starts a new accumulation.
+    if(this.moving||this.revision!==this.air.revision)return 0;
+    return Math.min(this.targetSamples,this.samples||1);
+  }
   async warmUp(root:THREE.Object3D=this.scene):Promise<void>{
     // Compile the offscreen linear variants that the eye actually draws.
     const previous=this.device.getRenderTarget();

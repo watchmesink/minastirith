@@ -61,8 +61,6 @@ function animatedMaterial(time:THREE.IUniform,portraits?:THREE.Texture,linen?:TH
         normal=linenBump(-vViewPosition,normal,bolt.b*textile+portraitDetail.z);
       `)
       .replace('#include <opaque_fragment>',`
-        float nap=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
-        outgoingLight+=textile*nap*(diffuseColor.rgb*.112+.064*outgoingLight);
         #include <opaque_fragment>
         gl_FragColor.a=0.;`);
     shader.vertexShader=shader.vertexShader
@@ -245,7 +243,7 @@ export class LifeSystem {
       this.shadow.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.group.add(this.shadow);
     }
     if(data.chimneys?.length){
-      this.smoke=hearths(data.chimneys,this.uniform);
+      this.smoke=hearths(data.chimneys,this.uniform,light?.fillTint);
       this.group.add(this.smoke);
     }
     this.scene.add(this.group);

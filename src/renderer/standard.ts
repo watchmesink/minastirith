@@ -89,7 +89,7 @@ export function shadeStandard(shader:WebGLProgramParametersWithUniforms):void {
       vec2 weave=linenUV*vec2(486.12,313.16);
       float warp=dot(cos(weave+1.3*cos(weave.yx*.126))*(1.-smoothstep(vec2(.37),vec2(2.8),fwidth(weave))),vec2(.024,.016));
       outgoingLight*=1.+thread+warp-.074*hem;
-      outgoingLight+=diffuseColor.rgb*linen*(.149*horizon+.173*rim+
+      outgoingLight+=diffuseColor.rgb*linen*(.149*horizon+.173*rim*fillTint+
         sunTint*transmitted*(1.-.48*hem));
       #include <opaque_fragment>`);
 }

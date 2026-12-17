@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/'scripts'), str(ROOT/'assets/source')]
 
 import circles as c
+import citadel
 import masonry
 import oriels
 from spatial import pieces
@@ -99,3 +100,12 @@ class OrielStudy(unittest.TestCase):
             self.assertFalse(blocked(tri,(0,3.38,.732),(0,3.38,-4.97)),i)
             self.assertTrue(blocked(tri,(0,3.719,.732),(0,3.719,-4.97)))
             self.assertTrue(blocked(tri,(1.09,3.29,.732),(1.09,3.29,-4.97)))
+
+        # A separate passage reaches the prow beside the Seventh Gate.
+        # Check both reveals, the head of the arch and the flanking wall.
+        tri=faces(6,citadel.POSTERN_ANGLE,citadel.COURT_Y)
+        for x in (-1.72,0,1.72):
+            for h in (.39,1.63,2.67):
+                self.assertFalse(blocked(tri,(x,h,-5.15),(x,h,1.25)),(x,h))
+        for x,h in ((0,5.48),(-2.4,1.63),(2.4,1.63)):
+            self.assertTrue(blocked(tri,(x,h,-5.15),(x,h,1.25)),(x,h))

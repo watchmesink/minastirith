@@ -69,7 +69,10 @@ try{
   console.log('Atlas',photos);
   assert.equal(photos.pairs,25);assert.equal(photos.documents,4);
   assert.equal(photos.documentLinks,expectedLinks.length);
-  assert.ok(photos.plates>=76&&photos.font);
+  assert.ok(photos.plates>=78&&photos.font);
+  await page.locator('#sun [data-mode=night]').click();
+  await page.locator('#cover').evaluate(img=>img.decode());
+  assert.equal(await page.locator('#open-city').evaluate(a=>a.href),city+'?view=arrival&light=night');
   for(const name of files){
     const source=await readFile(join(platesDir,name));
     assert.equal(plateHashes[name],createHash('sha256').update(source).digest('hex'),name);
@@ -116,6 +119,7 @@ try{
   await page.locator('#plan-dialog .plan-key[data-site="2"]').click();
   await page.locator('#plan-visit').click();
   for(const id of ['merethrond','tree','throne','house-013','brook','watch']){
+    if(id==='watch')await page.evaluate(()=>window.__MINAS__.setLight('night'));
     if(id!=='merethrond')await page.evaluate(id=>window.__MINAS__.visit(id,true),id);
     await page.waitForFunction(id=>{
       const a=window.__MINAS__;
@@ -123,17 +127,19 @@ try{
     },id,{timeout:90000});
     const view=await page.evaluate(()=>{
       const a=window.__MINAS__;
-      return {id:a.currentView.id,clipped:a.collision.intersects(a.camera.position),
+      return {id:a.currentView.id,light:a.options.light,clipped:a.collision.intersects(a.camera.position),
         glError:a.renderer.getContext().getError(),resolution:a.stats.resolution,
         detail:a.detailReady,districts:a.stats.loadedSectors,samples:a.pipeline.sampleCount};
     });
     console.log('Scene',view.id,view.samples,view.glError);
     assert.ok(!view.clipped&&!view.glError&&view.detail);
+    if(id==='watch')assert.equal(view.light,'night');
     views.push(view);
     if(process.env.MINAS_OUT)await page.screenshot({path:join(process.env.MINAS_OUT,'offline-'+id+'.png')});
   }
   await page.keyboard.press('v');
   await page.waitForFunction(()=>window.__MINAS__.tour?.elapsed>.25,null,{timeout:45000});
+  assert.equal(await page.evaluate(()=>window.__MINAS__.options.light),'night');
   await page.keyboard.press('Space');
   assert.ok(await page.evaluate(()=>window.__MINAS__.tour?.paused));
   await page.keyboard.press('Escape');

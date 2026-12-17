@@ -1,6 +1,37 @@
 import { test,expect } from '@playwright/test';
 import sharp from 'sharp';
 
+test('night keeps a cool sky, a visible moon and warm windows, then returns to daylight',async({page})=>{
+  await page.setViewportSize({width:960,height:600});
+  await page.goto('/?view=watch&light=night&hud=off');
+  const capture=async()=>{
+    await page.waitForFunction(()=>window.__MINAS__?.detailReady&&window.__MINAS__.readyToCapture);
+    // The scene can finish accumulating while the loading screen still fades.
+    await expect(page.locator('#loading')).toBeHidden();
+    expect(await page.evaluate(()=>window.__MINAS__!.renderer.getContext().getError())).toBe(0);
+    return sharp(await page.screenshot()).removeAlpha().raw().toBuffer();
+  };
+  const night=await capture();
+  await expect(page.locator('#light-label')).toHaveText('Night');
+  let amber=0,moon=0,blue=0;
+  for(let i=0;i<night.length;i+=3){
+    const r=night[i],g=night[i+1],b=night[i+2];
+    blue+=b-r;
+    if(i<night.length*.16&&Math.min(r,g,b)>180)moon++;
+    if(i>night.length*.4&&r>125&&r>b*1.45&&g>60)amber++;
+  }
+  expect(blue/(night.length/3)).toBeGreaterThan(10);
+  expect(moon).toBeGreaterThan(10);
+  expect(amber).toBeGreaterThan(150);
+  await page.keyboard.press('l');
+  await page.keyboard.press('l');
+  await expect(page).toHaveURL(/light=daylight/);
+  const day=await capture();
+  const mean=(rgb:Buffer)=>rgb.reduce((sum,c)=>sum+c,0)/rgb.length;
+  expect(mean(night)).toBeGreaterThan(15);
+  expect(mean(night)).toBeLessThan(.65*mean(day));
+});
+
 test('keeps the same valley, shadows and pool with or without EXT_clip_control',async({page})=>{
   const errors:string[]=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -17,6 +48,7 @@ test('keeps the same valley, shadows and pool with or without EXT_clip_control',
         const a=window.__MINAS__;
         return a?.currentView.id===id&&a.detailReady&&a.readyToCapture;
       },view);
+      await expect(page.locator('#loading')).toBeHidden();
       const state=await page.evaluate(()=>{
         const a=window.__MINAS__!,gl=a.renderer.getContext();
         return {supported:!!gl.getExtension('EXT_clip_control'),reversed:a.camera.reversedDepth,

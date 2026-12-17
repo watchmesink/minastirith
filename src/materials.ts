@@ -37,7 +37,6 @@ export class Materials {
   readonly cache = new Map<string, THREE.MeshStandardMaterial>();
   private textures = new Map<string, THREE.Texture>();
   private pending: Promise<unknown>[] = [];
-  private night = false;
   private time = {value:0};
   light!:Radiance;
 
@@ -97,8 +96,7 @@ export class Materials {
     if(key==='vault'){mat.metalness=.63;mat.roughness=.51;}
     if(key==='jewel'){mat.metalness=.34;mat.roughness=.13;}
     if(key==='lamp')mat.emissive.set(0xd88631);
-    // The Citadel's tunnel lamps burn by day as well as by night.
-    if(key==='flame'){mat.emissive.set(0xffa040);mat.emissiveIntensity=1.3;}
+    if(key==='flame')mat.emissive.set(0xffa040);
     if (surfaces[key]) {
       const surface = surfaces[key];
       mat.map = this.texture(`${surface}-color`, true);
@@ -468,21 +466,6 @@ export class Materials {
     divided.forEach(splitDrawCells);
     replaced.forEach(material=>material.dispose());
     textures.forEach(texture=>{if(!sharedTextures.has(texture))texture.dispose();});
-    this.setNight(root,this.night);
-  }
-
-  setNight(root:THREE.Object3D,night:boolean):void {
-    this.night=night;
-
-    root.traverse(object=>{
-      if(!(object instanceof THREE.Mesh))return;
-      for(const value of Array.isArray(object.material)?object.material:[object.material]){
-        const material=value as THREE.MeshStandardMaterial;
-        if(material.name==='MT_glow')material.emissiveIntensity=night?1.8:0;
-        else if(material.name==='MT_lamp')material.emissiveIntensity=night ? .9 : 0;
-        else if(material.name==='MT_flame')material.emissiveIntensity=night ? 2.4 : 1.3;
-      }
-    });
   }
 
   async ready(): Promise<void> { await Promise.allSettled(this.pending); }

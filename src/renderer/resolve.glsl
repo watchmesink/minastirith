@@ -5,8 +5,7 @@ uniform mat4 cameraWorld,previousClip;
 uniform bool reproject, still;
 uniform vec2 offsetUV;
 uniform vec2 clipRange, tanFov, pixel;
-uniform vec3 sunDirection, sunTint, horizon;
-uniform float dusk, historyBlend, reconstruction, woodland;
+uniform float historyBlend, reconstruction, woodland;
 uniform bool ambient, hasHistory,hallLit;
 uniform highp sampler2D peopleDepth;
 uniform mat4 peopleMatrix;
@@ -106,7 +105,7 @@ vec3 scatter(vec3 light,vec3 ray,float shadow) {
   if(hallLit){
     float inside=min(distanceToPoint,47.);
     float lit=inside*(1.-shadow);
-    result=result*exp(-.002*inside)+vec3(.000135,.000134,.000129)*inside;
+    result=result*exp(-.002*inside)+vec3(.000135,.000134,.000129)*fillTint*inside;
     result+=sunTint*lit*(.0026+.007*pow(facing,4.));
   }
   return result;

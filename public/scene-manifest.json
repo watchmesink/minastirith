@@ -1865,6 +1865,24 @@
       "category": "landmark"
     },
     {
+      "id": "prow-passage",
+      "title": "The Prow Passage",
+      "subtitle": "From the Court of the Fountain to the eastern battlement",
+      "position": [
+        68.4,
+        215.28,
+        16.635
+      ],
+      "target": [
+        83.44,
+        215.68,
+        20.84
+      ],
+      "fov": 55,
+      "reference": "reconstruction",
+      "category": "landmark"
+    },
+    {
       "id": "prow",
       "title": "The Prow of the Citadel",
       "subtitle": "The eastward battlement above the Great Gate",
@@ -4291,6 +4309,18 @@
       "reconstruction": true
     },
     {
+      "id": "prow-passage",
+      "name": "The Prow Passage",
+      "viewpoint": "prow-passage",
+      "reference": "reconstruction",
+      "position": [
+        83.44,
+        215.68,
+        20.84
+      ],
+      "reconstruction": true
+    },
+    {
       "id": "prow",
       "name": "The Prow of the Citadel",
       "viewpoint": "prow",
@@ -5701,12 +5731,12 @@
     "reconstruction": "Original reconstruction; not directly shown by primary sources"
   },
   "decodedBytes": {
-    "assets/structure.glb": 79893630,
+    "assets/structure.glb": 80243936,
     "assets/courts.glb": 73542844,
     "assets/landmarks.glb": 79099994,
     "assets/landscape-low.glb": 89053516,
     "assets/city-distant.glb": 19327780,
-    "assets/collision.glb": 104681004,
+    "assets/collision.glb": 104753496,
     "assets/landscape-near.glb": 46346368,
     "assets/farms-and-orchards.glb": 8208768,
     "assets/figures.glb": 1403288,
@@ -5755,12 +5785,12 @@
     "assets/woodland.glb": 6635520
   },
   "assetBytes": {
-    "assets/structure.glb": 24779048,
+    "assets/structure.glb": 24878564,
     "assets/courts.glb": 24304592,
     "assets/landmarks.glb": 24393672,
     "assets/landscape-low.glb": 33791808,
     "assets/city-distant.glb": 6991124,
-    "assets/collision.glb": 28221228,
+    "assets/collision.glb": 28246028,
     "assets/landscape-near.glb": 15760812,
     "assets/farms-and-orchards.glb": 4064376,
     "assets/figures.glb": 746884,

@@ -80,7 +80,7 @@ for(const report of ['plan','views']){
 const plates='comparisons/'+revision;
 await mkdir(join(city,plates),{recursive:true});
 const pairs=(await readdir(join('docs',plates))).filter(f=>f.endsWith('.webp'));
-assert.equal(pairs.length,76);
+assert.equal(pairs.length,78);
 for(const f of pairs)await copyFile(join('docs',plates,f),join(city,plates,f));
 
 sharp.concurrency(3);

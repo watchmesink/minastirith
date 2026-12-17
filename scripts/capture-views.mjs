@@ -10,7 +10,7 @@ const stage=process.argv[2]||'final';
 const selected=process.argv[3]||'arrival,front,overhead,gate,citadel,alley,healing';
 const viewport={width:Number(process.env.MINAS_WIDTH||1680),height:Number(process.env.MINAS_HEIGHT||1050)};
 if(!['final','landmarks','structure'].includes(stage))throw new Error('Unknown stage '+stage);
-if(light&&!['daylight','morning','evening'].includes(light))throw new Error('Unknown lighting '+light);
+if(light&&!['daylight','morning','evening','night'].includes(light))throw new Error('Unknown lighting '+light);
 if(quality&&!['low','balanced','high'].includes(quality))throw new Error('Unknown quality '+quality);
 const zoom=Number(process.env.MINAS_ZOOM??1);
 if(![1,9].includes(zoom))throw new Error('Use 1 or 9 for the telescope.');
@@ -57,7 +57,7 @@ try {
       return {...a.captureContext(),samples:a.pipeline.sampleCount,glError:gl.getError(),
         clipped:a.collision.intersects(a.camera.position)};
     });
-    if(context.clipped||context.glError||context.view!==id||context.zoom!==zoom)errors.push({id,context});
+    if(context.clipped||context.glError||context.view!==id||context.zoom!==zoom||(light&&context.light!==light))errors.push({id,context});
     const file=path.join(folder,prefix+'-'+id+'.png');
     if(process.env.MINAS_HUD==='on')await page.screenshot({path:file});
     else{

@@ -31,7 +31,10 @@ test('loads the city, landmarks, lighting, overhead view and keyboard controls',
   });
   expect(overhead[1]).toBeLessThan(-.999);
   await page.locator('#light-toggle').click();await expect(page.locator('#light-label')).toHaveText('Evening');
-  await page.locator('#light-toggle').click();await expect(page.locator('#light-label')).toHaveText('Daylight');
+  await page.keyboard.press('l');await expect(page.locator('#light-label')).toHaveText('Night');
+  await expect(page.locator('#light-icon')).toHaveAttribute('href','#i-moon');
+  await page.locator('#light-toggle').click();await expect(page.locator('#light-label')).toHaveText('Morning');
+  await page.keyboard.press('l');await expect(page.locator('#light-label')).toHaveText('Daylight');
   await page.keyboard.press('r');await page.waitForFunction(()=>!window.__MINAS__!.flight.transitioning);
   expect((await page.evaluate(()=>window.__MINAS__!.camera.position.toArray()))[0]).toBeCloseTo(640);
   await page.getByRole('button',{name:'Navigation help',exact:true}).focus();await page.keyboard.press('Enter');
@@ -86,12 +89,29 @@ test('resizes correctly, preserves settings, and respects reduced motion',async(
   await page.setViewportSize({width:1280,height:720});
   await expect.poll(()=>page.evaluate(()=>[window.__MINAS__!.canvas.width,window.__MINAS__!.canvas.height])).toEqual([1280,720]);
   await page.getByRole('button',{name:'View settings',exact:true}).click();
+  await page.locator('#preset-night').click();
+  await expect(page.locator('#preset-night')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#preset-daylight')).toHaveAttribute('aria-pressed','false');
   await page.locator('input[name=quality][value=low]').check();
   await page.locator('#resolution-scale').focus();await page.keyboard.press('Home');
   for(let i=0;i<3;i++)await page.keyboard.press('ArrowRight');
   await expect.poll(()=>page.evaluate(()=>[window.__MINAS__!.canvas.width,window.__MINAS__!.canvas.height])).toEqual([1024,576]);
   await page.keyboard.press('Escape');await page.reload();await ready(page);
   expect(await page.evaluate(()=>({quality:window.__MINAS__!.options.quality,resolution:window.__MINAS__!.options.resolution}))).toEqual({quality:'low',resolution:.8});
+  await expect(page.locator('#light-label')).toHaveText('Night');
+  await page.getByRole('button',{name:'Places',exact:true}).click();
+  await page.locator('[data-view="gate"]').click();
+  await expect(page.locator('#view-title')).toHaveText('The Great Gate');
+  await expect(page.locator('#light-label')).toHaveText('Night');
+  await page.keyboard.press('v');
+  await page.waitForFunction(()=>window.__MINAS__!.tour?.index===0);
+  await expect(page.locator('#light-label')).toHaveText('Night');
+  await page.keyboard.press('Escape');
+  await page.goto('/?view=riverbank&light=evening');await ready(page);
+  await expect(page.locator('#light-label')).toHaveText('Evening');
+  await page.keyboard.press('l');
+  await expect(page.locator('#view-description')).toContainText('Moonlight');
+  await expect(page).toHaveURL(/light=night/);
 });
 
 test('shows a recoverable error for an essential scene asset',async({page})=>{

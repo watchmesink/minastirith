@@ -167,12 +167,17 @@ if(flagstone>.001){
   float curl=abs(scroll-.57*abs(sin(lobes))*(.89+.11*cos(lobes*2.)));
   float loop=(1.-smoothstep(.047,.084+stroke,curl))*min(1.,.117/stroke);
   float rim=1.-smoothstep(.112,.157+stroke,abs(distanceToTree-19.28));
-  float sides=abs(abs(plan.y)-5.22);
+  const float halfWay=5.22;
+  float sides=abs(abs(plan.y)-halfWay);
   float way=1.-smoothstep(.116,.161+pixel.y,sides);
   way*=(1.-walk)*step(0.,plan.x)*smoothstep(19.18,19.42,distanceToTree)*min(1.,.33/pixel.y);
   float outline=max(border,rim*min(1.,.31/stroke)*.67);
   float line=clamp(max(outline,way)+.326*band,0.,1.);
-  flag*=mix(vec3(1.),vec3(.31,.408,.454),line);
+  // The postern path joins the south edge of the axial walk. Lay one
+  // course of dark stone where its bands meet the existing inlay.
+  vec3 inlay=mix(vec3(1.),vec3(.31,.408,.454),line);
+  if(plan.y>=halfWay)inlay=min(inlay,vColor.rgb);
+  flag*=inlay;
   flag=mix(flag,vec3(.162,.18,.191)*occlusion,loop*band*.78);
   diffuseColor.rgb=mix(diffuseColor.rgb,flag,flagstone);
 }

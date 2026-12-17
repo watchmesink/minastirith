@@ -910,7 +910,8 @@ def citadel_wall(b,solid,quarters=None):
         circles.ring_floor(batch,r-3,r-4.6,h-.08,bottom,a0=-PI,a1=PI,outer=False)
     from escarpment import facing
     facing(b,solid,6,r-3)
-    segments=round(r*TAU/3.5);gap=5.8/r
+    segments=citadel.WALL_BAYS;gap=5.8/r
+    citadel.prow_postern(citadel_kit(),b,solid)
     piers=masonry.gallery_supports(r,segments)
     import bearings
     footings=Batch() if quarters is not None else b
@@ -922,8 +923,15 @@ def citadel_wall(b,solid,quarters=None):
         mid=(a+c)/2
         masonry.gallery_base(b,solid,r,a,c,h)
         if abs(mid-gate)<gap:continue
+        # Open only the two bays flanking the passage axis. Keep the
+        # entire parapet and sentry walk above its load-bearing arch.
+        postern=abs(mid-citadel.POSTERN_ANGLE)<TAU/segments
         for mesh in (b,solid):
-            circles.arc_box(mesh,r-4,r,a,c,h-.09,h+wall_h,'stone',faces='oit')
+            if postern:
+                posterns.masonry(mesh,6,a,c,angle=citadel.POSTERN_ANGLE,
+                                 half_width=citadel.POSTERN_HALF,spring=citadel.POSTERN_SPRING)
+            else:
+                circles.arc_box(mesh,r-4,r,a,c,h-.09,h+wall_h,'stone',faces='oit')
         length=(c-a)*r
         wall_top=h+wall_h
         walk=wall_top+circles.WALL_WALK
@@ -942,7 +950,7 @@ def citadel_wall(b,solid,quarters=None):
         if j%14==4 and all(abs(math.remainder(t-mid,TAU))*r>11
                             for t in (*citadel.TOWER_ANGLES,0.)):
             circles.pennon(b,radial(r-.409,mid,walk+1.972),0,1.021,white=True)
-        if j%3==1 and bearings.distance(mid)>3.19:
+        if not postern and j%3==1 and bearings.distance(mid)>3.19:
             light=Batch()
             masonry.lancet(light,0,-1.49,.026,.68,2.82,light=j%7==0)
             b.append(light,radial(r,mid,h+wall_h*.52),PI/2-mid)

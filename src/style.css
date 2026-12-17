@@ -213,7 +213,7 @@ dialog[open] { animation: reveal .18s both }
 fieldset { padding: 0; border: 0; min-width: 0; margin: 19px 0 }
 legend { font-size: 10px; display: block; width: 100%; padding: 0; margin-bottom: 9px; color: var(--muted); letter-spacing: .14em }
 legend output { float: right; text-transform: none; color: var(--white); font-variant-numeric: tabular-nums; letter-spacing: .04em }
-.choice-row, .quality-options { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: stretch; gap: 3px; padding: 3px; border-radius: 8px; background: #030f146b; border: 1px solid var(--line) }
+.choice-row, .quality-options { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: stretch; gap: 3px; padding: 3px; border-radius: 8px; background: #030f146b; border: 1px solid var(--line) }
 .choice, .quality-options label { position: relative; height: 37px; border-radius: 5px; text-align: center; gap: 6px; font-size: 12.5px; font-weight: 500; line-height: 37px }
 .choice svg { width: 17px }
 .choice:hover,.quality-options label:hover { background: #fff1 }

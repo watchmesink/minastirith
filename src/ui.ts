@@ -123,7 +123,7 @@ export class Interface {
       if(app.tour&&!app.tour.paused)this.revealTour();
     },events);
     $('photo').onclick=()=>void this.photograph();
-    $('light-toggle').onclick=()=>this.light(app.options.light==='daylight'?'evening':'daylight');
+    $('light-toggle').onclick=()=>this.light(lights[(lights.indexOf(app.options.light)+1)%lights.length]);
     for(const preset of lights)$(`preset-${preset}`).onclick=()=>this.light(preset);
     for(const [id,key] of [['adaptive','adaptive'],['use-optics','optics']] as const){
       const control=$<HTMLInputElement>(id);
@@ -426,6 +426,12 @@ export class Interface {
     }
   }
 
+  private description():void {
+    const view=this.app.currentView;
+    const night=this.app.options.light==='night';
+    $('view-description').textContent=night&&view.id==='riverbank'?'Moonlight among the reeds of the western bank':
+      night&&view.id==='afterglow'?'Stars above the Tower of Ecthelion':view.subtitle;
+  }
   private view(view:Viewpoint):void {
     $('view-title').textContent=view.title;
     $('tour-title').textContent=view.title;
@@ -433,7 +439,7 @@ export class Interface {
       $<HTMLButtonElement>('tour-prev').disabled=this.app.tour.index<=0;
       $<HTMLButtonElement>('tour-next').disabled=this.app.tour.index>=sequence.length-1;
     }
-    $('view-description').textContent=view.subtitle;
+    this.description();
     const index=address(view.id),home=plots[index];
     const number=home?index+1:this.app.manifest.viewpoints.findIndex(v=>v.id===view.id)+1;
     const total=home?plots.length:this.app.manifest.viewpoints.length;
@@ -481,7 +487,8 @@ export class Interface {
       mindolluin:'THE WHITE MOUNTAINS',causeway:'THE RAMMAS ECHOR',osgiliath:'THE RIVER CROSSING',
       harlond:'THE LOWER ANDUIN',orchard:'THE PELENNOR',riverbank:'THE ANDUIN',palace:'THE CITADEL',
       guesthouse:'FIRST CIRCLE · RATH CELERDAIN',messengers:'SIXTH CIRCLE · THE RIDERS’ LODGINGS',
-      'seventh-gate':'SEVENTH CIRCLE · THE CITADEL GATE',prow:'SEVENTH CIRCLE · THE EASTERN BATTLEMENT',
+      'seventh-gate':'SEVENTH CIRCLE · THE CITADEL GATE','prow-passage':'SEVENTH CIRCLE · THE SOUTH POSTERN',
+      prow:'SEVENTH CIRCLE · THE EASTERN BATTLEMENT',
       throne:'SEVENTH CIRCLE · THE TOWER HALL','high-court':'SEVENTH CIRCLE · THE HIGH COURT','kings-house':'SEVENTH CIRCLE · ROYAL RESIDENCE',citadel:'SEVENTH CIRCLE · THE CITADEL',tree:'SEVENTH CIRCLE · THE WHITE TREE',gate:'FIRST CIRCLE · THE GREAT GATE',healing:'SIXTH CIRCLE · SOUTHERN GARDENS',hallows:'THE HALLOWS · RATH DÍNEN','fen-hollen':'SIXTH CIRCLE · FEN HOLLEN',shoulder:'THE HILL OF GUARD · RATH DÍNEN',pelennor:'GONDOR · THE PELENNOR',anduin:'GONDOR · THE VALES OF ANDUIN',alley:'FIRST CIRCLE · RECONSTRUCTED STREET','west-walls':'THE HILL OF GUARD · NORTH','south-walls':'THE HILL OF GUARD · SOUTH',market:'THIRD CIRCLE · MARKET SQUARE',potters:'THIRD CIRCLE · THE WORKSHOPS',fountain:'FIRST CIRCLE · THE GATE AVENUE','paved-way':'SECOND CIRCLE · THE PAVED WAY',approach:'GONDOR · THE ROAD FROM THE EAST',stables:'GONDOR · PELENNOR STABLES'};
     $('view-region').textContent=home?'CIRCLE '+numerals[home.level-1]+' · '+(view.id.endsWith('-roof')?'ROOFLINE':'STREET LEVEL'):regions[view.id]||'GONDOR · THIRD AGE 3019';
 
@@ -498,8 +505,11 @@ export class Interface {
   }
   private settings():void {
     const p=this.app.options;
+    this.description();
     $('light-label').textContent=p.light.charAt(0).toUpperCase()+p.light.slice(1);
-    document.getElementById('light-icon')!.setAttribute('href',p.light==='daylight'?'#i-sun':'#i-evening');
+    $('light-toggle').setAttribute('aria-description',`Current light is ${p.light}. Press L to switch.`);
+    const icon=$(`preset-${p.light}`).querySelector('use')!;
+    $('light-icon').setAttribute('href',icon.href.baseVal);
     for(const preset of lights) {
       const button=$(`preset-${preset}`);button.classList.toggle('selected',p.light===preset);button.setAttribute('aria-pressed',String(p.light===preset));
     }

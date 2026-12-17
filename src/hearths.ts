@@ -3,10 +3,10 @@ import type { Vec3 } from './types';
 
 /** A single draw of curved, camera-facing ribbons. Each fire starts at an
  * exported chimney pot. Faster air above the roofs bends the cooling plume. */
-export function hearths(mouths: Vec3[], clock: THREE.IUniform<number>) {
+export function hearths(mouths: Vec3[], clock: THREE.IUniform<number>, fillTint:THREE.IUniform<THREE.Color>={value:new THREE.Color()}) {
   const shape=new THREE.PlaneGeometry(1,1,1,10);
   const material=new THREE.ShaderMaterial({
-    uniforms:{clock},side:THREE.DoubleSide,transparent:true,depthWrite:false,
+    uniforms:{clock,fillTint},side:THREE.DoubleSide,transparent:true,depthWrite:false,
     vertexShader:`
       uniform float clock;
       varying vec2 plume;
@@ -28,6 +28,7 @@ export function hearths(mouths: Vec3[], clock: THREE.IUniform<number>) {
       }`,
     fragmentShader:`
       uniform float clock;
+      uniform vec3 fillTint;
       varying vec2 plume;
       varying float opacity;
       varying float seed;
@@ -48,7 +49,7 @@ export function hearths(mouths: Vec3[], clock: THREE.IUniform<number>) {
         float x=plume.x+(mass-.5)*.49;
         float edge=1.-smoothstep(.0,.82,abs(x));
         float a=edge*opacity*(1.-plume.y)*(1.-plume.y)*(.08+.27*mass);
-        gl_FragColor=vec4(mix(vec3(.29,.26,.23),vec3(.68,.68,.66),plume.y),a);
+        gl_FragColor=vec4(mix(vec3(.29,.26,.23),vec3(.68,.68,.66),plume.y)*fillTint,a);
       }`
   });
   const mesh=new THREE.InstancedMesh(shape,material,mouths.length);

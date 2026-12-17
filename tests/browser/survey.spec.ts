@@ -27,6 +27,7 @@ test('reaches the hall of feasts from its actual footprint and returns to the co
     'The Tower Hall','The King’s House','Merethrond','Court of the Fountain',
     'The Seventh Gate','Northern chamber','The north windows','The guard mess',
     'South cloister','The north way','The buttery','The southern tower','The upper battlement',
+    'The Prow Passage',
   ]);
   await expect(dialog.locator('.plan-contrast image')).toHaveAttribute('href',/city-plan\.webp/);
   await dialog.locator('#plan-shading').click();
@@ -50,6 +51,21 @@ test('reaches the hall of feasts from its actual footprint and returns to the co
   await dialog.locator('#plan-visit').click();
   await settled(page,'second-gate');
   expect(errors).toEqual([]);
+});
+
+test('follows the marked footpath to the prow passage in the Citadel wall',async({page})=>{
+  await page.goto('/?plan=7&light=night');
+  const dialog=page.locator('#plan-dialog');
+  await expect(dialog).toBeVisible({timeout:65000});
+  await dialog.locator('[data-spot="prow-passage"] circle').click();
+  await expect(dialog.locator('#plan-reference')).toHaveText('Reconstruction');
+  await expect(dialog.locator('.plan-lane.selected')).toHaveAttribute('d','M'+plan.prowWalk.map((p:number[])=>p.join(' ')).join('L'));
+  await expect(dialog.locator('[data-spot="lookout"] path')).toHaveAttribute('d','');
+  await dialog.locator('#plan-visit').click();
+  await settled(page,'prow-passage');
+  expect(await page.evaluate(()=>window.__MINAS__!.options.light)).toBe('night');
+  await page.keyboard.press('Shift+M');
+  await expect(dialog.locator('#plan-name')).toHaveText('The Prow Passage');
 });
 
 test('browses plots, vacant courts and roof views in portrait, with stable URL fragments',async({page})=>{
@@ -139,6 +155,11 @@ test('separates map pins on every circle and keeps the seat and the north window
   }
   await dialog.locator('[data-spot="lookout"] circle').click();
   await expect(dialog.locator('#plan-name')).toHaveText('The upper battlement');
+  await expect(dialog.locator('[data-spot="lookout"] path')).toHaveAttribute('d','');
+  await dialog.locator('#plan-reset').click();
+  await dialog.locator('[data-spot="prow-passage"] circle').click();
+  await expect(dialog.locator('#plan-name')).toHaveText('The Prow Passage');
+  await expect(dialog.locator('.plan-lane.selected')).toHaveCount(1);
   await expect(dialog.locator('[data-spot="lookout"] path')).toHaveAttribute('d','');
   await dialog.locator('#plan-reset').click();
   await dialog.locator('[data-spot="north-window"] circle').click();

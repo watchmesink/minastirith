@@ -18,7 +18,9 @@ Every city photograph in the atlas was taken inside the running scene. The upper
 
 ### Light in the valley and under the trees
 
-The upper sky uses a panorama. Distant cumulus clouds come from a [density field](../scripts/cloud-volume.glsl). A [precomputation pass](../scripts/horizon-clouds.mjs) traces view and light rays through the volume. It stores transmittance and three lighting variants for the horizon, along with projections of cloud cover over the valley. The [cloud shader](../src/renderer/clouds.ts) uses the sun’s position and height above the ground. The same lighting informs the solar halo, reflections and air in front of distant objects. As the observer flies, the apparent direction of the clouds changes. Parallax tapers off outside the central area. The weather itself is static.
+During the day the upper sky uses a panorama. Distant cumulus clouds come from a [density field](../scripts/cloud-volume.glsl). A [precomputation pass](../scripts/horizon-clouds.mjs) traces view and light rays through the volume. It stores transmittance and three lighting variants for the horizon, along with projections of cloud cover over the valley. The [cloud shader](../src/renderer/clouds.ts) uses the sun’s position and height above the ground. The same lighting informs the solar halo, reflections and air in front of distant objects. As the observer flies, the apparent direction of the clouds changes. Parallax tapers off outside the central area. The weather itself is static.
+
+At [night](./comparisons/3019.21/night-watch.webp) a [procedural sky](../src/renderer/night-sky.glsl) keeps the stars fixed as the camera turns. The low moon over the Anduin sets the direction of shadows and reflections. Its position and phase are artistic choices. The indirect light and cloud banks reuse the morning channel, the closest of the three baked directions. The renderer gives them a cool, dim tint and disables the daytime cloud shadow projection. Street lamps, lit windows and the [market traders’ oil lamps](../src/renderer/workshop.ts) supply the warm light.
 
 The [forest map](../src/ithilien.ts) is shared by the distant landscape, individual trees and near-ground air. In Ithilien a [lighting pass](../src/occlusion.ts) samples gaps in the canopy along the first 41 m of the visible ray using a depth map from the sun. Integration ends at the nearest surface. The pass uses nine samples in motion and 24 or 32 at rest. A [buffer check](../tests/browser/woods.spec.ts) looks separately for light, shadow and penumbra before moving the camera to the opposite bank and back. Canopy scattering switches off outside the grove. Low quality skips this pass.
 
@@ -94,7 +96,7 @@ The [glaze reflection](../src/renderer/workshop.ts) at the nearest stall combine
 
 The [atlas](./seven-circles.html#compare) presents 25 pairs taken with both viewport and render buffer at 1920 × 1200. Each pair uses the position, target, field of view, lighting and High quality specified in 3019.21. The earlier scene was built from `5544384` and opened from disk in a separate Chrome context. Even new views such as the overhead court therefore have a matching picture of the previous geometry.
 
-The [atlas builder](../scripts/plates.mjs) checks coordinates to 0.01 mm, lens angle, sun preset, actual resolution and collision readiness. Pairs are kept uncropped with no further colour treatment. WebP compression is lossy. Walking phases, birds, wind and water can differ. The records also include 80 camera positions, four portraits, nine additional lighting views and two checks at 9× magnification. Every new view accumulated 16 subframes. See the [camera and conditions table](./validation/views-3019.21.json).
+The [atlas builder](../scripts/plates.mjs) checks coordinates to 0.01 mm, lens angle, light preset, actual resolution and collision readiness. Pairs are kept uncropped with no further colour treatment. WebP compression is lossy. Walking phases, birds, wind and water can differ. The records also include 81 camera positions, four portraits, eleven additional lighting views and two checks at 9× magnification. Every new view accumulated 16 subframes. See the [camera and conditions table](./validation/views-3019.21.json).
 
 ### Reproduction
 
@@ -121,10 +123,12 @@ MINAS_OUT="$out/morning" MINAS_LIGHT=morning \
   node scripts/capture-views.mjs final tree,watch,arrival
 MINAS_OUT="$out/evening" MINAS_LIGHT=evening \
   node scripts/capture-views.mjs final tree,arrival,watch,gate,afterglow,riverbank
+MINAS_OUT="$out/night" MINAS_LIGHT=night \
+  node scripts/capture-views.mjs final tree,watch
 MINAS_OUT="$out/tele" MINAS_LIGHT=daylight MINAS_ZOOM=9 \
   node scripts/capture-views.mjs final north-window,five-leagues
 node scripts/plates.mjs "$out/main" "$out/prior" "$out/portrait" \
-  "$out/morning" "$out/evening" "$out/tele"
+  "$out/morning" "$out/evening" "$out/night" "$out/tele"
 node scripts/view-catalogue.mjs "$out/main"
 npm run standalone
 ```

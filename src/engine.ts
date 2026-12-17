@@ -424,7 +424,10 @@ export class Explorer extends EventTarget {
   }
   private selectView(view:Viewpoint,instant:boolean,light?:LightPreset):void {
     this.currentView=view;this.lastVisit=performance.now();
-    const lighting=this.lightOverride??light??view.light??this.preferredLight;
+    // Keep a night visit in moonlight across the catalogue and tour.
+    // A time specified in the URL still takes precedence over saved settings.
+    const fixed=this.lightOverride??(this.preferredLight==='night'?'night':undefined);
+    const lighting=fixed??light??view.light??this.preferredLight;
     if(lighting!==this.options.light)this.applyLight(lighting);
     this.flight.visit(view,instant);
     if(this.ready){
@@ -487,7 +490,8 @@ export class Explorer extends EventTarget {
   }
   private applyLight(preset:LightPreset):void {
     this.cancelBenchmark?.('The performance flight was cancelled by a lighting change.');
-    this.options.light=preset;this.atmosphere.setPreset(preset);this.materials.setNight(this.content,preset==='evening');
+    this.options.light=preset;
+    this.atmosphere.setPreset(preset);
     this.dispatchEvent(new Event('settingschange'));
   }
   setFilm(changes:Partial<Pick<AppPreferences,'adaptive'|'optics'|'exposure'>>,persist=true):void {

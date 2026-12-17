@@ -10,7 +10,7 @@ from upper_way import street_shift
 from geography import HARLOND, PORT_YAW, east_road
 import random
 from street import WORKSHOPS, SQUARE
-from citadel import COURT_RADIUS, PORTAL_T as CITADEL_PORTAL_T
+from citadel import COURT_RADIUS, PORTAL_T as CITADEL_PORTAL_T, prow_walk
 
 STREET = .025      # paving surface relative to a terrace's nominal height
 COURT = .25        # Citadel court paving above the seventh level
@@ -363,11 +363,14 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
                                   (224.5,9.35),(238.1,3.87))):
             stand('guard',f'pier-guard-post-{side}-{k}',[x,deck,side*z],
                   math.atan2(.58 if k<4 else 1,side*(.73 if k<4 else .24)),scale=1.04)
-        walk=save_path(f'pier-guard-round-{side}',[[111.,deck,side*8.7],[217.,deck,side*8.7]])
+        # Leave the south end of the cutting clear for messengers
+        # turning from the postern onto the central processional way.
+        start=145. if side>0 else 111.
+        walk=save_path(f'pier-guard-round-{side}',[[start,deck,side*8.7],[217.,deck,side*8.7]])
         for k,t in enumerate((.07,.081,.35,.53,.539,.81)):
             add('guard',walk,offset=(t+.18*(side>0))%1,speed=.84,lane=.68,variant=k%3,scale=1.04)
-    save_path('pier-guard-messages',[[138.,deck+.02,0],[233.,deck+.02,0]])
-    for t in (.04,.051,.37,.674,.82):
+    save_path('pier-guard-messages',out_and_back(prow_walk()))
+    for t in (.07,.175,.402,.627,.879):
         add('guard','pier-guard-messages',offset=t,speed=1.15,lane=.82,scale=1.025)
     # The fold turns with each yard. The grazing loop leaves a margin at
     # the open gate and a clear lane past the trough along the far rail.

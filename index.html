@@ -17,7 +17,9 @@
       <symbol id="i-drone" viewBox="0 0 24 24"><path d="m12 3 8 17-8-5-8 5 8-17Zm0 0v12"/></symbol>
       <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z"/></symbol>
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+      <symbol id="i-morning" viewBox="0 0 24 24"><path d="M2 16h20M5 20h14M7 16a5 5 0 0 1 10 0M12 8V2m-3 3 3-3 3 3M3 9l2 2m14 0 2-2"/></symbol>
       <symbol id="i-evening" viewBox="0 0 24 24"><path d="M2 16h20M5 20h14M7 16a5 5 0 0 1 10 0M12 3v3M3 9l2 2m14 0 2-2"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 14.1A9.2 9.2 0 0 1 9.9 3.1a9.2 9.2 0 1 0 11 11Z"/><path d="M17 3v6m-3-3h6"/></symbol>
       <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h7m5 0h4M4 12h2m5 0h9M4 18h10m5 0h1"/><circle cx="13.5" cy="6" r="2.5"/><circle cx="8.5" cy="12" r="2.5"/><circle cx="16.5" cy="18" r="2.5"/></symbol>
       <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.3 7M4 4v6h6"/></symbol>
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
@@ -156,7 +158,12 @@
     <dialog id="settings-dialog" class="panel-dialog settings-dialog" aria-labelledby="settings-title">
       <div class="panel-heading"><p class="eyebrow">CAMERA &amp; RENDERING</p><button class="icon-button close-dialog" aria-label="Close settings"><svg><use href="#i-close"/></svg></button></div>
       <h2 id="settings-title">Scene settings</h2>
-      <fieldset><legend>LIGHT</legend><div class="choice-row"><button class="choice" id="preset-morning" aria-pressed="false"><svg><use href="#i-evening"/></svg>Morning</button><button class="choice selected" id="preset-daylight" aria-pressed="true"><svg><use href="#i-sun"/></svg>Daylight</button><button class="choice" id="preset-evening" aria-pressed="false"><svg><use href="#i-evening"/></svg>Evening</button></div></fieldset>
+      <fieldset><legend>LIGHT</legend><div class="choice-row">
+        <button class="choice" id="preset-morning" aria-pressed="false"><svg><use href="#i-morning"/></svg>Morning</button>
+        <button class="choice selected" id="preset-daylight" aria-pressed="true"><svg><use href="#i-sun"/></svg>Daylight</button>
+        <button class="choice" id="preset-evening" aria-pressed="false"><svg><use href="#i-evening"/></svg>Evening</button>
+        <button class="choice" id="preset-night" aria-pressed="false"><svg><use href="#i-moon"/></svg>Night</button>
+      </div></fieldset>
       <fieldset><legend><label for="exposure">EXPOSURE</label><output id="exposure-value" for="exposure">0 EV</output></legend>
         <input type="range" id="exposure" min="-1.5" max="1.5" value="0" step=".1"/>
       </fieldset>
@@ -214,7 +221,7 @@
             <button class="quiet-button" id="plan-roof" hidden>Above the roof</button>
           </div>
           <div class="plan-legend">
-            <div id="plan-key-court"><span><i class="named"></i>Principal buildings</span><span><i class="plan-tower"></i>Wall towers</span><span><i class="plan-lane"></i>Northern lane</span></div>
+            <div id="plan-key-court"><span><i class="named"></i>Principal buildings</span><span><i class="plan-tower"></i>Wall towers</span><span><i class="plan-lane"></i>Footpaths</span></div>
             <div id="plan-key-houses"><span><i class="low"></i>2–3 floors</span><span><i class="medium"></i>4–5</span><span><i class="high"></i>6–7</span><span><i class="vacant"></i>Silent court</span><span><i class="plan-stair"></i>Stair</span><span><i class="plan-extension"></i>Wing</span></div>
             <p id="plan-method"></p>
             <a id="plan-atlas" target="_blank" rel="noopener" hreflang="en"></a>

@@ -1,4 +1,4 @@
-"""Small passages at the heads of the five paired stairways.
+"""Small passages at the heads of the five paired stairs and onto the prow.
 
 Their existence, siting and decoration are a reconstruction. Each
 intrados is part of the wall itself, on the same curve as the street.
@@ -12,29 +12,29 @@ HALF, SPRING = 1.30, 2.295
 DIVISIONS = 18
 
 
-def offset(level):
-    return asin(HALF/(c.RADII[level]-c.WALL_T))
+def offset(level, half_width=HALF):
+    return asin(half_width/(c.RADII[level]-c.WALL_T))
 
 
-def masonry(b, i, start, end):
+def masonry(b, i, start, end, *, angle=None, half_width=HALF, spring=SPRING):
     """The curtain and soffit use the same opening in both meshes.
 
-    Use a common angular span. The opening flares by at most 4 cm on
-    either side at the outer face, with 2.60 m clear on the inside.
+    A common angular span gives the passage a slight outward flare.
+    The clear width is measured at the inner face of the wall.
     """
     r, h = c.RADII[i], c.HEIGHTS[i]
     inner = r-c.WALL_T
-    mid = c.postern_angle(i)
-    half = offset(i)
+    mid = c.postern_angle(i) if angle is None else angle
+    half = offset(i,half_width)
     top = h+c.WALL_H[i]
     for a,z in ((start,min(end,mid-half)), (max(start,mid+half),end)):
         if a<z:
             c.arc_box(b,inner,r,a,z,h-.1,top,'stone',faces='oit')
     a,z = max(start,mid-half),min(end,mid+half)
-    marks = [mid+asin(HALF*sin(pi*(j/DIVISIONS-.5))/inner) for j in range(1,DIVISIONS)]
+    marks = [mid+asin(half_width*sin(pi*(j/DIVISIONS-.5))/inner) for j in range(1,DIVISIONS)]
     edges = [a]+[t for t in marks if a<t<z]+[z]
     def height(t):
-        return h+SPRING+sqrt(max(0.,HALF**2-(inner*sin(t-mid))**2))
+        return h+spring+sqrt(max(0.,half_width**2-(inner*sin(t-mid))**2))
     def face(radius, u, v):
         repeat = round(tau*radius/4)
         vertices = [(u,height(u)),(u,top),(v,top),(v,height(v))]
@@ -51,8 +51,26 @@ def masonry(b, i, start, end):
         angle = mid+sign*half
         if start<=angle<end:
             row=[c.radial(inner,angle,h-.1),c.radial(r,angle,h-.1),
-                 c.radial(r,angle,h+SPRING),c.radial(inner,angle,h+SPRING)]
+                 c.radial(r,angle,h+spring),c.radial(inner,angle,h+spring)]
             b.face(row if sign<0 else row[::-1],'trim',.92)
+
+
+def arch_stones(b,at,radius,spring,z,s,level):
+    """Seventeen tapered voussoirs, with a longer key at the crown."""
+    def point(a, width, depth):
+        return at(cos(a)*width,spring+sin(a)*width,z+s*depth)
+    for j in range(17):
+        a,d = pi*j/17,pi*(j+1)/17
+        key = j==8
+        rim = radius+(.492 if key else .362)
+        depth = (.344 if key else .235) + .008*(j%3)
+        quad = [(a,radius),(a,rim),(d,rim),(d,radius)]
+        rear=[point(t,u,-.091) for t,u in quad]
+        front=[point(t,u,depth) for t,u in quad]
+        b.face(front if s==1 else front[::-1],'trim',.867+.032*((j*7+level)%6))
+        for k in range(4):
+            face=[rear[k-1],rear[k],front[k],front[k-1]]
+            b.face(face if s==1 else face[::-1],'trim',.929)
 
 
 def portal(b,solid,level,transform):
@@ -71,21 +89,7 @@ def portal(b,solid,level,transform):
     for s in (-1,1):
         z = 0 if s==1 else -c.WALL_T
         radius = (r+z)*sin(offset(level))
-        def point(a, width, depth):
-            return at(cos(a)*width,SPRING+sin(a)*width,z+s*depth)
-        # Each stone is wider at the extrados. The crown has a longer key.
-        for j in range(17):
-            a,d = pi*j/17,pi*(j+1)/17
-            key = j==8
-            rim = radius+(.492 if key else .362)
-            depth = (.344 if key else .235) + .008*(j%3)
-            quad = [(a,radius),(a,rim),(d,rim),(d,radius)]
-            rear=[point(t,u,-.091) for t,u in quad]
-            front=[point(t,u,depth) for t,u in quad]
-            b.face(front if s==1 else front[::-1],'trim',.867+.032*((j*7+level)%6))
-            for k in range(4):
-                face=[rear[k-1],rear[k],front[k],front[k-1]]
-                b.face(face if s==1 else face[::-1],'trim',.929)
+        arch_stones(b,at,radius,SPRING,z,s,level)
         for side in (-1,1):
             x = side*(radius+.186)
             # Five stone courses with a broad base and projecting impost.

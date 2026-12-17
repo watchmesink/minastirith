@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { type Radiance, skyGLSL, streetSkyGLSL, reflectionGLSL } from './radiance';
+import { type Radiance, lightUniforms, skyGLSL, streetSkyGLSL, reflectionGLSL } from './radiance';
 import { riverGLSL } from '../geography';
 import { bankHorizon } from './river';
 import { crownNormal, crownCoverage, crownVertex } from './foliage';
@@ -41,6 +41,14 @@ const directLight = THREE.ShaderChunk.lights_fragment_begin.replace(
 // tens of degrees from those planes on a ridge. Use the geometric gradient
 // only when projecting the receiver, preserving the scanned shading relief.
 const landLight=directLight.replace('inverseTransformDirection(nonPerturbedNormal,viewMatrix)','mtFacet');
+
+// Districts clone materials for their crossfades. Read the shared time
+// of day in every copy, including fixtures streamed in after a switch.
+const emission:Record<string,string>={
+  glow:'night?2.6:1.8*dusk',
+  lamp:'night?2.8:.9*dusk',
+  flame:'night?3.1:mix(1.3,2.4,dusk)', // Tunnel lamps burn all day.
+};
 
 export function lightMaterial(material:THREE.MeshStandardMaterial, key:string, light:Radiance,
   texture?:(name:string,color?:boolean)=>THREE.Texture):void {
@@ -165,8 +173,8 @@ export function lightMaterial(material:THREE.MeshStandardMaterial, key:string, l
         ${sunlight}
         ${cloudSampling}
         ${masonry?skylight:''}
+        ${paving?streetSkyGLSL:reflectiveSurface&&key!=='glaze'?skyGLSL:lightUniforms}
         ${water?'':airPathGLSL}
-        ${paving?streetSkyGLSL:reflectiveSurface&&key!=='glaze'?skyGLSL:'uniform vec3 sunDirection, horizon, sunTint; uniform float dusk;'}
         ${key==='water'?bankHorizon:''}
         ${water||paving||key==='hall_floor'||key==='wall_dark'?reflectionGLSL:''}
         ${polished?'uniform sampler2D calcite,tracery;':''}
@@ -189,6 +197,8 @@ export function lightMaterial(material:THREE.MeshStandardMaterial, key:string, l
       .replace('#include <lights_fragment_begin>','float mtShadow=1.;\n'+(land?landLight:directLight));
     if(land)shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',
       '#include <emissivemap_fragment>\n'+fell);
+    if(emission[key])shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>\n totalEmissiveRadiance*=(${emission[key]});`);
     if(masonry||inside)shader.fragmentShader=shader.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
       vec3 wallNormal=inverseTransformDirection(nonPerturbedNormal,viewMatrix);
       float skyView=${masonry?'openSky(mtPoint,wallNormal)':'1.'};
@@ -201,7 +211,7 @@ export function lightMaterial(material:THREE.MeshStandardMaterial, key:string, l
         float internal=bouncedDaylight(mtPoint,wallNormal);
         if(internal>0.){
           vec3 tint=mix(vec3(1.22,1.04,.89),vec3(1.4,.98,.72),dusk);
-          incident=internal*tint;
+          incident=internal*(night?vec3(1.95,1.76,1.67):tint);
           skyView=min(1.,internal);
         }`:''}
       ${key==='actor'?`
@@ -281,8 +291,8 @@ export function lightMaterial(material:THREE.MeshStandardMaterial, key:string, l
           float wet=1.-smoothstep(-4.64,-4.07,mtPoint.y+.11*cos(mtPoint.z*5.3+mtPoint.x*11.7));
           float f=.02037+.97963*pow(1.-cosine,5.);
           float upwards=clamp(inverseTransformDirection(normal,viewMatrix).y,0.,1.);
-          vec3 dust=mix(horizon,vec3(.22,.34,.41),.43)*(.23+.77*upwards);
-          outgoingLight+=upwards*vec3(.016,.021,.026);
+          vec3 dust=mix(horizon,vec3(.22,.34,.41)*fillTint,.43)*(.23+.77*upwards);
+          outgoingLight+=upwards*vec3(.016,.021,.026)*fillTint;
           outgoingLight=mix(outgoingLight,dust,min(.72,wet*(.065+.64*f)));
         }
         #include <opaque_fragment>`);
@@ -296,7 +306,7 @@ export function lightMaterial(material:THREE.MeshStandardMaterial, key:string, l
       float fabric=.92+.128*weave.x+.072*weave.y;
       float sheen=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
       outgoingLight*=fabric;
-      outgoingLight+=diffuseColor.rgb*vec3(.97,.86,.71)*(.064+.226*sheen);
+      outgoingLight+=diffuseColor.rgb*vec3(.97,.86,.71)*(.064+.226*sheen)*fillTint;
       #include <opaque_fragment>`);
     if(foliage||scrub)shader.fragmentShader=shader.fragmentShader
       .replace('#include <color_fragment>',`#include <color_fragment>
@@ -314,10 +324,10 @@ export function lightMaterial(material:THREE.MeshStandardMaterial, key:string, l
       `)
       .replace('#include <opaque_fragment>',`
         float leafLight=pow(max(0.,dot(normalize(-vViewPosition),normalize(directionalLights[0].direction))),3.);
-        outgoingLight+=diffuseColor.rgb*(.19+1.15*leafLight*(.22+.78*mtShadow))*vec3(1.06,.96,.69);
+        outgoingLight+=diffuseColor.rgb*(.19+1.15*leafLight*(.22+.78*mtShadow))*vec3(1.06,.96,.69)*fillTint;
         ${foliage?`outgoingLight*=.77+.23*mtShadow;`:key==='pasture'?`outgoingLight*=.72+.24*mtShadow;`:''}
         ${key==='copse'?'outgoingLight*=canopyLight;':''}
-        outgoingLight+=vec3(.0038,.006,.004);
+        outgoingLight+=vec3(.0038,.006,.004)*fillTint;
         float pigment=dot(outgoingLight,vec3(.26,.63,.11));
         outgoingLight=mix(vec3(pigment),outgoingLight,.82);
         #include <opaque_fragment>`);
@@ -325,7 +335,7 @@ export function lightMaterial(material:THREE.MeshStandardMaterial, key:string, l
       reflections(key,room)+'\n#include <opaque_fragment>');
     if(nearLamp)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
       outgoingLight=lamplitSurface(mtPoint,inverseTransformDirection(normal,viewMatrix),cameraPosition-mtPoint,
-                          diffuseColor.rgb,clamp(roughnessFactor,.065,.99),outgoingLight,dusk);
+                          diffuseColor.rgb,clamp(roughnessFactor,.065,.99),outgoingLight);
       #include <opaque_fragment>`);
     if(cellar)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
       outgoingLight=vaultLight(mtPoint,inverseTransformDirection(normal,viewMatrix),outgoingLight,diffuseColor.rgb);
@@ -366,7 +376,7 @@ function reflections(key:string,room:boolean):string {
     vec3 mirrorDir=inverseTransformDirection(reflect(-eyeDir,normal),viewMatrix);
     float grazing=pow(1.-clamp(dot(eyeDir,normal),0.,1.),5.);
     vec3 skySpec=skyRadiance(mirrorDir,roughnessFactor*6.);
-    skySpec=mix(vec3(.053,.045,.039),skySpec,smoothstep(-.14,.19,mirrorDir.y));
+    skySpec=mix(vec3(.053,.045,.039)*fillTint,skySpec,smoothstep(-.14,.19,mirrorDir.y));
     ${room?'skySpec=naveReflection(mtPoint,mirrorDir,.65+roughnessFactor*5.5,skySpec);':''}
   `;
   if(key==='roof'||key==='roof_warm')return common+`
@@ -401,7 +411,7 @@ function reflections(key:string,room:boolean):string {
     n=normalize(n+vec3(0.,ridge*fine,0.));
     vec3 ray=reflect(-view,n);
     float grazing=pow(1.-clamp(dot(view,n),0.,1.),5.);
-    vec3 broad=mix(vec3(.051,.042,.037),horizon,skyView*smoothstep(-.28,.65,ray.y));
+    vec3 broad=mix(vec3(.051,.042,.037)*fillTint,horizon,skyView*smoothstep(-.28,.65,ray.y));
     float lod=2.39+sin(slip)*.27*fine;
     vec3 reflected=clayReflection(mtPoint,ray,lod,broad);
     outgoingLight*=.977+.021*sin(slip)*fine;
@@ -430,7 +440,7 @@ function reflections(key:string,room:boolean):string {
     float gravel=texture2D(normalMap,mtPoint.zx*.93).g;
     vec3 bottom=mix(vec3(.024,.044,.038),vec3(.17,.152,.079),
                     smoothstep(.27,.78,gravel*.58+ripple*.42));
-    bottom*=.39+mtShadow*.81+outgoingLight*.16;
+    bottom*=fillTint*(.39+mtShadow*.81)+outgoingLight*.16;
     float glint=pow(max(0.,dot(mirrorDir,sunDirection)),1705.);
     outgoingLight=mix(bottom,bank,.02037+.97963*grazing)
                  +sunTint*mtShadow*glint*(.84+5.74*grazing);
@@ -484,7 +494,7 @@ function reflections(key:string,room:boolean):string {
       gloss*=1.-.51*shore*(.57+.28*ring);
       sunDisc*=1.-.6*shore;
     }
-    vec3 internal=bed*(.5+mtShadow*.63+outgoingLight*.23);
+    vec3 internal=bed*(fillTint*(.5+mtShadow*.63)+outgoingLight*.23);
     // A far reach mostly reflects the sky above the distant, low bank.
     // Integrate the unresolved facets over a wider lobe. Atmospheric
     // extinction is applied once, in the aerial perspective pass.
@@ -499,8 +509,8 @@ function reflections(key:string,room:boolean):string {
       sunDisc=mix(sunDisc,sunLane,farReach);
     }
     vec3 pool=mix(internal,reflected,river?gloss:mix(gloss,1.,.077));
-    pool+=foam*(.28+1.32*mtShadow)*vec3(.61,.8,.84);
-    vec3 spray=mix(vec3(.051,.078,.081),skySpec,.36+.24*grazing);
+    pool+=foam*(.28+1.32*mtShadow)*vec3(.61,.8,.84)*fillTint;
+    vec3 spray=mix(vec3(.051,.078,.081)*fillTint,skySpec,.36+.24*grazing);
     vec3 flash=sunTint*mtShadow*sunDisc*(river?(.8+6.8*grazing):3.1);
     outgoingLight=mix(spray,pool,flatWater)+flash;
   `;
@@ -521,6 +531,8 @@ function reflections(key:string,room:boolean):string {
     outgoingLight=mix(outgoingLight,outgoingLight*.74+sheen*(.036+.44*grazing),polished);
   `;
   if(key==='actor')return `
+    float nap=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
+    outgoingLight+=textile*nap*(diffuseColor.rgb*.112*fillTint+.064*outgoingLight);
     if(localPattern.w>3.5&&localPattern.w<5.5){
       `+common+`
       float silver=1.-step(4.5,localPattern.w);
@@ -533,7 +545,7 @@ function reflections(key:string,room:boolean):string {
       float band=1.-smoothstep(.03,.431,abs(mirrorDir.y-.208));
       vec3 polished=skyRadiance(mirrorDir,5.452+roughnessFactor*5.102);
       polished=mix(polished,vec3(dot(polished,vec3(.21,.72,.07))),.274);
-      vec3 env=mix(mix(ground,arch,band),polished,reflectedSky);
+      vec3 env=mix(mix(ground,arch,band)*fillTint,polished,reflectedSky);
       float sunImage=pow(max(0.,dot(mirrorDir,sunDirection)),310.);
       float rolloff=1.-smoothstep(6.,42.,length(vViewPosition));
       vec3 sheen=env*(.783+.217*grazing)+sunTint*sunImage*mtShadow*rolloff*1.47;
@@ -542,8 +554,8 @@ function reflections(key:string,room:boolean):string {
       vec3 n=normalize(normal);
       float edge=pow(1.-saturate(dot(n,normalize(vViewPosition))),2.);
       vec3 fill=diffuseColor.rgb*vec3(.23,.146,.128);
-      outgoingLight+=fill*(.42+edge*.57);
-      outgoingLight+=vec3(.81,.907,1.)*portraitDetail.x*(.082+.241*skyView);
+      outgoingLight+=fill*(.42+edge*.57)*fillTint;
+      outgoingLight+=vec3(.81,.907,1.)*portraitDetail.x*(.082+.241*skyView)*fillTint;
       // The direction along a curl follows a contour of its measured
       // relief. Shift the broad highlight away from the plastic-like
       // isotropic lobe of a smooth head.
@@ -558,13 +570,13 @@ function reflections(key:string,room:boolean):string {
         float glow=pow(edge,1.88);
         vec3 fiber=sqrt(max(diffuseColor.rgb,vec3(.001)));
         float illumination=mtShadow*smoothstep(-.19,.41,dot(n,L));
-        outgoingLight+=portraitDetail.y*fiber*(.047*glow*skyView+
+        outgoingLight+=portraitDetail.y*fiber*(.047*glow*skyView*fillTint+
           sunTint*illumination*(.022+.166*sheen+.061*glow));
       }
     }else if(localPattern.w>9.5){
       // Soft backlighting through the pale vanes.
       float edge=1.-saturate(dot(normalize(normal),normalize(vViewPosition)));
-      outgoingLight+=diffuseColor.rgb*(.072+.069*skyView+.071*edge);
+      outgoingLight+=diffuseColor.rgb*(.072+.069*skyView+.071*edge)*fillTint;
     }else if(localPattern.w==8.){
       `+common+`
       float reflectedSky=smoothstep(-.23,.65,mirrorDir.y)*(.19+.81*skyView);
@@ -579,7 +591,7 @@ function reflections(key:string,room:boolean):string {
       float chin=1.-smoothstep(1.47,1.535,h);
       float cheeks=1.-smoothstep(.007,.04,abs(h-1.581));
       outgoingLight*=1.-face*(.52*socket+.31*chin);
-      outgoingLight+=face*cheeks*vec3(.028,.006,.004);
+      outgoingLight+=face*cheeks*vec3(.028,.006,.004)*fillTint;
     }
   `;
   if(key==='black_marble')return common+`
@@ -608,14 +620,14 @@ function reflections(key:string,room:boolean):string {
     outgoingLight=outgoingLight*(.73+1.14*seat)+skySpec*(.014+.055*seat+.27*grazing);
   `;
   if(key==='vault')return common+`
-    outgoingLight+=diffuseColor.rgb*(vec3(.045,.035,.024)+.29*skySpec);
+    outgoingLight+=diffuseColor.rgb*(vec3(.045,.035,.024)*fillTint+.29*skySpec);
   `;
   if(key==='jewel')return common+`
-    outgoingLight+=vec3(.081,.186,.219)+skySpec*(.84+.56*grazing);
+    outgoingLight+=vec3(.081,.186,.219)*fillTint+skySpec*(.84+.56*grazing);
   `;
   if(key==='statuary')return common+`
     // Chalky shoulders have a broad, low-contrast rim, including in shade.
-    outgoingLight+=skySpec*(.024+.132*grazing)+.044*diffuseColor.rgb;
+    outgoingLight+=skySpec*(.024+.132*grazing)+.044*diffuseColor.rgb*fillTint;
   `;
   if(key==='marble')return common+`
     outgoingLight=outgoingLight*.83+skySpec*(.038+.39*grazing);
@@ -641,7 +653,7 @@ function reflections(key:string,room:boolean):string {
     float skyBand=smoothstep(-.013,.634,mirrorDir.y);
     float open=skyBand*mix(.323,.957,skyView);
     vec3 wall=mix(vec3(.061,.054,.042),vec3(.178,.151,.112),skyView);
-    vec3 env=mix(wall,skySpec,open);
+    vec3 env=mix(wall*fillTint,skySpec,open);
     float gloss=mix(.34,.805,grazing)*(1.-oxide*.61)*(.891+.243*scars);
     outgoingLight+=env*gloss*mix(diffuseColor.rgb+vec3(.071,.074,.071),vec3(.72,.74,.737),grazing*.8);
   `;

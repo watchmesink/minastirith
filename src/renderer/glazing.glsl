@@ -25,10 +25,26 @@ float beam=(1.-smoothstep(.03,.09,abs(fract(at.z*.78)-.5)))*ceiling
 float door=back*(1.-smoothstep(.42,.49,abs(at.x+.31)))*(1.-smoothstep(.45,.52,at.y));
 vec3 room=vec3(.063,.058,.045)*(1.-.52*ceiling-.35*floorHit)
     *(.56+.44*exp(-.42*at.z))*(.35+.65*smoothstep(.0,.27,abs(edge)+.06*(1.-back)));
-room*=1.-.64*max(beam,door);
+room*=(1.-.64*max(beam,door))*fillTint;
 vec3 candle=vec3(-.82,-.37,1.89)-at;
-room+=lamplit*dusk*vec3(1.56,.74,.27)/(1.+.61*dot(candle,candle))*(1.-.82*beam-.91*door);
-room=mix(vec3(.017,.022,.024)+lamplit*dusk*vec3(.64,.26,.084),room,magnification);
+vec3 flame=vec3(lamplit*dusk);
+if(night){
+  // Recover the sill from the pane's UVs. Its height and position along
+  // the facade survive the change from recessed to distant, flat glass.
+  mat2 basis=mat2(dFdx(sash),dFdy(sash));
+  vec2 shift=abs(determinant(basis))>1.e-12?inverse(basis)*(vec2(.5,0.)-sash):vec2(0.);
+  vec3 localSill=vViewPosition+shift.x*dFdx(vViewPosition)+shift.y*dFdy(vViewPosition);
+  vec3 sill=cameraPosition-transpose(mat3(viewMatrix))*localSill;
+  float along=dot(sill.xz,wallNormal.zx*vec2(1.,-1.));
+  // On a circular wall every radial pane has the same tangent coordinate.
+  float facing=dot(wallNormal.xz,vec2(13.13,-9.61));
+  float group=sin(.493*along-.737*sill.y+facing);
+  float occupied=smoothstep(.62,.92,sin(1.18*along+1.71*sill.y+2.6*group+facing));
+  float warm=.5+.5*group;
+  flame=max(lamplit,occupied)*mix(vec3(1.25,.84,.55),vec3(3.82,3.54,2.91),warm);
+}
+room+=flame*vec3(1.56,.74,.27)/(1.+.61*dot(candle,candle))*(1.-.82*beam-.91*door);
+room=mix(vec3(.017,.022,.024)*fillTint+flame*vec3(.64,.26,.084),room,magnification);
 
 // Leading holds small diamond quarries. Fade detail analytically before
 // the grid undersamples. Very slight variations in casting bend the sky.
@@ -44,7 +60,7 @@ float seam=max(tie,max(frame.x,frame.y));
 float glass=fract(52.982*fract(dot(floor(lattice),vec2(.06711,.00583))));
 vec3 facetDir=normalize(mirrorDir+vec3(.024*glass,.039*glass-.0195,.0)*magnification);
 float view=smoothstep(-.19,.47,facetDir.y)*(.08+.92*skyView);
-vec3 reflected=mix(vec3(.065,.053,.037),skyRadiance(facetDir,1.7),view);
+vec3 reflected=mix(vec3(.065,.053,.037)*fillTint,skyRadiance(facetDir,1.7),view);
 // A captured pane sees even the surfaces behind the eye. Register the
 // reflected view to the masonry plane, then vary each hand-cast light.
 if(paneBlend>0.&&!reflectedView&&length(vViewPosition)<42.){

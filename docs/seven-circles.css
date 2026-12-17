@@ -127,7 +127,8 @@ figcaption { margin-top: 13px }
 .section-top p { max-width: 675px; color: var(--faint) }
 .night .section-top a,.night figcaption a,.night .raw a { color: var(--white) }
 .night a:hover { color: var(--accent) }
-.triptych,.land { display: grid; gap: clamp(14px,1.65vw,36px); grid-template-columns: repeat(3,1fr) }
+.triptych,.land,.light-views { display: grid; gap: clamp(14px,1.65vw,36px); grid-template-columns: repeat(3,1fr) }
+.light-views { grid-template-columns: repeat(4,1fr) }
 .land { grid-template-columns: repeat(2,1fr) }
 
 .survey,.district,.population { display: grid; grid-template-columns: 1.88fr 1fr; gap: clamp(32px,4.2vw,86px); align-items: start }
@@ -273,6 +274,7 @@ footer .wrap { padding-block: 42px }
   .opening { grid-template-columns: .86fr 1fr; gap: 7.2vw }
 }
 @media (max-width:1020px) {
+  .light-views { grid-template-columns: 1fr 1fr }
   :root { --margin: 5.5vw }
   .mast nav { gap: 24px }
   .mast nav a:last-child { display: none }
@@ -320,7 +322,7 @@ footer .wrap { padding-block: 42px }
   .destinations { margin-top: 19px }
   .triptych { grid-template-columns: 1fr 1fr }
   .triptych figure:first-child { grid-column: 1/-1 }
-  .triptych,.land { row-gap: 28px }
+  .triptych,.land,.light-views { row-gap: 28px }
   .numbers dt { font-size: 14px }
   .numbers dd { font-size: 17px }
   .estimate { display: block; margin-top: -15px }
@@ -354,7 +356,7 @@ footer .wrap { padding-block: 42px }
   .down { font-size: 14px; gap: 6px }
   .down svg { height: 19px; width: 29px; margin-left: -5px }
   .cover-bottom { padding-bottom: max(17px, env(safe-area-inset-bottom)) }
-  .switch { gap: 19px }
+  .switch { gap: clamp(12px,calc(10vw - 28px),19px) }
   .opening { display: flex; flex-direction: column-reverse }
   .opening figure,.opening figure a.zoom { display: block; flex: none; margin: 0 auto; width: 100% }
   .opening img { position: static; height: auto; aspect-ratio: 2/3; object-position: 50% 41% }
@@ -378,8 +380,7 @@ footer .wrap { padding-block: 42px }
   .site p { font-size: 16px }
   .footnote { padding-top: 20px; margin-top: 26px }
   .numbers { grid-template-columns: 1fr 1fr; gap: 14px }
-  .triptych,.land { grid-template-columns: 1fr }
-  .triptych,.land { row-gap: 21px }
+  .triptych,.land,.light-views { grid-template-columns: 1fr; row-gap: 21px }
   figcaption { margin-top: 9px }
   .compare-top,.pair-caption { align-items: flex-start; flex-direction: column; gap: 13px; margin-bottom: 18px }
   .compare-top .pick { width: 100% }

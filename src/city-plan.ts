@@ -42,6 +42,8 @@ const sites:Site[]=[
     text:'Seven equally spaced towers mark the curtain of the Citadel. Their dimensions, lanterns and the view towards the southern range are reconstructed.'},
   {name:'The upper battlement',location:[246.34,0],view:'lookout',source:book,
     text:'The rock rises to court level. A stone seat in an eastern embrasure overlooks the field and the roads to the Great Gate.'},
+  {name:'The Prow Passage',location:[81.4,20.33],view:'prow-passage',source:inference,
+    text:'The watch leaves the Court of the Fountain by a small gate south of the Seventh Gate. The path runs beside the open cutting and joins the central walk to the stone seat.'},
 ];
 
 export const levels=[
@@ -120,6 +122,7 @@ function upperPlate():string{
   });
   return groups.join('')+`
     <path class="plan-lane" d="M${plan.lane.map(xy).join('L')}"/>
+    <path class="plan-lane" data-site="${sites.findIndex(s=>s.view==='prow-passage')}" d="M${plan.prowWalk.map(xy).join('L')}"/>
     <path class="plan-climb covered" d="M${plan.tunnel.map(xy).join('L')}"/>
     <path class="plan-climb" d="M${plan.cut.map(xy).join('L')}"/>
     <g data-site="3">
@@ -403,7 +406,13 @@ export class CityPlanDialog {
     this.selector.value=(home?'h':'s')+index;
     this.describe();
     const site=markers[this.level-1][index];
-    if(zoom||(!home&&site.view==='lookout')){
+    if(!home&&site.view==='prow-passage'){
+      // Frame the whole walk, including the fountain and the seat beyond
+      // the ends of the watch's patrol, even on a narrow portrait map.
+      const start=plan.prowWalk[0][0],end=plan.prowWalk.at(-1)![0];
+      this.centre=[(start+end)/2,0];
+      this.span=end-start+68;
+    }else if(zoom||(!home&&site.view==='lookout')){
       const [x,z]=home?plots[index].box:site.location;
       this.centre=[x,z];
       this.span=home?76:this.level===7?139:123;
@@ -433,7 +442,7 @@ export class CityPlanDialog {
     const houseInfo=house?house.court?'This court is excluded from residential capacity.':
       'The plot and number of storeys belong to the model. Floor area includes the wing where present.':undefined;
     get('plan-method').textContent=houseInfo??(k===6?
-      'The contours trace the outer edges of the model, including projecting roofs. The street line leads to the northern lodging.':
+      'The contours include projecting roofs. Dotted paths lead to the northern lodging and the prow.':
       'Choose a house on the drawing or in the list to see its frontage and roof. Plot lines follow the model’s wall faces.');
     this.svg.querySelectorAll('.selected').forEach(n=>n.classList.remove('selected'));
     this.svg.querySelector('#plan-ring')?.remove();

@@ -9,8 +9,8 @@ import { writeAtlas } from './atlas-plots.mjs';
 import './section.mjs';
 import { PerspectiveCamera, Vector3 } from 'three';
 
-const [current, previous, portrait, morning, evening, telescope] = process.argv.slice(2);
-if (!telescope) throw Error('Pass six capture directories. See docs/RENDERER-3019.21.md.');
+const [current, previous, portrait, morning, evening, night, telescope] = process.argv.slice(2);
+if (!telescope) throw Error('Pass seven capture directories. See docs/RENDERER-3019.21.md.');
 const catalogue = JSON.parse(await readFile('assets/source/viewpoints.json','utf8'));
 const out = 'docs/comparisons/3019.21';
 await mkdir(out,{recursive:true});
@@ -42,6 +42,7 @@ const before = await read(previous,'final',true);
 const vertical = await read(portrait,'final-daylight');
 const dawn = await read(morning,'final-morning');
 const dusk = await read(evening,'final-evening');
+const moon = await read(night,'final-night');
 const distant = await read(telescope,'final-daylight-9x');
 
 function same(a,b) {
@@ -69,7 +70,7 @@ for (const [id,r] of before.shots) {
   for(const field of ['viewport','renderSize','light','quality'])assert.deepEqual(r[field],now[field],id+' '+field);
 }
 assert.equal(before.shots.size,25);
-for(const [c,light,zoom] of [[dawn,'morning',1],[dusk,'evening',1],[distant,'daylight',9]]){
+for(const [c,light,zoom] of [[dawn,'morning',1],[dusk,'evening',1],[moon,'night',1],[distant,'daylight',9]]){
   for(const [id,r] of c.shots) {
     same(r,landscape.shots.get(id));
     assert.equal(r.light,light);
@@ -95,14 +96,14 @@ for (const id of [
     'mess','cloister','stores','north-window','five-leagues','osgiliath','track','brook','service-yards'
   ]) await publish(landscape,id);
 await publish(vertical,'high-ledge','vertical-',92);
-for(const [c,prefix] of [[dawn,'morning-'],[dusk,'evening-']]){
+for(const [c,prefix] of [[dawn,'morning-'],[dusk,'evening-'],[moon,'night-']]){
   await publish(c,'tree',prefix);
   await publish(c,'watch',prefix);
 }
 for(const id of ['north-window','five-leagues'])await publish(distant,id,'9x-');
 const report={
   revision:'3019.21', previous:'5544384', cameras:records(landscape), paired:records(before),
-  vertical:records(vertical), morning:records(dawn), evening:records(dusk), telescope:records(distant),
+  vertical:records(vertical), morning:records(dawn), evening:records(dusk), night:records(moon), telescope:records(distant),
   matches:'Same position and target to 0.01 mm, field of view, light preset, quality, viewport and drawing buffer. 3019.21 holds one simulation instant for each photograph. Earlier poses can differ.'
 };
 await writeFile('docs/validation/views-3019.21.json',JSON.stringify(report,null,2)+'\n');

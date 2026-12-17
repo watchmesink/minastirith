@@ -34,7 +34,7 @@
         <a href="#compare">Compare</a>
         <a href="#sources">Sources</a>
       </nav>
-      <a class="goto" href="../?view=arrival" data-scene>Open the city <svg><use href="#leap"/></svg></a>
+      <a class="goto" id="open-city" href="../?view=arrival" data-scene>Open the city <svg><use href="#leap"/></svg></a>
     </div>
     <div class="cover-text wrap">
       <div class="kicker"><span></span> Gondor <i></i> March 3019</div>
@@ -52,6 +52,7 @@
         <button type="button" data-mode="morning" aria-pressed="false">Morning</button>
         <button type="button" data-mode="daylight" aria-pressed="true">Daylight</button>
         <button type="button" data-mode="evening" aria-pressed="false">Evening</button>
+        <button type="button" data-mode="night" aria-pressed="false">Night</button>
       </div>
     </div>
   </header>
@@ -336,7 +337,7 @@
           </div>
           <p>The White Tree is still dead. Its branches hang over the water, surrounded by green turf. The book describes both grass and white paving. The exact paths are unknown. Here a low stone border encloses a single oval lawn.</p>
         </div>
-        <div class="triptych">
+        <div class="light-views">
           <figure>
             <a class="zoom" href="comparisons/3019.21/morning-tree.webp"><img width="1920" height="1200" loading="lazy" alt="Old bark on the White Tree in morning light" src="comparisons/3019.21/morning-tree.webp"></a>
             <figcaption>Morning · <a data-scene href="../?view=tree&amp;light=morning">Visit the court</a></figcaption>
@@ -348,6 +349,10 @@
           <figure>
             <a class="zoom" href="comparisons/3019.21/evening-tree.webp"><img width="1920" height="1200" loading="lazy" alt="Low sunlight over the upper wall" src="comparisons/3019.21/evening-tree.webp"></a>
             <figcaption>Evening · <a data-scene href="../?view=tree&amp;light=evening">Visit the court</a></figcaption>
+          </figure>
+          <figure>
+            <a class="zoom" href="comparisons/3019.21/night-tree.webp"><img width="1920" height="1200" loading="lazy" alt="The White Tree and lamplit windows under a starry sky" src="comparisons/3019.21/night-tree.webp"></a>
+            <figcaption>Night · <a data-scene href="../?view=tree&amp;light=night">Visit the court</a></figcaption>
           </figure>
         </div>
         <p class="footnote">Each picture comes from the live scene. Branches cast shadows on the stone and the court appears in the water. A horizontal flare fades as the sun slips behind a wall or a branch.</p>
