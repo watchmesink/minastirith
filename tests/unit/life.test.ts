@@ -3,6 +3,59 @@ import * as THREE from 'three';
 import { Radiance } from '../../src/renderer/radiance';
 import { FountainSpray, springs } from '../../src/renderer/springs';
 import { LifeSystem } from '../../src/life';
+import { figure, Part } from '../../src/figures';
+
+describe('standing inhabitants',()=>{
+  // Measure the built meshes, including boots and fingertips. A correct
+  // skeleton alone cannot catch outsized sleeves or missing distant hands.
+  function measure(kind:string,detail:boolean){
+    const body=figure(kind,detail);
+    const p=body.getAttribute('position'),joint=body.getAttribute('joint');
+    let hip=0,shoulder=0,span=0,height=0,sole=0,tip=Infinity,forward=0,width=0;
+    for(let i=0;i<p.count;i++){
+      const part=Math.abs(joint.getW(i)),y=p.getY(i);
+      height=Math.max(height,y);
+      if(part===Part.Leg){
+        hip=joint.getY(i);
+        if(y<.03)sole=Math.max(sole,2*Math.abs(p.getX(i)-joint.getX(i)));
+      }
+      if(part===Part.Forearm||part===Part.Arm)width=Math.max(width,2*Math.abs(p.getX(i)));
+      if(part===Part.Forearm){
+        shoulder=joint.getY(i);
+        span=Math.max(span,2*Math.abs(joint.getX(i)));
+        tip=Math.min(tip,y);
+        forward=Math.max(forward,p.getZ(i));
+      }
+    }
+    body.dispose();
+    return {hip,shoulder,span,height,sole,tip,forward,width};
+  }
+
+  it.each(['citizen','artisan','clerk','porter','matron','customer','guard','child'])(
+    'keeps the hips near mid-height and the hands beside the thighs for %s',kind=>{
+      const near=measure(kind,true),far=measure(kind,false);
+      for(const {hip,shoulder,height,tip,forward,sole,width} of [near,far]){
+        expect(hip/height).toBeGreaterThan(.48);
+        expect(hip/height).toBeLessThan(.54);
+        expect(shoulder/height).toBeGreaterThan(.73);
+        expect(width/height).toBeLessThan(.34);
+        expect(tip/height).toBeGreaterThan(.35);
+        expect(tip/height).toBeLessThan(.4);
+        expect(forward/height).toBeLessThan(.07);
+        expect(sole/height).toBeLessThan(.073);
+      }
+      expect(far.span).toBeCloseTo(near.span,5);
+      expect(Math.abs(far.tip-near.tip)).toBeLessThan(.015);
+      expect(Math.abs(far.height-near.height)).toBeLessThan(.025);
+    });
+
+  it('fits the shoulders to different frames at the same adult height',()=>{
+    const narrow=measure('matron',true),middle=measure('citizen',true),broad=measure('guard',true);
+    expect(narrow.shoulder).toBeCloseTo(broad.shoulder,5);
+    expect(narrow.span).toBeLessThan(middle.span);
+    expect(broad.span).toBeGreaterThan(middle.span);
+  });
+});
 
 describe('instanced city life',()=>{
   it('shares meshes by actor kit, follows routes, reduces performance density, and disposes',()=>{

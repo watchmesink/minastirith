@@ -47,9 +47,9 @@ export function tailor(vertex:Vertex,oval:Oval,count:()=>number,triangles:number
   }
   // The mantle wraps over the shoulders, opening into a single sheet behind
   // the body. The hem turns back on itself and both sides receive light.
-  function cloak(color:number,dyed:boolean,y:number,z:number,riding:boolean){
+  function cloak(color:number,dyed:boolean,y:number,z:number,riding:boolean,distant=false){
     // rise, half span, centre at back, depth of turn around the body
-    const rows:ClothRow[]=riding?[
+    const pattern:ClothRow[]=riding?[
       [.755,.332,-.483,.101],[.769,.33,-.487,.103],[.794,.327,-.476,.101],
       [.838,.32,-.443,.092],[.906,.315,-.386,.104],[.99,.302,-.314,.094],
       [1.07,.293,-.263,.084],[1.17,.283,-.216,.094],[1.27,.268,-.192,.13],
@@ -62,7 +62,8 @@ export function tailor(vertex:Vertex,oval:Oval,count:()=>number,triangles:number
       [1.302,.235,-.144,.032],[1.349,.206,-.129,.033],[1.385,.17,-.109,.037],
       [1.402,.106,-.094,.045]
     ];
-    const n=52;
+    const rows=distant?[pattern[0],pattern[5],pattern[9],pattern[12]]:pattern;
+    const n=distant?4:52;
     for(const inside of [false,true]){
       let start=count();
       for(let i=0;i<rows.length;i++){
@@ -92,15 +93,15 @@ export function tailor(vertex:Vertex,oval:Oval,count:()=>number,triangles:number
     const [x,h,z]=wrist;
     const point=(out:number,down:number,forward:number):Vec3=>[x+side*out,h-down,z+forward];
     seam(tint,[
-      [point(0,-.027,-.01),.025,.031],[point(0,-.016,-.004),.027,.035],
-      [point(.001,-.002,.001),.026,.037],[point(.002,.013,.005),.027,.041],
-      [point(.002,.034,.008),.024,.044],[point(.004,.047,.009),.021,.043],
-      [point(.004,.056,.01),.015,.035],[point(.004,.061,.01),.006,.031]
+      [point(0,-.025,-.005),.022,.03],[point(0,-.012,-.003),.023,.031],
+      [point(.001,0,0),.021,.032],[point(.002,.021,.005),.023,.037],
+      [point(.003,.047,.008),.021,.043],[point(.005,.067,.009),.018,.042],
+      [point(.005,.077,.009),.014,.036],[point(.004,.082,.01),.006,.031]
     ],14);
     for(let i=0;i<4;i++){
-      const d=.041-.021*i, j=.046+.003*Math.abs(i-1), length=[.077,.083,.076,.062][i];
-      const r=.0116-i*.00066,k=.016+.006*i;
-      const digit=(u:number,bend:number,spread:number):Vec3=>point(.011-bend*k,j+u*length,d+spread*(1.1-i));
+      const d=.039-.02*i, j=.071-.003*Math.abs(i-1), length=[.082,.091,.083,.068][i];
+      const r=.0107-i*.00058,k=.021+.005*i;
+      const digit=(u:number,bend:number,spread:number):Vec3=>point(.009-bend*k,j+u*length,d+spread*(1.1-i));
       seam(tint,[
         [digit(-.14,-.01,0),r*1.23],[digit(.023,.0,.001),r*1.06],
         [digit(.237,.047,.002),r*.94],[digit(.417,.168,.003),r],
@@ -110,23 +111,23 @@ export function tailor(vertex:Vertex,oval:Oval,count:()=>number,triangles:number
       ],8,0,false,[0,0,1]);
     }
     seam(tint,[
-      [point(-.008,-.001,.019),.018],[point(-.013,.016,.033),.019],
-      [point(-.019,.023,.041),.017],[point(-.027,.038,.051),.014],
-      [point(-.032,.051,.055),.013],[point(-.032,.062,.054),.012],
-      [point(-.03,.068,.053),.008],[point(-.029,.071,.052),.001]
+      [point(-.007,.006,.02),.016],[point(-.01,.021,.032),.017],
+      [point(-.015,.036,.041),.015],[point(-.021,.052,.049),.013],
+      [point(-.024,.068,.054),.012],[point(-.025,.081,.053),.011],
+      [point(-.024,.087,.052),.008],[point(-.022,.09,.051),.001]
     ],9);
   }
 
   // Pleated leather gathered at the neck. The thong loops around the
   // wearer's belt, so the bag follows the hips when the wearer walks.
   function purse(tint:number){
-    const point=(x:number,h:number,z:number):Vec3=>[-.15+x,h,.139+z];
+    const point=(x:number,h:number,z:number):Vec3=>[-.135+x,.975+.85*(h-.975),.132+z];
     seam(tint,[
-      [point(.007,.808,.019),.009,.008],[point(.002,.815,.019),.049,.032],
-      [point(0,.836,.018),.071,.05],[point(-.004,.862,.014),.073,.053],
-      [point(-.004,.889,.011),.066,.049],[point(-.003,.913,0),.052,.039],
-      [point(.001,.934,-.012),.029,.023],[point(.003,.948,-.015),.028,.024],
-      [point(.002,.954,-.013),.042,.033],[point(.001,.963,-.012),.038,.03]
+      [point(.007,.808,.019),.009,.008],[point(.002,.815,.019),.037,.024],
+      [point(0,.836,.018),.054,.036],[point(-.004,.862,.014),.057,.039],
+      [point(-.004,.889,.011),.053,.038],[point(-.003,.913,0),.041,.03],
+      [point(.001,.934,-.012),.026,.018],[point(.003,.948,-.015),.023,.018],
+      [point(.002,.954,-.013),.036,.025],[point(.001,.963,-.012),.032,.024]
     ],26,7);
     for(const side of [-1,1]){
       const a=side*.011;
@@ -191,21 +192,21 @@ export function tailor(vertex:Vertex,oval:Oval,count:()=>number,triangles:number
 
   function bentSleeve(c:number,side:number,y:number,z:number,pottery:boolean,hand:Vec3){
     const point=(x:number,h:number,d:number):Vec3=>[side*x,y+h,z+d];
-    const wrist=(t:number):Vec3=>[side*.261*(1-t)+hand[0]*t,(y+1.061)*(1-t)+hand[1]*t,(z+.204)*(1-t)+hand[2]*t];
+    const wrist=(t:number):Vec3=>[side*.232*(1-t)+hand[0]*t,(y+1.088)*(1-t)+hand[1]*t,(z+.204)*(1-t)+hand[2]*t];
     const arm:Knot[]=[
-      [point(.098,1.389,.003),.031,.057],[point(.134,1.396,.004),.041,.071],
-      [point(.164,1.39,.004),.049,.079],[point(.185,1.381,.003),.066,.084],
-      [point(.199,1.366,.005),.082,.096],[point(.208,1.334,.017),.09,.097],
-      [point(.22,1.298,.034),.088,.096],[point(.226,1.261,.054),.081,.089],
-      [point(.237,1.223,.076),.078,.081],[point(.24,1.19,.096),.076,.08],
-      [point(.244,1.166,.112),.078,.084],[point(.246,1.15,.122),.072,.077],
-      [point(.25,1.133,.134),.078,.079],[point(.251,1.115,.146),.073,.073],
-      [point(.254,1.092,.166),.073,.076],[point(.255,1.076,.19),.072,.071],
-      [point(.252,1.067,.211),.073,.072],[wrist(.112),.071,.072],
-      [wrist(.17),.074,.073],[wrist(.218),.068,.067],[wrist(.254),.074,.076],
-      [wrist(.31),.072,.074],[wrist(.348),.068,.065],[wrist(.39),.073,.069],
-      [wrist(.455),.067,.065],[wrist(.506),.06,.063],[wrist(.54),.062,.062],
-      [wrist(.565),.057,.055],[wrist(.64),.048],[wrist(.866),.041],[wrist(.968),.035],
+      [point(.098,1.392,.003),.024,.05],[point(.126,1.397,.004),.032,.062],
+      [point(.153,1.389,.005),.043,.068],[point(.174,1.379,.006),.055,.073],
+      [point(.187,1.361,.01),.066,.077],[point(.193,1.339,.019),.073,.08],
+      [point(.202,1.304,.036),.074,.08],[point(.209,1.269,.056),.068,.075],
+      [point(.215,1.235,.076),.065,.07],[point(.218,1.201,.096),.062,.068],
+      [point(.221,1.176,.112),.064,.07],[point(.224,1.161,.122),.06,.064],
+      [point(.226,1.145,.134),.066,.067],[point(.228,1.128,.146),.061,.062],
+      [point(.23,1.108,.166),.06,.065],[point(.23,1.095,.187),.061,.061],
+      [point(.23,1.089,.21),.062,.061],[wrist(.112),.059,.062],
+      [wrist(.17),.063,.062],[wrist(.218),.058,.057],[wrist(.254),.062,.066],
+      [wrist(.31),.061,.063],[wrist(.348),.058,.056],[wrist(.39),.063,.059],
+      [wrist(.455),.058,.056],[wrist(.506),.054,.056],[wrist(.54),.055,.054],
+      [wrist(.565),.052,.05],[wrist(.64),.047],[wrist(.866),.039],[wrist(.968),.035],
     ];
     if(pottery){
       // The elbow must pass over the back of the counter. Keep the

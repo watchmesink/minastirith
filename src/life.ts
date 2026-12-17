@@ -91,8 +91,7 @@ function animatedMaterial(time:THREE.IUniform,portraits?:THREE.Texture,linen?:TH
           float offset=gait.x*.833;
           gaze=vec3(1.19*sin(focus*2.381+offset),.57*sin(focus*1.117-offset),
                     fract(gait.x*1.353));
-          vec3 scale=joint.y<1.2?vec3(.82,.79,.82):vec3(1.);
-          localPattern.xyz=(position-joint.xyz)/scale+vec3(0.,1.42,0.);
+          localPattern.xyz=(position-joint.xyz)/wearerScale(kit)+vec3(0.,neckY,0.);
         }
         if(pigment.w==2.){
           if(gait.w==2.&&kit==9.){
@@ -119,7 +118,7 @@ function animatedMaterial(time:THREE.IUniform,portraits?:THREE.Texture,linen?:TH
         }`)
       .replace('#include <begin_vertex>', 'vec3 transformed=joint.xyz+local+vec3(0.,bob,0.);');
   };
-  material.customProgramCacheKey=()=>'life-joints-v16';
+  material.customProgramCacheKey=()=>'life-joints-v17';
   return material;
 }
 
