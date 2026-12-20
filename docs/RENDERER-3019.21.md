@@ -22,6 +22,8 @@ During the day the upper sky uses a panorama. Distant cumulus clouds come from a
 
 At [night](./comparisons/3019.21/night-watch.webp) a [procedural sky](../src/renderer/night-sky.glsl) keeps the stars fixed as the camera turns. The low moon over the Anduin sets the direction of shadows and reflections. Its position and phase are artistic choices. The indirect light and cloud banks reuse the morning channel, the closest of the three baked directions. The renderer gives them a cool, dim tint and disables the daytime cloud shadow projection. Street lamps, lit windows and the [market traders’ oil lamps](../src/renderer/workshop.ts) supply the warm light.
 
+The [White Tower](../assets/source/architecture.py) has one chamber behind each ring of eight windows. In this reconstruction the three lower chambers are lit at dusk and at night. The highest glazed gallery stays dark. The [glass shader](../src/renderer/glazing.glsl) reads a shared lamp strength from the vertex colour and lets the light fall off around the octagon. Each pane still reflects its own view of the sky. Street windows retain their individual lighting.
+
 The [forest map](../src/ithilien.ts) is shared by the distant landscape, individual trees and near-ground air. In Ithilien a [lighting pass](../src/occlusion.ts) samples gaps in the canopy along the first 41 m of the visible ray using a depth map from the sun. Integration ends at the nearest surface. The pass uses nine samples in motion and 24 or 32 at rest. A [buffer check](../tests/browser/woods.spec.ts) looks separately for light, shadow and penumbra before moving the camera to the opposite bank and back. Canopy scattering switches off outside the grove. Low quality skips this pass.
 
 ## Flight and a stationary camera
@@ -312,11 +314,11 @@ node scripts/album/compare.mjs output/reference output/repeat output/plates.json
 
 ## Browser verification
 
-The [defences and Hallows iteration](DEFENCES-AND-HALLOWS.md) passed 204 TypeScript tests, 164 Python tests and 54 Chrome checks, including the western route and the new headwear measurements. The earlier test counts refer to the model used for the published film.
+The [defences and Hallows iteration](DEFENCES-AND-HALLOWS.md) passed 204 TypeScript tests, 165 Python tests and 55 Chrome checks. These cover the western route, the fit of headwear and all 32 White Tower windows after dark. The earlier test counts refer to the model used for the published film.
 
 That preliminary suite passed 175 TypeScript tests across 30 files and 146 Python tests. These cover stairs, openings, junctions with rock, routes, Citadel layout and house placement. See the [README](../README.md#verification-and-capture) for commands.
 
-The [current Chrome run](./validation/chrome-tests.json) completed 54 checks. They include selecting plots by map and address, entering from the atlas, all 25 comparison pairs in the atlas, the new bilingual comparisons, the cross-section at three window sizes, quality switching, free flight with pointer lock, collisions, 9× magnification, animation, pause, keyboard input, recovery after failed loads and flight with delayed terrain.
+The [current Chrome run](./validation/chrome-tests.json) completed 55 checks. They include selecting plots by map and address, entering from the atlas, all 25 comparison pairs in the atlas, the new bilingual comparisons, the cross-section at three window sizes, quality switching, free flight with pointer lock, collisions, 9× magnification, animation, pause, keyboard input, recovery after failed loads and flight with delayed terrain.
 
 The [production check](./validation/production-tests.json) exercises the same build at the root of a local server and under a nested path. It checks texture and model URLs, return from the standalone atlas, entering and leaving flight, access to the collision index, playback from the comparison gallery and the message displayed with WebGL disabled. Run these commands from the repository root.
 

@@ -13,6 +13,27 @@ from mesh import face_normals
 
 
 class Landmarks(unittest.TestCase):
+    def test_white_tower_windows_share_one_light_per_chamber(self):
+        from architecture import white_tower
+        from city import transform
+        b=Batch()
+        white_tower(b,transform)
+        storeys={}
+        for face,material,tint in zip(b.f,b.m,b.colors):
+            if material!='glass':continue
+            sill=b.v[face[0]][1]
+            lit=b.uv[face[0]][1]>.5
+            self.assertTrue(all((b.uv[i][1]>.5)==lit for i in face))
+            storeys.setdefault(sill,[]).append((lit,tint[3]))
+        self.assertEqual(len(storeys),4)
+        for panes in storeys.values():
+            self.assertEqual(len(panes),8)
+            self.assertEqual(len(set(panes)),1)
+            lit,light=panes[0]
+            self.assertLess(light,1)
+            self.assertEqual(lit,light>0)
+        self.assertEqual({panes[0][0] for panes in storeys.values()},{False,True})
+
     def test_anor_stone_rests_in_the_hollow_of_a_marble_table(self):
         from architecture import white_tower
         from city import transform

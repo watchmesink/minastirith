@@ -239,12 +239,14 @@ def white_tower(b,transform):
     # all foundations and courses clear of the vault and its windows.
     shaft(24.,31.,7.8,7.8)
     course(31,7.8)
+    # One chamber per octagonal stage. The last column sets its evening
+    # and night lighting. The gallery below the summit is unoccupied.
     levels=[
-        (31.,37.,6.51,6.24,32.27,35.31),
-        (37.,51.,6.02,5.54,39.45,48.59),
-        (51.,65.,4.97,4.56,53.58,62.71),
-        (65.,76.,3.89,3.47,66.86,74.29)]
-    for j,(base,high,lower,upper,sill,head) in enumerate(levels):
+        (31.,37.,6.51,6.24,32.27,35.31,.45),
+        (37.,51.,6.02,5.54,39.45,48.59,.76),
+        (51.,65.,4.97,4.56,53.58,62.71,.26),
+        (65.,76.,3.89,3.47,66.86,74.29,0.)]
+    for j,(base,high,lower,upper,sill,head,light) in enumerate(levels):
         shaft(base,high,lower,upper)
         course(high,upper)
         def radius(h):return lower+(upper-lower)*(h-base)/(high-base)
@@ -275,7 +277,7 @@ def white_tower(b,transform):
             profile=[at(-half,sill,.052),at(half,sill,.052)]
             profile.extend(at(half*math.cos(t*math.pi/12),rise+half*math.sin(t*math.pi/12),.052)
                            for t in range(13))
-            b.glazing(profile,(i+j*5)%7==3,.92)
+            b.glazing(profile,shade=.92,chamber=light)
             b.tube(at(0,sill,.147),at(0,rise+.12,.147),.122,.09,'trim',7)
             for sign in (-1,1):
                 b.tube(at(sign*(half+.099),sill,.13),

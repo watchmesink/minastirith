@@ -74,6 +74,41 @@ test('night keeps a cool sky, a visible moon and warm windows, then returns to d
   expect(mean(night)).toBeLessThan(.65*mean(day));
 });
 
+test('all eight faces of each White Tower chamber agree after dark',async({page})=>{
+  await page.setViewportSize({width:480,height:640});
+  await page.goto('/?view=watch&light=night&hud=off');
+  await page.waitForFunction(()=>window.__MINAS__?.detailReady&&window.__MINAS__.readyToCapture);
+  const floors=await page.evaluate(async()=>{
+    const app=window.__MINAS__!,camera=app.camera;
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})!;
+    // Sample the outer half of each window, clear of the mullions,
+    // cross rails and the gable in front of the east pair.
+    const panes=[[5.95,33.49],[5.39,43.04],[4.46,57.16],[3.47,69.77]];
+    const warmth=panes.map(()=>[] as number[]);
+    for(let i=0;i<4;i++){
+      const azimuth=i*Math.PI/2;
+      app.teleport([-11+78*Math.cos(azimuth),267,78*Math.sin(azimuth)],[-11,267,0]);
+      camera.fov=39;camera.updateProjectionMatrix();
+      const image=await createImageBitmap(await app.photograph(2.5));
+      canvas.width=image.width;canvas.height=image.height;
+      ctx.drawImage(image,0,0);image.close();
+      for(const side of [-1,1]){
+        const angle=azimuth+side*Math.PI/8,x=Math.cos(angle),z=Math.sin(angle);
+        panes.forEach(([r,h],j)=>{
+          const p=camera.position.clone().set(-11+r*x-side*.53*z,213.36+h,r*z+side*.53*x).project(camera);
+          const rgba=ctx.getImageData((1+p.x)*canvas.width/2-3,(1-p.y)*canvas.height/2-3,6,6).data;
+          let sum=0;
+          for(let k=0;k<rgba.length;k+=4)sum+=rgba[k]-rgba[k+2];
+          warmth[j].push(sum/36);
+        });
+      }
+    }
+    return warmth;
+  });
+  for(const row of floors.slice(0,3))expect(Math.min(...row)).toBeGreaterThan(35);
+  expect(Math.max(...floors[3])).toBeLessThan(12);
+});
+
 test('keeps the same valley, shadows and pool with or without EXT_clip_control',async({page})=>{
   const errors:string[]=[];
   page.on('pageerror',e=>errors.push(e.message));

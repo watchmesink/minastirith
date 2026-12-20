@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-20T16:30:11.927Z",
+  "capturedAt": "2026-12-20T22:14:17.212Z",
   "browserVersion": "159.0.8154.110",
   "checks": [
     {
@@ -34,10 +34,10 @@
         "revision": "3019.21",
         "reference": "ROTK-V.1",
         "stats": {
-          "fps": 44.51325720921225,
-          "frameMs": 22.46521739130438,
+          "fps": 27.09502612734663,
+          "frameMs": 36.907142857142844,
           "drawCalls": 834,
-          "triangles": 6141189,
+          "triangles": 6140721,
           "loadedSectors": 0,
           "resolution": "1440 × 900",
           "speed": 0
@@ -123,10 +123,10 @@
         "revision": "3019.21",
         "reference": "ROTK-V.1",
         "stats": {
-          "fps": 58.07200929152155,
-          "frameMs": 17.21999999999998,
+          "fps": 29.03600464576072,
+          "frameMs": 34.440000000000026,
           "drawCalls": 834,
-          "triangles": 6141189,
+          "triangles": 6140721,
           "loadedSectors": 0,
           "resolution": "1440 × 900",
           "speed": 0

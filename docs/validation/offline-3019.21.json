@@ -6,8 +6,8 @@
     "height": 880
   },
   "sizes": {
-    "Minas-Tirith.html": 526399903,
-    "Seven-Circles.html": 47988441,
+    "Minas-Tirith.html": 526400756,
+    "Seven-Circles.html": 47905261,
     "Great-Gate-to-Hallows.html": 21750393
   },
   "comparison": {
@@ -112,7 +112,7 @@
     "brook.webp": "3e2290872890845960c68ae9eced4f343e7a42ebe9c4574e989763a7d8fa2b11",
     "cloister.webp": "f23edc2847f33f6c5117af623df05003a605ced3d0d0bea36acd2bc13b74e986",
     "evening-tree.webp": "dfde9a13493da7b81ecd8cca902f2b7e37582ce526c1e0b2759761163a4cd03f",
-    "evening-watch.webp": "4aa76176f9ca78136333644f844f7fbde24eb82f4a9f7527fbba508cb916251f",
+    "evening-watch.webp": "ce4776d38bd2ec1914d7bc551f7393089817db8489d0ed79343e1de0a8429685",
     "fifth-street.webp": "2125bcd4c84cd83395856006fce92c6f0a4bc57981c838946db5ad54aaf13dac",
     "five-leagues.webp": "312275dbd860963925dd28b79c7824f2774414a094c200faf9c29c675bb51de9",
     "fourth-street.webp": "26d5415d5af6d74ad7299aa9943bd550696f305afd45e9f38cd5583708c954fc",
@@ -129,7 +129,7 @@
     "morning-tree.webp": "1d52ad9fc38692adade1a2d0af8d50a3cc124416e2cc0dcf5bd754d67a0b51d4",
     "morning-watch.webp": "6b6d8c33512ac463aa6b46452a169be37358c3888bbfe8e890e845ed32521f77",
     "night-tree.webp": "a9e6e67bc0963475ace09d535a107f13bc44c1af4664ff6a924593fbc20c5836",
-    "night-watch.webp": "76690e5f27214b372211ccec37f85533319c526f9db30ae6107b4c65164d948c",
+    "night-watch.webp": "ccf2488ed0900249c7d48e499060a4edd486d211803e73aa3256adf3474598d2",
     "north-room.webp": "a9512acb8bf3e1916ee52b2e52fa10b8c62aa97de0d1250754f7bc8b0770b5a2",
     "north-row.webp": "ce7ed308734b523c55c18d43ae1463bcf1d10b9d910e2d78de04642ad3885ac5",
     "north-way.webp": "174526538f72f5458686731d51ac4cd21ee71ce5a7f9c8d34f009b7e50a26659",
@@ -163,7 +163,7 @@
     "SOURCES-3019.21.md": "7e8433c615f832454e3d9ad5ae4be8cba4be504e93d1913122e5d42d301dabda",
     "DEFENCES-AND-HALLOWS.md": "811d9b40bbbc679e0f764b1ac7a6ab723d6b308b254c2002d2b11b78c44f8399",
     "views-3019.21.json": "2789615d7d07a01e153a5a5618b07fcf4c1c6dac4e1890bf075e202e13771095",
-    "RENDERER-3019.21.md": "6e893524c97970307346d25bef2c81fa5c9b2a1dda32b22ceae2ce4f94f799fb"
+    "RENDERER-3019.21.md": "e16e068743a58a8857d1c9683d830dcd6cd8038c26d8e480856ec785f48d2716"
   },
   "views": [
     {

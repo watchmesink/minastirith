@@ -28,7 +28,14 @@ vec3 room=vec3(.063,.058,.045)*(1.-.52*ceiling-.35*floorHit)
 room*=(1.-.64*max(beam,door))*fillTint;
 vec3 candle=vec3(-.82,-.37,1.89)-at;
 vec3 flame=vec3(lamplit*dusk);
-if(night){
+// The White Tower's eight windows share a lamp on each floor. The
+// otherwise unused alpha byte is 255 for independent street windows.
+float chamber=1.;
+#ifdef USE_COLOR_ALPHA
+  chamber=vColor.a;
+#endif
+bool sharedChamber=chamber<.999;
+if(night&&!sharedChamber){
   // Recover the sill from the pane's UVs. Its height and position along
   // the facade survive the change from recessed to distant, flat glass.
   mat2 basis=mat2(dFdx(sash),dFdy(sash));
@@ -43,8 +50,20 @@ if(night){
   float warm=.5+.5*group;
   flame=max(lamplit,occupied)*mix(vec3(1.25,.84,.55),vec3(3.82,3.54,2.91),warm);
 }
-room+=flame*vec3(1.56,.74,.27)/(1.+.61*dot(candle,candle))*(1.-.82*beam-.91*door);
-room=mix(vec3(.017,.022,.024)*fillTint+flame*vec3(.64,.26,.084),room,magnification);
+if(sharedChamber){
+  // In units of the chamber apothem, put a single lamp just off axis.
+  // The illuminated side carries round the octagon even as the eye moves.
+  // Keep the bounced light on the far side and between the mullions.
+  vec2 face=normalize(wallNormal.xz);
+  vec2 point=face+.5*(sash.x-.5)*vec2(face.y,-face.x);
+  vec3 path=vec3(point-vec2(-.17,-.11),1.85*(sash.y-.32));
+  float falloff=.29+.75/max(.4,dot(path,path));
+  room=mix(vec3(.017,.022,.024)*fillTint,room,magnification);
+  room+=vec3(1.14,.47,.136)*chamber*falloff*(night?1.:.54*dusk);
+}else{
+  room+=flame*vec3(1.56,.74,.27)/(1.+.61*dot(candle,candle))*(1.-.82*beam-.91*door);
+  room=mix(vec3(.017,.022,.024)*fillTint+flame*vec3(.64,.26,.084),room,magnification);
+}
 
 // Leading holds small diamond quarries. Fade detail analytically before
 // the grid undersamples. Very slight variations in casting bend the sky.

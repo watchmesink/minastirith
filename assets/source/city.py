@@ -128,12 +128,18 @@ class Batch:
             uv = [(p[axes[0]]/div,p[axes[1]]/div) for p in pts]
         self.uv.extend(uv)
 
-    def glazing(self, pts, lit=False, shade=1):
+    def glazing(self, pts, lit=False, shade=1, *, chamber=None):
         """Place a room behind an opening. The first edge is the sill.
 
         Reserve the upper half of the UV square for glass with a light
         behind it at dusk. This also works on the pointed lancet polygons.
+        For panes sharing a chamber, the fourth colour byte stores its
+        lamp strength (0–254). 255 leaves occupancy to the street shader.
         """
+        if chamber is not None:
+            if not 0<=chamber<=1:raise ValueError('Chamber light outside 0–1')
+            lit=chamber>0
+            shade=(shade,shade,shade,chamber*254/255)
         x, y, z = pts[0]
         dx, dz = pts[1][0]-x, pts[1][2]-z
         width2 = dx*dx+dz*dz
