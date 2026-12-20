@@ -29,6 +29,32 @@ describe('north-up survey of the seven circles',()=>{
     expect(feast.location[1]).toBeLessThan(hall.location[1]);
     expect(plan.sites.lodging.length).toBe(7);
   });
+  it('projects both open bastions, the ten covered walks and the western tomb courts onto the plan',()=>{
+    const {flanks,drums,tombs,ramparts,stewards}=plan.defences;
+    expect(flanks).toHaveLength(2);
+    for(const flank of flanks){
+      const distances=flank.map(p=>Math.hypot(...p)-scene.levels[0].radius);
+      expect(distances[0]).toBeLessThan(0);
+      expect(distances.at(-1)).toBeLessThan(0);
+      expect(Math.max(...distances)).toBeCloseTo(18.4,2);
+    }
+    expect(drums.map(t=>t.level)).toEqual([2,2,3,3,4,4,5,5,6,6]);
+    for(const {level,centre,radius,passage:[a,b]} of drums){
+      const r=scene.levels[level-1].radius;
+      expect(Math.hypot(...centre)).toBeCloseTo(r+.6,2);
+      expect(Math.hypot(a[0]-b[0],a[1]-b[1])).toBeCloseTo(2*radius,2);
+      expect(Math.hypot(a[0]+b[0],a[1]+b[1])/2).toBeCloseTo(r-1.78,2);
+    }
+    const shoulder=scene.terrain!.rathDinen!;
+    expect(tombs).toHaveLength(shoulder.tombs);
+    expect(tombs.filter(([x,z])=>x===stewards[0]&&z===stewards[1])).toHaveLength(1);
+    expect(markers[5].find(m=>m.view==='stewards')!.location).toEqual(stewards);
+    for(const [end,turn] of ramparts.slice(-2)){
+      expect(end[0]).toBeLessThan(stewards[0]);
+      expect(turn[0]).toEqual(shoulder.street.west);
+      expect(Math.abs(turn[1])).toBeGreaterThan(Math.abs(stewards[1]));
+    }
+  });
   it('uses the exported plot dimensions, upper storeys, wings and stair returns',()=>{
     const houses=read('assets/source/house-layout.json');
     const empty=read('assets/source/ancient-courts.json');

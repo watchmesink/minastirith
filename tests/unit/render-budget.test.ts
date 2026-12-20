@@ -665,6 +665,9 @@ describe('photographic pipeline',()=>{
     expect(ground.occupied(23.8,11,1,.1)).toBe(false);
     expect(ground.occupied(10,24.8,1,.1)).toBe(true);
     expect(ground.occupied(23.8,11,1,2)).toBe(true);
+    expect(ground.occupied(-392,0,150.29,.55)).toBe(true);
+    expect(ground.occupied(-344,-13,150.29,.55)).toBe(true);
+    expect(ground.occupied(-344,-24,132,.55)).toBe(false);
     const m=new THREE.MeshBasicMaterial({name:'MT_rill'});
     const g=new THREE.PlaneGeometry(10,10).rotateX(-Math.PI/2);
     const stream=new THREE.Mesh(g,m);

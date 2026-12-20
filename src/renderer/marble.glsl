@@ -10,6 +10,19 @@ vec2 offcut=vec2(0.);
   float alongX=min(abs(mtPoint.x-82.),abs(mtPoint.x-99.));
   float alongZ=abs(abs(mtPoint.z)-14.5);
   vec3 panelWidth=fwidth(mtPoint);
+  // The two broad landings continue into the burial houses. Cut each
+  // slab separately, keeping seams under the door and the flanking inlay.
+  if(mtPoint.x< -372.&&abs(mtPoint.y-151.677)<.012&&abs(mtPoint.z)<26.){
+    vec2 span=vec2(1.17333,1.005);
+    vec2 plan=(mtPoint.xz+vec2(mtPoint.z<0.?392.:393.,-11.))/span+vec2(.5,0.);
+    vec2 slab=floor(plan);
+    vec2 joint=.5-abs(fract(plan)-.5);
+    vec2 reach=max(panelWidth.xz/span,vec2(.0001));
+    vec2 line=(1.-smoothstep(vec2(.0016),.0016+reach,joint))*min(vec2(1.),.004/reach);
+    float tone=fract(dot(slab,vec2(.4527,.8926)));
+    offcut=slab*1.781;
+    diffuseColor.rgb*=(.861+.147*tone)*(1.-.56*max(line.x,line.y));
+  }
   if(min(alongX,alongZ)<.024&&mtPoint.x>81.94&&mtPoint.x<99.05&&
      abs(mtPoint.z)<14.53&&mtPoint.y>213.65&&mtPoint.y<227.67){
     vec2 panel=vec2(alongX<alongZ?mtPoint.z:mtPoint.x-90.5,mtPoint.y-218.6);

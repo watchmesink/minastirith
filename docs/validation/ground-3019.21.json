@@ -1,27 +1,27 @@
 {
-  "browser": "158.0.8127.109",
+  "browser": "159.0.8154.110",
   "reference": {
     "revision": "3019.21",
     "layout": "lists",
-    "layers": 229,
-    "triangles": 1692704,
-    "bins": 6154796,
-    "references": 19584249,
+    "layers": 238,
+    "triangles": 1765144,
+    "bins": 6157450,
+    "references": 19779154,
     "indexBytes": null,
-    "samples": 2749603,
-    "hits": 1706081,
-    "sha256": "89fa415a2df54472fd7eb8de4e5b924e6fcc50d483e4f61a867ea8a736306113"
+    "samples": 2857666,
+    "hits": 1741887,
+    "sha256": "bb6646610f696f71d7627806d3ed675c0521d974a5c2d8bee1f870ac6f8093d4"
   },
   "current": {
     "revision": "3019.21",
     "layout": "packed",
-    "layers": 229,
-    "triangles": 1692704,
-    "bins": 1161882,
-    "references": 6391990,
-    "indexBytes": 21947664,
-    "samples": 2749603,
-    "hits": 1706081,
-    "sha256": "89fa415a2df54472fd7eb8de4e5b924e6fcc50d483e4f61a867ea8a736306113"
+    "layers": 238,
+    "triangles": 1765144,
+    "bins": 1166726,
+    "references": 6586895,
+    "indexBytes": 22356886,
+    "samples": 2857666,
+    "hits": 1741887,
+    "sha256": "bb6646610f696f71d7627806d3ed675c0521d974a5c2d8bee1f870ac6f8093d4"
   }
 }

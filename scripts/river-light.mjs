@@ -19,7 +19,7 @@ const w=Math.ceil((x1-x0)/cell),h=Math.ceil((z1-z0)/cell);
 const dem=new Float32Array(w*h).fill(waterLevel);
 
 const assets=async f=>(await io.read(fileURLToPath(path('exports/'+f+'.glb')))).getRoot().listNodes();
-for(const file of ['landscape-low','landscape-near','landmarks','structure','courts']){
+for(const file of ['landscape-low','landscape-near','landmarks','structure','defences','courts']){
   for(const node of await assets(file)){
     if(node.getName()==='Near terrain distant LOD'||!node.getMesh())continue;
     if(node.getWorldMatrix().some((v,i)=>v!==Number(i%5===0)))throw Error('Non-world mesh '+node.getName());

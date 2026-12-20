@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Talus } from './talus';
+import { belowTombs, nearShoulder, Talus } from './talus';
 import { CartTrack, trackOffset, rutHeight, wear } from './track';
 export { trackOffset } from './track';
 import { course, nearBrook, streamLevel } from './streams';
@@ -41,6 +41,9 @@ export class GroundIndex {
    * need more clearance from the paved thresholds. */
   occupied(x:number,z:number,h:number,pad:number):boolean{
     if(highPath(x,z,pad))return true;
+    // The street and paved burial courts extend west of the circular
+    // city exclusion. Scatter on the rock below them can still be seen.
+    if(x>=-425-pad&&x<=-257+pad&&Math.abs(z)<=31+pad&&h>146-pad)return true;
     const yards=this.yards.get(Math.floor(x/64)+65536*Math.floor(z/64));
     if(yards)for(const a of yards){
       const dx=x-a.x,dz=z-a.z;
@@ -386,7 +389,7 @@ export class GroundCover {
   }
   update(camera:THREE.Camera,quality:Quality):void{
     const pos=camera.position;
-    if(this.cliffs.length&&pos.x< -349&&pos.x> -2600&&pos.z> -1980&&pos.z<1380&&pos.y<1660){
+    if(this.cliffs.length&&(nearShoulder(pos)||pos.x< -349&&pos.x> -2600&&pos.z> -1980&&pos.z<1380&&pos.y<1660)){
       for(const layer of this.cliffs)this.ground.add(layer,'MT_rock');
       this.cliffs.length=0;
     }
@@ -573,14 +576,15 @@ export class GroundCover {
         }
         // Large plates break up the near silhouette of the scarp.
         // Embed each plate along the normal of its own terrain triangle.
-        const scarp=y>87&&x< -485&&face.y<.79;
+        const shoulder=belowTombs(x,y,z);
+        const scarp=(y>87&&x< -485||shoulder)&&face.y<.79;
         if(scarp&&this.stones.length&&quality!=='low'&&k<(d2<18?4:1)&&d2<47){
           const bed=.51+.26*Math.sin(x*.41+z*.21)+.23*Math.cos(z*.82-y*.34);
           const angular=c>.54;
-          const size=(.64+e*e*2.46)*(.69+.74*bed);
+          const size=(.64+e*e*2.46)*(.69+.74*bed)*(shoulder?.59:1.);
           const inset=(.118+.151*a)*size;
           const scan=this.stones[angular?3:Math.floor((a*5%1)*3)];
-          if(k===0||a<.37+.58*bed)
+          if((!shoulder||face.y>.26)&&(k===0||a<.37+.58*bed))
             scan.stone(x-inset*face.x,y-inset*face.y,z-inset*face.z,
               size,size*(.63+.48*c),roll,face,1.05+.56*b);
         }
@@ -594,7 +598,7 @@ export class GroundCover {
               size,size*(.739+.56*e),roll,face,1.021+.69*a);
           }
         }
-        if(quality!=='low'&&y>89&&y<954&&x< -475&&d2<144&&face.y>.29){
+        if(quality!=='low'&&(shoulder||y>89&&y<954&&x< -475)&&d2<144&&face.y>.29){
           const hollow=fellShelter(x,y,z,face.y);
           // In the lee of a ridge, last year's leaves spread along the
           // prevailing wind. Scattered shoots take root in drier seams.
@@ -639,7 +643,7 @@ export class GroundCover {
           const radius=(.034+.35*e*e)*(scarp?1.6:1);
           rocks.stone(x,y-.01,z,radius,radius*(.46+c*.5),roll,face,.65+e*.46);
         }
-        if(y>897||face.y<.835||alpine&&(k>23||e<.36||y>89&&x< -475&&quality!=='low'))continue;
+        if(y>897||face.y<.835||alpine&&(k>23||e<.36||(shoulder||y>89&&x< -475)&&quality!=='low'))continue;
         const strip=track<.265+.247*b||track<1.87&&wear(x,trackOffset(x,z))<.062+.096*c||
           verge&&c<.31+THREE.MathUtils.smoothstep(road,7.26,9.12)*.69;
         const dry=.49+.23*Math.sin(x*.31+z*.76)+.23*Math.sin(z*.23-x*.098);

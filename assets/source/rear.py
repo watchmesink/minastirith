@@ -105,6 +105,7 @@ def contacts(surface):
 
 
 def build(vis, solid, transform, surface):
+    from defences import battlement
     for record in contacts(surface):
         i = record['level']-1
         r,h = RADII[i],HEIGHTS[i]
@@ -143,13 +144,13 @@ def build(vis, solid, transform, surface):
                 model.quad(edges[1],edges[0],radial(u,lo,base),radial(v,hi,base),'rock',.81)
                 arc_box(model,r-WALL_T,r+.8,lo,hi,top,top+.78,'trim',faces='oitb')
                 arc_box(model,r-.34,r+.58,lo,hi,top+.78,top+1.54,skin,.91,faces='oit')
+                arc_box(model,r-.4,r+.63,lo,hi,top+1.54,top+1.7,'trim',faces='oit')
                 if j==n-1:
                     model.quad(radial(r-WALL_T,end,base),radial(r,end,base),
                                radial(r,end,top),radial(r-WALL_T,end,top),'stone')
-            arc_box(vis,r-.4,r+.63,lo,hi,top+1.54,top+1.7,'trim',faces='oit')
             arc_box(vis,r-.1,r+.34,lo,hi,h-.53,h-.03,'trim' if i else skin,faces='otb')
-            if j%2==0:
-                vis.box(radial(r+.35,mid,top+2.21),(1.67,1.05,.7),skin,yaw)
+            battlement(vis,solid,radial(r+.12,mid,top+1.7),yaw,1.72,skin,
+                       loop=j%3==1,high=j%2==0)
             for dy,w,d in ((.62,1.28,.72),(1.12,.84,.48),(1.62,.45,.26)):
                 vis.box(radial(r+d/2,mid,top-dy),(w,.5,d),'trim',yaw)
             # A battered stone plinth is cut into the graded ledge. Carry

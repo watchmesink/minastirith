@@ -283,11 +283,19 @@ def tower(b,solid,transform,facade,i,side):
     # Passage flank and side return. Keep the wall walk clear of the
     # reveals on the upper floor.
     b.box((x-side*4.16,height*.5,z),(.08,height,9.6),'stone')
-    lights=[(2.24*side-.413,2.24*side+.413,5.44,7.82,'dark')]
-    for j in (-1,0,1):
-        u=j*2.384
+    from circles import WALL_H, WALL_WALK, RADII
+    walk=WALL_H[i]+WALL_WALK
+    # The walk follows a circle, the tower is square. Offset each door
+    # to the actual landing, allowing for the sagitta of the wall.
+    dz=((RADII[i]-2.13)**2-11.6**2)**.5-RADII[i]
+    door=side*(z-dz)
+    lights=[(2.24*side-.413,2.24*side+.413,5.44,7.82,'dark'),
+            (door-.825,door+.825,walk+.085,walk+3.09,'oak')]
+    for j in (0,1):
+        u=side*(.4+j*2.23)
         lights.append((u-.567,u+.567,max(9.73,top-3.94),top-1.757,'dark'))
     facade(b,9.6,height,(x+side*4.2,0,z),side*pi/2,lights,arched=True)
+    b.box((x+side*4.49,walk+.013,dz),(.793,.122,2.11),'trim')
     for sign in (-1,1):
         u=x+side*3.851
         v=.448 if sign==1 else REAR+.117
@@ -297,7 +305,7 @@ def tower(b,solid,transform,facade,i,side):
         b.box((u,(height+1.49)/2,v),(.687,height-2.08,.913),'stone')
         b.box((u,height-.715,v),(.971,.224,.958),'trim')
     for y,h,extra,m in [(4.97,.116,.22,'trim'),(5.171,.245,.12,'stone'),
-                         (9.117,.23,.297,'trim'),(9.305,.134,.189,'stone'),
+                         (walk-.163,.23,.297,'trim'),(walk-.049,.094,.189,'stone'),
                          (height-.111,.241,.41,'stone'),(height+.095,.213,.632,'trim'),
                          (height+.231,.126,.83,'stone')]:
         b.box((x,y,z),(8.4+extra,h,9.6+extra),m)

@@ -1,5 +1,5 @@
 // Prepare the film and photographs. The viewer can be unpacked separately.
-// The album only embeds small proofs. Full prints, movies and the two HTMLs stay
+// The album only embeds small proofs. Full prints, movies and the HTML files stay
 // independent, so selecting one item never makes the browser load the others.
 import { constants } from 'node:fs';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';

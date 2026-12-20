@@ -8,6 +8,8 @@ The [5 October mountain revision](TERRAIN-REFERENCES.md) records the additional 
 
 The [western walls and royal precinct update](CITADEL-3019.19.md) supersedes the older exterior-only description, palace placements and western wall endpoints. See the [housing analysis](HOUSING-3019.19.md) for floor area and scenario assumptions.
 
+The [defences and Hallows study](DEFENCES-AND-HALLOWS.md) updates the gatehouses, the wall walks and the western route. It distinguishes evidence from Book V and the drawings from the dimensions and details chosen for this model.
+
 ## Authority and evidence
 
 **3019.20** · The [landmark audit](LANDMARKS-3019.20.md) supersedes previous appearance choices. Where sources conflict, use the published text first, Tolkien’s drawings and maps next, then pre-film illustration. Use film and Wētā for unresolved design questions. The earlier dimensions and comparison frames below document the history of the reconstruction.

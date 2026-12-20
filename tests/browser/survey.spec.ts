@@ -68,6 +68,57 @@ test('follows the marked footpath to the prow passage in the Citadel wall',async
   await expect(dialog.locator('#plan-name')).toHaveText('The Prow Passage');
 });
 
+test('links the real gate, shop and inn footprints and follows the road west of Fen Hollen',async({page})=>{
+  await page.goto('/?view=bastion-watch');
+  await settled(page,'bastion-watch');
+  await page.keyboard.press('Shift+M');
+  const dialog=page.locator('#plan-dialog');
+  const name=dialog.locator('#plan-name');
+  await expect(name).toHaveText('The bastions');
+  await expect(dialog.locator('#plan-figures')).toContainText('18.4 m');
+  const choice=dialog.locator('#plan-choice');
+  const pick=async(view:string)=>{
+    const index=await dialog.locator('[data-spot="'+view+'"]').getAttribute('data-site');
+    await choice.selectOption('s'+index);
+  };
+  const place=async(x:number,z:number)=>{
+    const at=await dialog.locator('#plan-drawing').evaluate((node,[x,z])=>{
+      const {x:a,y:b}=new DOMPoint(x,z).matrixTransform((node as SVGSVGElement).getScreenCTM()!);
+      return [a,b];
+    },[x,z]);
+    await page.mouse.click(at[0],at[1]);
+  };
+  await pick('gate');
+  await place(329,-37);
+  await expect(name).toHaveText('The bastions');
+  await place(272,20);
+  await expect(name).toHaveText('Old Guesthouse');
+  await place(274,-10);
+  await expect(name).toHaveText('Lampwrights’ Street');
+  await dialog.locator('[data-level="2"]').click();
+  await dialog.locator('[data-spot="tower-passage"] circle').click();
+  await expect(dialog.locator('circle.plan-tower.selected')).toHaveCount(1);
+  await expect(name).toHaveText('The tower passage');
+  await page.setViewportSize({width:390,height:844});
+  await dialog.locator('[data-level="6"]').click();
+  const west=dialog.locator('[data-spot="hallows"]');
+  await expect(west.locator('path')).toHaveAttribute('d',/^M-11/);
+  await west.locator('circle').click();
+  await expect(name).toHaveText('Rath Dínen');
+  await expect(dialog.locator('.plan-climb.selected')).toHaveAttribute('d',/^M-134 0L-134\.6 .*L-258\.5 0L.*L-393 0$/);
+  await expect(dialog.locator('.plan-building.named.selected')).toHaveCount(plan.defences.tombs.length-1);
+  await expect(dialog.locator('#plan-figures')).toContainText('27.16 m');
+  await dialog.locator('[data-spot="stewards"] circle').click();
+  await expect(dialog.locator('.plan-building.named.selected')).toHaveCount(1);
+  await expect(dialog.locator('.plan-lane.selected')).toHaveAttribute('d','M-393 0V18');
+  await dialog.locator('#plan-visit').click();
+  await settled(page,'stewards');
+  await page.evaluate(()=>location.hash='effigies');
+  await settled(page,'effigies');
+  await page.keyboard.press('Shift+M');
+  await expect(name).toHaveText('House of the Stewards');
+});
+
 test('browses plots, vacant courts and roof views in portrait, with stable URL fragments',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/?view=house-013');

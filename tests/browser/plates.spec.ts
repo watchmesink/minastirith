@@ -5,6 +5,95 @@ import { pathToFileURL } from 'node:url';
 const survey=pathToFileURL(resolve('docs/seven-circles.html')).href;
 const offline=pathToFileURL(resolve('dist/Minas-Tirith.html')).href;
 
+test('compares the gate, Hallows, street and headwear photographs without a network',async({page})=>{
+  const file=pathToFileURL(resolve('docs/comparisons/defences/index.html'));
+  await page.context().setOffline(true);
+  const errors:string[]=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  for(const [lang,width] of [['ru',320],['en',1080]] as const){
+    await page.setViewportSize({width,height:850});
+    await page.goto(file.href+'?lang='+lang);
+    await expect(page.locator('html')).toHaveAttribute('lang',lang);
+    await expect(page.locator('#source')).toHaveText(lang==='ru'?'«Возвращение короля» · V.4':'The Return of the King · V.4');
+    await expect(page.locator('#tour')).toHaveJSProperty('href',offline+'?tour=defences');
+    const tabs=page.locator('nav button'),thumbs=page.locator('#thumbs button');
+    await expect(tabs).toHaveCount(4);
+    const photos=new Set<string>();
+    for(let i=0;i<4;i++){
+      await tabs.nth(i).click();
+      await expect(tabs.nth(i)).toHaveAttribute('aria-pressed','true');
+      const count=await thumbs.count();
+      for(let j=0;j<count;j++){
+        await expect(thumbs.nth(j)).toHaveAttribute('aria-pressed','true');
+        await expect(page.locator('#note')).toHaveText(lang==='ru'?/[А-Яа-я]/:/[A-Za-z]/);
+        const mode=await page.locator('#screen').getAttribute('data-mode');
+        const images=await page.locator('#screen img:visible').evaluateAll(async elements=>{
+          const pictures=elements as HTMLImageElement[];
+          await Promise.all(pictures.map(p=>p.decode()));
+          return pictures.map(p=>[p.src,p.naturalWidth,p.naturalHeight] as const);
+        });
+        const plan=mode==='plan',section=mode==='section',portraits=mode==='portraits',hallows=mode==='hallows';
+        const sheet=plan||section||portraits||hallows;
+        expect(images).toHaveLength(mode==='one'||sheet?1:2);
+        const visit=page.locator('#visit');
+        if(i===3||sheet)await expect(visit).toBeHidden();
+        else{
+          const target=new URL(await visit.evaluate(a=>(a as HTMLAnchorElement).href));
+          expect(target.searchParams.get('view')).toBe(new URL(page.url()).hash.slice(1).replace(/-night$/,''));
+          expect(target.href.split('?')[0]).toBe(offline);
+        }
+        for(const [src,w,h] of images){
+          const size=section?[4410,1780]:plan?[3456,2340]:hallows?[3880,3180]:portraits?[2160,1620]:i===3?[568,568]:[1600,960];
+          expect([w,h]).toEqual(size);
+          photos.add(src);
+        }
+        if(sheet){
+          const suffix=lang==='ru'?'-ru':'';
+          const plate=section?'mindolluin-section'+suffix:plan?'gate-plan'+suffix:hallows?'hallows-plan'+suffix:'inhabitants';
+          expect(images[0][0]).toBe(new URL(plate+'.webp',file).href);
+          await page.locator('#later').click();
+          const box=page.locator('#screen');
+          await expect(box).toHaveClass('large');
+          expect(await box.evaluate(e=>e.scrollLeft)).toBeGreaterThan(0);
+          expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+          await page.locator('#enlarge').press(plan?'Escape':'Enter');
+          await expect(box).not.toHaveClass('large');
+          expect(await box.evaluate(e=>e.scrollWidth)).toBeLessThanOrEqual(width);
+        }
+        if(mode==='fit'&&j===0){
+          const slider=page.locator('#slider');
+          await expect(slider).toBeHidden();
+          await page.locator('#earlier').click();
+          await expect(slider).toBeVisible();
+          await slider.press('Home');
+          await expect(page.locator('#oldLabel')).toBeHidden();
+          await page.locator('#enlarge').press('Enter');
+          await expect(slider).toBeHidden();
+          await expect(page.locator('#oldLabel')).toBeVisible();
+        }
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+        await page.keyboard.press('ArrowRight');
+      }
+      await expect(thumbs.first()).toHaveAttribute('aria-pressed','true');
+    }
+    expect(photos.size).toBe(64);
+    await tabs.first().click();
+    const slider=page.locator('#slider');
+    await slider.press('Home');
+    await expect(page.locator('#oldLabel')).toBeHidden();
+    await slider.press('End');
+    await expect(page.locator('#newLabel')).toBeHidden();
+    await expect(page.locator('#oldLabel')).toBeVisible();
+    const box=(await slider.boundingBox())!;
+    await slider.click({position:{x:box.width*.25,y:box.height/2}});
+    expect(Math.abs(Number(await slider.inputValue())-25)).toBeLessThan(2);
+    await page.goto(file.href+'?lang='+lang+'#stewards');
+    await expect(page.locator('#visit')).toHaveAttribute('href',/Minas-Tirith\.html\?view=stewards&light=morning$/);
+    await expect(slider).toBeHidden();
+  }
+  expect(errors).toEqual([]);
+});
+
 async function open(page:Page){
   await page.context().setOffline(true);
   await page.emulateMedia({reducedMotion:'reduce'});

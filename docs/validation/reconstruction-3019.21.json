@@ -16,7 +16,7 @@
       720
     ]
   },
-  "browser": "158.0.8127.109",
+  "browser": "159.0.8154.110",
   "patch": [
     448,
     256
@@ -25,62 +25,62 @@
   "panFrames": 21,
   "slideFrames": 17,
   "pans": {
-    "trials": 36,
-    "improved": 36,
+    "trials": 56,
+    "improved": 56,
     "means": {
       "native": {
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 6.63512,
-        "temporal": 2.31791,
+        "laplacian": 5.80232,
+        "temporal": 2.16049,
         "errorChange": 0
       },
       "control": {
-        "mae": 6.44643,
-        "rms": 10.94514,
-        "over18": 8.57532,
-        "laplacian": 3.76364,
-        "temporal": 2.52734,
-        "errorChange": 2.4378
+        "mae": 5.48218,
+        "rms": 9.30894,
+        "over18": 6.35734,
+        "laplacian": 3.31296,
+        "temporal": 2.2791,
+        "errorChange": 2.08774
       },
       "adaptive": {
-        "mae": 5.68145,
-        "rms": 9.94104,
-        "over18": 6.62196,
-        "laplacian": 4.96749,
-        "temporal": 2.1125,
-        "errorChange": 2.13551
+        "mae": 4.70143,
+        "rms": 8.0231,
+        "over18": 4.44371,
+        "laplacian": 4.3062,
+        "temporal": 1.97271,
+        "errorChange": 1.86064
       }
     }
   },
   "slides": {
-    "trials": 18,
-    "improved": 16,
+    "trials": 28,
+    "improved": 24,
     "means": {
       "native": {
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 6.7315,
-        "temporal": 6.20435,
+        "laplacian": 5.8205,
+        "temporal": 5.89333,
         "errorChange": 0
       },
       "control": {
-        "mae": 7.34145,
-        "rms": 12.92508,
-        "over18": 10.05172,
-        "laplacian": 3.76936,
-        "temporal": 4.84335,
-        "errorChange": 5.57724
+        "mae": 6.21363,
+        "rms": 10.95165,
+        "over18": 7.51231,
+        "laplacian": 3.29729,
+        "temporal": 4.69377,
+        "errorChange": 4.8239
       },
       "adaptive": {
-        "mae": 6.99208,
-        "rms": 12.62243,
-        "over18": 9.11991,
-        "laplacian": 4.56086,
-        "temporal": 4.91784,
-        "errorChange": 5.33356
+        "mae": 5.80411,
+        "rms": 10.25784,
+        "over18": 6.57605,
+        "laplacian": 3.99026,
+        "temporal": 4.92946,
+        "errorChange": 4.67963
       }
     }
   },
@@ -94,25 +94,25 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 7.92737,
-        "temporal": 3.03924,
+        "laplacian": 7.44985,
+        "temporal": 3.01401,
         "errorChange": 0
       },
       "control": {
-        "mae": 8.74935,
-        "rms": 13.94324,
-        "over18": 13.28713,
-        "laplacian": 4.42901,
-        "temporal": 3.22267,
-        "errorChange": 3.46743
+        "mae": 8.10864,
+        "rms": 13.51786,
+        "over18": 12.0133,
+        "laplacian": 4.31349,
+        "temporal": 3.16485,
+        "errorChange": 3.38763
       },
       "adaptive": {
-        "mae": 7.64067,
-        "rms": 12.50555,
-        "over18": 10.12914,
-        "laplacian": 6.06933,
-        "temporal": 2.67699,
-        "errorChange": 3.07783
+        "mae": 6.84529,
+        "rms": 11.60336,
+        "over18": 8.57641,
+        "laplacian": 5.8738,
+        "temporal": 2.62368,
+        "errorChange": 2.9858
       }
     },
     {
@@ -124,25 +124,25 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 7.79676,
-        "temporal": 3.02875,
+        "laplacian": 7.3109,
+        "temporal": 2.99882,
         "errorChange": 0
       },
       "control": {
-        "mae": 8.15871,
-        "rms": 12.82382,
-        "over18": 11.84766,
-        "laplacian": 4.25429,
-        "temporal": 3.35014,
-        "errorChange": 3.55893
+        "mae": 7.54569,
+        "rms": 12.33142,
+        "over18": 10.636,
+        "laplacian": 4.14324,
+        "temporal": 3.30801,
+        "errorChange": 3.47758
       },
       "adaptive": {
-        "mae": 7.45782,
-        "rms": 12.25305,
-        "over18": 9.5621,
-        "laplacian": 6.04588,
-        "temporal": 2.67888,
-        "errorChange": 3.06332
+        "mae": 6.67009,
+        "rms": 11.33661,
+        "over18": 7.91002,
+        "laplacian": 5.8355,
+        "temporal": 2.61054,
+        "errorChange": 2.96635
       }
     },
     {
@@ -154,25 +154,25 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 7.79196,
-        "temporal": 2.66426,
+        "laplacian": 7.35186,
+        "temporal": 2.63319,
         "errorChange": 0
       },
       "control": {
-        "mae": 8.3129,
-        "rms": 13.3007,
-        "over18": 12.13992,
-        "laplacian": 4.32598,
-        "temporal": 2.86885,
-        "errorChange": 3.39597
+        "mae": 7.70302,
+        "rms": 12.83818,
+        "over18": 10.94109,
+        "laplacian": 4.21892,
+        "temporal": 2.80997,
+        "errorChange": 3.31296
       },
       "adaptive": {
-        "mae": 7.24941,
-        "rms": 11.9938,
-        "over18": 9.09549,
-        "laplacian": 5.95737,
-        "temporal": 2.31239,
-        "errorChange": 3.02363
+        "mae": 6.45936,
+        "rms": 11.10789,
+        "over18": 7.4916,
+        "laplacian": 5.75459,
+        "temporal": 2.24672,
+        "errorChange": 2.93533
       }
     },
     {
@@ -184,25 +184,25 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 8.04894,
-        "temporal": 2.66227,
+        "laplacian": 7.56524,
+        "temporal": 2.61565,
         "errorChange": 0
       },
       "control": {
-        "mae": 8.4392,
-        "rms": 13.29225,
-        "over18": 12.52505,
-        "laplacian": 4.35996,
-        "temporal": 2.97677,
-        "errorChange": 3.59981
+        "mae": 7.77258,
+        "rms": 12.79095,
+        "over18": 11.17791,
+        "laplacian": 4.23024,
+        "temporal": 2.90643,
+        "errorChange": 3.50954
       },
       "adaptive": {
-        "mae": 7.52649,
-        "rms": 12.26468,
-        "over18": 9.82977,
-        "laplacian": 5.88726,
-        "temporal": 2.24102,
-        "errorChange": 3.16265
+        "mae": 6.60357,
+        "rms": 11.17901,
+        "over18": 7.81601,
+        "laplacian": 5.65341,
+        "temporal": 2.1757,
+        "errorChange": 3.06004
       }
     },
     {
@@ -214,25 +214,25 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 7.76783,
-        "temporal": 5.03045,
+        "laplacian": 7.29612,
+        "temporal": 4.88867,
         "errorChange": 0
       },
       "control": {
-        "mae": 8.86156,
-        "rms": 14.12567,
-        "over18": 13.75596,
-        "laplacian": 4.00654,
-        "temporal": 3.75946,
-        "errorChange": 5.10904
+        "mae": 8.23395,
+        "rms": 13.77127,
+        "over18": 12.6047,
+        "laplacian": 3.91622,
+        "temporal": 3.68634,
+        "errorChange": 4.95523
       },
       "adaptive": {
-        "mae": 8.69172,
-        "rms": 14.36597,
-        "over18": 12.81468,
-        "laplacian": 5.25904,
-        "temporal": 3.60192,
-        "errorChange": 4.89924
+        "mae": 7.87054,
+        "rms": 13.53653,
+        "over18": 11.25481,
+        "laplacian": 5.12294,
+        "temporal": 3.62161,
+        "errorChange": 4.78941
       }
     },
     {
@@ -244,25 +244,25 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 8.01505,
-        "temporal": 12.00234,
+        "laplacian": 7.51409,
+        "temporal": 10.72176,
         "errorChange": 0
       },
       "control": {
-        "mae": 9.24966,
-        "rms": 14.73027,
-        "over18": 14.50078,
-        "laplacian": 4.245,
-        "temporal": 7.79859,
-        "errorChange": 10.12548
+        "mae": 8.59242,
+        "rms": 14.4063,
+        "over18": 13.2903,
+        "laplacian": 4.13015,
+        "temporal": 7.47986,
+        "errorChange": 9.19419
       },
       "adaptive": {
-        "mae": 8.80703,
-        "rms": 14.4275,
-        "over18": 12.98765,
-        "laplacian": 5.489,
-        "temporal": 8.67753,
-        "errorChange": 9.99246
+        "mae": 8.03285,
+        "rms": 13.73808,
+        "over18": 11.50339,
+        "laplacian": 5.33747,
+        "temporal": 8.50216,
+        "errorChange": 9.07954
       }
     },
     {
@@ -274,25 +274,25 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 8.2149,
-        "temporal": 2.42311,
+        "laplacian": 7.95967,
+        "temporal": 2.41089,
         "errorChange": 0
       },
       "control": {
-        "mae": 7.44863,
-        "rms": 12.45073,
-        "over18": 11.71417,
-        "laplacian": 4.79256,
-        "temporal": 2.72473,
-        "errorChange": 2.37593
+        "mae": 7.0676,
+        "rms": 12.43971,
+        "over18": 10.92253,
+        "laplacian": 4.77958,
+        "temporal": 2.73915,
+        "errorChange": 2.3449
       },
       "adaptive": {
-        "mae": 6.18045,
-        "rms": 10.25538,
-        "over18": 7.86046,
-        "laplacian": 6.26035,
-        "temporal": 2.33063,
-        "errorChange": 2.07116
+        "mae": 5.59658,
+        "rms": 9.60088,
+        "over18": 6.62001,
+        "laplacian": 6.40329,
+        "temporal": 2.36991,
+        "errorChange": 2.05947
       }
     },
     {
@@ -304,59 +304,1859 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 8.28062,
-        "temporal": 2.43216,
+        "laplacian": 8.02401,
+        "temporal": 2.41684,
         "errorChange": 0
       },
       "control": {
-        "mae": 7.31464,
-        "rms": 12.14794,
-        "over18": 11.42061,
-        "laplacian": 4.74304,
-        "temporal": 2.80347,
-        "errorChange": 2.47308
+        "mae": 6.9536,
+        "rms": 12.14344,
+        "over18": 10.71229,
+        "laplacian": 4.73268,
+        "temporal": 2.81201,
+        "errorChange": 2.43982
       },
       "adaptive": {
-        "mae": 6.19345,
-        "rms": 10.39056,
-        "over18": 7.88757,
-        "laplacian": 6.36504,
-        "temporal": 2.35347,
+        "mae": 5.62384,
+        "rms": 9.76457,
+        "over18": 6.71486,
+        "laplacian": 6.50464,
+        "temporal": 2.38647,
+        "errorChange": 2.08577
+      }
+    },
+    {
+      "id": "gate",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.11197,
+        "temporal": 2.03513,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 7.13804,
+        "rms": 12.59837,
+        "over18": 10.97194,
+        "laplacian": 4.84671,
+        "temporal": 2.38546,
+        "errorChange": 2.37287
+      },
+      "adaptive": {
+        "mae": 5.55976,
+        "rms": 9.60362,
+        "over18": 6.57823,
+        "laplacian": 6.48025,
+        "temporal": 2.02813,
+        "errorChange": 2.08072
+      }
+    },
+    {
+      "id": "gate",
+      "kind": "pan",
+      "dx": 3,
+      "dy": 2,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 7.86611,
+        "temporal": 1.9596,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 6.87268,
+        "rms": 12.02194,
+        "over18": 10.36107,
+        "laplacian": 4.68224,
+        "temporal": 2.3426,
+        "errorChange": 2.45906
+      },
+      "adaptive": {
+        "mae": 5.48029,
+        "rms": 9.40776,
+        "over18": 6.345,
+        "laplacian": 6.15629,
+        "temporal": 1.917,
+        "errorChange": 2.15362
+      }
+    },
+    {
+      "id": "gate",
+      "kind": "slide",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.4049,
+        "temporal": 4.1244,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 7.94287,
+        "rms": 14.53528,
+        "over18": 12.08944,
+        "laplacian": 4.58013,
+        "temporal": 3.38312,
+        "errorChange": 3.91233
+      },
+      "adaptive": {
+        "mae": 6.95184,
+        "rms": 12.30572,
+        "over18": 9.81603,
+        "laplacian": 5.91238,
+        "temporal": 3.45778,
+        "errorChange": 3.82735
+      }
+    },
+    {
+      "id": "gate",
+      "kind": "slide",
+      "dx": 4,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.24399,
+        "temporal": 9.19761,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 7.89526,
+        "rms": 14.62356,
+        "over18": 12.05072,
+        "laplacian": 4.54094,
+        "temporal": 7.33074,
+        "errorChange": 7.10412
+      },
+      "adaptive": {
+        "mae": 7.07739,
+        "rms": 12.74086,
+        "over18": 10.10356,
+        "laplacian": 5.78912,
+        "temporal": 8.24152,
+        "errorChange": 6.9932
+      }
+    },
+    {
+      "id": "tenements",
+      "kind": "pan",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.17186,
+        "temporal": 2.05073,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.0886,
+        "rms": 8.97785,
+        "over18": 5.76949,
+        "laplacian": 2.88074,
+        "temporal": 2.13191,
+        "errorChange": 1.4872
+      },
+      "adaptive": {
+        "mae": 4.45642,
+        "rms": 7.98187,
+        "over18": 4.1601,
+        "laplacian": 3.60142,
+        "temporal": 1.95218,
+        "errorChange": 1.33941
+      }
+    },
+    {
+      "id": "tenements",
+      "kind": "pan",
+      "dx": 0,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.16188,
+        "temporal": 2.06273,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.0293,
+        "rms": 8.72406,
+        "over18": 5.57826,
+        "laplacian": 2.81294,
+        "temporal": 2.18421,
+        "errorChange": 1.50825
+      },
+      "adaptive": {
+        "mae": 4.43912,
+        "rms": 7.90884,
+        "over18": 4.07877,
+        "laplacian": 3.6033,
+        "temporal": 1.96567,
+        "errorChange": 1.32769
+      }
+    },
+    {
+      "id": "tenements",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.24711,
+        "temporal": 1.67185,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.18524,
+        "rms": 9.07787,
+        "over18": 5.76483,
+        "laplacian": 2.90266,
+        "temporal": 1.79094,
+        "errorChange": 1.50194
+      },
+      "adaptive": {
+        "mae": 4.57561,
+        "rms": 8.04998,
+        "over18": 4.15277,
+        "laplacian": 3.63322,
+        "temporal": 1.59767,
+        "errorChange": 1.33016
+      }
+    },
+    {
+      "id": "tenements",
+      "kind": "pan",
+      "dx": 3,
+      "dy": 2,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.12106,
+        "temporal": 1.52326,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.02661,
+        "rms": 8.67584,
+        "over18": 5.36313,
+        "laplacian": 2.80066,
+        "temporal": 1.61645,
+        "errorChange": 1.52858
+      },
+      "adaptive": {
+        "mae": 4.52898,
+        "rms": 7.92946,
+        "over18": 4.10718,
+        "laplacian": 3.4905,
+        "temporal": 1.38949,
+        "errorChange": 1.36922
+      }
+    },
+    {
+      "id": "tenements",
+      "kind": "slide",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.44613,
+        "temporal": 3.09339,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.76719,
+        "rms": 10.68685,
+        "over18": 6.61932,
+        "laplacian": 2.97978,
+        "temporal": 2.61206,
+        "errorChange": 2.84498
+      },
+      "adaptive": {
+        "mae": 5.28525,
+        "rms": 9.58657,
+        "over18": 5.41777,
+        "laplacian": 3.45572,
+        "temporal": 2.37247,
+        "errorChange": 2.55829
+      }
+    },
+    {
+      "id": "tenements",
+      "kind": "slide",
+      "dx": 4,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.5009,
+        "temporal": 5.42899,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.69885,
+        "rms": 10.38915,
+        "over18": 6.57052,
+        "laplacian": 3.06441,
+        "temporal": 4.39419,
+        "errorChange": 4.69162
+      },
+      "adaptive": {
+        "mae": 5.50658,
+        "rms": 10.1036,
+        "over18": 6.24244,
+        "laplacian": 3.41989,
+        "temporal": 4.41341,
+        "errorChange": 4.46013
+      }
+    },
+    {
+      "id": "tree",
+      "kind": "pan",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 7.24226,
+        "temporal": 2.50926,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 6.49135,
+        "rms": 11.20862,
+        "over18": 7.40469,
+        "laplacian": 3.88841,
+        "temporal": 2.75132,
+        "errorChange": 2.45536
+      },
+      "adaptive": {
+        "mae": 5.57941,
+        "rms": 9.66534,
+        "over18": 5.38841,
+        "laplacian": 4.77316,
+        "temporal": 2.28415,
+        "errorChange": 2.05461
+      }
+    },
+    {
+      "id": "tree",
+      "kind": "pan",
+      "dx": 0,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 7.37455,
+        "temporal": 2.54915,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 6.53252,
+        "rms": 11.34259,
+        "over18": 7.53185,
+        "laplacian": 3.94031,
+        "temporal": 2.8151,
+        "errorChange": 2.51818
+      },
+      "adaptive": {
+        "mae": 5.66078,
+        "rms": 9.80832,
+        "over18": 5.61774,
+        "laplacian": 4.89972,
+        "temporal": 2.31651,
+        "errorChange": 2.08769
+      }
+    },
+    {
+      "id": "tree",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 7.45733,
+        "temporal": 2.19132,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 6.63663,
+        "rms": 11.64629,
+        "over18": 7.71628,
+        "laplacian": 4.04292,
+        "temporal": 2.37231,
+        "errorChange": 2.46977
+      },
+      "adaptive": {
+        "mae": 5.6419,
+        "rms": 9.79181,
+        "over18": 5.61469,
+        "laplacian": 4.91434,
+        "temporal": 1.95961,
+        "errorChange": 2.10348
+      }
+    },
+    {
+      "id": "tree",
+      "kind": "pan",
+      "dx": 3,
+      "dy": 2,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 7.14309,
+        "temporal": 2.10977,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 6.33384,
+        "rms": 11.13601,
+        "over18": 7.28571,
+        "laplacian": 3.87667,
+        "temporal": 2.32238,
+        "errorChange": 2.51191
+      },
+      "adaptive": {
+        "mae": 5.42036,
+        "rms": 9.47736,
+        "over18": 5.15755,
+        "laplacian": 4.63084,
+        "temporal": 1.81706,
+        "errorChange": 2.122
+      }
+    },
+    {
+      "id": "tree",
+      "kind": "slide",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 7.71021,
+        "temporal": 3.58155,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 7.97297,
+        "rms": 15.0014,
+        "over18": 9.67204,
+        "laplacian": 4.687,
+        "temporal": 4.58024,
+        "errorChange": 4.85663
+      },
+      "adaptive": {
+        "mae": 7.62038,
+        "rms": 14.03873,
+        "over18": 9.21795,
+        "laplacian": 4.97997,
+        "temporal": 4.00106,
+        "errorChange": 4.27425
+      }
+    },
+    {
+      "id": "tree",
+      "kind": "slide",
+      "dx": 4,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 7.60197,
+        "temporal": 6.88504,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 8.67595,
+        "rms": 16.28483,
+        "over18": 10.99982,
+        "laplacian": 5.36218,
+        "temporal": 7.69403,
+        "errorChange": 8.11574
+      },
+      "adaptive": {
+        "mae": 8.11469,
+        "rms": 16.3698,
+        "over18": 9.83344,
+        "laplacian": 5.86516,
+        "temporal": 8.26253,
+        "errorChange": 8.38342
+      }
+    },
+    {
+      "id": "watch",
+      "kind": "pan",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.74124,
+        "temporal": 2.35409,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.57554,
+        "rms": 9.98216,
+        "over18": 5.33396,
+        "laplacian": 3.38727,
+        "temporal": 2.50052,
+        "errorChange": 2.09051
+      },
+      "adaptive": {
+        "mae": 4.73999,
+        "rms": 8.59412,
+        "over18": 3.69792,
+        "laplacian": 4.49861,
+        "temporal": 2.20703,
+        "errorChange": 1.85881
+      }
+    },
+    {
+      "id": "watch",
+      "kind": "pan",
+      "dx": 0,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.78449,
+        "temporal": 2.3794,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.38975,
+        "rms": 9.59329,
+        "over18": 5.2007,
+        "laplacian": 3.36293,
+        "temporal": 2.59572,
+        "errorChange": 2.18518
+      },
+      "adaptive": {
+        "mae": 4.75866,
+        "rms": 8.71782,
+        "over18": 3.93328,
+        "laplacian": 4.5739,
+        "temporal": 2.22295,
+        "errorChange": 1.89983
+      }
+    },
+    {
+      "id": "watch",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.91287,
+        "temporal": 2.00598,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.56526,
+        "rms": 10.03774,
+        "over18": 5.43385,
+        "laplacian": 3.45278,
+        "temporal": 2.15569,
+        "errorChange": 2.17977
+      },
+      "adaptive": {
+        "mae": 4.70166,
+        "rms": 8.55723,
+        "over18": 3.73648,
+        "laplacian": 4.6334,
+        "temporal": 1.85424,
+        "errorChange": 1.92652
+      }
+    },
+    {
+      "id": "watch",
+      "kind": "pan",
+      "dx": 3,
+      "dy": 2,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.79784,
+        "temporal": 1.87139,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.37044,
+        "rms": 9.67968,
+        "over18": 5.20795,
+        "laplacian": 3.34957,
+        "temporal": 2.0776,
+        "errorChange": 2.20467
+      },
+      "adaptive": {
+        "mae": 4.59465,
+        "rms": 8.4835,
+        "over18": 3.61124,
+        "laplacian": 4.37747,
+        "temporal": 1.70233,
+        "errorChange": 1.95262
+      }
+    },
+    {
+      "id": "watch",
+      "kind": "slide",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.82528,
+        "temporal": 3.92632,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 6.13501,
+        "rms": 11.76325,
+        "over18": 6.22526,
+        "laplacian": 3.343,
+        "temporal": 3.29446,
+        "errorChange": 3.77929
+      },
+      "adaptive": {
+        "mae": 5.52485,
+        "rms": 10.41316,
+        "over18": 5.14147,
+        "laplacian": 4.00777,
+        "temporal": 3.1377,
+        "errorChange": 3.46742
+      }
+    },
+    {
+      "id": "watch",
+      "kind": "slide",
+      "dx": 4,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 5.67819,
+        "temporal": 7.69135,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.90527,
+        "rms": 11.35354,
+        "over18": 5.69808,
+        "laplacian": 3.32929,
+        "temporal": 5.90097,
+        "errorChange": 6.08256
+      },
+      "adaptive": {
+        "mae": 5.50157,
+        "rms": 10.65039,
+        "over18": 5.03471,
+        "laplacian": 3.92112,
+        "temporal": 6.35096,
+        "errorChange": 5.79739
+      }
+    },
+    {
+      "id": "front",
+      "kind": "pan",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 9.10997,
+        "temporal": 3.26951,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 9.5527,
+        "rms": 15.08321,
+        "over18": 14.26037,
+        "laplacian": 4.77745,
+        "temporal": 3.37951,
+        "errorChange": 3.76539
+      },
+      "adaptive": {
+        "mae": 8.11335,
+        "rms": 12.49731,
+        "over18": 10.86296,
+        "laplacian": 7.01372,
+        "temporal": 2.90842,
+        "errorChange": 3.47522
+      }
+    },
+    {
+      "id": "front",
+      "kind": "pan",
+      "dx": 0,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 9.06526,
+        "temporal": 3.29501,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 9.28035,
+        "rms": 14.38424,
+        "over18": 13.78498,
+        "laplacian": 4.58592,
+        "temporal": 3.54512,
+        "errorChange": 3.91638
+      },
+      "adaptive": {
+        "mae": 8.15968,
+        "rms": 12.57206,
+        "over18": 11.02273,
+        "laplacian": 7.11864,
+        "temporal": 2.88448,
+        "errorChange": 3.48665
+      }
+    },
+    {
+      "id": "front",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 9.17645,
+        "temporal": 2.97538,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 9.5818,
+        "rms": 15.12381,
+        "over18": 14.34254,
+        "laplacian": 4.76299,
+        "temporal": 3.1227,
+        "errorChange": 3.82505
+      },
+      "adaptive": {
+        "mae": 7.9961,
+        "rms": 12.40767,
+        "over18": 10.51014,
+        "laplacian": 7.02385,
+        "temporal": 2.57373,
+        "errorChange": 3.51372
+      }
+    },
+    {
+      "id": "front",
+      "kind": "pan",
+      "dx": 3,
+      "dy": 2,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 9.09043,
+        "temporal": 2.92624,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 9.26089,
+        "rms": 14.41519,
+        "over18": 13.7135,
+        "laplacian": 4.57891,
+        "temporal": 3.1621,
+        "errorChange": 3.90006
+      },
+      "adaptive": {
+        "mae": 7.93172,
+        "rms": 12.2577,
+        "over18": 10.3823,
+        "laplacian": 6.65181,
+        "temporal": 2.49737,
+        "errorChange": 3.54847
+      }
+    },
+    {
+      "id": "front",
+      "kind": "slide",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 9.19181,
+        "temporal": 6.10747,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 10.01521,
+        "rms": 16.41377,
+        "over18": 15.06667,
+        "laplacian": 4.25108,
+        "temporal": 3.90075,
+        "errorChange": 6.11476
+      },
+      "adaptive": {
+        "mae": 9.45886,
+        "rms": 15.42259,
+        "over18": 13.98369,
+        "laplacian": 6.0647,
+        "temporal": 4.03599,
+        "errorChange": 6.02177
+      }
+    },
+    {
+      "id": "front",
+      "kind": "slide",
+      "dx": 4,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 9.176,
+        "temporal": 13.12582,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 10.28998,
+        "rms": 17.02966,
+        "over18": 15.77781,
+        "laplacian": 4.17514,
+        "temporal": 7.48686,
+        "errorChange": 11.08283
+      },
+      "adaptive": {
+        "mae": 9.69497,
+        "rms": 15.88072,
+        "over18": 14.45255,
+        "laplacian": 5.90201,
+        "temporal": 9.23725,
+        "errorChange": 10.96014
+      }
+    },
+    {
+      "id": "high-ledge",
+      "kind": "pan",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.11735,
+        "temporal": 2.96259,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 7.88263,
+        "rms": 13.57383,
+        "over18": 11.25626,
+        "laplacian": 4.6057,
+        "temporal": 3.1863,
+        "errorChange": 3.29694
+      },
+      "adaptive": {
+        "mae": 6.65021,
+        "rms": 11.61458,
+        "over18": 8.20374,
+        "laplacian": 6.39793,
+        "temporal": 2.67217,
+        "errorChange": 2.93305
+      }
+    },
+    {
+      "id": "high-ledge",
+      "kind": "pan",
+      "dx": 0,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.31429,
+        "temporal": 3.02961,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 7.74455,
+        "rms": 13.10836,
+        "over18": 11.04549,
+        "laplacian": 4.60641,
+        "temporal": 3.37946,
+        "errorChange": 3.49916
+      },
+      "adaptive": {
+        "mae": 6.84445,
+        "rms": 11.97168,
+        "over18": 8.53288,
+        "laplacian": 6.64326,
+        "temporal": 2.71325,
+        "errorChange": 3.02937
+      }
+    },
+    {
+      "id": "high-ledge",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.33879,
+        "temporal": 2.66384,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 7.95768,
+        "rms": 13.67283,
+        "over18": 11.46918,
+        "laplacian": 4.68273,
+        "temporal": 2.9003,
+        "errorChange": 3.37285
+      },
+      "adaptive": {
+        "mae": 6.58697,
+        "rms": 11.63829,
+        "over18": 8.19717,
+        "laplacian": 6.59831,
+        "temporal": 2.36094,
+        "errorChange": 3.02802
+      }
+    },
+    {
+      "id": "high-ledge",
+      "kind": "pan",
+      "dx": 3,
+      "dy": 2,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 7.97763,
+        "temporal": 2.51989,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 7.44654,
+        "rms": 12.65212,
+        "over18": 10.4046,
+        "laplacian": 4.43287,
+        "temporal": 2.83336,
+        "errorChange": 3.3376
+      },
+      "adaptive": {
+        "mae": 6.30542,
+        "rms": 11.05639,
+        "over18": 7.52642,
+        "laplacian": 6.02049,
+        "temporal": 2.21522,
+        "errorChange": 2.95403
+      }
+    },
+    {
+      "id": "high-ledge",
+      "kind": "slide",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.11059,
+        "temporal": 4.03316,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 8.27915,
+        "rms": 14.59691,
+        "over18": 12.02827,
+        "laplacian": 4.39318,
+        "temporal": 3.47925,
+        "errorChange": 4.34844
+      },
+      "adaptive": {
+        "mae": 7.43736,
+        "rms": 13.0371,
+        "over18": 9.92818,
+        "laplacian": 5.80475,
+        "temporal": 3.30026,
+        "errorChange": 4.12571
+      }
+    },
+    {
+      "id": "high-ledge",
+      "kind": "slide",
+      "dx": 4,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 8.07827,
+        "temporal": 7.32759,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 9.30862,
+        "rms": 15.28859,
+        "over18": 13.25101,
+        "laplacian": 3.99072,
+        "temporal": 5.06867,
+        "errorChange": 6.86299
+      },
+      "adaptive": {
+        "mae": 8.71552,
+        "rms": 14.42319,
+        "over18": 11.76732,
+        "laplacian": 5.12531,
+        "temporal": 5.68268,
+        "errorChange": 6.83559
+      }
+    },
+    {
+      "id": "throne",
+      "kind": "pan",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.26541,
+        "temporal": 1.904,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 2.79496,
+        "rms": 5.59248,
+        "over18": 1.59855,
+        "laplacian": 2.35147,
+        "temporal": 1.98494,
+        "errorChange": 1.10734
+      },
+      "adaptive": {
+        "mae": 2.36792,
+        "rms": 5.46273,
+        "over18": 0.9947,
+        "laplacian": 2.91214,
+        "temporal": 1.86424,
+        "errorChange": 0.97688
+      }
+    },
+    {
+      "id": "throne",
+      "kind": "pan",
+      "dx": 0,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.22771,
+        "temporal": 1.90737,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 2.7298,
+        "rms": 5.55823,
+        "over18": 1.50973,
+        "laplacian": 2.3796,
+        "temporal": 2.03563,
+        "errorChange": 1.10364
+      },
+      "adaptive": {
+        "mae": 2.30927,
+        "rms": 4.83842,
+        "over18": 0.98271,
+        "laplacian": 2.9436,
+        "temporal": 1.8581,
+        "errorChange": 0.94507
+      }
+    },
+    {
+      "id": "throne",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.30171,
+        "temporal": 1.50962,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 2.76653,
+        "rms": 5.741,
+        "over18": 1.67514,
+        "laplacian": 2.38478,
+        "temporal": 1.62892,
+        "errorChange": 1.06224
+      },
+      "adaptive": {
+        "mae": 2.20276,
+        "rms": 4.61024,
+        "over18": 0.90894,
+        "laplacian": 2.93123,
+        "temporal": 1.47583,
+        "errorChange": 0.93902
+      }
+    },
+    {
+      "id": "throne",
+      "kind": "pan",
+      "dx": 3,
+      "dy": 2,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.21444,
+        "temporal": 1.35334,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 2.63513,
+        "rms": 5.40883,
+        "over18": 1.35378,
+        "laplacian": 2.3322,
+        "temporal": 1.48029,
+        "errorChange": 1.14618
+      },
+      "adaptive": {
+        "mae": 2.21388,
+        "rms": 4.67989,
+        "over18": 0.88442,
+        "laplacian": 2.79152,
+        "temporal": 1.29599,
+        "errorChange": 0.99016
+      }
+    },
+    {
+      "id": "throne",
+      "kind": "slide",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.18603,
+        "temporal": 2.41196,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 3.09272,
+        "rms": 6.5101,
+        "over18": 2.4567,
+        "laplacian": 2.41713,
+        "temporal": 2.19552,
+        "errorChange": 1.72839
+      },
+      "adaptive": {
+        "mae": 2.74772,
+        "rms": 6.02234,
+        "over18": 1.55013,
+        "laplacian": 2.78812,
+        "temporal": 2.05762,
+        "errorChange": 1.57351
+      }
+    },
+    {
+      "id": "throne",
+      "kind": "slide",
+      "dx": 4,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.20369,
+        "temporal": 3.32997,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 3.71644,
+        "rms": 6.89479,
+        "over18": 2.68099,
+        "laplacian": 2.39988,
+        "temporal": 3.13148,
+        "errorChange": 2.69673
+      },
+      "adaptive": {
+        "mae": 3.65206,
+        "rms": 7.19687,
+        "over18": 2.57286,
+        "laplacian": 2.79337,
+        "temporal": 3.1866,
+        "errorChange": 2.56324
+      }
+    },
+    {
+      "id": "riverbank",
+      "kind": "pan",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.10129,
+        "temporal": 1.92928,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 2.53743,
+        "rms": 6.07702,
+        "over18": 2.80845,
+        "laplacian": 2.23557,
+        "temporal": 1.99158,
+        "errorChange": 0.98575
+      },
+      "adaptive": {
+        "mae": 2.24167,
+        "rms": 5.42124,
+        "over18": 1.99673,
+        "laplacian": 2.5171,
+        "temporal": 1.80474,
+        "errorChange": 0.83614
+      }
+    },
+    {
+      "id": "riverbank",
+      "kind": "pan",
+      "dx": 0,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.04492,
+        "temporal": 1.96599,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 2.79613,
+        "rms": 6.75326,
+        "over18": 3.54907,
+        "laplacian": 2.19407,
+        "temporal": 1.98391,
+        "errorChange": 1.03487
+      },
+      "adaptive": {
+        "mae": 2.53152,
+        "rms": 6.20762,
+        "over18": 2.76278,
+        "laplacian": 2.50478,
+        "temporal": 1.80421,
+        "errorChange": 0.88394
+      }
+    },
+    {
+      "id": "riverbank",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.09785,
+        "temporal": 1.58086,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 2.92521,
+        "rms": 6.96459,
+        "over18": 3.7067,
+        "laplacian": 2.22722,
+        "temporal": 1.58225,
+        "errorChange": 1.00312
+      },
+      "adaptive": {
+        "mae": 2.65214,
+        "rms": 6.41175,
+        "over18": 2.90323,
+        "laplacian": 2.50606,
+        "temporal": 1.41249,
+        "errorChange": 0.85992
+      }
+    },
+    {
+      "id": "riverbank",
+      "kind": "pan",
+      "dx": 3,
+      "dy": 2,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 2.84702,
+        "temporal": 1.3229,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 2.57731,
+        "rms": 6.22656,
+        "over18": 3.08055,
+        "laplacian": 2.13473,
+        "temporal": 1.32703,
+        "errorChange": 0.98079
+      },
+      "adaptive": {
+        "mae": 2.3816,
+        "rms": 5.77777,
+        "over18": 2.50176,
+        "laplacian": 2.30454,
+        "temporal": 1.13824,
+        "errorChange": 0.83163
+      }
+    },
+    {
+      "id": "riverbank",
+      "kind": "slide",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.03802,
+        "temporal": 3.58659,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 3.39959,
+        "rms": 7.90239,
+        "over18": 3.72033,
+        "laplacian": 2.34186,
+        "temporal": 3.29382,
+        "errorChange": 2.49479
+      },
+      "adaptive": {
+        "mae": 3.04249,
+        "rms": 7.49634,
+        "over18": 2.95638,
+        "laplacian": 2.50074,
+        "temporal": 3.30526,
+        "errorChange": 2.36177
+      }
+    },
+    {
+      "id": "riverbank",
+      "kind": "slide",
+      "dx": 4,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 2.79306,
+        "temporal": 4.56759,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 4.27255,
+        "rms": 9.82662,
+        "over18": 5.48948,
+        "laplacian": 2.22104,
+        "temporal": 4.58018,
+        "errorChange": 3.62581
+      },
+      "adaptive": {
+        "mae": 3.94558,
+        "rms": 9.43675,
+        "over18": 4.98545,
+        "laplacian": 2.22134,
+        "temporal": 4.09331,
+        "errorChange": 3.05453
+      }
+    },
+    {
+      "id": "bastions",
+      "kind": "pan",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 6.21958,
+        "temporal": 2.25684,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.37557,
+        "rms": 10.58178,
+        "over18": 7.79822,
+        "laplacian": 3.96932,
+        "temporal": 2.45181,
+        "errorChange": 1.86979
+      },
+      "adaptive": {
+        "mae": 4.15339,
+        "rms": 7.85,
+        "over18": 4.40104,
+        "laplacian": 5.09484,
+        "temporal": 2.18526,
+        "errorChange": 1.65923
+      }
+    },
+    {
+      "id": "bastions",
+      "kind": "pan",
+      "dx": 0,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 6.27948,
+        "temporal": 2.23924,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.28135,
+        "rms": 9.91174,
+        "over18": 7.67656,
+        "laplacian": 3.89388,
+        "temporal": 2.50936,
+        "errorChange": 1.9357
+      },
+      "adaptive": {
+        "mae": 4.29136,
+        "rms": 8.05416,
+        "over18": 4.77395,
+        "laplacian": 5.17444,
+        "temporal": 2.15702,
+        "errorChange": 1.66076
+      }
+    },
+    {
+      "id": "bastions",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 6.38562,
+        "temporal": 1.86985,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.5995,
+        "rms": 10.50276,
+        "over18": 7.83763,
+        "laplacian": 4.0256,
+        "temporal": 2.08908,
+        "errorChange": 1.87285
+      },
+      "adaptive": {
+        "mae": 4.27721,
+        "rms": 7.95355,
+        "over18": 4.56814,
+        "laplacian": 5.19257,
+        "temporal": 1.79975,
+        "errorChange": 1.66039
+      }
+    },
+    {
+      "id": "bastions",
+      "kind": "pan",
+      "dx": 3,
+      "dy": 2,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 6.18287,
+        "temporal": 1.7421,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 5.1282,
+        "rms": 9.7522,
+        "over18": 7.28991,
+        "laplacian": 3.85607,
+        "temporal": 1.98519,
+        "errorChange": 1.92455
+      },
+      "adaptive": {
+        "mae": 4.09818,
+        "rms": 7.63818,
+        "over18": 4.31551,
+        "laplacian": 4.93108,
+        "temporal": 1.68556,
+        "errorChange": 1.70972
+      }
+    },
+    {
+      "id": "bastions",
+      "kind": "slide",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 6.46045,
+        "temporal": 3.89932,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 6.65449,
+        "rms": 12.70737,
+        "over18": 8.94222,
+        "laplacian": 3.79138,
+        "temporal": 3.19069,
+        "errorChange": 3.33593
+      },
+      "adaptive": {
+        "mae": 6.14147,
+        "rms": 11.47575,
+        "over18": 8.19316,
+        "laplacian": 4.73152,
+        "temporal": 3.32151,
+        "errorChange": 3.26507
+      }
+    },
+    {
+      "id": "bastions",
+      "kind": "slide",
+      "dx": 4,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 6.27511,
+        "temporal": 8.94971,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 6.74865,
+        "rms": 13.21975,
+        "over18": 9.70594,
+        "laplacian": 3.66493,
+        "temporal": 7.36622,
+        "errorChange": 6.80808
+      },
+      "adaptive": {
+        "mae": 6.07554,
+        "rms": 11.81887,
+        "over18": 8.21996,
+        "laplacian": 4.54025,
+        "temporal": 8.02103,
+        "errorChange": 6.53527
+      }
+    },
+    {
+      "id": "tower-passage",
+      "kind": "pan",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.48178,
+        "temporal": 1.9981,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 3.5677,
+        "rms": 5.26922,
+        "over18": 1.06007,
+        "laplacian": 2.08293,
+        "temporal": 1.93718,
+        "errorChange": 1.29308
+      },
+      "adaptive": {
+        "mae": 3.39589,
+        "rms": 4.84848,
+        "over18": 0.6893,
+        "laplacian": 2.55277,
+        "temporal": 1.83277,
+        "errorChange": 1.21134
+      }
+    },
+    {
+      "id": "tower-passage",
+      "kind": "pan",
+      "dx": 0,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.398,
+        "temporal": 1.95632,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 3.43298,
+        "rms": 5.04679,
+        "over18": 0.87366,
+        "laplacian": 2.05409,
+        "temporal": 1.93148,
+        "errorChange": 1.25268
+      },
+      "adaptive": {
+        "mae": 3.30161,
+        "rms": 4.72638,
+        "over18": 0.62653,
+        "laplacian": 2.50606,
+        "temporal": 1.83052,
+        "errorChange": 1.16854
+      }
+    },
+    {
+      "id": "tower-passage",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.478,
+        "temporal": 1.51314,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 3.41603,
+        "rms": 5.11462,
+        "over18": 1.00302,
+        "laplacian": 2.09512,
+        "temporal": 1.49254,
+        "errorChange": 1.27028
+      },
+      "adaptive": {
+        "mae": 3.17852,
+        "rms": 4.59184,
+        "over18": 0.5636,
+        "laplacian": 2.53666,
+        "temporal": 1.42499,
+        "errorChange": 1.18381
+      }
+    },
+    {
+      "id": "tower-passage",
+      "kind": "pan",
+      "dx": 3,
+      "dy": 2,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.4525,
+        "temporal": 1.39788,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 3.34494,
+        "rms": 4.9904,
+        "over18": 0.89641,
+        "laplacian": 2.04345,
+        "temporal": 1.35034,
+        "errorChange": 1.27385
+      },
+      "adaptive": {
+        "mae": 3.203,
+        "rms": 4.58557,
+        "over18": 0.57635,
+        "laplacian": 2.47693,
+        "temporal": 1.2078,
+        "errorChange": 1.18384
+      }
+    },
+    {
+      "id": "tower-passage",
+      "kind": "slide",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.80612,
+        "temporal": 3.99742,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 3.91504,
+        "rms": 5.59128,
+        "over18": 1.18734,
+        "laplacian": 2.02584,
+        "temporal": 2.61685,
+        "errorChange": 3.39794
+      },
+      "adaptive": {
+        "mae": 3.80986,
+        "rms": 5.40398,
+        "over18": 0.98149,
+        "laplacian": 2.35077,
+        "temporal": 2.79612,
+        "errorChange": 3.37305
+      }
+    },
+    {
+      "id": "tower-passage",
+      "kind": "slide",
+      "dx": 4,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.79237,
+        "temporal": 6.5203,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 3.79769,
+        "rms": 5.65793,
+        "over18": 1.3279,
+        "laplacian": 2.11249,
+        "temporal": 4.92732,
+        "errorChange": 4.34213
+      },
+      "adaptive": {
+        "mae": 3.8113,
+        "rms": 5.46543,
+        "over18": 1.03579,
+        "laplacian": 2.47049,
+        "temporal": 5.47269,
+        "errorChange": 4.30805
+      }
+    },
+    {
+      "id": "windlass",
+      "kind": "pan",
+      "dx": 1,
+      "dy": 0,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.17465,
+        "temporal": 2.62367,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 2.72502,
+        "rms": 4.62826,
+        "over18": 0.79072,
+        "laplacian": 1.97867,
+        "temporal": 2.18053,
+        "errorChange": 1.94373
+      },
+      "adaptive": {
+        "mae": 2.59458,
+        "rms": 4.4831,
+        "over18": 0.70404,
+        "laplacian": 2.12456,
+        "temporal": 2.15284,
+        "errorChange": 1.91884
+      }
+    },
+    {
+      "id": "windlass",
+      "kind": "pan",
+      "dx": 0,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.22104,
+        "temporal": 2.52459,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 2.75709,
+        "rms": 4.60139,
+        "over18": 0.74681,
+        "laplacian": 1.98197,
+        "temporal": 2.22383,
+        "errorChange": 1.89385
+      },
+      "adaptive": {
+        "mae": 2.67295,
+        "rms": 4.54812,
+        "over18": 0.71313,
+        "laplacian": 2.16571,
+        "temporal": 2.11732,
+        "errorChange": 1.80932
+      }
+    },
+    {
+      "id": "windlass",
+      "kind": "pan",
+      "dx": -1,
+      "dy": 1,
+      "native": {
+        "mae": 0,
+        "rms": 0,
+        "over18": 0,
+        "laplacian": 3.27806,
+        "temporal": 2.26759,
+        "errorChange": 0
+      },
+      "control": {
+        "mae": 2.85881,
+        "rms": 4.92893,
+        "over18": 0.94437,
+        "laplacian": 2.01452,
+        "temporal": 1.85214,
+        "errorChange": 2.12998
+      },
+      "adaptive": {
+        "mae": 2.70521,
+        "rms": 4.76761,
+        "over18": 0.84318,
+        "laplacian": 2.15917,
+        "temporal": 1.87458,
         "errorChange": 2.09939
       }
     },
     {
-      "id": "gate",
-      "kind": "pan",
-      "dx": -1,
-      "dy": 1,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 8.35659,
-        "temporal": 2.05229,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 7.51232,
-        "rms": 12.59289,
-        "over18": 11.80917,
-        "laplacian": 4.86388,
-        "temporal": 2.38126,
-        "errorChange": 2.41123
-      },
-      "adaptive": {
-        "mae": 6.14077,
-        "rms": 10.25449,
-        "over18": 7.86565,
-        "laplacian": 6.34725,
-        "temporal": 1.99718,
-        "errorChange": 2.09663
-      }
-    },
-    {
-      "id": "gate",
+      "id": "windlass",
       "kind": "pan",
       "dx": 3,
       "dy": 2,
@@ -364,29 +2164,29 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 8.10879,
-        "temporal": 1.98629,
+        "laplacian": 3.44181,
+        "temporal": 2.11502,
         "errorChange": 0
       },
       "control": {
-        "mae": 7.2283,
-        "rms": 12.05759,
-        "over18": 11.05656,
-        "laplacian": 4.70261,
-        "temporal": 2.34925,
-        "errorChange": 2.49854
+        "mae": 3.00511,
+        "rms": 5.14127,
+        "over18": 1.11254,
+        "laplacian": 2.03547,
+        "temporal": 2.03917,
+        "errorChange": 2.35984
       },
       "adaptive": {
-        "mae": 6.10194,
-        "rms": 10.17603,
-        "over18": 7.69695,
-        "laplacian": 6.03441,
-        "temporal": 1.88067,
-        "errorChange": 2.16651
+        "mae": 2.91828,
+        "rms": 5.12523,
+        "over18": 1.11643,
+        "laplacian": 2.14972,
+        "temporal": 1.98535,
+        "errorChange": 2.32013
       }
     },
     {
-      "id": "gate",
+      "id": "windlass",
       "kind": "slide",
       "dx": 1,
       "dy": 0,
@@ -394,29 +2194,29 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 8.58061,
-        "temporal": 4.53601,
+        "laplacian": 2.72485,
+        "temporal": 6.07873,
         "errorChange": 0
       },
       "control": {
-        "mae": 8.20887,
-        "rms": 14.30876,
-        "over18": 13.01377,
-        "laplacian": 4.55354,
-        "temporal": 3.47096,
-        "errorChange": 4.22544
+        "mae": 2.80713,
+        "rms": 5.25659,
+        "over18": 1.23041,
+        "laplacian": 2.1279,
+        "temporal": 5.15163,
+        "errorChange": 3.80823
       },
       "adaptive": {
-        "mae": 7.47535,
-        "rms": 12.85343,
-        "over18": 10.9761,
-        "laplacian": 5.72285,
-        "temporal": 3.44659,
-        "errorChange": 4.07254
+        "mae": 2.8971,
+        "rms": 5.5071,
+        "over18": 1.46593,
+        "laplacian": 2.1886,
+        "temporal": 5.36962,
+        "errorChange": 3.73385
       }
     },
     {
-      "id": "gate",
+      "id": "windlass",
       "kind": "slide",
       "dx": 4,
       "dy": 0,
@@ -424,29 +2224,29 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 8.43984,
-        "temporal": 10.4299,
+        "laplacian": 2.62682,
+        "temporal": 11.6182,
         "errorChange": 0
       },
       "control": {
-        "mae": 8.24338,
-        "rms": 14.44264,
-        "over18": 12.97516,
-        "laplacian": 4.54608,
-        "temporal": 7.9209,
-        "errorChange": 7.77865
+        "mae": 2.8381,
+        "rms": 5.4123,
+        "over18": 1.30121,
+        "laplacian": 2.18298,
+        "temporal": 11.30095,
+        "errorChange": 4.1505
       },
       "adaptive": {
-        "mae": 7.64867,
-        "rms": 13.25248,
-        "over18": 11.31472,
-        "laplacian": 5.60119,
-        "temporal": 8.64365,
-        "errorChange": 7.64269
+        "mae": 2.94447,
+        "rms": 5.69935,
+        "over18": 1.43603,
+        "laplacian": 2.13277,
+        "temporal": 11.3259,
+        "errorChange": 4.30903
       }
     },
     {
-      "id": "tenements",
+      "id": "western-ramparts",
       "kind": "pan",
       "dx": 1,
       "dy": 0,
@@ -454,29 +2254,29 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 5.67813,
-        "temporal": 2.10568,
+        "laplacian": 7.99701,
+        "temporal": 2.08458,
         "errorChange": 0
       },
       "control": {
-        "mae": 5.79744,
-        "rms": 9.55468,
-        "over18": 6.62268,
-        "laplacian": 3.09475,
-        "temporal": 2.20731,
-        "errorChange": 1.64904
+        "mae": 7.49594,
+        "rms": 10.40207,
+        "over18": 8.93848,
+        "laplacian": 3.42049,
+        "temporal": 2.1068,
+        "errorChange": 1.49966
       },
       "adaptive": {
-        "mae": 5.17047,
-        "rms": 8.88491,
-        "over18": 5.02833,
-        "laplacian": 3.8479,
-        "temporal": 1.99146,
-        "errorChange": 1.46724
+        "mae": 6.40114,
+        "rms": 8.87858,
+        "over18": 5.79316,
+        "laplacian": 4.34789,
+        "temporal": 1.9623,
+        "errorChange": 1.41756
       }
     },
     {
-      "id": "tenements",
+      "id": "western-ramparts",
       "kind": "pan",
       "dx": 0,
       "dy": 1,
@@ -484,29 +2284,29 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 5.68867,
-        "temporal": 2.11431,
+        "laplacian": 7.97636,
+        "temporal": 2.0949,
         "errorChange": 0
       },
       "control": {
-        "mae": 5.69574,
-        "rms": 9.31542,
-        "over18": 6.37723,
-        "laplacian": 3.01787,
-        "temporal": 2.26178,
-        "errorChange": 1.67123
+        "mae": 7.38648,
+        "rms": 10.19732,
+        "over18": 8.65454,
+        "laplacian": 3.30832,
+        "temporal": 2.15604,
+        "errorChange": 1.55267
       },
       "adaptive": {
-        "mae": 5.14504,
-        "rms": 8.84802,
-        "over18": 4.95342,
-        "laplacian": 3.85772,
-        "temporal": 2.00606,
-        "errorChange": 1.45493
+        "mae": 6.37673,
+        "rms": 8.89883,
+        "over18": 5.82929,
+        "laplacian": 4.37569,
+        "temporal": 1.97705,
+        "errorChange": 1.42729
       }
     },
     {
-      "id": "tenements",
+      "id": "western-ramparts",
       "kind": "pan",
       "dx": -1,
       "dy": 1,
@@ -514,29 +2314,29 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 5.82178,
-        "temporal": 1.74663,
+        "laplacian": 8.02625,
+        "temporal": 1.68558,
         "errorChange": 0
       },
       "control": {
-        "mae": 5.95344,
-        "rms": 9.76851,
-        "over18": 6.7506,
-        "laplacian": 3.14415,
-        "temporal": 1.88394,
-        "errorChange": 1.67392
+        "mae": 7.5243,
+        "rms": 10.453,
+        "over18": 9.10748,
+        "laplacian": 3.44121,
+        "temporal": 1.7134,
+        "errorChange": 1.51647
       },
       "adaptive": {
-        "mae": 5.36401,
-        "rms": 9.09845,
-        "over18": 5.12845,
-        "laplacian": 3.91433,
-        "temporal": 1.65771,
-        "errorChange": 1.47174
+        "mae": 6.37393,
+        "rms": 8.86999,
+        "over18": 5.77575,
+        "laplacian": 4.37634,
+        "temporal": 1.56994,
+        "errorChange": 1.42868
       }
     },
     {
-      "id": "tenements",
+      "id": "western-ramparts",
       "kind": "pan",
       "dx": 3,
       "dy": 2,
@@ -544,29 +2344,29 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 5.65738,
-        "temporal": 1.61449,
+        "laplacian": 8.04283,
+        "temporal": 1.59733,
         "errorChange": 0
       },
       "control": {
-        "mae": 5.73719,
-        "rms": 9.19826,
-        "over18": 6.09764,
-        "laplacian": 2.99798,
-        "temporal": 1.71486,
-        "errorChange": 1.68689
+        "mae": 7.43287,
+        "rms": 10.27131,
+        "over18": 8.76176,
+        "laplacian": 3.36224,
+        "temporal": 1.64004,
+        "errorChange": 1.57577
       },
       "adaptive": {
-        "mae": 5.292,
-        "rms": 8.78036,
-        "over18": 4.97808,
-        "laplacian": 3.70803,
-        "temporal": 1.44469,
-        "errorChange": 1.49912
+        "mae": 6.4418,
+        "rms": 8.92945,
+        "over18": 5.87396,
+        "laplacian": 4.24412,
+        "temporal": 1.41218,
+        "errorChange": 1.46387
       }
     },
     {
-      "id": "tenements",
+      "id": "western-ramparts",
       "kind": "slide",
       "dx": 1,
       "dy": 0,
@@ -574,29 +2374,29 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 5.95432,
-        "temporal": 3.56523,
+        "laplacian": 7.83404,
+        "temporal": 3.66232,
         "errorChange": 0
       },
       "control": {
-        "mae": 6.32553,
-        "rms": 10.9462,
-        "over18": 7.12862,
-        "laplacian": 3.13631,
-        "temporal": 2.81087,
-        "errorChange": 3.29094
+        "mae": 7.51935,
+        "rms": 10.55975,
+        "over18": 8.77131,
+        "laplacian": 3.17479,
+        "temporal": 2.60243,
+        "errorChange": 2.82693
       },
       "adaptive": {
-        "mae": 5.9791,
-        "rms": 10.42781,
-        "over18": 6.24622,
-        "laplacian": 3.63185,
-        "temporal": 2.54151,
-        "errorChange": 2.96453
+        "mae": 6.9129,
+        "rms": 9.7621,
+        "over18": 7.14832,
+        "laplacian": 3.92985,
+        "temporal": 2.73841,
+        "errorChange": 2.77376
       }
     },
     {
-      "id": "tenements",
+      "id": "western-ramparts",
       "kind": "slide",
       "dx": 4,
       "dy": 0,
@@ -604,29 +2404,29 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 6.02124,
-        "temporal": 7.28504,
+        "laplacian": 7.77024,
+        "temporal": 10.15329,
         "errorChange": 0
       },
       "control": {
-        "mae": 6.40799,
-        "rms": 11.00454,
-        "over18": 7.7314,
-        "laplacian": 3.27047,
-        "temporal": 5.55972,
-        "errorChange": 5.716
+        "mae": 7.8437,
+        "rms": 11.00468,
+        "over18": 9.81488,
+        "laplacian": 3.148,
+        "temporal": 5.8327,
+        "errorChange": 7.50897
       },
       "adaptive": {
-        "mae": 6.4365,
-        "rms": 11.15835,
-        "over18": 7.75179,
-        "laplacian": 3.6399,
-        "temporal": 5.54037,
-        "errorChange": 5.36731
+        "mae": 7.45641,
+        "rms": 10.4513,
+        "over18": 8.64014,
+        "laplacian": 3.80698,
+        "temporal": 6.53832,
+        "errorChange": 7.26857
       }
     },
     {
-      "id": "tree",
+      "id": "stewards",
       "kind": "pan",
       "dx": 1,
       "dy": 0,
@@ -634,29 +2434,29 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 7.26735,
-        "temporal": 2.5118,
+        "laplacian": 2.92964,
+        "temporal": 1.86983,
         "errorChange": 0
       },
       "control": {
-        "mae": 6.53878,
-        "rms": 11.2574,
-        "over18": 7.50244,
-        "laplacian": 3.89863,
-        "temporal": 2.75451,
-        "errorChange": 2.45875
+        "mae": 3.27378,
+        "rms": 4.69843,
+        "over18": 0.47272,
+        "laplacian": 2.01848,
+        "temporal": 1.90203,
+        "errorChange": 1.09944
       },
       "adaptive": {
-        "mae": 5.81486,
-        "rms": 10.15686,
-        "over18": 6.07672,
-        "laplacian": 4.82503,
-        "temporal": 2.31306,
-        "errorChange": 2.08401
+        "mae": 2.9993,
+        "rms": 4.26455,
+        "over18": 0.34083,
+        "laplacian": 2.3873,
+        "temporal": 1.78646,
+        "errorChange": 0.97098
       }
     },
     {
-      "id": "tree",
+      "id": "stewards",
       "kind": "pan",
       "dx": 0,
       "dy": 1,
@@ -664,29 +2464,29 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 7.39941,
-        "temporal": 2.54903,
+        "laplacian": 2.94551,
+        "temporal": 1.90531,
         "errorChange": 0
       },
       "control": {
-        "mae": 6.55796,
-        "rms": 11.36853,
-        "over18": 7.56247,
-        "laplacian": 3.94619,
-        "temporal": 2.81601,
-        "errorChange": 2.51644
+        "mae": 3.27634,
+        "rms": 4.65965,
+        "over18": 0.42079,
+        "laplacian": 2.01847,
+        "temporal": 1.93578,
+        "errorChange": 1.1218
       },
       "adaptive": {
-        "mae": 5.88309,
-        "rms": 10.31017,
-        "over18": 6.23641,
-        "laplacian": 4.93709,
-        "temporal": 2.34475,
-        "errorChange": 2.1118
+        "mae": 2.91194,
+        "rms": 4.24229,
+        "over18": 0.37657,
+        "laplacian": 2.4464,
+        "temporal": 1.82981,
+        "errorChange": 0.99862
       }
     },
     {
-      "id": "tree",
+      "id": "stewards",
       "kind": "pan",
       "dx": -1,
       "dy": 1,
@@ -694,29 +2494,29 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 7.47907,
-        "temporal": 2.19193,
+        "laplacian": 2.98184,
+        "temporal": 1.46184,
         "errorChange": 0
       },
       "control": {
-        "mae": 6.66015,
-        "rms": 11.67451,
-        "over18": 7.75148,
-        "laplacian": 4.05091,
-        "temporal": 2.37318,
-        "errorChange": 2.46753
+        "mae": 3.13803,
+        "rms": 4.56843,
+        "over18": 0.42889,
+        "laplacian": 2.01788,
+        "temporal": 1.49093,
+        "errorChange": 1.09524
       },
       "adaptive": {
-        "mae": 5.8676,
-        "rms": 10.30602,
-        "over18": 6.26932,
-        "laplacian": 4.95717,
-        "temporal": 1.99214,
-        "errorChange": 2.12945
+        "mae": 2.71785,
+        "rms": 3.99654,
+        "over18": 0.26546,
+        "laplacian": 2.40073,
+        "temporal": 1.40552,
+        "errorChange": 0.95207
       }
     },
     {
-      "id": "tree",
+      "id": "stewards",
       "kind": "pan",
       "dx": 3,
       "dy": 2,
@@ -724,29 +2524,29 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 7.16186,
-        "temporal": 2.10885,
+        "laplacian": 2.95157,
+        "temporal": 1.30514,
         "errorChange": 0
       },
       "control": {
-        "mae": 6.35316,
-        "rms": 11.15739,
-        "over18": 7.31374,
-        "laplacian": 3.88411,
-        "temporal": 2.3212,
-        "errorChange": 2.5089
+        "mae": 3.1256,
+        "rms": 4.48183,
+        "over18": 0.31082,
+        "laplacian": 1.99019,
+        "temporal": 1.33601,
+        "errorChange": 1.14901
       },
       "adaptive": {
-        "mae": 5.64528,
-        "rms": 9.97454,
-        "over18": 5.86052,
-        "laplacian": 4.66693,
-        "temporal": 1.83812,
-        "errorChange": 2.14418
+        "mae": 2.84237,
+        "rms": 4.04656,
+        "over18": 0.21964,
+        "laplacian": 2.33345,
+        "temporal": 1.16823,
+        "errorChange": 1.02116
       }
     },
     {
-      "id": "tree",
+      "id": "stewards",
       "kind": "slide",
       "dx": 1,
       "dy": 0,
@@ -754,29 +2554,29 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 7.74154,
-        "temporal": 3.6669,
+        "laplacian": 2.83358,
+        "temporal": 2.35362,
         "errorChange": 0
       },
       "control": {
-        "mae": 8.03334,
-        "rms": 15.07324,
-        "over18": 9.76643,
-        "laplacian": 4.69488,
-        "temporal": 4.60729,
-        "errorChange": 4.92425
+        "mae": 3.35171,
+        "rms": 4.96824,
+        "over18": 0.87851,
+        "laplacian": 1.95077,
+        "temporal": 1.99882,
+        "errorChange": 1.58396
       },
       "adaptive": {
-        "mae": 7.83843,
-        "rms": 14.88394,
-        "over18": 9.39997,
-        "laplacian": 4.9862,
-        "temporal": 3.9211,
-        "errorChange": 4.24625
+        "mae": 2.85909,
+        "rms": 4.43742,
+        "over18": 0.62214,
+        "laplacian": 2.21428,
+        "temporal": 1.96323,
+        "errorChange": 1.50178
       }
     },
     {
-      "id": "tree",
+      "id": "stewards",
       "kind": "slide",
       "dx": 4,
       "dy": 0,
@@ -784,925 +2584,25 @@
         "mae": 0,
         "rms": 0,
         "over18": 0,
-        "laplacian": 7.63379,
-        "temporal": 7.06621,
+        "laplacian": 2.85127,
+        "temporal": 3.75118,
         "errorChange": 0
       },
       "control": {
-        "mae": 8.73538,
-        "rms": 16.3467,
-        "over18": 11.08401,
-        "laplacian": 5.37513,
-        "temporal": 7.83233,
-        "errorChange": 8.17644
+        "mae": 3.31182,
+        "rms": 4.99003,
+        "over18": 0.89351,
+        "laplacian": 2.02194,
+        "temporal": 2.94548,
+        "errorChange": 2.81518
       },
       "adaptive": {
-        "mae": 8.36097,
-        "rms": 16.77181,
-        "over18": 10.33713,
-        "laplacian": 5.95457,
-        "temporal": 8.39745,
-        "errorChange": 8.47522
-      }
-    },
-    {
-      "id": "watch",
-      "kind": "pan",
-      "dx": 1,
-      "dy": 0,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 5.90597,
-        "temporal": 2.367,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 5.83038,
-        "rms": 10.46559,
-        "over18": 5.71771,
-        "laplacian": 3.47234,
-        "temporal": 2.54098,
-        "errorChange": 2.14524
-      },
-      "adaptive": {
-        "mae": 5.08375,
-        "rms": 9.49647,
-        "over18": 4.40303,
-        "laplacian": 4.64221,
-        "temporal": 2.24752,
-        "errorChange": 1.91122
-      }
-    },
-    {
-      "id": "watch",
-      "kind": "pan",
-      "dx": 0,
-      "dy": 1,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 5.94125,
-        "temporal": 2.39262,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 5.60408,
-        "rms": 9.99753,
-        "over18": 5.55955,
-        "laplacian": 3.43529,
-        "temporal": 2.62907,
-        "errorChange": 2.22789
-      },
-      "adaptive": {
-        "mae": 5.06219,
-        "rms": 9.53786,
-        "over18": 4.56745,
-        "laplacian": 4.7094,
-        "temporal": 2.26649,
-        "errorChange": 1.95249
-      }
-    },
-    {
-      "id": "watch",
-      "kind": "pan",
-      "dx": -1,
-      "dy": 1,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 6.08074,
-        "temporal": 2.01827,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 5.79946,
-        "rms": 10.45547,
-        "over18": 5.80622,
-        "laplacian": 3.53108,
-        "temporal": 2.19377,
-        "errorChange": 2.22614
-      },
-      "adaptive": {
-        "mae": 5.0444,
-        "rms": 9.4763,
-        "over18": 4.43396,
-        "laplacian": 4.77641,
-        "temporal": 1.90719,
-        "errorChange": 1.98569
-      }
-    },
-    {
-      "id": "watch",
-      "kind": "pan",
-      "dx": 3,
-      "dy": 2,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 5.94566,
-        "temporal": 1.88224,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 5.60832,
-        "rms": 10.12693,
-        "over18": 5.60598,
-        "laplacian": 3.42223,
-        "temporal": 2.12075,
-        "errorChange": 2.25866
-      },
-      "adaptive": {
-        "mae": 4.95884,
-        "rms": 9.40697,
-        "over18": 4.32551,
-        "laplacian": 4.51622,
-        "temporal": 1.74972,
-        "errorChange": 2.01187
-      }
-    },
-    {
-      "id": "watch",
-      "kind": "slide",
-      "dx": 1,
-      "dy": 0,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 6.01201,
-        "temporal": 4.06496,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 6.42557,
-        "rms": 12.26785,
-        "over18": 6.65403,
-        "laplacian": 3.41357,
-        "temporal": 3.34795,
-        "errorChange": 3.92667
-      },
-      "adaptive": {
-        "mae": 5.97366,
-        "rms": 11.68849,
-        "over18": 5.83761,
-        "laplacian": 4.10625,
-        "temporal": 3.15142,
-        "errorChange": 3.60351
-      }
-    },
-    {
-      "id": "watch",
-      "kind": "slide",
-      "dx": 4,
-      "dy": 0,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 5.87572,
-        "temporal": 8.18554,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 6.17818,
-        "rms": 11.84291,
-        "over18": 6.15698,
-        "laplacian": 3.40507,
-        "temporal": 6.13444,
-        "errorChange": 6.42437
-      },
-      "adaptive": {
-        "mae": 5.91626,
-        "rms": 11.70649,
-        "over18": 5.69144,
-        "laplacian": 4.02104,
-        "temporal": 6.52024,
-        "errorChange": 6.17196
-      }
-    },
-    {
-      "id": "front",
-      "kind": "pan",
-      "dx": 1,
-      "dy": 0,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 9.89406,
-        "temporal": 3.38411,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 10.85862,
-        "rms": 16.61439,
-        "over18": 17.46556,
-        "laplacian": 5.18398,
-        "temporal": 3.63076,
-        "errorChange": 4.07069
-      },
-      "adaptive": {
-        "mae": 9.62374,
-        "rms": 15.19567,
-        "over18": 13.90381,
-        "laplacian": 7.35363,
-        "temporal": 2.94641,
-        "errorChange": 3.62817
-      }
-    },
-    {
-      "id": "front",
-      "kind": "pan",
-      "dx": 0,
-      "dy": 1,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 9.84374,
-        "temporal": 3.4114,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 10.55026,
-        "rms": 15.96335,
-        "over18": 16.94877,
-        "laplacian": 4.99263,
-        "temporal": 3.77129,
-        "errorChange": 4.2201
-      },
-      "adaptive": {
-        "mae": 9.70805,
-        "rms": 15.32308,
-        "over18": 14.24388,
-        "laplacian": 7.47068,
-        "temporal": 2.93613,
-        "errorChange": 3.65328
-      }
-    },
-    {
-      "id": "front",
-      "kind": "pan",
-      "dx": -1,
-      "dy": 1,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 9.94051,
-        "temporal": 3.10029,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 10.84475,
-        "rms": 16.60228,
-        "over18": 17.41554,
-        "laplacian": 5.17387,
-        "temporal": 3.3722,
-        "errorChange": 4.12309
-      },
-      "adaptive": {
-        "mae": 9.51362,
-        "rms": 15.09486,
-        "over18": 13.61025,
-        "laplacian": 7.37519,
-        "temporal": 2.62401,
-        "errorChange": 3.66389
-      }
-    },
-    {
-      "id": "front",
-      "kind": "pan",
-      "dx": 3,
-      "dy": 2,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 9.86361,
-        "temporal": 3.06226,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 10.50697,
-        "rms": 15.94717,
-        "over18": 16.78175,
-        "laplacian": 4.99197,
-        "temporal": 3.41321,
-        "errorChange": 4.20513
-      },
-      "adaptive": {
-        "mae": 9.41338,
-        "rms": 14.84709,
-        "over18": 13.46133,
-        "laplacian": 6.97712,
-        "temporal": 2.55333,
-        "errorChange": 3.71634
-      }
-    },
-    {
-      "id": "front",
-      "kind": "slide",
-      "dx": 1,
-      "dy": 0,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 10.08735,
-        "temporal": 6.17818,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 11.44856,
-        "rms": 18.05359,
-        "over18": 18.39225,
-        "laplacian": 4.7201,
-        "temporal": 4.26761,
-        "errorChange": 6.49275
-      },
-      "adaptive": {
-        "mae": 11.06482,
-        "rms": 17.99885,
-        "over18": 17.0883,
-        "laplacian": 6.39362,
-        "temporal": 3.94561,
-        "errorChange": 6.1098
-      }
-    },
-    {
-      "id": "front",
-      "kind": "slide",
-      "dx": 4,
-      "dy": 0,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 10.08828,
-        "temporal": 14.03605,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 11.76225,
-        "rms": 18.62943,
-        "over18": 19.28118,
-        "laplacian": 4.62391,
-        "temporal": 7.95562,
-        "errorChange": 12.09995
-      },
-      "adaptive": {
-        "mae": 11.28217,
-        "rms": 18.27397,
-        "over18": 17.69096,
-        "laplacian": 6.1238,
-        "temporal": 8.99894,
-        "errorChange": 11.78882
-      }
-    },
-    {
-      "id": "high-ledge",
-      "kind": "pan",
-      "dx": 1,
-      "dy": 0,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 8.41465,
-        "temporal": 2.96223,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 8.26287,
-        "rms": 13.82717,
-        "over18": 12.00735,
-        "laplacian": 4.68654,
-        "temporal": 3.20331,
-        "errorChange": 3.30971
-      },
-      "adaptive": {
-        "mae": 7.14545,
-        "rms": 12.26979,
-        "over18": 9.28741,
-        "laplacian": 6.53905,
-        "temporal": 2.71364,
-        "errorChange": 2.97122
-      }
-    },
-    {
-      "id": "high-ledge",
-      "kind": "pan",
-      "dx": 0,
-      "dy": 1,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 8.56446,
-        "temporal": 3.00854,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 8.06824,
-        "rms": 13.31823,
-        "over18": 11.67339,
-        "laplacian": 4.66264,
-        "temporal": 3.3671,
-        "errorChange": 3.483
-      },
-      "adaptive": {
-        "mae": 7.2991,
-        "rms": 12.50684,
-        "over18": 9.6413,
-        "laplacian": 6.72648,
-        "temporal": 2.7456,
-        "errorChange": 3.04002
-      }
-    },
-    {
-      "id": "high-ledge",
-      "kind": "pan",
-      "dx": -1,
-      "dy": 1,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 8.59303,
-        "temporal": 2.6533,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 8.31061,
-        "rms": 13.90855,
-        "over18": 12.14298,
-        "laplacian": 4.73666,
-        "temporal": 2.90536,
-        "errorChange": 3.3714
-      },
-      "adaptive": {
-        "mae": 7.12801,
-        "rms": 12.301,
-        "over18": 9.39867,
-        "laplacian": 6.70459,
-        "temporal": 2.39443,
-        "errorChange": 3.05348
-      }
-    },
-    {
-      "id": "high-ledge",
-      "kind": "pan",
-      "dx": 3,
-      "dy": 2,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 8.2553,
-        "temporal": 2.51809,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 7.79334,
-        "rms": 12.93491,
-        "over18": 11.01868,
-        "laplacian": 4.51053,
-        "temporal": 2.84279,
-        "errorChange": 3.34707
-      },
-      "adaptive": {
-        "mae": 6.91094,
-        "rms": 11.81673,
-        "over18": 8.66691,
-        "laplacian": 6.12517,
-        "temporal": 2.25216,
-        "errorChange": 2.99242
-      }
-    },
-    {
-      "id": "high-ledge",
-      "kind": "slide",
-      "dx": 1,
-      "dy": 0,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 8.4552,
-        "temporal": 4.0264,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 8.53042,
-        "rms": 14.58598,
-        "over18": 12.5299,
-        "laplacian": 4.44889,
-        "temporal": 3.48012,
-        "errorChange": 4.34446
-      },
-      "adaptive": {
-        "mae": 7.91358,
-        "rms": 13.85527,
-        "over18": 11.01906,
-        "laplacian": 5.86352,
-        "temporal": 3.22695,
-        "errorChange": 4.07774
-      }
-    },
-    {
-      "id": "high-ledge",
-      "kind": "slide",
-      "dx": 4,
-      "dy": 0,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 8.29645,
-        "temporal": 7.63813,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 9.2379,
-        "rms": 15.26286,
-        "over18": 13.6036,
-        "laplacian": 4.06344,
-        "temporal": 5.08814,
-        "errorChange": 7.10857
-      },
-      "adaptive": {
-        "mae": 8.78931,
-        "rms": 14.63679,
-        "over18": 12.25784,
-        "laplacian": 5.11664,
-        "temporal": 5.45359,
-        "errorChange": 6.99646
-      }
-    },
-    {
-      "id": "throne",
-      "kind": "pan",
-      "dx": 1,
-      "dy": 0,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 3.24901,
-        "temporal": 1.90103,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 2.74353,
-        "rms": 5.56735,
-        "over18": 1.59946,
-        "laplacian": 2.34887,
-        "temporal": 1.98342,
-        "errorChange": 1.06607
-      },
-      "adaptive": {
-        "mae": 2.3491,
-        "rms": 5.59293,
-        "over18": 1.03571,
-        "laplacian": 2.89359,
-        "temporal": 1.86839,
-        "errorChange": 0.94254
-      }
-    },
-    {
-      "id": "throne",
-      "kind": "pan",
-      "dx": 0,
-      "dy": 1,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 3.20779,
-        "temporal": 1.90455,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 2.71155,
-        "rms": 5.54446,
-        "over18": 1.52172,
-        "laplacian": 2.37305,
-        "temporal": 2.03268,
-        "errorChange": 1.0953
-      },
-      "adaptive": {
-        "mae": 2.33808,
-        "rms": 5.04092,
-        "over18": 1.01952,
-        "laplacian": 2.91496,
-        "temporal": 1.86489,
-        "errorChange": 0.94487
-      }
-    },
-    {
-      "id": "throne",
-      "kind": "pan",
-      "dx": -1,
-      "dy": 1,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 3.28131,
-        "temporal": 1.50645,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 2.77198,
-        "rms": 5.73879,
-        "over18": 1.68958,
-        "laplacian": 2.37493,
-        "temporal": 1.62412,
-        "errorChange": 1.07859
-      },
-      "adaptive": {
-        "mae": 2.22817,
-        "rms": 4.80811,
-        "over18": 0.9404,
-        "laplacian": 2.90851,
-        "temporal": 1.48461,
-        "errorChange": 0.9378
-      }
-    },
-    {
-      "id": "throne",
-      "kind": "pan",
-      "dx": 3,
-      "dy": 2,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 3.19523,
-        "temporal": 1.34888,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 2.61577,
-        "rms": 5.39644,
-        "over18": 1.36203,
-        "laplacian": 2.32633,
-        "temporal": 1.47603,
-        "errorChange": 1.13783
-      },
-      "adaptive": {
-        "mae": 2.22482,
-        "rms": 4.964,
-        "over18": 0.9249,
-        "laplacian": 2.78187,
-        "temporal": 1.29895,
-        "errorChange": 0.96065
-      }
-    },
-    {
-      "id": "throne",
-      "kind": "slide",
-      "dx": 1,
-      "dy": 0,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 3.1669,
-        "temporal": 2.40261,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 3.14003,
-        "rms": 6.50463,
-        "over18": 2.45647,
-        "laplacian": 2.41527,
-        "temporal": 2.19594,
-        "errorChange": 1.78132
-      },
-      "adaptive": {
-        "mae": 2.83114,
-        "rms": 6.24702,
-        "over18": 1.66365,
-        "laplacian": 2.75745,
-        "temporal": 2.04282,
-        "errorChange": 1.58419
-      }
-    },
-    {
-      "id": "throne",
-      "kind": "slide",
-      "dx": 4,
-      "dy": 0,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 3.19503,
-        "temporal": 3.35212,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 3.70618,
-        "rms": 6.90287,
-        "over18": 2.70264,
-        "laplacian": 2.39938,
-        "temporal": 3.13294,
-        "errorChange": 2.7142
-      },
-      "adaptive": {
-        "mae": 3.85793,
-        "rms": 7.82378,
-        "over18": 3.14493,
-        "laplacian": 2.75979,
-        "temporal": 3.10944,
-        "errorChange": 2.56117
-      }
-    },
-    {
-      "id": "riverbank",
-      "kind": "pan",
-      "dx": 1,
-      "dy": 0,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 3.07149,
-        "temporal": 1.91799,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 2.53192,
-        "rms": 5.99969,
-        "over18": 2.66541,
-        "laplacian": 2.21595,
-        "temporal": 1.97933,
-        "errorChange": 0.96522
-      },
-      "adaptive": {
-        "mae": 2.29461,
-        "rms": 5.47449,
-        "over18": 1.99666,
-        "laplacian": 2.47331,
-        "temporal": 1.79421,
-        "errorChange": 0.81692
-      }
-    },
-    {
-      "id": "riverbank",
-      "kind": "pan",
-      "dx": 0,
-      "dy": 1,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 3.00575,
-        "temporal": 1.95603,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 2.76056,
-        "rms": 6.63925,
-        "over18": 3.30554,
-        "laplacian": 2.18122,
-        "temporal": 1.97455,
-        "errorChange": 1.01707
-      },
-      "adaptive": {
-        "mae": 2.52521,
-        "rms": 6.11635,
-        "over18": 2.65587,
-        "laplacian": 2.46217,
-        "temporal": 1.79585,
-        "errorChange": 0.86733
-      }
-    },
-    {
-      "id": "riverbank",
-      "kind": "pan",
-      "dx": -1,
-      "dy": 1,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 3.08738,
-        "temporal": 1.58381,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 2.89641,
-        "rms": 6.93058,
-        "over18": 3.6372,
-        "laplacian": 2.22567,
-        "temporal": 1.58032,
-        "errorChange": 1.00553
-      },
-      "adaptive": {
-        "mae": 2.64054,
-        "rms": 6.42188,
-        "over18": 2.89513,
-        "laplacian": 2.49274,
-        "temporal": 1.40965,
-        "errorChange": 0.86324
-      }
-    },
-    {
-      "id": "riverbank",
-      "kind": "pan",
-      "dx": 3,
-      "dy": 2,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 2.84393,
-        "temporal": 1.33446,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 2.54388,
-        "rms": 6.14321,
-        "over18": 3.00861,
-        "laplacian": 2.13945,
-        "temporal": 1.33311,
-        "errorChange": 0.99348
-      },
-      "adaptive": {
-        "mae": 2.36677,
-        "rms": 5.73307,
-        "over18": 2.52047,
-        "laplacian": 2.30534,
-        "temporal": 1.13775,
-        "errorChange": 0.84146
-      }
-    },
-    {
-      "id": "riverbank",
-      "kind": "slide",
-      "dx": 1,
-      "dy": 0,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 3.02621,
-        "temporal": 3.55781,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 3.3398,
-        "rms": 7.6671,
-        "over18": 3.5705,
-        "laplacian": 2.31425,
-        "temporal": 3.226,
-        "errorChange": 2.4282
-      },
-      "adaptive": {
-        "mae": 3.0379,
-        "rms": 7.43514,
-        "over18": 2.91331,
-        "laplacian": 2.46409,
-        "temporal": 3.22791,
-        "errorChange": 2.31811
-      }
-    },
-    {
-      "id": "riverbank",
-      "kind": "slide",
-      "dx": 4,
-      "dy": 0,
-      "native": {
-        "mae": 0,
-        "rms": 0,
-        "over18": 0,
-        "laplacian": 2.80962,
-        "temporal": 4.65448,
-        "errorChange": 0
-      },
-      "control": {
-        "mae": 4.31155,
-        "rms": 9.95614,
-        "over18": 5.62729,
-        "laplacian": 2.21665,
-        "temporal": 4.59149,
-        "errorChange": 3.72364
-      },
-      "adaptive": {
-        "mae": 3.95291,
-        "rms": 9.39665,
-        "over18": 5.02303,
-        "laplacian": 2.20467,
-        "temporal": 4.07411,
-        "errorChange": 3.13205
+        "mae": 3.42651,
+        "rms": 4.79894,
+        "over18": 0.62443,
+        "laplacian": 2.34996,
+        "temporal": 3.21775,
+        "errorChange": 2.83443
       }
     }
   ],

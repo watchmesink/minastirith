@@ -75,7 +75,8 @@ class GeometryChecks(unittest.TestCase):
         tops=[quad for quad in tops if np.ptp(quad[:,1])<1e-6]
         patrols=[p for p in population_layout()['paths'] if p['id'].startswith('wall-patrol-')]
         self.assertEqual({int(p['id'].split('-')[2]) for p in patrols},set(range(1,8)))
-        towers={level:circles.round_towers(level) for level in range(1,6)}
+        towers={(level,a) for level in range(1,6) for a in circles.round_towers(level)}
+        traversed=set()
         checked=set()
         for path in patrols:
             level=int(path['id'].split('-')[2])-1;r=RADII[level]
@@ -83,22 +84,32 @@ class GeometryChecks(unittest.TestCase):
                 angle=math.atan2(z,x)
                 # The line between the two lanes must leave room for each
                 # guard on the four metre walk, including the return arcs.
-                self.assertAlmostEqual(math.hypot(x,z),r-(3.3 if level==6 else 2.96),places=2)
-                self.assertLess(math.hypot(x,z)+.45+.42,r-1.05)
-                self.assertGreater(math.hypot(x,z)-.45-.42,r-(4.4 if level==6 else 4))
+                nearby=[a for i,a in towers if level==i and abs(angle-a)*r<17.01]
+                if nearby:
+                    if abs(angle-nearby[0])*r<=5.:
+                        self.assertAlmostEqual(math.hypot(x,z),r-1.78,places=2)
+                        traversed.add((level,nearby[0]))
+                else:
+                    # The paired files on II–VI swing 14 cm towards the
+                    # parapet to clear the stair piers on the inner edge.
+                    offset=3.30 if level==6 else 2.96 if level==0 else 2.82
+                    self.assertAlmostEqual(math.hypot(x,z),r-offset,places=2)
+                lane=.53 if level in range(1,6) else .45
+                self.assertLess(math.hypot(x,z)+lane+.43,r-.46)
+                self.assertGreater(math.hypot(x,z)-lane-.43,r-(4.4 if level==6 else 4))
                 self.assertGreater(abs(angle-GATES[level])*r,17)
                 # Circles one to five end against the hill; the sixth wall and the
                 # Citadel's close behind the Citadel (revision 3019.17).
                 if level<circles.FULL_RING:self.assertLess(abs(angle),2.28-.1+1e-9)
                 if SPUR_SECTIONS[0][0]<=r*math.cos(angle)<=SPUR_SECTIONS[-1][0]:
                     self.assertGreater(abs(r*math.sin(angle)),spur_width(r*math.cos(angle),HEIGHTS[level])+4.4)
-                for t in towers.get(level,[]):self.assertGreater(abs(angle-t)*r,6)
             if level in checked:continue
             checked.add(level)
             # The sentry's feet rest on the highest horizontal surface beneath them.
             x,y,z=path['points'][len(path['points'])//4]
             below=[quad[0][1] for quad in tops if abs(quad[0][1]-y)<3 and inside(quad,x,z)]
             self.assertTrue(below,path['id']);self.assertAlmostEqual(max(below),y,places=2)
+        self.assertEqual(traversed,towers)
 
     def test_population_keeps_clear_of_modeled_herds_buildings_and_trees(self):
         data=population_layout();paths={path['id']:path['points'] for path in data['paths']}
@@ -109,7 +120,7 @@ class GeometryChecks(unittest.TestCase):
         # Livestock, stall traders and shoppers, gate sentries and tree guards,
         # the four Guards of the Citadel at its entrance and Seventh Gate, and the
         # porter of Fen Hollen (revision 3019.17).
-        self.assertEqual(len(standing),52+9*3+8+4+1+6+2+12)  # fountain, door-wardens and the pier watch
+        self.assertEqual(len(standing),52+9*3+8+4+1+6+2+12+4+5*2+9)  # including the well, portico and green
         self.assertEqual(data['counts']['potter'],2)
         self.assertTrue(all('yaw' in a for a in data['agents'] if a['speed']==0))
         for kind,(x,y,z) in standing:

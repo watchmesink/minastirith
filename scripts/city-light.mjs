@@ -11,7 +11,7 @@ const materials={stone:.52,trim:.63,paving:.29,dark:.048,roof:.16,roof_warm:.19,
   terrain:.19,wall_dark:.043,wood:.17,metal:.08,patina:.22,verdigris:.27,marble:.68,
   hall_floor:.51,vault:.42,statuary:.62,glass:.08,water:.09,garden:.21,black_marble:.048};
 const incident=await transport({
-  name:'City',files:['landscape-near.glb','structure.glb','courts.glb','landmarks.glb','city-distant.glb'],
+  name:'City',files:['landscape-near.glb','structure.glb','defences.glb','courts.glb','landmarks.glb','city-distant.glb'],
   origin,dims,resolution:1/pitch,reflectance:key=>materials[key]??0,sampling:2.3,samples:[96,44],blur:2,
 });
 

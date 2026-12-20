@@ -43,7 +43,7 @@ def main(output):
     exporters=src/'exports'
     lamps=json.loads((src/'lanterns.json').read_text())
     near=neighbourhood(lamps)
-    files=[exporters/f for f in ('structure.glb','courts.glb','landmarks.glb','tower-hall.glb')]
+    files=[exporters/f for f in ('structure.glb','defences.glb','courts.glb','landmarks.glb','tower-hall.glb')]
     files.extend(sorted(exporters.glob('*-high.glb')))
     visible=[v[near(v)] for file in files for v in pieces(file,skip=('MT_bough',))]
     triangles=np.concatenate(visible)

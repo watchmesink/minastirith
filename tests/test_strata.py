@@ -72,7 +72,15 @@ class Strata(unittest.TestCase):
         self.assertTrue(any(np.array_equal(t,self.ledges) for t in shapes if t.shape==self.ledges.shape))
         x,y,z=self.ledges.min(axis=1).T
         east,_,south=self.ledges.max(axis=1).T
-        self.assertLess(east.max(),-455.)
+        # A second family reaches the sides of the shoulder. Beyond the
+        # headwall it must stay below every paved terrace and clear of
+        # both the outer yards and the descent from Fen Hollen.
+        shoulder=east>=-455.
+        self.assertGreater(shoulder.sum(),3000)
+        self.assertLess(east.max(),-240.)
+        self.assertLess(np.abs(self.ledges[shoulder,:,2]).max(),170.)
+        self.assertLess(self.ledges[east>-427.,:,1].max(),147.)
+        self.assertLess(np.abs(self.ledges[east>-329.,:,2]).max(),75.)
         self.assertGreater(y.min(),25.)
         ascent=np.array([*mindolluin.ASCENT,mindolluin.SEEDLING])
         x0,z0=ascent.min(axis=0)-31

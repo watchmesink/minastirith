@@ -1,6 +1,6 @@
 // Eleven irregular courses in white_sandstone_blocks_02. The numbers
 // locate the mortar beds in the 1k scan, in the loader's UV convention.
-const float joints[12]=float[12](-4.,81.,172.,261.,347.,436.,516.,629.,742.,835.,940.,1020.);
+const float joints[12]=float[12](-10.,76.,166.,256.,341.,430.,513.,624.,734.,832.,933.,1014.);
 vec2 chisel=vMapUv;
 float rise=chisel.y*11.;
 float bed=floor(rise);
@@ -51,9 +51,32 @@ vec3 chiselN=textureGrad(normalMap,stoneUV,dx,dy).xyz*2.-1.;
 float cavity=textureGrad(aoMap,stoneUV,dx,dy).r;
 // Keep dark mortar, but soften the darkest repeated chips in the face.
 // Under a glancing ray the mortar is sheltered by the higher blocks.
-quarry.rgb=mix(quarry.rgb,vec3(.236,.223,.205),.145*(1.-smoothstep(.38,.75,polish.b)));
+quarry.rgb=mix(quarry.rgb,vec3(.298,.283,.254),.179*(1.-smoothstep(.38,.75,polish.b)));
 float sheltered=relief*(1.-smoothstep(.36,.763,polish.b));
-quarry.rgb*=.977+.056*fract(17.42*seed)-.187*sheltered;
+quarry.rgb*=.986+.042*fract(17.42*seed)-.119*sheltered;
+{
+  // Head joints in the same scan, read along each course from the bottom.
+  // A repeated last cut denotes the long stretcher in a four-stone row.
+  // Advancing the serial only at a joint keeps the wrapped block whole.
+  const vec4 cuts[11]=vec4[11](
+    vec4(99.,394.,608.,954.), vec4(277.,526.,741.,871.), vec4(59.,345.,558.,761.),
+    vec4(155.,405.,690.,950.), vec4(46.,290.,423.,594.), vec4(120.,346.,524.,725.),
+    vec4(3.,206.,386.,578.), vec4(106.,253.,601.,894.), vec4(104.,295.,554.,792.),
+    vec4(35.,178.,403.,646.), vec4(286.,565.,751.,864.));
+  const float lastCut[11]=float[11](954.,1019.,948.,950.,833.,941.,810.,894.,977.,910.,1003.);
+  float u=fract(stoneUV.x)*1024.;
+  float serial=5.*floor(stoneUV.x)+dot(step(cuts[slice],vec4(u)),vec4(1.))+step(lastCut[slice],u);
+  vec2 hash=fract(vec2(serial,order)*vec2(.1031,.11369));
+  hash+=dot(hash,hash.yx+19.19);
+  vec2 bedrock=fract((hash.xx+hash.yy)*hash.xy)-.5;
+  float face=smoothstep(.684,.81,polish.b)*(1.-smoothstep(.029,.151,length(dx)+length(dy)));
+  face*=1.-.73*finish;
+  // Density and mineral colour change from block to block. The mortar
+  // remains the same lime colour across each set of neighbours.
+  quarry.rgb*=1.+face*(.238*bedrock.x+vec3(.117,.017,-.124)*bedrock.y);
+  polish.g+=face*(.097*bedrock.y-.083*bedrock.x);
+  chiselN.xy*=.886+.23*face*bedrock.x;
+}
 vec2 dressingUV=vec2(worldPoint.x+worldPoint.z*.877,worldPoint.y-.06*worldPoint.z);
 vec2 finishX=dFdx(dressingUV),finishY=dFdy(dressingUV);
 if(finish>.006){

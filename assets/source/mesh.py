@@ -93,6 +93,21 @@ def cut_stone_normals(points, normals, cosine=.58):
     return result/np.maximum(np.linalg.norm(result,axis=1,keepdims=True),1e-12)
 
 
+def collision_parts(corners):
+    """Keep 16-bit indices without rounding a single collision vertex.
+
+    Split only on triangle boundaries, in the original order. This also
+    preserves the triangle ordering used by the offline spatial index.
+    """
+    indices, local = np.unique(corners, return_inverse=True)
+    if len(indices) < 65536:
+        yield indices, local
+        return
+    middle = len(corners)//6*3
+    yield from collision_parts(corners[:middle])
+    yield from collision_parts(corners[middle:])
+
+
 def export_glb(collection, path, palette):
     """Export materials, vertex colours, UVs, normals and shared geometry as GLB 2.0."""
     data = bytearray()
@@ -196,6 +211,15 @@ def export_glb(collection, path, palette):
                 unique=selected[starts]
             else:
                 unique,inverse=np.unique(selected,return_inverse=True)
+            if not visual and len(unique)>=65536 and name not in ('terrain','rock'):
+                # Break up the architectural triangle soup. Keep each ground
+                # surface intact for one-to-one comparisons with its visual mesh.
+                for subset, local in collision_parts(inverse):
+                    pos=accessor(vertices[unique[subset]], 'VEC3', bounds=True)
+                    ind=accessor(local.astype(np.uint16),'SCALAR',5123,target=34963)
+                    primitives.append({'attributes':{'POSITION':pos},'indices':ind,
+                                       'material':material(name),'mode':4})
+                continue
             attrs={'POSITION':accessor(vertices[unique], 'VEC3', bounds=True)}
             if visual:
                 attrs.update({

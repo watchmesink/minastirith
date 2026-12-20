@@ -843,7 +843,7 @@ def wall_angles(i):
 
 def build_walls(Batch, transform):
     """Visual and collision batches for walls 0-5 and their terraces."""
-    import masonry, oriels, posterns
+    import defences, masonry, oriels, posterns
     vis, solid = Batch(), Batch()
     for i in range(6):
         r, h, wh = RADII[i], HEIGHTS[i], WALL_H[i]
@@ -881,16 +881,20 @@ def build_walls(Batch, transform):
             # Use the same deck for foot placement, flight and the visible stone.
             # Keep the openings between the merlons clear for views from the wall.
             walk=top+WALL_WALK
-            parapet=list(oriels.parapet(i,a,c))
+            parapet=list(oriels.parapet(i,a,c)) if i else defences.flank_opening(a,c,r)
             for mesh in (vis,solid):
                 # The walk oversails the outer face only. The houses back
                 # directly onto the inside of the four-metre curtain.
                 arc_box(mesh,r-WALL_T,r+.8,a,c,top-.02,walk,'trim',faces='oitb')
                 for u,v in parapet:
-                    arc_box(mesh,r-.34,r+.58,u,v,walk,top+1.54,skin,.91,faces='oit')
-                    arc_box(mesh,r-.4,r+.63,u,v,top+1.54,top+1.7,'trim',faces='oit')
-                if j % 2 == 0 and parapet==[(a,c)]:
-                    mesh.box(radial(r+.35, mid, top+1.75), (min(1.7, length*.56), 1.95, .7), skin, yaw)
+                    faces='oite' if (u,v)!=(a,c) else 'oit'
+                    arc_box(mesh,r-.34,r+.58,u,v,walk,top+1.54,skin,.91,faces=faces)
+                    arc_box(mesh,r-.4,r+.63,u,v,top+1.54,top+1.7,'trim',faces=faces)
+            # A shield for one archer per bay. Keep the embrasure between
+            # shields narrower than the stone, and break at every door.
+            if parapet==[(a,c)] and length>1.82:
+                defences.battlement(vis,solid,radial(r+.12,mid,top+1.7),yaw,
+                                    min(1.84,length*.592),skin,loop=(i+j)%3==0,high=j%2==1)
             arc_box(vis,r-.12,r+.34,a,c,h-.53,h-.03,'trim' if i else skin,.83,faces='otb')
             vis.box(radial(r+.32, mid, top-.62), (length*.42, .5, .72), 'trim', yaw)
             vis.box(radial(r+.2, mid, top-1.12), (length*.28, .5, .48), 'trim', yaw)
@@ -939,6 +943,7 @@ def build_walls(Batch, transform):
             for t in round_towers(i):
                 round_tower(vis, solid, r, t, bottom, top, i)
         else:
+            defences.gate_flanks(vis,solid,r,top+WALL_WALK)
             for t in first_wall_towers():
                 first_wall_tower(vis, solid, r, t, transform)
             for s in range(-int(ARC*r/16), int(ARC*r/16)+1):
@@ -984,7 +989,7 @@ def pennon(b, origin, index, scale=1., *, white=False):
 
 
 def round_tower(vis, solid, r, angle, bottom, top, i):
-    import masonry
+    import defences, masonry
     tx, _, tz = radial(r+.6, angle, 0)
     th = top+4.0
     sides=20
@@ -992,24 +997,35 @@ def round_tower(vis, solid, r, angle, bottom, top, i):
     height=th-bottom
     def radius(y):
         return 4.2-.3*(y-bottom)/height
-    vis.tube((tx, bottom, tz), (tx, th, tz), 4.2, 3.9, 'stone', sides)
-    solid.tube((tx, bottom, tz), (tx, th, tz), 4.2, 3.9, 'stone', 12)
+    walk = top+WALL_WALK
+    for mesh in (vis,solid):
+        mesh.tube((tx,bottom,tz),(tx,walk-.026,tz),4.2,radius(walk),'stone',sides)
+    defences.watch_passage(vis,solid,(tx,walk,tz),PI/2-angle,radius(walk))
     vis.tube((tx,bottom,tz),(tx,bottom+2.31,tz),4.67,4.42,'stone',sides,.81)
     for frac in (.047,.35,.62,.86):
         y=bottom+height*frac
         vis.tube((tx,y,tz),(tx,y+.23,tz),radius(y)+.16,radius(y)+.34,'trim',sides)
         vis.tube((tx,y+.23,tz),(tx,y+.55,tz),radius(y)+.31,radius(y)+.31,'trim',sides,.84)
-    vis.tube((tx, th-.98, tz), (tx, th-.57, tz), 3.94, 4.53, 'trim', sides,.93)
-    vis.tube((tx, th-.6, tz), (tx, th, tz), 4.6, 4.6, 'trim', sides)
-    vis.tube((tx, th, tz), (tx, th+1.3, tz), 4.55, 4.55, 'stone', sides)
+    deck = th+.68
+    for mesh in (vis,solid):
+        mesh.tube((tx,th-.051,tz),(tx,th+.438,tz),4.036,4.59,'trim',sides,.91)
+        mesh.tube((tx,th+.426,tz),(tx,deck,tz),4.63,4.63,'trim',sides)
+        # A hollow ring leaves room on the roof for a watchman.
+        n=24
+        for k in range(n):
+            def at(j,rad,h):
+                return (tx+rad*math.cos(j*TAU/n),deck+h,tz+rad*math.sin(j*TAU/n))
+            for rad,p,q in ((4.53,k,k+1),(3.68,k+1,k)):
+                mesh.quad(at(p,rad,-.025),at(p,rad,.816),at(q,rad,.816),at(q,rad,-.025),'stone')
+            mesh.quad(at(k,3.68,.816),at(k+1,3.68,.816),at(k+1,4.53,.816),at(k,4.53,.816),'trim')
     # Pin all three rows to facet centres, at the exact local taper.
     centre=math.floor(angle/step)+.5
     for k in (-3.5,-1.5,1.5,3.5):
         a=(centre+k)*step
         def rib(y,z=0):
             return (tx+(radius(y)+z)*math.cos(a),y,tz+(radius(y)+z)*math.sin(a))
-        vis.tube(rib(bottom+2),rib(th-.53),.21,.167,'trim',7,.87)
-        vis.tube(rib(th-2.02),rib(th-.42,.29),.19,.432,'trim',7)
+        vis.tube(rib(bottom+2),rib(th-.08),.21,.167,'trim',7,.87)
+        vis.tube(rib(th-1.42),rib(th+.24,.29),.19,.432,'trim',7)
     for j,frac in enumerate((.109,.241,.49,.732,.924)):
         y=bottom+height*frac-1.23
         for k in (-2,0,2):
@@ -1023,9 +1039,10 @@ def round_tower(vis, solid, r, angle, bottom, top, i):
             vis.append(light,(tx+z*math.cos(a),y,tz+z*math.sin(a)),PI/2-a)
     for k in range(12):
         a = k*TAU/12
-        vis.box((tx+4.124*math.cos(a), th+1.95, tz+4.124*math.sin(a)), (.784, 1.3, 1.1), 'stone', -a)
+        defences.battlement(vis,solid,(tx+4.08*math.cos(a),deck+.81,tz+4.08*math.sin(a)),
+                            PI/2-a,1.205,'stone',loop=k%3==0,high=k%2==0)
     index = i+(5 if angle<0 else 0)
-    cap_base = th+1.26
+    cap_base = deck
     # Some watch chambers rise above the parapet. The dark paired
     # courses and the flared, coloured caps follow the early sketch.
     if index in (2, 4, 6, 9):
@@ -1052,9 +1069,11 @@ def round_tower(vis, solid, r, angle, bottom, top, i):
         rr = 3.0
         for k in range(6):
             a0, a1 = k*PI/12, (k+1)*PI/12
-            vis.tube((tx, th+.4+rr*math.sin(a0), tz), (tx, th+.4+rr*math.sin(a1), tz),
+            vis.tube((tx, deck+rr*math.sin(a0), tz), (tx, deck+rr*math.sin(a1), tz),
                      rr*math.cos(a0), rr*math.cos(a1), 'patina', 12)
-        cap_base = th+.4+rr
+        solid.tube((tx,deck,tz),(tx,deck+rr*.66,tz),rr,rr*.79,'stone',12)
+        solid.tube((tx,deck+rr*.66,tz),(tx,deck+rr,tz),rr*.79,.19,'stone',12)
+        cap_base = deck+rr
     pennon(vis,(tx,cap_base,tz),index,1.12 if i>3 else 1.)
 
 
@@ -1154,8 +1173,10 @@ def build_ramp(Batch, i):
     # The outer face is articulated in loggias.py. Keep the structural
     # road continuous even while the smaller chambers are not loaded.
     for bt in (vis, solid):
-        oriented(bt, [P(r0, end, base), P(r1, end, base), P(r1, end, hi+1.1), P(r0, end, hi+1.1)], 'stone',
+        oriented(bt, [P(r0, end, base), P(r1, end, base), P(r1, end, hi), P(r0, end, hi)], 'stone',
                  (-math.sin(end)*side(i)*-1, 0, math.cos(end)*side(i)*-1))
+    from defences import landing
+    landing(vis,solid,i,r0,r1,end,hi)
     return vis, solid
 
 

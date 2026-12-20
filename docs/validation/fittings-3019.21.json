@@ -1,0 +1,207 @@
+{
+  "unit": "mm",
+  "directions": 32,
+  "phases": 4,
+  "measurements": [
+    {
+      "kind": "guard",
+      "head": "bearded",
+      "block": 1,
+      "aboveEyes": 27.58,
+      "aboveCrown": 53.88,
+      "bandProjection": [
+        5.95,
+        34.63
+      ],
+      "motion": 0
+    },
+    {
+      "kind": "guard",
+      "head": "clean",
+      "block": 2,
+      "aboveEyes": 26.72,
+      "aboveCrown": 55.47,
+      "bandProjection": [
+        7.6,
+        33.03
+      ],
+      "motion": 0
+    },
+    {
+      "kind": "citadel",
+      "head": "bearded",
+      "block": 1,
+      "aboveEyes": 27.58,
+      "aboveCrown": 173.19,
+      "bandProjection": [
+        5.95,
+        34.63
+      ],
+      "motion": 0
+    },
+    {
+      "kind": "citadel",
+      "head": "clean",
+      "block": 2,
+      "aboveEyes": 26.72,
+      "aboveCrown": 174.77,
+      "bandProjection": [
+        8.66,
+        36.67
+      ],
+      "motion": 0
+    },
+    {
+      "kind": "citizen",
+      "head": "bearded",
+      "block": 1,
+      "aboveEyes": 35.4,
+      "aboveCrown": 12.02,
+      "bandProjection": [
+        3.42,
+        24.73
+      ],
+      "motion": 0
+    },
+    {
+      "kind": "citizen",
+      "head": "clean",
+      "block": 2,
+      "aboveEyes": 34.55,
+      "aboveCrown": 13.61,
+      "bandProjection": [
+        8.22,
+        25.37
+      ],
+      "motion": 0
+    },
+    {
+      "kind": "merchant",
+      "head": "bearded",
+      "block": 1,
+      "aboveEyes": 35.89,
+      "aboveCrown": 21.33,
+      "bandProjection": [
+        3.68,
+        24.69
+      ],
+      "motion": 0
+    },
+    {
+      "kind": "merchant",
+      "head": "clean",
+      "block": 2,
+      "aboveEyes": 35.03,
+      "aboveCrown": 22.91,
+      "bandProjection": [
+        7.62,
+        25.84
+      ],
+      "motion": 0
+    },
+    {
+      "kind": "farmer",
+      "head": "bearded",
+      "block": 1,
+      "aboveEyes": 36.9,
+      "aboveCrown": 17.8,
+      "bandProjection": [
+        4.63,
+        30.62
+      ],
+      "motion": 0
+    },
+    {
+      "kind": "farmer",
+      "head": "clean",
+      "block": 2,
+      "aboveEyes": 36.05,
+      "aboveCrown": 19.39,
+      "bandProjection": [
+        7.13,
+        31.42
+      ],
+      "motion": 0
+    },
+    {
+      "kind": "seated",
+      "head": "bearded",
+      "block": 1,
+      "aboveEyes": 35.4,
+      "aboveCrown": 12.02,
+      "bandProjection": [
+        3.42,
+        24.73
+      ],
+      "motion": 0
+    },
+    {
+      "kind": "cart",
+      "head": "bearded",
+      "block": 1,
+      "aboveEyes": 37.04,
+      "aboveCrown": 17.81,
+      "bandProjection": [
+        4.67,
+        30.6
+      ],
+      "motion": 0.06
+    },
+    {
+      "kind": "child",
+      "head": "braided",
+      "block": 1,
+      "aboveEyes": 36.59,
+      "aboveCrown": 6.86,
+      "bandProjection": [
+        2.68,
+        23.2
+      ],
+      "motion": 0,
+      "hairVertices": 3331,
+      "minimumHairCover": 2.11
+    },
+    {
+      "kind": "child",
+      "head": "youth",
+      "block": 4,
+      "aboveEyes": 30.47,
+      "aboveCrown": 11.58,
+      "bandProjection": [
+        7.96,
+        23.59
+      ],
+      "motion": 0,
+      "hairVertices": 1176,
+      "minimumHairCover": 5.16
+    },
+    {
+      "kind": "basket",
+      "head": "parted",
+      "block": 3,
+      "aboveEyes": 31.15,
+      "aboveCrown": 27.01,
+      "bandProjection": [
+        9.88,
+        32.72
+      ],
+      "motion": 0,
+      "hairVertices": 561,
+      "minimumHairCover": 6.91
+    },
+    {
+      "kind": "basket",
+      "head": "silver",
+      "block": 1,
+      "aboveEyes": 38.29,
+      "aboveCrown": 29.73,
+      "bandProjection": [
+        8.28,
+        36.78
+      ],
+      "motion": 0,
+      "hairVertices": 705,
+      "minimumHairCover": 6.58
+    }
+  ]
+}

@@ -16,6 +16,22 @@ vec3 linenSample(vec3 p, vec3 axis, float repeatSize){
   return vec3(clamp(albedo,.43,1.47),thread.g,(thread.b+.25*wash.b)*.00066*near);
 }
 
+// Sew a narrow straw braid in courses from the crown out to the brim.
+// As the braid turns the corner its spacing follows height, then radius.
+vec3 strawPlait(vec3 p,vec3 fibre){
+  vec2 q=vec2(p.x,.866*(p.z-.012));
+  float radius=length(q);
+  float height=p.y-(.092*q.y-.029*q.x)*(1.-smoothstep(1.667,1.757,p.y));
+  float course=radius+.91*max(0.,1.757-height);
+  float angle=atan(q.y,q.x+.00001);
+  float twist=sin(172.*angle+2.4*sin(11.*angle));
+  float resolve=1.-smoothstep(.0012,.0047,length(fwidth(p)));
+  float row=cos(1130.*course+.51*twist);
+  float fold=smoothstep(.43,1.,row)*resolve;
+  float straw=1.+.508*(fibre.r-1.)+(.054*twist+.042)*resolve-.231*fold;
+  return vec3(straw,.59+.177*fibre.g,.44*fibre.b-.000344*fold);
+}
+
 // Differentiate the relief in metres in the actual tangent plane. Use the
 // displaced actor's view-space position so the normal follows the pose.
 vec3 linenBump(vec3 eye,vec3 n,float height){

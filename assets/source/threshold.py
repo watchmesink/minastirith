@@ -84,6 +84,24 @@ def tower(b,transform,x):
     for j in range(-2,3):
         b.box((x+j*1.06,5.669,-8.18),(.42,.68,.6),'stone')
     lantern(b,x)
+    # Shut iron service door from the first wall walk into each tower.
+    # The two main leaves below are independently mounted on the road.
+    from outer_wall import WALK
+    side=1 if x>0 else -1
+    seat=(x+side*5.77,WALK,-2.61)
+    door=type(b)()
+    rise,r=2.19,.854
+    arc=[(r*cos(t*pi/16),rise+r*sin(t*pi/16),.025) for t in range(17)]
+    door.face([(-r,0,.025),(r,0,.025),*arc],'metal',.74)
+    door.arch((0,0,.112),2*r,rise,.245,.31,0,'trim',16)
+    for sign in (-1,1):
+        door.box((sign*(r+.122),rise*.5,.087),(.245,rise,.326),'trim')
+        for y in (.26,1.76):
+            door.box((sign*.464,y,.085),(.769,.139,.112),'metal')
+        door.box((sign*.11,.97,.136),(.09,.325,.141),'patina')
+    door.box((0,rise*.52,.056),(.052,rise*1.04,.04),'wall_dark')
+    door.box((0,.027,.293),(2.34,.14,.834),'trim')
+    b.append(door,seat,side*pi/2)
     for sign in (-1,1):
         u=x+sign*4.66
         ashlar(b,u,.036,1.48,2.37,2.37,7.64,11.35,11.35)
@@ -235,10 +253,119 @@ def portal(b,transform):
     relief(b,(0,20.32,9.846),.974)
 
 
+def watch_stores(b,y):
+    """Reconstructed watch equipment, tucked against the city parapet.
+
+    The racks face the fields. Their feet, the stone kerbs of the
+    hatches and the first landing all leave a passage between them.
+    """
+    from cooperage import cask, case
+    for sign in (-1,1):
+        x=sign*10.83
+        # A pegged rail for spare staves. Two ranks of crosspieces
+        # leave a slot for each shaft over the corresponding socket.
+        z=-6.93
+        for side in (-1,1):
+            u=x+side*.944
+            b.box((u,y+.062,z),(.181,.124,.928),'wood')
+            b.box((u,y+.781,z),(.127,1.565,.129),'wood',shade=.79)
+            for k in (-1,1):
+                b.tube((u,y+.084,z+k*.427),(u,y+.653,z),.055,.052,'wood',5)
+        b.box((x,y+.082,z),(1.862,.16,.315),'wood',shade=.77)
+        for k in (-1,1):
+            b.box((x,y+1.279,z+k*.079),(2.116,.132,.066),'wood')
+            for u in (-.944,.944):
+                b.tube((x+u,y+1.28,z+k*.106),(x+u,y+1.28,z+k*.132),.026,.018,'metal',7)
+        for i in range(-4,5):
+            u=x+i*.189
+            b.box((u,y+1.282,z),(.038,.065,.132),'wood',shade=.631)
+            if i==4 or i in ((-3,1) if sign>0 else (-2,1,3)):continue
+            u+=.0945
+            top=y+2.071+.058*sin(i*3.89)
+            b.tube((u,y+.14,z),(u,top,z),.026,.021,'wood',7,.934+.221*sin(i*2.7))
+            b.tube((u,y+.135,z),(u,y+.294,z),.033,.03,'metal',7)
+            b.tube((u,top-.097,z),(u,top,z),.029,.026,'metal',7)
+            # A four-sided, leaf-shaped iron head.
+            diamond=[(u+v,top+.085,z+w) for v,w in ((-.061,0),(0,.021),(.061,0),(0,-.021))]
+            for j in range(4):
+                b.face([diamond[j-1],diamond[j],(u,top+.319,z)],'silver',.61)
+                b.face([diamond[j],diamond[j-1],(u,top-.028,z)],'silver',.73)
+        # Casks on the cooler side of the gallery and a low bench
+        # under the handrail. The two roof hatches can still be lifted.
+        b.append(cask(type(b)),(sign*17.97,y,-6.626),sign*.61)
+        if sign>0:
+            b.append(case(type(b)),(16.931,y,-6.84),-.072,(.824,.705,.767))
+            b.append(cask(type(b)),(17.88,y,-5.653),.376,(.77,.684,.77))
+        else:
+            b.append(case(type(b)),(-16.947,y,-6.62),.101)
+        seat=sign*8.109
+        back=-sign*4.126
+        for k in (-1,1):
+            b.box((seat,y+.197,back+k*.852),(.462,.406,.163),'stone')
+            b.box((seat+k*.118,y+.442,back),(.226,.096,2.067),'wood',shade=.971+k*.103)
+        b.box((seat,y+.214,back),(.137,.175,1.955),'wood')
+
+
+def upper_walk(b):
+    """The lower fighting gallery joins the two higher tower roofs.
+
+    The paired flights rise in opposite directions and leave a passage
+    along the middle. Low continuous parapets back the existing merlons.
+    """
+    from outer_wall import hatch
+    lower,upper=25.385,29.756
+    watch_stores(b,upper)
+    b.box((0,lower-.131,0),(16.23,.25,15.84),'stone')
+    for sign in (-1,1):
+        x=sign*(RADIUS+5.75)
+        hatch(b,x+sign*2.08,upper,-3.78,2 if sign>0 else 1)
+        # The inside edge is open only at the head of the corresponding stair.
+        for z in (-8.01,8.01):
+            b.box((x,upper+.378,z),(12.71,.772,.721),'stone')
+            b.box((x,upper+.79,z),(12.81,.128,.81),'trim')
+        b.box((x+sign*6.04,upper+.411,0),(.71,.873,15.79),'stone')
+        b.box((x+sign*6.04,upper+.86,0),(.81,.133,16.),'trim')
+        for a,c in ((-7.8,1.93),(4.94,7.8)):
+            z=sign*(a+c)/2
+            b.box((sign*7.094,upper+.401,z),(.672,.828,c-a),'stone')
+            b.box((sign*7.094,upper+.861,z),(.743,.128,c-a+.056),'trim')
+        z=sign*3.435
+        start,finish=-.786,6.693
+        n=24
+        for j in range(n):
+            run=start+(finish-start)*(j+.5)/n
+            height=(upper-lower)*(j+1)/n
+            b.box((sign*run,lower+height*.5-.073,z),((finish-start)/n+.002,height-.063,2.88),
+                  'stone',shade=.936)
+            b.box((sign*run,lower+height-.055,z),((finish-start)/n+.049,.11,2.94),'trim')
+        for hand in (-1,1):
+            side=z+hand*1.415
+            for dx in (start,finish):
+                deck=lower if dx==start else upper
+                b.box((sign*dx,deck+.428,side),(.245,.934,.255),'trim')
+            # Battered string beneath the continuous sloping stone rail.
+            def at(x,h,w):return sign*x,h,side+w
+            for h,y,width,material in ((-.09,.654,.213,'stone'),(.632,.817,.297,'trim')):
+                left=[at(start,lower+h,-width/2),at(start,lower+y,-width/2),
+                      at(start,lower+y,width/2),at(start,lower+h,width/2)]
+                right=[(sign*finish,t+upper-lower,u) for _,t,u in left]
+                for k in range(4):
+                    quad=[left[k-1],left[k],right[k],right[k-1]]
+                    b.face(quad if sign>0 else quad[::-1],material)
+        # Both sides of the gallery remain protected in a low view
+        # from the street below and at eye level on the roof itself.
+        b.box((0,lower+.352,sign*7.81),(15.68,.741,.783),'stone')
+        b.box((0,lower+.774,sign*7.81),(15.82,.143,.898),'trim')
+    for k in range(-3,4):
+        b.box((k*2.23,26.,-7.81),(1.31,1.38,.95),'stone')
+        b.box((k*2.23,26.76,-7.81),(1.47,.153,1.11),'trim')
+
+
 def gatework(b,transform):
     for side in (-1,1):
         tower(b,transform,side*(RADIUS+5.75))
     portal(b,transform)
+    upper_walk(b)
 
 
 def rolling_leaves(b,x0):

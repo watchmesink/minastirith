@@ -27,6 +27,8 @@ World metres: +X east, +Y up, -Z north.
 """
 import math
 from sculpture import ancestor
+import funeral_way
+import sepulchres
 from landforms import terrain_noise
 from circles import RADII, ARC, HEIGHTS, WALL_H, WALL_T
 
@@ -66,7 +68,6 @@ GATE_OPEN_H = 6.4
 PRECIPICE_X = -425.0             # foot of Mindolluin's flank on the axis
 LANE_WALL = 1.0                  # the road's walls along the ridge
 LANDING = (-142.0, -131.0, -9.0, 9.0)   # level rock before Fen Hollen: (west, east, north, south)
-RAMPART_WALK = PAD_Y+6.55        # top of the gatehouse's curtain
 STREET_EAST = GATE_X-GATE_HALF_T # the west face of the gate
 STREET_WEST = -372.0             # where the ridge meets the rock of the Houses
 STREET_HALF = 3.0                # a 6 m walled way along the crest
@@ -352,13 +353,35 @@ def shoulder_height(x, z):
     drop = 2.4*e if 2.4*e < band else band+1.05*(e-band/2.4)
     couloir = (1-abs(terrain_noise(x/14+2*terrain_noise(x/60, side), e/95+3)))**4
     drop += couloir*min(12.0, e*1.3)*smoothstep(5, 14, e)
-    step = 15+5*terrain_noise(x/37, 9.1+side)
-    wobble = 6*terrain_noise(x/33, 2.2+side)
-    q = (drop+wobble)/step
-    ledged = (math.floor(q)+smoothstep(.25, .95, q-math.floor(q)))*step-wobble
-    drop += (ledged-drop)*.45*smoothstep(8, 20, drop)
-    # Buttresses stand out of the slope further down.
-    drop -= (8*terrain_noise(x/44+side*3, 1.7)+4*terrain_noise(x/16+8, 4.1+side))*smoothstep(12, 40, e)
+    if x > -275:
+        # The narrower, dressed neck meets the existing five wall seats.
+        pitch=15+5*terrain_noise(x/37,9.1+side)
+        wobble=6*terrain_noise(x/33,2.2+side)
+        q=(drop+wobble)/pitch
+        step=(math.floor(q)+smoothstep(.25,.95,q-math.floor(q)))*pitch-wobble
+        spur=(8*terrain_noise(x/44+side*3,1.7)+4*terrain_noise(x/16+8,4.1+side))
+        drop+=smoothstep(-275,-218,x)*((step-drop)*.45*smoothstep(8,20,drop)-spur*smoothstep(12,40,e))
+    if x < -218:
+        # A bed that can be traced round a projecting rock nose also cuts
+        # across the next gully. Break the repeated imprint of the tomb
+        # platforms as the cliff falls away from the dressed foundations.
+        blend=smoothstep(-218,-275,x)*smoothstep(4,22,e)
+        fault=terrain_noise((x+.38*z)/53,side*3+z/97)
+        joint=terrain_noise((x+.18*z)/19+side*5,z/76)
+        chute=1-smoothstep(.03,.41,abs(joint+.27*fault))
+        bulk=17*fault+6*joint-12*chute
+        section=top-drop+bulk+.21*x+.53*z+5*terrain_noise(x/39,z/53)
+        u=section/21.7
+        s=u-math.floor(u)
+        riser=(smoothstep(.41,.78,s)-s)*16.
+        course=smoothstep(-.71,.32,terrain_noise(x/77,section/41+3))
+        drop-=blend*(bulk+riser*course)
+        # Each chute spreads into a broader cone below its cliff. Fade
+        # the fan into the actual skirts near the foot of the mountain.
+        radial=abs(z+.06*(x+315))
+        extent=57+10*fault+6*chute
+        apron=extent-.69*(radial-61)+3*terrain_noise(x/26,z/38)
+        drop-=max(0.,drop-top+apron)*blend*smoothstep(157,111,radial)
     return top-max(0.0, drop)
 
 
@@ -421,151 +444,8 @@ def _face(b, pts, mat, toward, shade=1):
     b.face(pts, mat, shade)
 
 
-def _block(b, x0, x1, z0, z1, top0, top1, bottom0, bottom1=None, mat='stone', top_mat=None, shade=1):
-    """A block between two x and two z planes; top and bottom may slope along z."""
-    bottom1 = bottom0 if bottom1 is None else bottom1
-    zs = 1 if z1 > z0 else -1
-    A, B, C, D = (x0, bottom0, z0), (x1, bottom0, z0), (x1, bottom1, z1), (x0, bottom1, z1)
-    a, bb, c, d = (x0, top0, z0), (x1, top0, z0), (x1, top1, z1), (x0, top1, z1)
-    _face(b, [a, bb, c, d], top_mat or mat, (0, 1, 0))
-    _face(b, [A, B, C, D], mat, (0, -1, 0), shade)
-    _face(b, [A, a, d, D], mat, (-1, 0, 0), shade)
-    _face(b, [B, C, c, bb], mat, (1, 0, 0), shade)
-    _face(b, [A, B, bb, a], mat, (0, 0, -zs), shade)
-    _face(b, [D, d, c, C], mat, (0, 0, zs), shade)
-
-
-def _dome(b, centre, radius, grand=False):
-    """Pale roofs of the Silent Street (V.4). Carved ribs are conjectural."""
-    x,y,z=centre
-    n=16 if grand else 12
-    segments=4*n
-    rings=15 if grand else 12
-    def point(a,h,offset=0):
-        r=radius+offset
-        return (x+r*math.cos(a)*math.cos(h),y+r*math.sin(h),z+r*math.sin(a)*math.cos(h))
-    for k in range(segments):
-        a=k*math.tau/segments
-        u=(k+1)*math.tau/segments
-        tint=(.877,.918,.975,.985) if k%4==0 else (.919,.948,.983,1)
-        for step in range(rings):
-            s=1.532*step/rings
-            t=1.532*(step+1)/rings
-            b.face([point(a,s),point(a,t),point(u,t),point(u,s)],'trim',tint)
-            if k%4==0:
-                b.tube(point(a,s,.015),point(a,t,.015),.089,.086,'trim',6,.926)
-    # The stone cap and its openwork finial cover the top ring.
-    b.tube((x,y+radius-.127,z),(x,y+radius+.069,z),radius*.117,radius*.092,'trim',18)
-    b.tube((x,y+radius+.05,z),(x,y+radius+.19,z),radius*.097,radius*.099,'metal',18)
-    for i in range(n):
-        a=i*math.tau/n
-        px,pz=x+math.cos(a)*radius,z+math.sin(a)*radius
-        base=y-(2.56 if grand else 2.024)
-        b.tube((px,base,pz),(px,y-.27,pz),.11,.087,'trim',9)
-        b.tube((px,y-.477,pz),(px,y-.296,pz),.132,.174,'trim',9)
-        angle=a+PI/n
-        r=radius*(.954 if grand else .979)
-        xx,zz=x+math.cos(angle)*r,z+math.sin(angle)*r
-        width=.786 if grand else .579
-        h=1.25 if grand else 1.006
-        b.box((xx,base+.055+h*.5,zz),(width,h,.109),'dark',PI/2-angle,shade=.617)
-        b.arch((xx,base+.055,zz),width,h-width*.49,.129,.338,PI/2-angle,'trim',8)
-        b.box((xx,base+.053,zz),(width+.23,.14,.34),'trim',PI/2-angle)
-
-
-def _lantern(b, x, y, z, height=3.0):
-    """A lantern on a post, for the funeral way."""
-    b.box((x, y+height/2, z), (.22, height, .22), 'metal')
-    b.box((x, y+height+.25, z), (.5, .6, .5), 'glow')
-    b.box((x, y+height+.62, z), (.7, .14, .7), 'metal')
-
-
 # ---------------------------------------------------------------------------
 # Builders.
-
-def tomb(kit, origin, yaw, w, d, hb, grand=False):
-    """A domed house of the dead with its portal toward local +Z."""
-    b = kit.Batch(); T = lambda p: kit.transform(p, origin, yaw)
-    b.box(T((0, 0, 0)), (w+1.4, 2.0, d+1.4), 'trim', yaw)
-    b.box(T((0, 1+hb/2, 0)), (w, hb, d), 'stone', yaw)
-    b.box(T((0, 1+hb+.35, 0)), (w+.9, .7, d+.9), 'trim', yaw)
-    b.box(T((0, 1+hb*.55, 0)), (w+.25, .45, d+.25), 'trim', yaw)
-    drum = min(w, d)*(.415 if grand else .33)
-    top = 1+hb+.7
-    b.tube(T((0, top, 0)), T((0, top+2.0, 0)), drum, drum, 'stone', 16)
-    b.tube(T((0, top+2.0, 0)), T((0, top+2.4, 0)), drum+.3, drum+.3, 'trim', 16)
-    _dome(b, T((0, top+2.4, 0)), drum*1.02, grand)
-    b.tube(T((0, top+2.4+drum, 0)), T((0, top+3.9+drum, 0)), .32, .08, 'trim', 6)
-    # Shallow panels flank the procession on both sides of the street.
-    for side in (-1,1):
-        for i in range(1,5):
-            zz=(i-2.5)*(d-.96)/4
-            b.box(T((side*(w*.5+.05),1+hb*.458,zz)),(.22,hb*.909,.46),'trim',yaw)
-            b.box(T((side*(w*.5+.076),1+hb*.888,zz)),(.43,.33,.64),'trim',yaw)
-        b.box(T((side*(w*.5+.06),1+hb*.871,0)),(.279,.613,d+.26),'trim',yaw)
-    for j in range(4):
-        b.box(T((0,1.03-.136*(j+1),d/2+.424+.33*j)),(4.54+.38*j,.178,.526),'trim',yaw)
-    # Portal: a dark doorway under a carved arch, flanked by pilasters.
-    door_w, door_h = (3.4, 5.6) if grand else (2.4, 4.2)
-    b.box(T((0, 1+door_h/2, d/2+.07)), (door_w, door_h, .12), 'dark', yaw)
-    b.arch(T((0, 1, d/2+.4)), door_w+.4, door_h-door_w/2, .6, .8, yaw, 'trim', 10)
-    for side in (-1, 1):
-        b.box(T((side*(door_w/2+.9), 1+hb/2, d/2+.3)), (.9, hb, .6), 'trim', yaw)
-    if grand:
-        # A columned porch with a plain pediment before the stewards' house.
-        for k in range(4):
-            cx = (k-1.5)*w*.24
-            b.tube(T((cx, 1, d/2+3.4)), T((cx, hb, d/2+3.4)), .62, .52, 'trim', 10)
-        b.box(T((0, hb+.45, d/2+2.0)), (w*.86, .9, 3.6), 'trim', yaw)
-        rise = 2.6; half = w*.45; front = d/2+3.8; back = d/2+.2; y0 = hb+.9
-        tri = [T((-half, y0, front)), T((half, y0, front)), T((0, y0+rise, front))]
-        _face(b, tri, 'stone', kit.transform((0, 0, 1), (0, 0, 0), yaw))
-        for sx in (-1, 1):
-            slope = [T((sx*half, y0, front)), T((sx*half, y0, back)), T((0, y0+rise, back)), T((0, y0+rise, front))]
-            _face(b, slope, 'roof', (0, 1, 0))
-        b.box(T((0, .5, d/2+3.0)), (w*.92, 1.0, 5.2), 'paving', yaw)
-    return b
-
-
-def house_of_kings(kit, origin, yaw, w, d, hb):
-    """The House of the Kings: a long colonnaded hall with a low dome, portal toward +Z."""
-    b = kit.Batch(); T = lambda p: kit.transform(p, origin, yaw)
-    b.box(T((0, .6, 1.5)), (w+2.4, 1.2, d+5.4), 'trim', yaw)
-    b.box(T((0, 1.2+hb/2, 0)), (w, hb, d), 'stone', yaw)
-    b.box(T((0, 1.2+hb*.5, 0)), (w+.3, .5, d+.3), 'trim', yaw)
-    b.box(T((0, 1.2+hb+.4, 0)), (w+1.0, .8, d+1.0), 'trim', yaw)
-    # Tall blind arches along the flanks and the rear.
-    for sx in range(-int(w/2/4.4), int(w/2/4.4)+1):
-        x = sx*4.4
-        if abs(x) > w/2-2.5:
-            continue
-        b.box(T((x, 1.2+hb*.45, -d/2-.06)), (1.9, hb*.6, .12), 'dark', yaw)
-    # The portico: eight columns under an entablature and a low pediment.
-    front = d/2+3.6
-    for k in range(8):
-        cx = (k-3.5)*w/8.4
-        b.tube(T((cx, 1.2, front)), T((cx, 1.2+hb, front)), .6, .5, 'trim', 10)
-    b.box(T((0, 1.2+hb+.45, d/2+1.9)), (w*.98, .9, 4.2), 'trim', yaw)
-    y0 = 1.2+hb+.9
-    tri = [T((-w*.49, y0, front+.3)), T((w*.49, y0, front+.3)), T((0, y0+2.4, front+.3))]
-    _face(b, tri, 'stone', kit.transform((0, 0, 1), (0, 0, 0), yaw))
-    for sx in (-1, 1):
-        slope = [T((sx*w*.49, y0, front+.3)), T((sx*w*.49, y0, d/2)), T((0, y0+2.4, d/2)), T((0, y0+2.4, front+.3))]
-        _face(b, slope, 'roof', (0, 1, 0))
-    for x in (-w*.3, 0, w*.3):
-        door_w, door_h = (3.6, 6.4) if x == 0 else (2.4, 4.6)
-        b.box(T((x, 1.2+door_h/2, d/2+.07)), (door_w, door_h, .12), 'dark', yaw)
-        b.arch(T((x, 1.2, d/2+.35)), door_w+.4, door_h-door_w/2, .5, .7, yaw, 'trim', 10)
-    # A stepped attic and a pale fluted dome over the hall of biers.
-    b.box(T((0, 1.2+hb+1.4, 0)), (w*.7, 1.2, d*.7), 'stone', yaw)
-    drum = min(w, d)*.3
-    top = 1.2+hb+2.0
-    b.tube(T((0, top, 0)), T((0, top+2.6, 0)), drum, drum, 'stone', 18)
-    b.tube(T((0, top+2.6, 0)), T((0, top+3.0, 0)), drum+.35, drum+.35, 'trim', 18)
-    _dome(b, T((0, top+3.0, 0)), drum*1.04, True)
-    b.tube(T((0, top+3.0+drum, 0)), T((0, top+4.8+drum, 0)), .36, .08, 'trim', 6)
-    return b
-
 
 def statue(b, x, y, z, facing, k=1.0):
     """One of the images of men long dead: a cloaked figure on a plinth (k scales it)."""
@@ -577,14 +457,6 @@ def statue(b, x, y, z, facing, k=1.0):
     ancestor(b,(x,y+1.584*k,z),facing,1.53*k,variant,variant%3==0)
 
 
-def _pyramid(b, cx, cz, y0, half, height, mat='roof'):
-    apex = (cx, y0+height, cz)
-    corners = [(cx-half, y0, cz-half), (cx+half, y0, cz-half), (cx+half, y0, cz+half), (cx-half, y0, cz+half)]
-    for p, q in zip(corners, corners[1:]+corners[:1]):
-        mid = ((p[0]+q[0])/2-cx, .5, (p[2]+q[2])/2-cz)
-        _face(b, [p, q, apex], mat, mid)
-
-
 def _urn(b, x, y, z):
     """A funerary urn on a pedestal."""
     b.box((x, y+.7, z), (1.2, 1.4, 1.2), 'trim')
@@ -592,20 +464,6 @@ def _urn(b, x, y, z):
     b.tube((x, y+1.75, z), (x, y+2.45, z), .5, .38, 'stone', 10)
     b.tube((x, y+2.45, z), (x, y+2.75, z), .26, .34, 'stone', 10)
     b.tube((x, y+2.75, z), (x, y+3.0, z), .2, .06, 'trim', 8)
-
-
-def _closed_doors(b, x, y0, half, height, mat='wood', face=1):
-    """Two shut leaves with iron bands, studs and ring handles; face is the side shown."""
-    b.box((x, y0+height/2, 0), (.36, height, 2*half), mat)
-    fx = x-face*.2
-    b.box((fx, y0+height/2, 0), (.05, height, .12), 'metal')
-    for yy in (y0+.9, y0+height*.42, y0+height*.78):
-        b.box((fx, yy, 0), (.06, .24, 2*half-.1), 'metal')
-    for zz in (-half*.55, half*.55):
-        for yy in (y0+height*.2, y0+height*.6):
-            b.box((fx, yy, zz), (.08, .16, .16), 'metal')
-    for zz in (-.45, .45):
-        b.tube((fx-face*.04, y0+height*.5, zz), (fx-face*.1, y0+height*.5, zz), .22, .22, 'metal', 8)
 
 
 def fen_hollen(kit):
@@ -628,8 +486,7 @@ def fen_hollen(kit):
     for z in (-4.6, -2.3, 0, 2.3, 4.6):
         b.box((xout+.25, top+1.75, z), (.7, 1.95, 1.5), 'stone')
     b.box((xm, y0+.03, 0), (depth, .06, 2*DOOR_HALF), 'paving')
-    _closed_doors(b, -132.0, y0, DOOR_HALF, DOOR_H, 'wood', 1)
-    _closed_doors(b, -132.0, y0, DOOR_HALF, DOOR_H, 'wood', -1)
+    funeral_way.shut_leaves(b,-132.0,y0,DOOR_HALF,DOOR_H,'wood')
     # The outer frontispiece: a stepped surround of dark stone, a carved lintel,
     # a blind arch with a dark tympanum, a hood and lamps; urns stand either side.
     for z, w in ((-2.15, .9), (2.15, .9)):
@@ -643,116 +500,107 @@ def fen_hollen(kit):
     b.arch((xout-.3, y0+DOOR_H+.8, 0), 3.4, 0, .5, .6, PI/2, 'trim', 12)
     b.box((xout-.6, y0+7.7, 0), (1.2, .45, 8.0), 'trim')
     b.box((xout-.4, y0+8.15, 0), (.8, .45, 5.6), 'stone')
-    for z in (-3.9, 3.9):
-        b.box((xout-.55, y0+4.6, z+(.9 if z > 0 else -.9)), (.6, .14, .14), 'metal')
-        b.box((xout-.85, y0+4.3, z+(.9 if z > 0 else -.9)), (.4, .55, .4), 'glow')
+    for side in (-1,1):
+        funeral_way.bracket(b,xout-.016,y0+3.67,side*4.426,-1)
+        funeral_way.bracket(b,xin+.028,y0+3.41,side*3.574,1)
+        sepulchres.column(b,xin+.446,y0,side*2.013,5.19,.224)
     for z in (-6.4, 6.4):
         _urn(b, xout-2.2, ground_top(xout-2.2), z)
     # Inner face: a moulded frame toward the sixth circle.
     for z in (-2.5, 2.5):
         b.box((xin+.3, y0+2.9, z), (.6, 5.8, .8), 'trim')
     b.box((xin+.35, y0+DOOR_H+.45, 0), (.7, .7, 5.8), 'trim')
-    # "A porter sat in a little house beside the way."
-    lx, lz, w, d, hh = -122.0, -9.5, 6.4, 5.2, 4.4
-    b.box((lx, y0+hh/2, lz), (w, hh, d), 'stone')
-    b.box((lx, y0+hh+.15, lz), (w+.5, .3, d+.5), 'trim')
-    rb = kit.Batch(); kit.roof(rb, w, d, 0, 1.8, True)
-    b.append(rb, (lx, y0+hh+.3, lz))
-    b.box((lx, y0+1.15, lz+d/2+.05), (1.2, 2.3, .1), 'dark')
-    b.box((lx-1.9, y0+2.5, lz+d/2+.05), (.9, 1.1, .1), 'glow')
-    b.box((lx+1.9, y0+2.5, lz+d/2+.05), (.9, 1.1, .1), 'dark')
-    _lantern(b, lx+2.2, y0, lz+d/2+1.2, 2.6)
+    funeral_way.porter_lodge(kit,b,y0)
     return b
 
 
+def lane_at_side(p,offset,lift=0):
+    """Offset is measured along the local normal, positive toward the north at a bend."""
+    x,y,z,tx,tz=p
+    return (x-tz*offset,y+lift,z+tx*offset)
+
+
+def descent_sites():
+    """Each outer bend has an image of a man between two taller columns."""
+    pts=lane_points()
+    for i,(p,q,r) in enumerate(zip(pts,pts[1:],pts[2:]),1):
+        if (q[2]-p[2])*(r[2]-q[2])<0:
+            yield i, -1 if q[2]>0 else 1
+
+
 def lane(kit):
-    """The winding road from Fen Hollen: paved, stepped, between walls and balusters."""
-    b = kit.Batch()
-    pts = lane_points(1.2)
-    def at(p, o, y):
-        x, _, z, tx, tz = p
-        return (x-tz*o, y, z+tx*o)
-    for j, (p, q) in enumerate(zip(pts, pts[1:])):
-        yp, yq = p[1], q[1]
-        _face(b, [at(p, -LANE_HALF, yp), at(p, LANE_HALF, yp), at(q, LANE_HALF, yq), at(q, -LANE_HALF, yq)],
-              'paving', (0, 1, 0))
-        n = (-p[4], p[3])
-        for o in (-1, 1):
-            out = (n[0]*o, 0, n[1]*o)
-            back = (-out[0], 0, -out[2])
-            a, c = o*LANE_HALF, o*(LANE_HALF+LANE_WALL)
-            # The ancient walls stand on the ridge either side of the paving, their
-            # outer faces running down into the rock ...
-            _face(b, [at(p, a, yp+.85), at(p, c, yp+.85), at(q, c, yq+.85), at(q, a, yq+.85)], 'stone', (0, 1, 0))
-            _face(b, [at(p, a, yp-1.3), at(p, a, yp+.85), at(q, a, yq+.85), at(q, a, yq-1.3)], 'stone', back, .95)
-            _face(b, [at(p, c, yp-16), at(p, c, yp+.85), at(q, c, yq+.85), at(q, c, yq-16)], 'stone', out, .92)
-            # ... and carry a handrail on many pillars.
-            a, c = o*(LANE_HALF+.32), o*(LANE_HALF+.68)
-            _face(b, [at(p, a, yp+1.75), at(p, c, yp+1.75), at(q, c, yq+1.75), at(q, a, yq+1.75)], 'trim', (0, 1, 0))
-            _face(b, [at(p, a, yp+1.57), at(p, a, yp+1.75), at(q, a, yq+1.75), at(q, a, yq+1.57)], 'trim', back)
-            _face(b, [at(p, c, yp+1.57), at(p, c, yp+1.75), at(q, c, yq+1.75), at(q, c, yq+1.57)], 'trim', out)
-            _face(b, [at(p, a, yp+1.57), at(p, c, yp+1.57), at(q, c, yq+1.57), at(q, a, yq+1.57)], 'trim', (0, -1, 0))
-            x, _, z = at(p, o*(LANE_HALF+.5), 0)
-            b.box((x, yp+1.21, z), (.22, .72, .22), 'trim')
-        # Broad steps: the road is steep, so its paving is a stepped ramp.
-        if j % 2 == 0:
-            b.box((p[0], yp+.04, p[2]), (2*LANE_HALF, .08, .32), 'trim', math.atan2(p[3], p[4]))
-    # Piers with lamps along the way, alternating sides.
-    for k, p in enumerate(pts[8:-6:17]):
-        o = 1 if k % 2 else -1
-        x, _, z = at(p, o*(LANE_HALF+.5), 0)
-        b.box((x, p[1]+1.1, z), (1.0, 2.6, 1.0), 'stone')
-        b.box((x, p[1]+2.5, z), (1.2, .25, 1.2), 'trim')
-        _lantern(b, x, p[1]+2.6, z, 1.0)
+    """An uninterrupted winding road, with shallow transverse courses for grip."""
+    b=kit.Batch()
+    pts=lane_points()
+    at=lane_at_side
+    for j,(p,q) in enumerate(zip(pts,pts[1:])):
+        _face(b,[at(p,-LANE_HALF),at(p,LANE_HALF),at(q,LANE_HALF),at(q,-LANE_HALF)],
+              'paving',(0,1,0))
+        def strip(a,c,bottom,top,mat):
+            """Follow both curb lines even on the inside of a tight bend."""
+            u=[at(p,a,bottom),at(p,c,bottom),at(p,c,top),at(p,a,top)]
+            v=[at(q,a,bottom),at(q,c,bottom),at(q,c,top),at(q,a,top)]
+            _face(b,[u[3],u[2],v[2],v[3]],mat,(0,1,0))
+            _face(b,[u[0],u[1],v[1],v[0]],mat,(0,-1,0),.784)
+            _face(b,[u[1],u[2],v[2],v[1]],mat,out,.952)
+            _face(b,[u[0],u[3],v[3],v[0]],mat,back,.874)
+        for side in (-1,1):
+            out=(-p[4]*side,0,p[3]*side)
+            back=(-out[0],0,-out[2])
+            a,c=side*LANE_HALF,side*(LANE_HALF+LANE_WALL)
+            _face(b,[at(p,a,.811),at(p,c,.811),at(q,c,.811),at(q,a,.811)],'stone',(0,1,0))
+            _face(b,[at(p,a,-1.3),at(p,a,.811),at(q,a,.811),at(q,a,-1.3)],'stone',back,.95)
+            _face(b,[at(p,c,-18),at(p,c,.811),at(q,c,.811),at(q,c,-18)],'stone',out,.92)
+            strip(a-side*.195,a+side*.033,-.126,.179,'trim')
+            strip(a-side*.056,c+side*.08,.737,.879,'trim')
+            strip(a+side*.29,c-side*.29,1.56,1.726,'trim')
+            strip(a+side*.237,c-side*.237,1.72,1.793,'marble')
+            funeral_way.baluster(b,*at(p,side*(LANE_HALF+.5)))
+        if j%2==0:
+            # The shallow lip is part of the grade, even at the sharpest turn.
+            # Broad flat boxes at these stations leave the downhill edge in air.
+            across=[-LANE_HALF,-1.64,-.79,.79,1.64,LANE_HALF]
+            tops=[.058,.026,.041,.041,.026,.058]
+            def point(u,lift,t):
+                return tuple(a+(c-a)*t for a,c in zip(at(p,u,lift),at(q,u,lift)))
+            for k,(a,c) in enumerate(zip(across,across[1:])):
+                for (u,m),(v,n) in zip(((0,-.013),(.04,1),(.191,1)),((.04,1),(.191,1),(.255,-.013))):
+                    left=lambda factor:factor*tops[k] if factor>0 else factor
+                    right=lambda factor:factor*tops[k+1] if factor>0 else factor
+                    _face(b,[point(a,left(m),u),point(a,left(n),v),point(c,right(n),v),point(c,right(m),u)],
+                          'trim',(0,1,0),.842)
+    for k,p in enumerate(pts[8:-6:17]):
+        side=1 if k%2 else -1
+        x,y,z=at(p,side*(LANE_HALF+.59))
+        yaw=math.atan2(p[3],p[4])
+        b.box((x,y+.866,z),(1.116,2.411,1.207),'stone',yaw)
+        b.box((x,y+2.123,z),(1.262,.18,1.355),'trim',yaw)
+        funeral_way.road_lamp(b,(x,y+2.202,z),math.atan2(side*p[4],-side*p[3]))
+    for j,side in descent_sites():
+        p=pts[j]
+        x,y,z=at(p,side*3.94)
+        yaw=math.atan2(side*p[4],-side*p[3])
+        b.box((x,y-8.976,z),(2.149,21.82,2.21),'stone',yaw)
+        b.box((x,y+1.921,z),(2.314,.217,2.365),'trim',yaw)
+        statue(b,x,y+2.019,z,yaw,.864)
+        for q in (pts[j-5],pts[j+5]):
+            funeral_way.pillar(b,at(q,side*3.723),math.atan2(q[4],-q[3]),1.225)
+    for j in (34,69,104):
+        p=pts[j]
+        for side in (-1,1):
+            funeral_way.pillar(b,at(p,side*3.727),math.atan2(p[4],-p[3]),1.014)
     return b
 
 
 def hallows_gate(kit):
-    """The gate of the Hallows, shut across the ridge at the head of the Silent Street.
-
-    The book names only Fen Hollen; this second, inner gate between twin pylons
-    is reconstruction. Its bronze leaves are shut.
-    """
-    b = kit.Batch()
-    x0, x1 = GATE_X-GATE_HALF_T, GATE_X+GATE_HALF_T
-    inner = GATE_OPEN_HALF+6.8
-    base, top = PAD_Y-26, RAMPART_WALK+1.4
-    # The curtain between the pylons closes the ridge.
-    for z0, z1 in ((-inner, -GATE_OPEN_HALF), (GATE_OPEN_HALF, inner)):
-        b.box((GATE_X, (base+top)/2, (z0+z1)/2), (x1-x0, top-base, z1-z0), 'stone')
-    b.box((GATE_X, (STREET_Y+GATE_OPEN_H+top)/2, 0), (x1-x0, top-STREET_Y-GATE_OPEN_H, 2*GATE_OPEN_HALF), 'stone')
-    b.box((GATE_X, top+.3, 0), (x1-x0+.4, .6, 2*inner), 'trim')
-    for k in range(int(2*inner/2.4)):
-        z = -inner+1.2+k*2.4
-        if abs(z) < 9.5:
-            continue
-        for x in (x0+.35, x1-.35):
-            b.box((x, top+1.3, z), (.7, 1.4, 1.2), 'stone')
-    b.box((GATE_X, STREET_Y-.05, 0), (x1-x0, .1, 2*GATE_OPEN_HALF), 'paving')
-    _closed_doors(b, GATE_X, STREET_Y, GATE_OPEN_HALF, GATE_OPEN_H, 'verdigris', 1)
-    _closed_doors(b, GATE_X, STREET_Y, GATE_OPEN_HALF, GATE_OPEN_H, 'verdigris', -1)
-    # Twin pylons with stepped cornices and slate pyramids.
-    for side in (-1, 1):
-        cz = side*(GATE_OPEN_HALF+3.4)
-        h0, h1 = base, RAMPART_WALK+8.0
-        b.box((GATE_X, (h0+h1)/2, cz), (6.8, h1-h0, 6.8), 'stone')
-        for y in (STREET_Y+.4, STREET_Y+GATE_OPEN_H+.6, h1-.3):
-            b.box((GATE_X, y, cz), (7.3, .6, 7.3), 'trim')
-        b.box((GATE_X, h1+.5, cz), (6.2, 1.0, 6.2), 'stone')
-        _pyramid(b, GATE_X, cz, h1+1.0, 3.3, 5.2)
-        b.tube((GATE_X, h1+6.0, cz), (GATE_X, h1+7.4, cz), .16, .05, 'trim', 6)
-        for x, f in ((x0-.05, -1), (x1+.05, 1)):
-            b.box((x, h1-3.0, cz), (.1, 2.2, .7), 'dark')
-            b.box((x+f*.25, STREET_Y+4.5, cz-side*2.2), (.5, .14, .14), 'metal')
-            b.box((x+f*.5, STREET_Y+4.2, cz-side*2.2), (.4, .55, .4), 'glow')
-    # Both faces: an arch ring over the leaves and a carved lintel band.
-    for x, f in ((x0, -1), (x1, 1)):
-        b.arch((x+f*.3, STREET_Y+GATE_OPEN_H-GATE_OPEN_HALF, 0), 2*GATE_OPEN_HALF+.2, 0, .55, .6, PI/2, 'trim', 12)
-        b.box((x+f*.3, STREET_Y+GATE_OPEN_H+1.6, 0), (.6, .7, 2*GATE_OPEN_HALF+2.4), 'trim')
-        b.box((x+f*.62, STREET_Y+GATE_OPEN_H+1.6, 0), (.06, .3, 2*GATE_OPEN_HALF+1.2), 'dark')
-    # Two kings in stone keep the gate on the side of the living.
-    for z in (-9.0, 9.0):
-        statue(b, x1+2.6, STREET_Y, z, PI/2)
+    """A second shut gate on the ridge, a conjecture retained in the city plan."""
+    b=funeral_way.gate(kit,GATE_X,GATE_HALF_T,GATE_OPEN_HALF,GATE_OPEN_H,STREET_Y)
+    # The images stand on broad buttresses bonded into the gate towers.
+    for side in (-1,1):
+        x,z=GATE_X+4.6,side*8.755
+        b.box((x-.552,STREET_Y-12.14,z),(3.616,24.49,2.826),'stone')
+        b.box((x-.425,STREET_Y+.157,z),(3.562,.284,3.051),'trim')
+        statue(b,x,STREET_Y+.298,z,PI/2)
     return b
 
 
@@ -793,7 +641,7 @@ def _wall_runs(side):
         if east > hi:
             runs.append((east, hi))
         east = lo
-    runs.append((east, STREET_WEST+.6))
+    runs.append((east, STREET_WEST-.716))
     return runs
 
 
@@ -819,29 +667,44 @@ def ridge_street(kit):
                 b.box((x+nx*o, (base+top-.6)/2, z+nz*o), (2.0, top-.6-base, 1.4), 'stone')
     # Tomb platforms: walled terraces off the ridge, each with its tomb, a
     # forecourt and cypresses at the back corners.
-    for x, z, w, d, hb, yaw, (x0, x1, near, far) in tomb_sites():
+    for j,(x, z, w, d, hb, yaw, (x0, x1, near, far)) in enumerate(tomb_sites()):
         side = 1 if far > near else -1
-        zc = street_z(x)
-        low, high = PAD_Y-14, STREET_Y+1.4
+        low, high = PAD_Y-17, STREET_Y+1.74
         zf = far
         for xx in (x0+RIDGE_WALL/2, x1-RIDGE_WALL/2):
             # Each end wall starts at the street wall where the street runs past it.
-            wall_from = street_z(xx)+side*(STREET_HALF+.2)
+            wall_from = street_z(xx)+side*(STREET_HALF+.023)
             b.box((xx, (low+high)/2, (wall_from+zf)/2), (RIDGE_WALL, high-low, abs(zf-wall_from)), 'stone')
             b.box((xx, high+.11, (wall_from+zf)/2), (RIDGE_WALL+.24, .22, abs(zf-wall_from)+.24), 'trim')
-        zo = zf-side*RIDGE_WALL/2
-        b.box((x, (low+high)/2, zo), (x1-x0, high-low, RIDGE_WALL), 'stone')
-        b.box((x, high+.11, zo), (x1-x0+.24, .22, RIDGE_WALL+.24), 'trim')
-        b.box((x, STREET_Y-.05, zc+side*(STREET_HALF+RIDGE_WALL+FORECOURT/2)), (w+1.2, .1, FORECOURT+RIDGE_WALL+.6), 'paving')
-        b.append(tomb(kit, (x, PAD_Y, z), yaw, w, d, hb))
+        funeral_way.curtain(kit,b,(x,STREET_Y,zf),(0,side),x1-x0,RIDGE_WALL,2.185)
+        # The joints have to follow the wandering street. A rectangular
+        # doorstep leaves a wedge of bare earth beneath several thresholds.
+        n=round(x1-x0)
+        edge=None
+        for i in range(n+1):
+            u=x0+1.+(x1-x0-2.)*i/n
+            row=[(u,STREET_Y-.017,v) for v in (street_z(u)+side*.5,far-side*.87)]
+            if edge:
+                _face(b,[edge[0],edge[1],row[1],row[0]],'paving',(0,1,0),1.027)
+            edge=row
+        b.append(sepulchres.tomb(kit,w,d,hb,j),(x,STREET_Y,z),yaw)
         for cx in (x0+2.3, x1-2.3):
-            kit.tree(b, cx, PAD_Y, z, .5, 'cypress', int(-cx) % 3)
+            kit.tree(b, cx, STREET_Y-.061, z, .6, 'cypress', int(-cx) % 3)
     # Images of men long dead stand against the walls between the platforms.
     for x, z in statue_sites():
         statue(b, x, STREET_Y, z, 0.0 if z < street_z(x) else PI, .7)
-    _lantern(b, STREET_EAST-2.0, STREET_Y, street_z(STREET_EAST-2.0)-STREET_HALF+.4, 3.0)
-    _lantern(b, STREET_EAST-2.0, STREET_Y, street_z(STREET_EAST-2.0)+STREET_HALF-.4, 3.0)
+    funeral_way.post(b, STREET_EAST-2.0, STREET_Y, street_z(STREET_EAST-2.0)-STREET_HALF+.4, 3.0)
+    funeral_way.post(b, STREET_EAST-2.0, STREET_Y, street_z(STREET_EAST-2.0)+STREET_HALF-.4, 3.0)
     return b
+
+
+def west_seat(surface,side):
+    """Keep both ends of each rampart course inside the mountain at its head."""
+    for step in range(1,48):
+        x=ENCLOSURE_WEST-step
+        if min(surface(x,side*(30.-s)) for s in (-.22,.38,.906,1.52))>STREET_Y+3.72:
+            return x-.5
+    raise ValueError('Western rampart lost its bearing in the precipice')
 
 
 def west_rock(kit):
@@ -849,30 +712,34 @@ def west_rock(kit):
     within its own wall, the House of the Stewards, round a paved court."""
     b = kit.Batch()
     x0, x1, z0, z1 = WEST_ROCK
-    low, high = PAD_Y-16, STREET_Y+RIDGE_WALL_RISE
-    for zz in (z0+RIDGE_WALL/2, z1-RIDGE_WALL/2):
-        b.box(((x0+x1)/2, (low+high)/2, zz), (x1-x0, high-low, RIDGE_WALL), 'stone')
-        b.box(((x0+x1)/2, high+.11, zz), (x1-x0+.24, .22, RIDGE_WALL+.24), 'trim')
-    for za, zb in ((z0, -STREET_HALF-RIDGE_WALL), (STREET_HALF+RIDGE_WALL, z1)):
-        b.box((x1-RIDGE_WALL/2, (low+high)/2, (za+zb)/2), (RIDGE_WALL, high-low, zb-za), 'stone')
-        b.box((x1-RIDGE_WALL/2, high+.11, (za+zb)/2), (RIDGE_WALL+.24, .22, zb-za+.24), 'trim')
-    b.box((x0+RIDGE_WALL/2, (low+high)/2, (z0+z1)/2), (RIDGE_WALL, high-low, z1-z0), 'stone')
-    b.box(((x0+x1)/2, STREET_Y-.05, 0), (x1-x0-2*RIDGE_WALL, .1, 9.0), 'paving', 0, 1.12)
+    for side in (-1,1):
+        # A straight western cut used to leave a strip of air between the
+        # parapets and the rock. Each flank now dies into its own ledge.
+        stop=west_seat(kit.surface_height,side)
+        edge=z1 if side>0 else z0
+        funeral_way.curtain(kit,b,((stop+x1)/2,STREET_Y,edge),(0,side),x1-stop,
+                            RIDGE_WALL,2.74,great=True)
+        inner=side*(STREET_HALF+.451)
+        funeral_way.curtain(kit,b,(x1,STREET_Y,(edge+inner)/2),(1,0),abs(edge-inner),
+                            RIDGE_WALL,2.473,great=True)
+    b.box((x0+RIDGE_WALL/2,STREET_Y-8.8,0),(RIDGE_WALL,22.64,z1-z0),'stone')
+    b.box((x0+RIDGE_WALL/2,STREET_Y+2.63,0),(RIDGE_WALL+.284,.248,z1-z0),'trim')
+    b.box(((x0+x1)/2, STREET_Y-.303, 0), (x1-x0-1.6*RIDGE_WALL, .598, z1-z0-2.31), 'paving', 0, 1.078)
     x, z, w, d, hb, yaw = KINGS
-    b.append(house_of_kings(kit, (x, PAD_Y, z), yaw, w, d, hb))
+    b.append(sepulchres.kings(kit,w,d,hb),(x,STREET_Y,z),yaw)
     x, z, w, d, hb, yaw = STEWARDS
-    b.append(tomb(kit, (x, PAD_Y, z), yaw, w, d, hb, True))
+    b.append(sepulchres.stewards(kit,w,d,hb),(x,STREET_Y,z),yaw)
     # "The Stewards had a House apart": a low wall round its plot, open to the court.
     sx0, sx1, sz0, sz1 = x-w/2-4, x+w/2+4, z-d/2-6.5, min(z+d/2+1.2, z1-RIDGE_WALL-.6)
     for (ax, az), (cx, cz) in (((sx0, sz0), (sx0, sz1)), ((sx1, sz0), (sx1, sz1)), ((sx0, sz1), (sx1, sz1))):
         b.box(((ax+cx)/2, STREET_Y+.7, (az+cz)/2), (abs(cx-ax)+.6, 1.4, abs(cz-az)+.6), 'stone')
     for xx in (sx0, sx1):
         b.box((xx, STREET_Y+1.6, sz0), (.9, 3.2, .9), 'trim')
-        _lantern(b, xx, STREET_Y+3.2, sz0, .9)
+        funeral_way.post(b, xx, STREET_Y+3.2, sz0, .9)
     for cx, cz in ((x0+4, z0+4), (x1-4, z0+4), (x1-4, z1-4)):
         kit.tree(b, cx, PAD_Y, cz, .6, 'cypress', int(-cx) % 3)
-    _lantern(b, x1-3.0, STREET_Y, -4.0, 3.2)
-    _lantern(b, x1-3.0, STREET_Y, 4.0, 3.2)
+    funeral_way.post(b, x1-3.0, STREET_Y, -4.0, 3.2)
+    funeral_way.post(b, x1-3.0, STREET_Y, 4.0, 3.2)
     return b
 
 

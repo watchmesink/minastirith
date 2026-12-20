@@ -1,5 +1,4 @@
-// An offline companion to the 3D viewer. Only the atlas and the 3D
-// file need to travel together. Each photograph is embedded once.
+// Offline companions to the 3D viewer. Each photograph is embedded once.
 import { readFile, writeFile, mkdir, readdir, rename, rm } from 'node:fs/promises';
 import { basename } from 'node:path';
 const root=new URL('../',import.meta.url);
@@ -12,6 +11,7 @@ const license=await read('public/fonts/CormorantGaramond-OFL.txt');
 const data=await read('docs/seven-circles-data.js');
 const script=await read('docs/seven-circles.js');
 let page=(await read('docs/seven-circles.html'))
+  .replace('href="comparisons/defences/index.html"','href="Great-Gate-to-Hallows.html"')
   .replace('<link rel="stylesheet" href="seven-circles.css">',()=>'<style>'+css+'</style>')
   .replace(/ *<script defer src="seven-circles(?:-data)?\.js"><\/script>\n/g,'')
   .replace(/(src|href)="comparisons\/3019\.21\/([\w-]+)\.webp"/g,(_,kind,key)=>{
@@ -59,11 +59,27 @@ const init=`
 `;
 const code=[data,init,script].join('\n').replace(/<\/script/gi,'<\\/script');
 page=page.replace('</body>',()=>blocks.join('\n')+'\n<script>\n'+code+'</script>\n</body>');
-const target=new URL('dist/Seven-Circles.html',root);
-const tmp=new URL(target.href+'.'+process.pid+'.tmp');
+async function publish(name,html,count){
+  const target=new URL('dist/'+name,root);
+  const tmp=new URL(target.href+'.'+process.pid+'.tmp');
+  try{
+    await writeFile(tmp,html);
+    await rename(tmp,target);
+  }finally{await rm(tmp,{force:true});}
+  console.log(count+' plates written to dist/'+name);
+}
 await mkdir(new URL('dist/',root),{recursive:true});
-try{
-  await writeFile(tmp,page);
-  await rename(tmp,target);
-}finally{await rm(tmp,{force:true});}
-console.log('Offline atlas with '+photos.length+' plates written to dist/Seven-Circles.html');
+await publish('Seven-Circles.html',page,photos.length);
+
+const gallery='docs/comparisons/defences/';
+const template=await read(gallery+'index.html');
+const marker='const packaged=null;';
+if(!template.includes(marker))throw Error('Check the comparison template');
+const pictures={};
+for(const name of (await readdir(new URL(gallery,root))).sort()){
+  if(!/^[\w-]+\.webp$/.test(name))continue;
+  pictures[basename(name,'.webp')]='data:image/webp;base64,'+await read(gallery+name,'base64');
+}
+const bundle=JSON.stringify({city:'Minas-Tirith.html',photos:pictures});
+await publish('Great-Gate-to-Hallows.html',
+  template.replace(marker,()=>'const packaged='+bundle+';'),Object.keys(pictures).length);

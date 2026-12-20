@@ -95,14 +95,16 @@ if(outside>.0){
     float z=110.*worldPoint.z/max(1.,radius);
     lane.x+=2.76*smoothstep(6.,30.,z)*(1.-smoothstep(32.,44.2,z));
   }
-  float gutter=abs(radius-lane.x)-lane.y+.51;
-  edgeDirt=1.-smoothstep(.06,.57+.93*dirt,abs(gutter));
+  // Water collects on the road side of the kerb. The raised edge
+  // shields the dry market apron from the wheel track and the gutter.
+  float gutter=abs(radius-lane.x)-lane.y+.58;
+  edgeDirt=(1.-smoothstep(.077,.423+.654*dirt,abs(gutter)))*(1.-smoothstep(.032,.216,gutter));
   edgeDirt*=1.-smoothstep(.17,.35,abs(worldPoint.y-k*35.56));
 }
 float splash=highCourt*(1.-smoothstep(3.76,5.38,length(worldPoint.xz-vec2(42.,0.))));
 float bucket=length(worldPoint.xz-vec2(162.665,121.111));
 splash+=(1.-smoothstep(1.32,1.93+.86*dirt,bucket))*(1.-smoothstep(.018,.16,abs(worldPoint.y-71.104)));
-float moisture=(1.-highCourt)*smoothstep(.51,.97,dirt+.32*edgeDirt)*(.27+.63*edgeDirt);
+float moisture=(1.-highCourt)*smoothstep(.54,.965,dirt+.256*edgeDirt)*(.19+.579*edgeDirt);
 float dampSetts=min(1.,splash+moisture+.423*rut+.211*splashDirt);
 dampSetts*=1.-.68*borderStone;
 vec3 wornWay=mix(vec3(.68,.626,.535),vec3(1.13,1.117,1.10),wear);
@@ -197,4 +199,4 @@ mud*=1.-.49*highCourt;
 diffuseColor.rgb*=mix(vec3(1.),vec3(.643,.647,.513),mud);
 diffuseColor.rgb*=1.-.534*plinth;
 diffuseColor.rgb*=1.+track*vec3(.228,.171,.136);
-dampSetts=clamp(dampSetts+.17*track+.38*mud+.21*plinth,0.,1.);
+dampSetts=clamp(dampSetts+.115*track+.267*mud+.176*plinth,0.,1.);

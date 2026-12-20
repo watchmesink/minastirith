@@ -24,14 +24,79 @@ page.on('console',m=>{
 page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
 page.on('crash',()=>errors.push('Tab crashed'));
 try{
-  for(const name of ['Minas-Tirith.html','Seven-Circles.html']){
+  for(const name of ['Minas-Tirith.html','Seven-Circles.html','Great-Gate-to-Hallows.html']){
     const file=join(folder,name);
     await copyFile(join(root,'dist',name),file);
     sizes[name]=(await stat(file)).size;
   }
   const city=pathToFileURL(join(folder,'Minas-Tirith.html')).href;
   const atlas=pathToFileURL(join(folder,'Seven-Circles.html')).href;
+  const gallery=pathToFileURL(join(folder,'Great-Gate-to-Hallows.html')).href;
+  await page.goto(gallery+'?lang=ru#gate-porter',{waitUntil:'load',timeout:60000});
+  const visit=page.locator('#visit');
+  assert.equal(await visit.evaluate(a=>a.href),city+'?view=gate-porter&light=night');
+  assert.equal(await visit.innerText(),'Открыть в 3D');
+  assert.equal(await page.locator('#tour').evaluate(a=>a.href),city+'?tour=defences');
+  const comparison=await page.evaluate(async()=>{
+    const pictures=new Set(),places=[];
+    for(const category of document.querySelectorAll('nav button')){
+      category.click();
+      for(const choice of document.querySelectorAll('#thumbs button')){
+        choice.click();
+        const link=document.querySelector('#visit');
+        if(!link.hidden)places.push(link.getAttribute('href'));
+        for(const img of document.querySelectorAll('#screen img[src]')){
+          if(!img.src.startsWith('data:image/webp;base64,'))throw Error('Missing embedded plate');
+          await img.decode();
+          pictures.add(img.src);
+        }
+      }
+    }
+    return {plates:pictures.size,places};
+  });
+  assert.equal(comparison.plates,64);
+  await page.goto(gallery+'?lang=en#mindolluin-section');
+  const section=page.locator('#later');
+  const english=await section.evaluate(async image=>{await image.decode();return [image.naturalWidth,image.naturalHeight];});
+  assert.deepEqual(english,[4410,1780]);
+  comparison.englishSection=english;
+  await page.goto(gallery+'?lang=en#gate-plan');
+  const gate=await section.evaluate(async image=>{await image.decode();return [image.naturalWidth,image.naturalHeight];});
+  assert.deepEqual(gate,[3456,2340]);
+  comparison.englishGate=gate;
+  await page.goto(gallery+'?lang=en#hallows-plan');
+  const hallows=await section.evaluate(async image=>{await image.decode();return [image.naturalWidth,image.naturalHeight];});
+  assert.deepEqual(hallows,[3880,3180]);
+  comparison.englishHallows=hallows;
+  assert.equal(new Set(comparison.places).size,22);
+  assert.ok(comparison.places.includes('Minas-Tirith.html?view=lamp-shop&light=night'));
+  assert.ok(comparison.places.includes('Minas-Tirith.html?view=lamp-shop&light=morning'));
+  const viewsById=JSON.parse(await readFile(join(root,'assets/source/viewpoints.json'),'utf8'));
+  for(const link of comparison.places){
+    const dest=new URL(link,gallery),id=dest.searchParams.get('view');
+    const view=viewsById.find(v=>v.id===id);
+    assert.ok(view,'Unknown view '+id);
+    const light=id==='lamp-shop'&&dest.searchParams.get('light')==='night'?'night':
+      ['gate','second-gate'].includes(id)?'daylight':view.light||'daylight';
+    assert.equal(dest.href,city+'?view='+id+'&light='+light);
+  }
+  console.log('Comparisons',comparison.plates,'plates and',comparison.places.length,'links');
+  // Follow the real relative link in the copied gallery, including a
+  // change of scene after the embedded district meshes have loaded.
+  await page.locator('#tour').click({timeout:90000});
+  await page.waitForFunction(()=>window.__MINAS__?.tour?.elapsed>.25,null,{timeout:120000});
+  comparison.route=await page.evaluate(()=>window.__MINAS__.tour.shots.map(s=>s.id));
+  assert.equal(comparison.route.length,20);
+  assert.equal(comparison.route[0],'outthrust');
+  await page.keyboard.press(']');
+  await page.waitForFunction(()=>{
+    const app=window.__MINAS__;
+    return app.currentView.id==='bastions'&&app.detailReady&&app.tour.elapsed>.25;
+  },null,{timeout:60000});
+  await page.keyboard.press('Space');
+  assert.equal(await page.evaluate(()=>window.__MINAS__.tour.paused),true);
   await page.goto(atlas+'?scheme=1&site=merethrond#citadel',{waitUntil:'load',timeout:90000});
+  assert.equal(await page.locator('a[href="Great-Gate-to-Hallows.html"]').evaluate(a=>a.href),gallery);
   assert.equal(await page.locator('#plate .pin:visible').count(),5);
   assert.equal(await page.locator('#site-link').evaluate(a=>a.href),city+'?view=merethrond');
   assert.equal(await page.locator('#towers').getAttribute('aria-pressed'),'true');
@@ -67,7 +132,7 @@ try{
       font:[...document.fonts].every(f=>f.status==='loaded')},plateHashes:hashes};
   },files);
   console.log('Atlas',photos);
-  assert.equal(photos.pairs,25);assert.equal(photos.documents,4);
+  assert.equal(photos.pairs,25);assert.equal(photos.documents,5);
   assert.equal(photos.documentLinks,expectedLinks.length);
   assert.ok(photos.plates>=78&&photos.font);
   await page.locator('#sun [data-mode=night]').click();
@@ -118,7 +183,7 @@ try{
   assert.equal(await page.locator('#plan-atlas').evaluate(a=>a.href),atlas+'#citadel');
   await page.locator('#plan-dialog .plan-key[data-site="2"]').click();
   await page.locator('#plan-visit').click();
-  for(const id of ['merethrond','tree','throne','house-013','brook','watch']){
+  for(const id of ['merethrond','tree','throne','stewards','tower-passage','windlass','house-013','brook','watch']){
     if(id==='watch')await page.evaluate(()=>window.__MINAS__.setLight('night'));
     if(id!=='merethrond')await page.evaluate(id=>window.__MINAS__.visit(id,true),id);
     await page.waitForFunction(id=>{
@@ -144,7 +209,7 @@ try{
   assert.ok(await page.evaluate(()=>window.__MINAS__.tour?.paused));
   await page.keyboard.press('Escape');
   const result={revision:await page.evaluate(()=>window.__MINAS__.manifest.revision),browser:browser.version(),
-    viewport,sizes,photos,plateHashes,documentHashes:documents,views,offline:true,tour:true,network,errors};
+    viewport,sizes,comparison,photos,plateHashes,documentHashes:documents,views,offline:true,tour:true,network,errors};
   assert.deepEqual(network,[]);assert.deepEqual(errors,[]);
   await writeFile(join(root,'docs/validation/offline-'+result.revision+'.json'),JSON.stringify(result,null,2)+'\n');
   console.log('Offline atlas, relief, districts, collision, lens and flight passed.');

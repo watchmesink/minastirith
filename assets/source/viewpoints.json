@@ -763,13 +763,13 @@
     "subtitle": "At the stalls of the third circle",
     "position": [
       194.39441,
-      72.863,
+      73.33,
       57.95181
     ],
     "target": [
-      200.63877,
-      71.4032,
-      68.09463
+      200.75937,
+      69.974,
+      68.29053
     ],
     "fov": 32.5,
     "reference": "reconstruction",
@@ -782,13 +782,13 @@
     "portrait": {
       "position": [
         194.39441,
-        72.863,
+        73.33,
         57.95181
       ],
       "target": [
-        200.63877,
-        71.4032,
-        68.09463
+        200.75937,
+        69.974,
+        68.29053
       ],
       "fov": 39
     }
@@ -2094,6 +2094,674 @@
         80.823
       ],
       "fov": 73
+    }
+  },
+  {
+    "id": "outthrust",
+    "title": "The Knee of Mindolluin",
+    "subtitle": "The Hill of Guard and the eastern face",
+    "position": [
+      1321,
+      674,
+      1343
+    ],
+    "target": [
+      -742.0,
+      478.0,
+      16.0
+    ],
+    "fov": 60,
+    "reference": "ROTK-V.1",
+    "category": "panorama",
+    "light": "morning",
+    "portrait": {
+      "position": [
+        1321,
+        674,
+        1343
+      ],
+      "target": [
+        -382.0,
+        552.0,
+        32.0
+      ],
+      "fov": 82
+    }
+  },
+  {
+    "id": "bastions",
+    "title": "The Flanking Bastions",
+    "subtitle": "The eastern approach to the Great Gate",
+    "position": [
+      361,
+      38,
+      38
+    ],
+    "target": [
+      317.0,
+      12.0,
+      10.0
+    ],
+    "fov": 53,
+    "reference": "ROTK-V.4",
+    "category": "landmark",
+    "light": "morning",
+    "portrait": {
+      "position": [
+        364,
+        32,
+        63
+      ],
+      "target": [
+        320,
+        13,
+        22
+      ],
+      "fov": 59
+    }
+  },
+  {
+    "id": "gate-gallery",
+    "title": "Above the Great Gate",
+    "subtitle": "Stairs between the watch towers",
+    "position": [
+      325.78,
+      44.0,
+      -24.8
+    ],
+    "target": [
+      317.13,
+      27.92,
+      -3.37
+    ],
+    "fov": 50,
+    "reference": "reconstruction",
+    "category": "landmark",
+    "light": "morning",
+    "portrait": {
+      "position": [
+        325.78,
+        44.0,
+        -24.8
+      ],
+      "target": [
+        317.13,
+        27.92,
+        -3.37
+      ],
+      "fov": 72
+    }
+  },
+  {
+    "id": "bastion-watch",
+    "title": "The First Watch",
+    "subtitle": "Looking down the road from the southern bastion",
+    "position": [
+      318.059,
+      17.95,
+      35.1949
+    ],
+    "target": [
+      323.8704,
+      17.47,
+      30.9253
+    ],
+    "fov": 49,
+    "reference": "reconstruction",
+    "category": "street",
+    "light": "morning",
+    "portrait": {
+      "position": [
+        318.059,
+        17.95,
+        35.1949
+      ],
+      "target": [
+        324.1,
+        17.41,
+        30.48
+      ],
+      "fov": 55
+    }
+  },
+  {
+    "id": "tower-passage",
+    "title": "The Tower Passage",
+    "subtitle": "A patrol on the second wall",
+    "position": [
+      214.06271,
+      47.46,
+      -114.01397
+    ],
+    "target": [
+      210.17713,
+      46.79,
+      -120.3394
+    ],
+    "fov": 56,
+    "reference": "reconstruction",
+    "category": "street",
+    "light": "daylight",
+    "portrait": {
+      "position": [
+        214.06271,
+        47.46,
+        -114.01397
+      ],
+      "target": [
+        210.17713,
+        46.79,
+        -120.3394
+      ],
+      "fov": 64
+    }
+  },
+  {
+    "id": "playing-green",
+    "title": "The Guesthouse Green",
+    "subtitle": "A game beneath the columns of the porch",
+    "position": [
+      278.49,
+      1.734,
+      6.298
+    ],
+    "target": [
+      277.88,
+      1.989,
+      14.54
+    ],
+    "fov": 45,
+    "reference": "ROTK-V.1",
+    "category": "street",
+    "light": "daylight",
+    "subject": [
+      277.88,
+      1.989,
+      14.54
+    ],
+    "portrait": {
+      "position": [
+        278.49,
+        1.734,
+        6.298
+      ],
+      "target": [
+        277.93,
+        2.073,
+        14.9
+      ],
+      "fov": 72
+    }
+  },
+  {
+    "id": "lamp-shop",
+    "title": "The Lampwright’s Stall",
+    "subtitle": "Choosing a lantern in Rath Celerdain",
+    "position": [
+      287.236,
+      1.443,
+      -7.219
+    ],
+    "target": [
+      286.99774,
+      1.34553,
+      -13.91405
+    ],
+    "fov": 39,
+    "reference": "ROTK-V.1",
+    "category": "street",
+    "light": "morning",
+    "subject": [
+      287.126,
+      1.398,
+      -10.31
+    ],
+    "portrait": {
+      "position": [
+        287.236,
+        1.443,
+        -7.219
+      ],
+      "target": [
+        286.99774,
+        1.34553,
+        -13.91405
+      ],
+      "fov": 77
+    }
+  },
+  {
+    "id": "windlass",
+    "title": "Drawing Water",
+    "subtitle": "The windlass at the market well",
+    "position": [
+      163.13,
+      73.319,
+      118.16
+    ],
+    "target": [
+      163.6765,
+      71.3844,
+      124.55129
+    ],
+    "fov": 37,
+    "reference": "reconstruction",
+    "category": "street",
+    "light": "daylight",
+    "subject": [
+      163.33,
+      72.611,
+      120.499
+    ],
+    "portrait": {
+      "position": [
+        163.13,
+        73.319,
+        118.16
+      ],
+      "target": [
+        163.73982,
+        71.12363,
+        124.25824
+      ],
+      "fov": 69
+    }
+  },
+  {
+    "id": "gate-porter",
+    "title": "The Porter’s Lodge",
+    "subtitle": "Beside the Closed Door",
+    "position": [
+      -119.89,
+      179.411,
+      -4.9
+    ],
+    "target": [
+      -123.82887,
+      178.68708,
+      -10.27134
+    ],
+    "fov": 38,
+    "reference": "ROTK-V.4",
+    "category": "street",
+    "light": "night",
+    "subject": [
+      -122.197,
+      178.987,
+      -8.046
+    ],
+    "portrait": {
+      "position": [
+        -119.89,
+        179.411,
+        -4.9
+      ],
+      "target": [
+        -123.98121,
+        178.70429,
+        -9.91425
+      ],
+      "fov": 68
+    }
+  },
+  {
+    "id": "silent-way",
+    "title": "The Road to the Hallows",
+    "subtitle": "The descent from Fen Hollen",
+    "position": [
+      -201.5143,
+      164.5055,
+      7.4988
+    ],
+    "target": [
+      -215.0424,
+      163.887,
+      11.7693
+    ],
+    "fov": 68,
+    "reference": "ROTK-V.7",
+    "category": "street",
+    "light": "morning",
+    "portrait": {
+      "position": [
+        -201.5143,
+        164.5055,
+        7.4988
+      ],
+      "target": [
+        -219.71,
+        164.288,
+        11.377
+      ],
+      "fov": 76
+    }
+  },
+  {
+    "id": "western-ramparts",
+    "title": "The Western Ramparts",
+    "subtitle": "Where Rath Dínen meets the precipice",
+    "position": [
+      -208.761,
+      216.731,
+      172.488
+    ],
+    "target": [
+      -331.0,
+      124.0,
+      0.0
+    ],
+    "fov": 43,
+    "reference": "ROTK-V.1",
+    "category": "landscape",
+    "light": "daylight",
+    "subject": [
+      -331,
+      124,
+      0
+    ],
+    "portrait": {
+      "position": [
+        -208.761,
+        216.731,
+        172.488
+      ],
+      "target": [
+        -342.0,
+        152.1,
+        0.0
+      ],
+      "fov": 73
+    }
+  },
+  {
+    "id": "stewards-porch",
+    "title": "The Stone Steps",
+    "subtitle": "The porch of the House of the Stewards",
+    "position": [
+      -382,
+      154,
+      -0.94
+    ],
+    "target": [
+      -393.0,
+      159.0,
+      12.0
+    ],
+    "fov": 61,
+    "reference": "ROTK-V.7",
+    "category": "street",
+    "light": "morning",
+    "portrait": {
+      "position": [
+        -382,
+        154,
+        -0.94
+      ],
+      "target": [
+        -393.0,
+        159.42,
+        10.36
+      ],
+      "fov": 77
+    }
+  },
+  {
+    "id": "stewards",
+    "title": "The House of the Stewards",
+    "subtitle": "Within the great dome of Rath Dínen",
+    "position": [
+      -393,
+      153.37,
+      12.58
+    ],
+    "target": [
+      -393.0,
+      155.56,
+      21.11
+    ],
+    "fov": 67,
+    "reference": "ROTK-V.4",
+    "category": "street",
+    "light": "morning",
+    "subject": [
+      -393.0,
+      155.56,
+      21.11
+    ],
+    "portrait": {
+      "position": [
+        -393,
+        153.37,
+        12.58
+      ],
+      "target": [
+        -393,
+        155.43,
+        21.7
+      ],
+      "fov": 95
+    }
+  },
+  {
+    "id": "effigies",
+    "title": "The Stone Pillows",
+    "subtitle": "Carven figures beneath the dome",
+    "position": [
+      -396.179,
+      154.756,
+      18.585
+    ],
+    "target": [
+      -399.64835,
+      149.73864,
+      15.58005
+    ],
+    "fov": 29,
+    "reference": "ROTK-V.4",
+    "category": "street",
+    "light": "daylight",
+    "subject": [
+      -397.278,
+      153.167,
+      17.633
+    ],
+    "portrait": {
+      "position": [
+        -396.132,
+        154.81,
+        17.594
+      ],
+      "target": [
+        -398.55699,
+        148.4571,
+        17.594
+      ],
+      "fov": 50
+    }
+  },
+  {
+    "id": "gate-roof",
+    "title": "The Gate Sentry",
+    "subtitle": "A helmet above the Great Gate",
+    "position": [
+      326.38,
+      27.56,
+      1.59
+    ],
+    "target": [
+      320.62052,
+      26.79726,
+      4.32186
+    ],
+    "fov": 10,
+    "reference": "reconstruction",
+    "category": "street",
+    "light": "morning",
+    "subject": [
+      322.68,
+      27.07,
+      3.345
+    ],
+    "portrait": {
+      "position": [
+        326.38,
+        27.56,
+        1.59
+      ],
+      "target": [
+        320.62052,
+        26.79726,
+        4.32186
+      ],
+      "fov": 16.5
+    }
+  },
+  {
+    "id": "cloth-market",
+    "title": "The Cloth Market",
+    "subtitle": "Porters on the third circle",
+    "position": [
+      193.6796,
+      72.477,
+      48.93093
+    ],
+    "target": [
+      197.8506,
+      71.72136,
+      43.87209
+    ],
+    "fov": 43,
+    "reference": "reconstruction",
+    "category": "street",
+    "light": "daylight",
+    "subject": [
+      197.605,
+      72.05,
+      44.071
+    ],
+    "portrait": {
+      "position": [
+        193.6796,
+        72.477,
+        48.93093
+      ],
+      "target": [
+        197.2106,
+        71.72136,
+        43.54209
+      ],
+      "fov": 61
+    }
+  },
+  {
+    "id": "pottery",
+    "title": "The Earthenware Seller",
+    "subtitle": "A felt cap under the awning",
+    "position": [
+      188.12059,
+      72.73406,
+      77.2154
+    ],
+    "target": [
+      192.57699,
+      72.6647,
+      82.15127
+    ],
+    "fov": 17.4,
+    "reference": "reconstruction",
+    "category": "street",
+    "light": "morning",
+    "subject": [
+      189.879,
+      72.728,
+      79.163
+    ],
+    "portrait": {
+      "position": [
+        188.12059,
+        72.73406,
+        77.2154
+      ],
+      "target": [
+        192.57699,
+        72.6647,
+        82.15127
+      ],
+      "fov": 29
+    }
+  },
+  {
+    "id": "guesthouse-steps",
+    "title": "The Catch",
+    "subtitle": "Watching the ball from the porch",
+    "position": [
+      276.98966,
+      2.04662,
+      14.47818
+    ],
+    "target": [
+      279.38765,
+      1.68972,
+      20.67777
+    ],
+    "fov": 19.5,
+    "reference": "reconstruction",
+    "category": "street",
+    "light": "daylight",
+    "subject": [
+      277.88,
+      1.975,
+      16.78
+    ],
+    "portrait": {
+      "position": [
+        276.98966,
+        2.04662,
+        14.47818
+      ],
+      "target": [
+        279.38765,
+        1.68972,
+        20.67777
+      ],
+      "fov": 37
+    }
+  },
+  {
+    "id": "winged-helm",
+    "title": "The Winged Helm",
+    "subtitle": "Citadel guard at the tunnel",
+    "position": [
+      110.78208,
+      197.98404,
+      26.8192
+    ],
+    "target": [
+      103.36979,
+      196.28585,
+      29.36419
+    ],
+    "fov": 14.9,
+    "reference": "reconstruction",
+    "category": "street",
+    "light": "morning",
+    "subject": [
+      106.644,
+      197.036,
+      28.24
+    ],
+    "portrait": {
+      "position": [
+        110.78208,
+        197.98404,
+        26.8192
+      ],
+      "target": [
+        103.36979,
+        196.28585,
+        29.36419
+      ],
+      "fov": 26
     }
   }
 ]

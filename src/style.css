@@ -193,6 +193,15 @@ dialog[open] { animation: reveal .18s both }
 #places-dialog>*:not(.places-list) { flex-shrink: 0 }
 #place-search { cursor: text; border-radius: 7px; padding: 10px 14px; color: var(--white); background: #f8f8ed0b; border: 1px solid var(--line); appearance: auto }
 #place-search::placeholder { color: #b4c4bf }
+#defences-tour {
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  padding: 11px 12px; margin-top: 12px; border-radius: 6px;
+  background: #d5b46d10; color: var(--gold); font-size: 13px; font-weight: 550;
+}
+#defences-tour:is(:hover,:focus-visible) { background: #d5b46d22 }
+#defences-tour svg { width: 15px; flex: none }
+#defences-tour small { white-space: nowrap; color: var(--muted); margin-left: auto }
+#defences-tour:not([hidden])~.places-list { margin-top: 8px }
 #no-places { padding-top: 20px; color: var(--muted) }
 .places-list {
   overflow: auto; min-height: 62px; flex: 1; margin: 16px -14px 13px -4px; padding-right: 10px;
@@ -357,6 +366,21 @@ summary { font-size: 13px; color: var(--gold) }
   .masthead { top: 7px }
   .mode-button { padding-inline: 7px }
   .telemetry { display: none }
+}
+@media (min-width: 520px) and (max-height: 520px) {
+  #places-dialog[open] {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 7px 15px;
+    padding: 14px 18px;
+  }
+  #places-dialog .panel-heading { grid-column: 1 / -1; margin-bottom: 0 }
+  #places-dialog h2 { position: absolute; inset: 10px 0 auto; margin: 0; text-align: center; font-size: 24px; pointer-events: none }
+  #places-dialog #place-search { min-width: 0 }
+  #places-dialog:has(#defences-tour[hidden]) #place-search { grid-column: 1 / -1 }
+  #defences-tour { margin: 0; padding-block: 6px }
+  #places-dialog :is(#places-list,#no-places) { grid-area: 3 / 1 / 4 / -1; margin-block: 0 }
+  #places-dialog .check-row { font-size: 13px }
+  #places-overhead { margin-top: 0; padding: 7px 10px }
 }
 @media (pointer: coarse) {
   .hud-hidden #restore-hud { opacity: .7; background: #101c2096 }

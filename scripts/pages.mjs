@@ -65,7 +65,7 @@ const atlas=(await read('docs/seven-circles.html'))
   .replace('<body id="top">','<body id="top" data-viewer="./">')
   .replace('href="data:,"','href="./favicon.svg"')
   .replaceAll('href="../?', 'href="./?')
-  .replace(/href="((?:SOURCES|RENDERER)-[\d.]+\.md)"/g,`href="${repo}/blob/main/docs/$1"`)
+  .replace(/href="((?:(?:SOURCES|RENDERER)-[\d.]+|DEFENCES-AND-HALLOWS)\.md)"/g,`href="${repo}/blob/main/docs/$1"`)
   .replace('</head>',tags('city/Seven-Circles.html','Minas Tirith · Atlas','Explore the Citadel plan, a cross-section of the seven circles and the streets of the White City.')+'\n</head>');
 assert(atlas.includes('data-viewer="./"'));
 await textFile('city/Seven-Circles.html',atlas);
@@ -82,6 +82,14 @@ await mkdir(join(city,plates),{recursive:true});
 const pairs=(await readdir(join('docs',plates))).filter(f=>f.endsWith('.webp'));
 assert.equal(pairs.length,78);
 for(const f of pairs)await copyFile(join('docs',plates,f),join(city,plates,f));
+
+const comparisons='comparisons/defences';
+await mkdir(join(city,comparisons));
+const gallery=await read(join('docs',comparisons,'index.html'));
+await textFile('city/'+comparisons+'/index.html',gallery.replace('<body>','<body data-viewer="../../">'));
+for(const name of await readdir(join('docs',comparisons))){
+  if(name.endsWith('.webp'))await copyFile(join('docs',comparisons,name),join(city,comparisons,name));
+}
 
 sharp.concurrency(3);
 const cover=join(src,'Stills/watch.png');

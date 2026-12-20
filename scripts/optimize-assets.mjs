@@ -35,7 +35,7 @@ function measure(file, bytes) {
   const header = JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)));
   decodedBytes['assets/'+file] = header.bufferViews.reduce((sum,v)=>sum+v.byteLength,0);
 }
-const priority=['structure.glb','courts.glb','landmarks.glb','landscape-low.glb','city-distant.glb','collision.glb','landscape-near.glb'];
+const priority=['structure.glb','defences.glb','courts.glb','landmarks.glb','landscape-low.glb','city-distant.glb','collision.glb','landscape-near.glb'];
 const files=(await readdir(source)).filter(f=>f.endsWith('.glb')).sort((a,b)=>{
   const ai=priority.indexOf(a),bi=priority.indexOf(b);
   return (ai<0?99:ai)-(bi<0?99:bi)||a.localeCompare(b);

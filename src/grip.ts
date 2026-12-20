@@ -71,6 +71,41 @@ export function grip(seam:Sweep,tint:number,side:number){
 // tendons and the pale free edge of each nail follow both rotating hands.
 // Distances in this short surface calculation are millimetres.
 export const handFinish=`
+// Coordinates in the hanging hand. The tendons spread across the back
+// of the hand and meet the first row of joints under the knuckles.
+void restingHand(vec4 mark,float pixel,inout vec3 dye,inout float relief){
+  float nearHand=1.-smoothstep(.003,.011,pixel);
+  if(nearHand<=0.)return;
+  float fine=1.-smoothstep(.0007,.0029,pixel);
+  vec3 p=mark.xyz*1000.;
+  float fan=smoothstep(-7.,79.,p.y);
+  float spacing=mix(11.6,20.7,fan)+max(0.,p.y-76.)*.043;
+  float digit=clamp(floor(2.-p.z/spacing),0.,3.);
+  float root=vec4(69.,72.,69.,61.)[int(digit)];
+  float reach=vec4(84.,92.,87.,74.)[int(digit)];
+  float across=p.z-(1.5-digit)*spacing;
+  float along=(p.y-root)/reach;
+  float knuckle=1.-smoothstep(.02,.19,abs(along));
+  float joint=min(abs(along-.417),abs(along-.681));
+  float fold=abs(joint-.009+.0007*across*across+.004*sin(across));
+  float wrinkle=(1.-smoothstep(.002,.021,fold))*fine;
+  float ridge=1.-smoothstep(.47,5.75,abs(across+.93*sin(p.y*.117+digit)));
+  float back=smoothstep(.0,17.,p.y)*(1.-smoothstep(54.,78.,p.y))*smoothstep(0.,12.,p.x);
+  float thumb=smoothstep(38.,50.,p.z);
+  float tendon=back*ridge;
+  float vein=1.-smoothstep(.1,2.1,abs(p.z+.409*p.y-18.+2.*sin(.142*p.y)));
+  float shade=.068*tendon-.142*wrinkle-.25*(1.-smoothstep(1.,27.,p.y))-
+    .191*fan*smoothstep(6.7,11.3,abs(across))*(1.-thumb);
+  float warm=knuckle+.86*(1.-smoothstep(.021,.155,joint))+.5*smoothstep(.81,1.,along);
+  float grain=sin(3.21*p.y+sin(1.34*p.z))*cos(2.84*p.z+.65*p.y);
+  dye*=1.+nearHand*(vec3(.084,-.139,-.086)*warm+vec3(-.173,.03,.079)*vein*back+
+    shade+.052*grain*fine);
+  relief+=.001*nearHand*(.43*tendon+.132*vein*back+.24*knuckle*ridge-.182*wrinkle+.036*grain*fine);
+  if(mark.w>2.42){
+    float edge=smoothstep(.846,.919,along+.002*across*across);
+    dye*=vec3(.886,.897,1.)+vec3(.319,.436,.43)*edge;
+  }
+}
 void workingHands(vec4 mark,float pixel,inout vec3 dye,inout float relief){
   float mm=1000.*pixel;
   float fine=1.-smoothstep(.65,2.44,mm);

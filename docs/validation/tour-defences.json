@@ -1,0 +1,214 @@
+{
+  "revision": "3019.21",
+  "route": "defences",
+  "config": {
+    "codec": "avc1.640033",
+    "width": 3840,
+    "height": 2160,
+    "bitrate": 80000000,
+    "framerate": 24,
+    "avc": {
+      "format": "annexb"
+    },
+    "latencyMode": "realtime",
+    "hardwareAcceleration": "prefer-hardware"
+  },
+  "fps": 24,
+  "samples": 8,
+  "frames": 2076,
+  "shutterDegrees": 180,
+  "integration": "linear HDR before tone mapping",
+  "referenceGrid": [
+    16,
+    9
+  ],
+  "shots": [
+    {
+      "view": "outthrust",
+      "light": "morning",
+      "first": 0,
+      "count": 108,
+      "referenceFrame": 54,
+      "referenceRgb": "u8rQqsHOcZ/AcaDBY5e+WpK8W5K9b53BXZS9W5O9aZzBbZ/Cap7CaJ3BaZ3AbaDAirLGlLjJmLzOtMrUrcbTh7LNdqrJsraqkLbJirbQjbfQeq7Nu87WssnVmLzPjrfNosDMr8bQqcXRncLSn8HQqbi5jpmVjYl3paynwtHXyNTY09zdytTYz9fZztbY1tvaxc7Ox9DRtcLFl5+fb3NtTlJNP0VDQUdFVltXoaWhs729tr6/tr6+pa+vlaKmm6itZ3Z2ZHFwYGdkUltYUFROPUE9PENATlFKZWNWZ21mZXRzXG9wXm9vYXFwaHZ2XXB0T1xXVmFZWGVcT1dSOT06OUFAWmBbYmVcXF5UdXx1X3d2VmxrUmdkTWNhTWJgUGRiPEpCOEdCO0M+Q0I6O0E+O0ZCTFpSU11QTlZOjYBocW5dQFFMOk5JP1JMQlNOPlBNPUQ2PD4xQEEzOT0yQkc2PUY2M0AzKTcwND4zQ0c8R0xBOUQ6OUU8OEg+MkM8MEA7TUsxQkMuLjUpNj0tLDYqJDAoMTssKzUpKTAoKzIqLDQrLDUsKDQsKjYuKTUvKjQu",
+      "title": "The Knee of Mindolluin"
+    },
+    {
+      "view": "bastions",
+      "light": "morning",
+      "first": 108,
+      "count": 96,
+      "referenceFrame": 156,
+      "referenceRgb": "yrKHp5Rw1b2Txa+IzLaOuqV/x7CHuKN8ybOKrJh0vKaAmpuHaoiKZoSFY3+BYXt8wKqBy7SKzbeOxa+H0rySzLWNx7GKwqyFs558q5d1oI5vopR3iH5oXl1QXF9RRVNIiXxikoVqqpl5rpl4lIlv0LmQtKB9wq6Iy7eSq5t9vqqGrpt3Yl1NUks8PDsyW1w7YFdGTktAWlhMsJ9/ZmNUX1tMoJBxp5Z2oZBweWxUdmpUcWVQQD41PDkvODgsVlY2W1A8JScicWxbmYpwXllLXlZFOzYqal5IYVdEVUw5c2ZNUUk5JygjMCsgR0YtSkovNi4hIyMeJSgjNjUrLi4nW1JCR0I3bWFKY1dDPjUlPjgrNDAmKCYeMi4jRUQrQkIpMCkePDYpTEY4S0M1Hx4Za2JNOzQoS0Q0NS8jRDYkQjYlQzoqSUAuRkAtODknISofLCccLSgeJSIaKiYcHBsWLysfQTcnPTQlQzkoRjwrRTwrSkEvRz8tQzsrPzgpOzUnLSwdLy4eJSQaLyofIR8ZKSkcPjYnRj0rSkEuRz8tRT0sPTUmQjoqQDgpPDUmPTYo",
+      "title": "The Flanking Bastions"
+    },
+    {
+      "view": "gate-gallery",
+      "light": "morning",
+      "first": 204,
+      "count": 90,
+      "referenceFrame": 249,
+      "referenceRgb": "ODwnPUEpREcsUFE2TEs1LjU0LTU0Njw5NTs5NTs4eXFcXlpLqZZ0mIdosJt0vaV7QkEvTlAwVVczaGVFRElFO0hJTlhWYGFZWVZLP0M+Y2BTSEpDopJzg3dfT0xA0biMRD8zMzonRUcsMzUpbm1gTFlZVFhTT1VQOkNDKzMyQEQ/JzAxJCsqMzk2QEI72cCTRT8xJS0iREYtLi4nW1dJOkRERU5NbWxfSVJQUFVRQEVBZ2FTNTg0HiUlJSsqrJl1RD0vJi4iPUIpUlNCR0Y+eX10bHJse4J5dXdthIN4nJSDhXllf3ZgSU1GGSMiHyIfRT4vIiofO0IpREIpNjQsiINzY2xnTGdubHZyn5aFq5+LkIJsXVhNYVhIXFpNIysqQTkrJywgPTspRD0sOzQnU1NKnpaBWWVjYmpkf4F2qJ2KppuGlI17YGBWQ0lDIy0vQTkqQDkqSEAuRz4tQDcoOjkyj4VxVWhrW2trgX9wZW9sVGBfM0FDJzAxGB4eISgpPzgpQzsrRDwsRDwrPjYmOjEjb2dWdXlwdHlyXV9XMUBDLjg5JzEyIC0vEhcXGR4f",
+      "title": "Above the Great Gate"
+    },
+    {
+      "view": "gate-roof",
+      "light": "morning",
+      "first": 294,
+      "count": 120,
+      "referenceFrame": 354,
+      "referenceRgb": "Mzw7Mzs6LzY1i46FMzs7MDg4OEFBOkREQk5PQExNPUpNPUpNPElMPUtPO0hMNkNFNDw7LzY1LDIxdnRkNTw6OEA/MTg3MDc2OUFBOkJCOEJDN0FBOkRGOkRENj9AMjo6Nj8+Mzw8MDg4UUxALjU0NDs6NDw8UVtdSldaQk1NQUtLQEpKPkhHNz8+OkNDOkJCLzY1KS8tLzU0VUMyNTw7Mjs7T1RStLy8dIOHQUxNPEVGP0lJQElJNj8/OUA/Nz8+NT8/LjU1NTw5U0AuKzEvMDg5TkU4lG1JWUs8PERDQ09QSFVWSFVWQ05QPkpLO0ZGLjY2KC4uJiwqVEMxMkJFNkxRPDs1u4BSUUE1Nj09Nj49O0NDP0pKOUJCOEJDND0+LDU2LTw+NElOW1JEPFVcSV5kQk1Pdm9lUFhbO0lNOklMNkVHNkVHNEBDNEBDLzo7N09WP1pjQl5mX1dKVWtvmp+bb3BqtrOrcnl6aXFziZmjcICCipKMg46KhY6Jn5yObHh2RGBpR2ZwW1dOU2drZWNaSUIzWE89R0EzQD40kZKJk5CEwrWgxLehxLagvrGa",
+      "title": "The Gate Sentry"
+    },
+    {
+      "view": "tower-passage",
+      "light": "daylight",
+      "first": 414,
+      "count": 156,
+      "referenceFrame": 492,
+      "referenceRgb": "O0ZHQk5PPUhJPkhIQ0xLOkNDNT08P0lKP0dGNTw6OUJAQ01NQkxMQUxMQUxMPklJP0pLRVFTQUxMOkA9PkdGO0REOkJBRU5MR05JR01ISlBKTVFKT1JKSUxFSUxESUtCQk1NSFVWQ09QPkhHPUdHP0VDNjQrPzwxQT40QT40QD0zQkA2REM5RUQ7Q0I4QD82QUxNSFRWQk1OQEtKNz8+PkZFNjw4PkI8R1NOPUI9PUVERE1MQ01OS1dYRlBPLzc1QU1NSFVWRE9PQEpLND08Nj49NDg1UWluTF5hNTk2RExKSFNTSVRVVmRlTFZVOkNCSFVXRlJTP0pKP0pLMjo5OUJCLTIxOkpPUm93LTQzN0A+PkxOQ1JUUGFkS1dYOkNDQk5PQk5OPEZGQElKNDs7Nj09Ljg5Ii8yPFNYLjo7Mzo5PUZFRVBQSFJSVGFiP0lKQEpKP0lJPEZHPUdHMDk5MDk4OExQPVVaQFheNUhMMDg4PkdGQUlHQExNRVtgR19kOUNEOkRFN0FAMjs8OU5TOlFWOlFWPFRZQFlfQFpgLTY3MTw8MTo6NkA/OEFBQFBT",
+      "title": "The Tower Passage"
+    },
+    {
+      "view": "stalls",
+      "light": "daylight",
+      "first": 570,
+      "count": 90,
+      "referenceFrame": 615,
+      "referenceRgb": "LjY2FhsbFBkaLTAsR0c8i4NqSEIxQkhAVlJBaGFPTk1AVE8/Y1xKTEg7LzEtLjY1Mzw8FRkZGyAfPD85fnlng3tjOjQhZ1Y5QzwmRUAoSkUsQ0EwQEI8UUg6NT8/ND0+Mjs7DxUVFhoZNTcyaGNTf3VbUkwvdmZFTUkwVlRCZ2ZZdnNlT1VQWVFDMzw7OEJCND09EhgZIiYkHB0bgnxsg3pog3ZikYJpampgoZmFkIhzj4l2ioVxXFNDLzc1MDg3Jy4tFBscYmVeZl9TeGxYf3Jed2xaloVqU0tBZl9RhHVYgnNbo5ZwWE9AMTk5LjY2UVFDaWdVY1pIcGFJiH5gZGRWODAklXpKhnNCXlRBfXRfdWxYc2hVZFM9Lzc2LTQ0hX9rkIhvemtQXksyenBUVU0/Sjsrc1o/iGpIjW9MYFVBVU09VUUzUj8sSz0tRDoueGxQi31ceGtOdmpNhHhZSkM5TUU0YFM1eGdCjW1KSEMzLysjLSMZKSEYJiAYHBkUdGhMhHhahnlahnpaeGxNUEcyQzwsVUkuMzIfRjcnHCAdFxwaFBQREhIQFBQREhIQ",
+      "title": "Under the Awning"
+    },
+    {
+      "view": "cloth-market",
+      "light": "daylight",
+      "first": 660,
+      "count": 96,
+      "referenceFrame": 708,
+      "referenceRgb": "FBQRFBYTFRcVIyEcmo94wLOavLCYtquVraOLq6KKd3VlZGtcaW1eTU1Ce3lqfXRfGx8eGRwaGRwbExQSopZ9wbSbtKyUoZyDj4tzaGNNiX5np52DnpB3eHJhkI1+kop0ICUlGR0cGh0cFBUTfXVjn5B5qp2GvLCYhHxpTEQ3QkM8VlNHmYpua2lanZiGi4RuFBkYGR8eGSAfExUTExQSTUI0eGNJb005RT8vUEEqZlQ5bl9KbVc+VEw+dXJkODs3HScmHCYlJjU5Ii4wGR8eU0o8cmdNaEw2RDsrQDEihGpDQDwxIhwVEhIPHSIgHiMiGSIhGiQjHCcoMkZKIy8vV0s4lYdljYFhd2xRYVhCY1U/UUw7RD8wKiokHCMiFx4eGSIgHCYkHCUlHyoseoN+i35hin1ekIJhlIVkjX9ekINiiHxbfHBRdmtObGVMUU07GiMhGyQiGiMiGSAfjol6xrymoJJun5FumYtpiHtbgXJSiHpZcGRIbWJHZ11DYVhAGyUjGiQhGSIgLTAnbWRM1cy4sKWLkIRkhXlabmFEcGNHZ1pAbmBDbF9EdGhKZ11D",
+      "title": "The Cloth Market"
+    },
+    {
+      "view": "pottery",
+      "light": "morning",
+      "first": 756,
+      "count": 84,
+      "referenceFrame": 798,
+      "referenceRgb": "Njw6Njw6PENBQEZEOj88OkA/O0JBQUlIRlBPRE5MP0dFP0ZFRE1MQEhHOUA+P0hHPUZDQktJSVNSSVBKRkpBRFFSQk1OQUxMRVJURE1MSlVUTFhXSlVURU5MQEhFQUpHQUlHRU9NQ01MSk9ESEg0Q0xHO0VFPEFAPDw7QkpJR1FPSFJRRU9NQ01LREg8Rkg5QkpIQktIRU5LUllDUlc8Nzw1OUFBJhIOJBANNjQwO0E+Q0E7REdCPkZFSE07SlA7MTMvOEFAPEM+UVE4WFc8REc8QkhGRSUaTigdQEA6QkZDSD0vS0U7TFVURUMsUE40Pj86OkVGOkRDR0EqTEYqRkxHR1FQOywjNCMbOzkzPUVENyUaPTQtQUtKNjQkOzglGxwaHR8dHB4cJSQbLCodHh4aJyIaODkvOTowLCggHRsWIBwXHx0YHx0YHxwXIB0YGxsXISAcJSQfLS4rLS4rLSYfIxYOIxsTMCwkHBMNLSQeLisoOT49QUlHPUVDQEhHMjo5OUJAPERCQk1MPURBMy8pIRUNGxINIBUOGRIMHhYQJx8YQkxMPUZFOTw5Ojs4",
+      "title": "The Earthenware Seller"
+    },
+    {
+      "view": "playing-green",
+      "light": "daylight",
+      "first": 840,
+      "count": 144,
+      "referenceFrame": 912,
+      "referenceRgb": "Lzc2LjY5PUZGNkBCPkdGO0VHPEdIPkhIPkdIOkRGLDU2PUdGR1FSRlBPRVFSQk1NOUA/PEJAR1JSQ0xJSVNTSlRSSlRSTFdWR1FQRE5NP0hHPUVDRE5OSVVVTVlZPkdGMzg1LzMxUVtaMTQxUVtYOj46UFhVQkhFSE5LQ0pHQUdEPkZESlVVRVBQSFFPOUA+LzY1Mjg1S1ZVNz05UFpYGhsYNTk3Rk5KRk9MRU5MPkZEPkdFSlVVRU9PQElHMjk3LzU0MTc1SVRUNTo3R1FPGhoWNDg2PENCRE1LQUpIPERCQElISVRTRlBQP0lJMDg2QEA4MDUySVZXKzAtSlZWIiclOUJBLjY2PUhIOkE/Q0U9PUdGQkxLQUpJO0dILjY1NEBANUJCOUZHPEM/Pk1NQVBRPUxNQVFTRFBQQDozO0pKNkNBN0FAOkRDPkdGQU1NKT0tLkYyKUEvKjspNE83MEsxMk0yLEYtOVM0NTcjL0suL0gsMUgwLD0yLDc1LzYzHjYhITojJkAnJkAoLEcsLksuLUgsJ0EoITkjITAfLEgsK0YrKUQpJT4mHjQhIzMo",
+      "title": "The Guesthouse Green"
+    },
+    {
+      "view": "guesthouse-steps",
+      "light": "daylight",
+      "first": 984,
+      "count": 84,
+      "referenceFrame": 1026,
+      "referenceRgb": "FBMQFRQREBEQGx8eLjQyOUFAOkJBOEA/PUdGMzo5ISQgPD42KSwmMjk3HCAdMTUuExMQFhUSERIQIicmRVBQOEA+OUFAPEZEPkdHLzY1HiEeOj02MDIrNz8+HyIeLzMtGhoUFBMQERIQHyMiPkdFQEpJQEpIP0hGNj08Nj49IiUhRkc9Ky0nN0BAHiIeNTkyFBMQExMQEBEPHSEfLjMxLTIvNTs5OCsoNTIwLDIxIyYiPD82IycjKjEwGyAdKzAqFhQRFBMQERIPHyMhPkZFPUZFPUZFWEE5WlJNSFdYQE9SQlJVQlFUPkxOPEtNOklLFxURFBMREBEPHSIgOkNDO0VFOERHWlNKSExINkFENDw6NDw7Nj4+N0BANj49NT08FRQRFRURERIPHCAfOUNCPUdHIzE7KTM2FCEuHSw4NDs5Nz89LzUyNDw7NT08LTQzERMREBEPDQ8NFhkYLDIxKzEvGSQuFyEpERskGig0Mzk2LzQxJikmJSkoLjQzOkNDExYUFhkXEhYVGx8eP0dENz49ICUpHR8fEBccGiYxKC0rJSooKS4tKzAvJywqKS8t",
+      "title": "The Catch"
+    },
+    {
+      "view": "windlass",
+      "light": "daylight",
+      "first": 1068,
+      "count": 114,
+      "referenceFrame": 1125,
+      "referenceRgb": "RU5NSVRUT1xdUV5eVGBhUVxcVWBgVWFhSVNTUV9hWGdqVWRmU2FjVmVoVWNmVWRnR1FPV2RkWGVmVF9fVF5dVV9bWWRkUFxdTFZWU2FjWWhsWGdqT1xdUl9gWmlsVWVoVGBfUmBjWGVnWGVnTVVSQTYqUVpYSVJSOD47SVJSV2VnTlZOLS4oP0dGWmpsW2ptUl1cUV9hVWNlV2VmZ2xlX1NFRU5MOT87LTEvKSgiMTItNjQrJiMdPkZEU2FjU2FjTlhXRU9OQElIPUhIKEJBP05HLkFCVlhGKCslOUE/UGduRFNUJCgnLzo7N0ZLNkVILjc3JjEyJTQ3KDg8Izk5KDo2TUtDQUZBIB8bKColJzIwKi4rJjAvM0NFVG51W3mCKDY2Kjk4MUE/MUA+JDEvIy8rMTs4KzQ0IB8bHh8bIiomHRwVFSQiGSUkJzIzbpOcJjIwKTg2MEA9MkNCIjY1HzQzNEBASWNqICYlKzs/LTQyLkBCQllcUWpuZoaNc5ihLDs4LTw5L0BAMERNIjE2GyYmQ1NYQkxMSFpdYX2EUGlwTmduf6KrfJ+oepylbo2U",
+      "title": "Drawing Water"
+    },
+    {
+      "view": "winged-helm",
+      "light": "morning",
+      "first": 1182,
+      "count": 96,
+      "referenceFrame": 1230,
+      "referenceRgb": "PDUrODIpNzEqOjUtOzYuOjQtJSEbJSglKzAugnlk792zWVFBIiUjJCclISUjIyclNjIqOjYvPDkyPDkzPTo0OzgxKSYfKConKi8tdHBefH9vNUFBLjc2KCwpIyYkISQiNTIsNDIsNDIsOTgyNjUwMzErJyUgJyspRFBQSF1iYnN0P0pKKCspKS0qJikmJysoMC4pLi0oNTQwNTYyNDQwNTQvNUBAPVRZVWhqW2x0oaighIuELDAuKy8sHB8cGR0bNDYyMDEtMTIuLzEuMDMxPU9TRF9nRFxjRUtLPj0+a3BqYmZhJywqHB8dGyEeHiUiLjAtJycjLC4rMTk4QllfR2NrQlhdND09PzczSzMpKC0sKCwqHSIgGiAeGyIfGiEeKy0qLDAuP1BTSGFlRl5iPEpLLzUzLjMyOkZKSFliOUdOIigoHCMgHiclHSUjGSEfMT0+PVRYQllcQFBRMTg2JyspIiYkJyooIykoERYWRFNaKDAxHSUiHiYkGiEeGSAfOU5SN0dIMzo5JiooJCcmKzAvMTc2LjIwJi0uCAwMHyUnFRobHiYkHSYlFx8dGB8d",
+      "title": "The Winged Helm"
+    },
+    {
+      "view": "western-ramparts",
+      "light": "daylight",
+      "first": 1278,
+      "count": 102,
+      "referenceFrame": 1329,
+      "referenceRgb": "GiMjGyUmHCcpIy0uKjY4HSkrHyorJjI0LUNJMktSMUpPNE1ROlNTOFFRPVVSOVJQHygoGyUmISwtJDAyJC8wHCYoHiksJjIzKDk9NU5NOlRSOlVSOVRSPVdSOVNPM0tKISssHykqLDY2Iy4wKDM0XGRid3x2QEtMMD0/NUdHPFVMPFVLOFBHM0tELEI+KT88HCYpJjEyKDMzISwscHJniYp/iIuCo6OYU19fnJ+WV2VgV2hcQVhJO1JELkI7Jzs2GiQmJS8vIi0vHykqW15UaWpccHFiioZye3tvdHhxk5GFnZyQUF5VfYVzQlVKKz44GiQmGyYnKjMyLDQzS1BHS1FJVVZKdHBeVFdNOT44QkY+g4BzQ0Q5bW1dpqKOhIR1GCIkHScpJi8vLjUzT1RJXV9SOj43T1FGUlNHPUA3KzArT09BSkw/cXFdYGNUUFVIISwtKjQ0JjAvUFJHdnRdiIFnV1hITlJIWFhJNjkyPj82NDcvTVBEaWxbUFVKOTw0JC8wKzMyNDo1TVBGa25eYWRTP0U8UVRJTk5BLzMsNTkxOT42V1pLVVlMSUs+TEw9",
+      "title": "The Western Ramparts"
+    },
+    {
+      "view": "silent-way",
+      "light": "morning",
+      "first": 1380,
+      "count": 96,
+      "referenceFrame": 1428,
+      "referenceRgb": "09zezdjcirDKX5W+VIy5Toa1RGN6TVJPemtSfW5QZFpFYVdCaGBJdGtTWlpPTlJLkrzSncHUmrzPb5asWIKdS1tgNT08ZWBQXldGal5Jal5JdmlPem1SjH1fYV5PZGNZjam0XXmEVmRlRk9NRU9OQExLSE9KW1ZHSUg9bWJNZFtHcWZPcWZOdGhRTkxAUlRLP05PPE5RRFRWSFlaTVxdY2lhT1BHVVJHUk5AZ15KeW1TVlFBUEo7b2FJVE9BVVNEQ1ZZSVxfTWFjTWBjUV1cYWBVS01DVVZLb2ZOmIxzO0E+a2tgNj06eGlNVFFEWFJCQldZQlhcRlpcT1xaOURESE9KT1RMSlJNUVNKfHloOENDOUREOkVGRUtFQEhFOEBAMj09OEhHPktKOERELDc3LDg3LDg3Kjc2OUhKPE9SOUlLN0VHO0lKND4+OEVGMj9BJjEzKzY4JCwsISwsIy8vJDExJTEwJDEwKTU2KDAwMD1AMkRIOVBWKzs/NklONkhMHCMjGyQlGiQkGyQjGyQjICsqIC0tIi4uIi4uICsrISosJSwsJi0sJi4vKjg7MEJI",
+      "title": "The Road to the Hallows"
+    },
+    {
+      "view": "stewards-porch",
+      "light": "morning",
+      "first": 1476,
+      "count": 84,
+      "referenceFrame": 1518,
+      "referenceRgb": "fq/MjbnRh7XPcKTGW5K7Woy0WXmSW4erRW+VVk8/VEg0YlQ8W1A6hHJPW044cmBCjLrTfrLPdavLbqTHZ42lmJODS01GPEVFQk5RUE5DXFA7cmBDZFY7iHNNjndRZ1M6frLQfLDPg7TQgaa4dG9eTEk/gnllSEY8QUhGN0A/VVBCbl1CPTUmbVg4eWBAaVI3hLbRncTZt87XjYd0dHJkPUhIhIN3PkE8a2ldR0M2SE9NTUc6Vkcud2A9bFU4UkAqq8jVtdHerb/Dr6GDZWZbPkhJfH10O0VGhIN3O0JAam5mQDsvSTsmalMzdFk4W0Yty9TUxc7PnqqkwbCOP0dGPUdIU2BhOkREdXZsO0VGgHxuQ0A2QTQhMSogHx8bQjQih5KSWWVlf31tr6GEOUNDO0VFUl5cNT49SFJRPkhIg35tRUhAOjMmOjgxGB4iExkbNz49OUJCmZB5Q0lFOENDOEFBT1pYN0NERlFQRlRWVF1bRlRVNkBBa2xhLzg4KzQ0ISsqHignTE9IPUxQPVFXQlhgRVJTXXV9R1xjWnR8TmVsRFtkMkNHIiwrHykoHScl",
+      "title": "The Stone Steps"
+    },
+    {
+      "view": "stewards",
+      "light": "morning",
+      "first": 1560,
+      "count": 108,
+      "referenceFrame": 1614,
+      "referenceRgb": "FxgWPEA8SUxEPj01e4J+TVZTQ0pGTlNOQUZCRk1JPERCb3VxW1dIbm1fQEVBFRUSLDAtSlFNTlNNQkQ9U1FKj5SPcnhzVF1ZRk9MUVxbZHZ5WFdOcXBi1s22npqJKCwqJSooP0dETFNPR0xHSElASUg+dnp1jZORgIqJWWZnT01CRkc+c3BgWmFbR01IMzk2RU1LLTU1LDIwRkxJS09JUFVOT1VQXmZiXmZhTFJNU1hRTVFKR05KLzUzJi4tTlhVP0hHLzk6NDo4MDY1REtIQElHRE5MSVRTSFNSRE1MQ0tIQ0pHKzIwNTw6Ji8wND08KzQ0JzAxPkdGMTk4OkJBMz09OkZHOENEOEJEOURGOEJDO0RDNT09PEVEJi4vKjQ1JS0uJy8vQUtKOUFAOEFAQ09QND4+QEpJQEtKNT9AQk1ONj8+Mjo5O0VEJSsqIyssJS4vMDc1LDU0Mjo5NT08Qk1NNj8/SVNRR1BON0BAP0pKOEFBLjUzKTExNDw6GyIiLzk6OkVEMTw9OUVFPElKNUBBNT4+P0pKP0lJND08NUBBOEVGNUBANUBAOEFBJy8v",
+      "title": "The House of the Stewards"
+    },
+    {
+      "view": "effigies",
+      "light": "daylight",
+      "first": 1668,
+      "count": 78,
+      "referenceFrame": 1707,
+      "referenceRgb": "TFVRKjEwJi8xLjs9MkFEIywuHCgrIjI3IS8zIC8zIzAzKjc6MkZNLkRLJS8xPERBUlpXOkJAHyYmHygoKDg9O1NbQltjQFtlLEBGJDU6IjI3HykrISorLTw/L0RKIy8ySVJPQ0xKIy0vKDpANEtTQ1FTX3FxN0tRM0lQKz9FHywwMDg3ICYlHygpJS8wLj9ENT4+MTw8NUtSN1BYMUVKMkRJR1RUSFdYSlpbSFpcQlRXJC4wHCYoGyYpHikrIiwtHysuJzg9O1RdQV1nL0RLJjQ3PUlJUmFhUmFiPkpJRU9OMEVMJzc7HywwIC4yHCksMEZNMklRLUBGQ19oQV5oLEBGR1NSanx7PEdHQ1FSPUpLLD5DO1RdMklQJDQ5Hi0xLUJJL0RLLEBGKjxBP1tkM0tSLDg5VWFeLjUzQk5NU2NkS1tdLT1CM0lRNExUJDU6KTxDKz5FKTtBIC0xMUBDOFFaLEBGIy8yJi0tSFVTU2JiRVJSRlZXMEBEMUdOOVJbJDU7Jjk/KDpAITA1HCcpLD9EOVNbNUxUJzk+MTs7S1lYTV5fP01NSVpbNkdKMEVM",
+      "title": "The Stone Pillows"
+    },
+    {
+      "view": "gate-porter",
+      "light": "night",
+      "first": 1746,
+      "count": 96,
+      "referenceFrame": 1794,
+      "referenceRgb": "LCcmQzMoSTgrEA4MEhAPGxkZIR4fKCEfMygjNCggHBYRIxoUSjcqRDImOywkLC84OzIxSjsyTDouEA4MFBEPHhoaJiAgMigkPzAnHBURGxINHhMOSTQkWT8qVj4rRjUqNC0qRjkxXUc2Ew8MFREPHhoYKCIgPC8oTzsuGxQPIxYPJRgQXkQrcE8xXEAqPi4jNS8vQzUqaU85IRkUFRMSDxIUGhsfTTQlVT4tIBYQKxoRNiEUjGxHpoBThWJBTTsuOjIxPjEoZk04PS4lHRwcCxAUHhsaMygfVDUhbVc4cls6OSMVkXBIm3ZLh2RBSTgqODExNisjXEY0OSsjGRkaDBASIBYSNSYbVzUgd1UzfFo2NyEUf2A9o31Sj2xJSzorMi0uMSchTDkrGhcWDA4PCQ0OHBkWFxMQEQ8NGxMPIhcQGxINZ0swb08yWT8qOCsiJiQmIRwZHhkUEBAODxAPDA0NCQsLCw0OCAwMCQwNCQwNDg8OFhMQHxkTJBwVLCQfFBUXCw0NCgwMFBMQERIRCg4PCAwNCAwNCAwOBwsMBwsLCAwNCQ4PCQ4QDhAQJiAc",
+      "title": "The Porter’s Lodge"
+    },
+    {
+      "view": "lamp-shop",
+      "light": "night",
+      "first": 1842,
+      "count": 126,
+      "referenceFrame": 1905,
+      "referenceRgb": "yKpulWc5NCYaJBYPFxoeHhcVIxgRIRcRHxkVIRsWGxUQHhkUHhQPFBogFxQUJBYPVzIbdUonMR0SIBQPHB0hHhgXCwwMFhEOFRAOEhAOGRIPCwwMGBIPFhshGRUUHRMOGRMPKB0UIxoUHBMOIyAgLx8aIhkTJRwXJRgTFhUVHRUTGBYVFhEPGR0jGRUUGRIOCwwLCgwLCwwMFA8NKyEeSiscHRQOFxANDw0MCgwMExAPHRYUEA8OFBsiEhIUDg0MGBYVDQ0NEQ8NEA4MJhUTUCkZak8uMCQaJxkSFhIPHBgVFxMREA8PFRwkDxIUCwwLDA0MDA0MDQ0MEQ4MPyIZ3bF4jWlETTEdNyEVJxkRHRUQEA0MDg4OFhwiDxIUDAwMDQ4NDw8ODA0MDAwMPh4VkFQrVywXWS8ZSiYVNBwRKRYQDwwMDw8PFBohDRETCgwLCg4NCg4NEBMSCQsLDw4OJRUPMRsRNh0SLhoRHxMOGRANDgwMDA0ODxUbCg4QCQsLGBIPCQ0LFBANNiAVGBIOEg8MHBQPHRUPJBkRHRYQFxANDAsLCw0MDQ8OCw0NCQwM",
+      "title": "The Lampwright’s Stall"
+    },
+    {
+      "view": "watch",
+      "light": "night",
+      "first": 1968,
+      "count": 108,
+      "referenceFrame": 2022,
+      "referenceRgb": "GzFMHTRRHzZVIDhWIjtbJT9fKURlMU1vLEdoJkBgITlXIDdVHzdVHjZUHTRSHDJOITtdIj5gJEBjJUFkJ0RmK0hsMVB1QGCEMlJ2K0ltJ0NkJ0NmJ0RoJ0VqJUJmJEFkFik9Fyo/GSxAGi9DHjNIIThOJTxUKEFaJj5XIjlQHC0/HDBFGi1BFyo9Fyk8Fig7DxskDxwkEB0mEh4nEiApFCIsHi07Hy89FyUyGCQvGCEoEx8oER0lEBwkEBwkDxsjDBYcDRccDhgdDxkfDxogEBwiERkhGiMuFyApFR4nFR0mHCIpGiIsERsfDhgcDRgcDBcaDxkcEBkdDhgbDxoeEhsiFRsjGR0jGyAnGCApFh4nGiAnFRsjFBsiDxkdDRYZDhgaDRYYDRcZDxgbExwiFh0lFx0lFBkfEhoiGRwfDBEWFxoeFBkfERUaExwlDRUYDBQWDBUXDxkaFRwhExsjEhgdGyEpFhwkFBwlGR4lExohERggFBskEhoiFxshERgdDhUXDxcZDxccEhoiEhccEhkgEhgfFBohFhshFhwkGB0iFRwjGR4kDhUbBw0RDhMY",
+      "title": "Above the Citadel"
+    }
+  ],
+  "track": {
+    "width": 3840,
+    "height": 2160,
+    "r_frame_rate": "24/1",
+    "duration": "86.500000",
+    "nb_frames": "2076"
+  }
+}

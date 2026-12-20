@@ -2,13 +2,40 @@ import { Box3, Object3D, Ray, Sphere, Triangle, Vector3 } from 'three';
 import { Octree } from 'three/addons/math/Octree.js';
 import type { Bounds } from './types';
 
-function indexLength(buffer:ArrayBuffer):number {
+interface Hierarchy {
+  boxes:Float32Array;
+  nodes:Int32Array;
+  positions:Float32Array;
+  blocks?:{offsets:Uint32Array; indices:Uint8Array};
+}
+
+// MTC1 version 2 adds a vertex count and byte indices local to runs of
+// 64 triangles. Both formats keep the same node table and primitive order.
+const prefix=20;
+function indexLayout(buffer:ArrayBuffer) {
   const header=new DataView(buffer);
-  if(buffer.byteLength<16||header.getUint32(0,true)!==0x3143544d||header.getUint32(4,true)!==1)throw new Error('The collision index is invalid.');
+  if(buffer.byteLength<prefix||header.getUint32(0,true)!==0x3143544d)throw new Error('The collision index is invalid.');
+  const version=header.getUint32(4,true);
+  if(version!==1&&version!==2)throw new Error('The collision index version is unsupported.');
   const nodes=header.getUint32(8,true),triangles=header.getUint32(12,true);
-  const bytes=16+nodes*40+triangles*36;
-  if(!nodes||!triangles||bytes>256*1048576)throw new Error('Invalid collision index dimensions.');
-  return bytes;
+  const start=version===2?prefix:16;
+  const blocks=version===2?Math.ceil(triangles/64):0;
+  const points=blocks?header.getUint32(16,true):triangles*3;
+  const bytes=start+nodes*40+blocks*4+points*12+(blocks?triangles*3:0);
+  if(!nodes||!triangles||points<blocks||points>triangles*3||bytes>256*1048576)
+    throw new Error('Invalid collision index dimensions.');
+  return {start,nodes,triangles,points,blocks,bytes};
+}
+
+function readTriangle({positions,blocks}:Hierarchy,i:number,t:Triangle) {
+  if(blocks){
+    const base=blocks.offsets[i>>>6],k=i*3;
+    t.a.fromArray(positions,(base+blocks.indices[k])*3);
+    t.b.fromArray(positions,(base+blocks.indices[k+1])*3);
+    t.c.fromArray(positions,(base+blocks.indices[k+2])*3);
+  }else{
+    t.a.fromArray(positions,i*9);t.b.fromArray(positions,i*9+3);t.c.fromArray(positions,i*9+6);
+  }
 }
 
 /** Some servers already decode the gzip response. Sniff two bytes without
@@ -38,16 +65,16 @@ export async function readCollisionIndex(body:ReadableStream<Uint8Array>):Promis
     cancel:reason=>input.cancel(reason)
   });
   const raw=head[0]===0x1f&&head[1]===0x8b?bytes.pipeThrough(new DecompressionStream('gzip')):bytes;
-  let dest=new Uint8Array(16),used=0;
+  let dest=new Uint8Array(prefix),used=0;
   await raw.pipeTo(new WritableStream<Uint8Array>({
     write(chunk){
-      if(used<16){
-        const n=Math.min(16-used,chunk.length);
+      if(used<prefix){
+        const n=Math.min(prefix-used,chunk.length);
         dest.set(chunk.subarray(0,n),used);
         used+=n;
-        if(used<16)return;
+        if(used<prefix)return;
         const header=dest;
-        dest=new Uint8Array(indexLength(header.buffer));
+        dest=new Uint8Array(indexLayout(header.buffer).bytes);
         dest.set(header);
         chunk=chunk.subarray(n);
       }
@@ -56,7 +83,7 @@ export async function readCollisionIndex(body:ReadableStream<Uint8Array>):Promis
       used+=chunk.length;
     }
   }));
-  if(used!==dest.length||used<16)throw new Error('The collision index is incomplete.');
+  if(used!==dest.length||used<prefix)throw new Error('The collision index is incomplete.');
   return dest.buffer;
 }
 
@@ -71,7 +98,7 @@ export class CollisionWorld {
   private closest = new Vector3();
   private separation = new Vector3();
   private contact = { normal:new Vector3(), depth:0 };
-  private hierarchy?:{boxes:Float32Array;nodes:Int32Array;positions:Float32Array};
+  private hierarchy?:Hierarchy;
   private stack:number[]=[];
   private candidateIndices:number[]=[];
   private triangle=new Triangle();
@@ -91,10 +118,27 @@ export class CollisionWorld {
   }
 
   loadIndex(buffer:ArrayBuffer):void {
-    if(buffer.byteLength!==indexLength(buffer))throw new Error('The collision index is incomplete.');
-    const header=new DataView(buffer);
-    const nodeCount=header.getUint32(8,true),triangleCount=header.getUint32(12,true);
-    this.hierarchy={boxes:new Float32Array(buffer,16,nodeCount*6),nodes:new Int32Array(buffer,16+nodeCount*24,nodeCount*4),positions:new Float32Array(buffer,16+nodeCount*40,triangleCount*9)};
+    const {start,nodes,triangles,points,blocks,bytes}=indexLayout(buffer);
+    if(buffer.byteLength!==bytes)throw new Error('The collision index is incomplete.');
+    const table=start+nodes*40,coords=table+blocks*4;
+    const hierarchy:Hierarchy={
+      boxes:new Float32Array(buffer,start,nodes*6),
+      nodes:new Int32Array(buffer,start+nodes*24,nodes*4),
+      positions:new Float32Array(buffer,coords,points*3),
+    };
+    if(blocks){
+      const offsets=new Uint32Array(buffer,table,blocks);
+      const indices=new Uint8Array(buffer,coords+points*12,triangles*3);
+      if(offsets[0]!==0)throw new Error('Invalid collision vertex table.');
+      for(let b=0;b<blocks;b++){
+        const count=(b+1<blocks?offsets[b+1]:points)-offsets[b];
+        const first=b*192,end=Math.min(first+192,indices.length);
+        if(count<1||count>end-first)throw new Error('Invalid collision vertex block.');
+        for(let k=first;k<end;k++)if(indices[k]>=count)throw new Error('Invalid collision vertex index.');
+      }
+      hierarchy.blocks={offsets,indices};
+    }
+    this.hierarchy=hierarchy;
     this.ready=true;
   }
 
@@ -148,7 +192,7 @@ export class CollisionWorld {
       }
       return false;
     }
-    const {boxes,nodes,positions}=this.hierarchy,box=this.cell,t=this.triangle;
+    const {boxes,nodes}=this.hierarchy,box=this.cell,t=this.triangle;
     this.stack.length=0;this.stack.push(0);
     while(this.stack.length){
       const node=this.stack.pop()!,b=node*6,n=node*4;
@@ -156,7 +200,7 @@ export class CollisionWorld {
       if(!box.containsPoint(eye)&&(!ray.intersectBox(box,hit)||eye.distanceToSquared(hit)>limit))continue;
       if(nodes[n]>=0){this.stack.push(nodes[n],nodes[n+1]);continue;}
       for(let i=nodes[n+2],end=i+nodes[n+3];i<end;i++){
-        t.a.fromArray(positions,i*9);t.b.fromArray(positions,i*9+3);t.c.fromArray(positions,i*9+6);
+        readTriangle(this.hierarchy,i,t);
         if(ray.intersectTriangle(t.a,t.b,t.c,false,hit)&&eye.distanceToSquared(hit)<limit)return true;
       }
     }
@@ -167,7 +211,7 @@ export class CollisionWorld {
   private intersection():{normal:Vector3;depth:number}|false {
     this.contact.depth=0;
     if(this.hierarchy){
-      const {boxes,nodes,positions}=this.hierarchy,centre=this.sphere.center;
+      const {boxes,nodes}=this.hierarchy,centre=this.sphere.center;
       this.stack.length=0;this.stack.push(0);this.candidateIndices.length=0;
       const r2=this.radius*this.radius;
       while(this.stack.length){
@@ -182,7 +226,7 @@ export class CollisionWorld {
       const count=this.candidateIndices.length;
       for(let c=0;c<count;c++){
         const i=this.candidateIndices[c];
-        this.triangle.a.fromArray(positions,i*9);this.triangle.b.fromArray(positions,i*9+3);this.triangle.c.fromArray(positions,i*9+6);
+        readTriangle(this.hierarchy,i,this.triangle);
         this.testTriangle(this.triangle);
       }
       this.candidateIndices.length=0;

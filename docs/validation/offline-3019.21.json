@@ -1,19 +1,81 @@
 {
   "revision": "3019.21",
-  "browser": "158.0.8127.109",
+  "browser": "159.0.8154.110",
   "viewport": {
     "width": 1408,
     "height": 880
   },
   "sizes": {
-    "Minas-Tirith.html": 504800076,
-    "Seven-Circles.html": 47266319
+    "Minas-Tirith.html": 526399903,
+    "Seven-Circles.html": 47988441,
+    "Great-Gate-to-Hallows.html": 21750393
+  },
+  "comparison": {
+    "plates": 64,
+    "places": [
+      "Minas-Tirith.html?view=bastions&light=morning",
+      "Minas-Tirith.html?view=gate&light=daylight",
+      "Minas-Tirith.html?view=gate-gallery&light=morning",
+      "Minas-Tirith.html?view=bastion-watch&light=morning",
+      "Minas-Tirith.html?view=second-gate&light=daylight",
+      "Minas-Tirith.html?view=tower-passage&light=daylight",
+      "Minas-Tirith.html?view=western-ramparts&light=daylight",
+      "Minas-Tirith.html?view=outthrust&light=morning",
+      "Minas-Tirith.html?view=shoulder&light=daylight",
+      "Minas-Tirith.html?view=fen-hollen&light=daylight",
+      "Minas-Tirith.html?view=silent-way&light=morning",
+      "Minas-Tirith.html?view=hallows&light=daylight",
+      "Minas-Tirith.html?view=stewards-porch&light=morning",
+      "Minas-Tirith.html?view=stewards&light=morning",
+      "Minas-Tirith.html?view=effigies&light=daylight",
+      "Minas-Tirith.html?view=lamp-shop&light=morning",
+      "Minas-Tirith.html?view=lamp-shop&light=night",
+      "Minas-Tirith.html?view=windlass&light=daylight",
+      "Minas-Tirith.html?view=well&light=daylight",
+      "Minas-Tirith.html?view=stalls&light=daylight",
+      "Minas-Tirith.html?view=playing-green&light=daylight",
+      "Minas-Tirith.html?view=gate-porter&light=night"
+    ],
+    "englishSection": [
+      4410,
+      1780
+    ],
+    "englishGate": [
+      3456,
+      2340
+    ],
+    "englishHallows": [
+      3880,
+      3180
+    ],
+    "route": [
+      "outthrust",
+      "bastions",
+      "gate-gallery",
+      "gate-roof",
+      "tower-passage",
+      "stalls",
+      "cloth-market",
+      "pottery",
+      "playing-green",
+      "guesthouse-steps",
+      "windlass",
+      "winged-helm",
+      "western-ramparts",
+      "silent-way",
+      "stewards-porch",
+      "stewards",
+      "effigies",
+      "gate-porter",
+      "lamp-shop",
+      "watch"
+    ]
   },
   "photos": {
-    "plates": 76,
+    "plates": 78,
     "pairs": 25,
-    "documents": 4,
-    "documentLinks": 5,
+    "documents": 5,
+    "documentLinks": 6,
     "font": true
   },
   "plateHashes": {
@@ -66,6 +128,8 @@
     "mess.webp": "e4a3c0379117d6edb5b616494fea9de0d4e22d5e3c9e1e7c10b245675973d046",
     "morning-tree.webp": "1d52ad9fc38692adade1a2d0af8d50a3cc124416e2cc0dcf5bd754d67a0b51d4",
     "morning-watch.webp": "6b6d8c33512ac463aa6b46452a169be37358c3888bbfe8e890e845ed32521f77",
+    "night-tree.webp": "a9e6e67bc0963475ace09d535a107f13bc44c1af4664ff6a924593fbc20c5836",
+    "night-watch.webp": "76690e5f27214b372211ccec37f85533319c526f9db30ae6107b4c65164d948c",
     "north-room.webp": "a9512acb8bf3e1916ee52b2e52fa10b8c62aa97de0d1250754f7bc8b0770b5a2",
     "north-row.webp": "ce7ed308734b523c55c18d43ae1463bcf1d10b9d910e2d78de04642ad3885ac5",
     "north-way.webp": "174526538f72f5458686731d51ac4cd21ee71ce5a7f9c8d34f009b7e50a26659",
@@ -75,9 +139,9 @@
     "palace.webp": "cdbddd3b66a86fffa2aad0e1cc5974aa42f5ec5c25e25b17312bfdeaa8cb0da5",
     "paved-way.webp": "2f9ea614f17c901c6b8f6ea90f627b6b5511b5338e8b8471fac323728f558431",
     "riverbank.webp": "72742009177353480b6c0737204617d676858d2e65fa5e4cccd506d47adb105b",
-    "roofs.webp": "a5a4d15d2907ae637a9aacd88ce8996552c5bc928467ce3a3195f267760e50af",
+    "roofs.webp": "a1eb17386f98545d11588a29bdf06702c29845dda244fdd1b2c90b30a407d581",
     "second-gate.webp": "4da0f1854a11e0b0e1d2ddf5ad5bad4e22c34b2db11554cb5ccc95c48db35026",
-    "section.webp": "06b96f3c39a54cdc78f513811b102a9f3b6efd31180627dc87e7a3343a57d874",
+    "section.webp": "df5ed44353e64ba0a8998b940d97d75e25959bda8b0b5d1c2e79cbe4994ba595",
     "service-yards.webp": "bec151c9e7a6e75bea6f680cc3b81d16632f5e492b0872da9d06b66f8cb98749",
     "seventh-gate.webp": "b419f757725fe13d50fb287353791cdd0bacc388c058173f80443a67744f80d4",
     "seventh-plan.webp": "9232d5d078a066fd69d80f150fe4d721d738e61821dd3f6dfe5c4924f304379b",
@@ -95,14 +159,16 @@
     "west-walls.webp": "664039798c07e64dbc96556f168445211c839d24ea9d802bb282cb4ef9786664"
   },
   "documentHashes": {
-    "plan-3019.21.json": "d35180b0c38da0d253f224bada4f09f18451e1b67cb08110ff1c313af049ca82",
-    "SOURCES-3019.21.md": "66b273457ba2b1a3583e546a1e8a3539069d8c444f0799a30f4d14182ab9f0d3",
-    "views-3019.21.json": "9c267149c4bfca3d52ee08126ef73ab066682a36cbf465779c7628a4164ce873",
-    "RENDERER-3019.21.md": "605b93eaf25699e5dc4e5559bfcf22c37e7bae8596ec0278e5aada2a7a55db95"
+    "plan-3019.21.json": "e6715b68f1869d699ac04f64c25252c29bf9d04f3eb80e75bb838d4272cdc0dc",
+    "SOURCES-3019.21.md": "7e8433c615f832454e3d9ad5ae4be8cba4be504e93d1913122e5d42d301dabda",
+    "DEFENCES-AND-HALLOWS.md": "811d9b40bbbc679e0f764b1ac7a6ab723d6b308b254c2002d2b11b78c44f8399",
+    "views-3019.21.json": "2789615d7d07a01e153a5a5618b07fcf4c1c6dac4e1890bf075e202e13771095",
+    "RENDERER-3019.21.md": "6e893524c97970307346d25bef2c81fa5c9b2a1dda32b22ceae2ce4f94f799fb"
   },
   "views": [
     {
       "id": "merethrond",
+      "light": "morning",
       "clipped": false,
       "glError": 0,
       "resolution": "1408 × 880",
@@ -112,6 +178,7 @@
     },
     {
       "id": "tree",
+      "light": "daylight",
       "clipped": false,
       "glError": 0,
       "resolution": "1408 × 880",
@@ -121,6 +188,7 @@
     },
     {
       "id": "throne",
+      "light": "daylight",
       "clipped": false,
       "glError": 0,
       "resolution": "1408 × 880",
@@ -129,7 +197,38 @@
       "samples": 8
     },
     {
+      "id": "stewards",
+      "light": "morning",
+      "clipped": false,
+      "glError": 0,
+      "resolution": "1408 × 880",
+      "detail": true,
+      "districts": 0,
+      "samples": 8
+    },
+    {
+      "id": "tower-passage",
+      "light": "daylight",
+      "clipped": false,
+      "glError": 0,
+      "resolution": "1408 × 880",
+      "detail": true,
+      "districts": 2,
+      "samples": 8
+    },
+    {
+      "id": "windlass",
+      "light": "daylight",
+      "clipped": false,
+      "glError": 0,
+      "resolution": "1408 × 880",
+      "detail": true,
+      "districts": 2,
+      "samples": 8
+    },
+    {
       "id": "house-013",
+      "light": "daylight",
       "clipped": false,
       "glError": 0,
       "resolution": "1408 × 880",
@@ -139,6 +238,7 @@
     },
     {
       "id": "brook",
+      "light": "morning",
       "clipped": false,
       "glError": 0,
       "resolution": "1408 × 880",
@@ -148,6 +248,7 @@
     },
     {
       "id": "watch",
+      "light": "night",
       "clipped": false,
       "glError": 0,
       "resolution": "1408 × 880",

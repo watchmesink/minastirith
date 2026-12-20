@@ -1,9 +1,123 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
+import { readFile } from 'node:fs/promises';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { Portraits } from '../../src/portraits';
 import { Radiance } from '../../src/renderer/radiance';
 import { FountainSpray, springs } from '../../src/renderer/springs';
 import { LifeSystem } from '../../src/life';
 import { figure, Part } from '../../src/figures';
+import { attend, conversations } from '../../src/conversation';
+import type { PopulationData } from '../../src/life';
+
+describe('conversations at street level',()=>{
+  it('lights the moving horn lantern at dusk and removes its pool when the shop leaves the view',()=>{
+    const scene=new THREE.Scene(),light=new Radiance(),camera=new THREE.PerspectiveCamera(54,1,.05,30);
+    const data:PopulationData={
+      version:1,
+      paths:[{id:'bench',points:[[3,.18,-4]],closed:true},{id:'buyer',points:[[4.6,.18,-4]],closed:true}],
+      agents:['lampwright','customer'].map((kind,i)=>({
+        kind,path:i?'buyer':'bench',group:'shop',offset:0,speed:0,scale:1.04,tint:[1,1,1],yaw:i?-1.57:1.57,
+      })),
+    };
+    camera.position.set(3.4,1.4,0);
+    const life=new LifeSystem(scene,data,'balanced',camera,light);
+    const lamp=light.handLamp.value;
+    expect(lamp.w).toBe(0);
+    light.dusk.value=1;
+    life.update(0,0);
+    expect(lamp.w).toBeCloseTo(.5);
+    light.dusk.value=0;
+    light.night.value=true;
+    const heights=[];
+    for(let i=0;i<120;i++){
+      life.update(0,i*.085);
+      heights.push(lamp.y);
+      expect(lamp.w).toBeGreaterThan(.92);
+      expect(lamp.w).toBeLessThan(1.08);
+      expect(lamp.x).toBeGreaterThan(3.29);
+      expect(lamp.x).toBeLessThan(3.65);
+      expect(Math.abs(lamp.z+4)).toBeLessThan(.35);
+    }
+    expect(Math.max(...heights)-Math.min(...heights)).toBeGreaterThan(.11);
+    camera.rotation.y=Math.PI;
+    life.update(0);
+    expect(lamp.w).toBe(0);
+    camera.rotation.y=0;
+    life.update(0);
+    expect(lamp.w).toBeGreaterThan(.92);
+    life.dispose();
+    expect(lamp.w).toBe(0);
+  });
+  it('looks down from the gallery at all three road positions without speaking or nodding',()=>{
+    const watch:PopulationData['agents'][number]={
+      kind:'guard',path:'upper',yaw:Math.PI/2,offset:0,speed:0,scale:1,tint:[1,1,1],
+      watch:[[100,0,0],[150,0,15],[150,1,-15]],
+    };
+    const focus=conversations([watch],new Map([['upper',{id:'upper',points:[[20,30,0]],closed:true}]]));
+    const post=focus.get(watch)!;
+    expect(post.bearings[0].yaw).toBeCloseTo(0);
+    expect(post.bearings[0].pitch).toBeCloseTo(Math.atan2(31.61,80));
+    const seen=new Set<number>();
+    for(let i=0;i<500;i++){
+      const gaze=attend(post,i*post.duration*.01,[0,0,0,0]);
+      expect(gaze.slice(2)).toEqual([0,-1]);
+      const target=post.bearings.findIndex(b=>b.yaw===gaze[0]&&b.pitch===gaze[1]);
+      if(target>=0)seen.add(target);
+    }
+    expect(seen.size).toBe(3);
+  });
+  const people:PopulationData={
+    version:1,
+    paths:[
+      {id:'seat-a',points:[[-.2,0,0]],closed:true},
+      {id:'adult-b',points:[[.31,0,1.92]],closed:true},
+      {id:'young-c',points:[[-1.42,0,1.3]],closed:true},
+    ],
+    agents:['seat-a','adult-b','young-c'].map((path,i)=>({
+      kind:i===2?'child':'citizen',kit:i===0?'seated':undefined,group:'porch',path,speed:0,scale:i===2?.86:1,offset:0,
+      yaw:[0,Math.PI,1.7][i],tint:[1,1,1],
+    })),
+  };
+  it('alternates speakers and looks up from the seat or down to the child',()=>{
+    const groups=conversations(people.agents,new Map(people.paths.map(p=>[p.id,p])));
+    const actors=people.agents.map(a=>groups.get(a)!);
+    expect(actors).toHaveLength(3);
+    const {duration,start}=actors[0];
+    for(let i=0;i<3;i++){
+      const time=duration*(3+i+.381-start);
+      const poses=actors.map(a=>attend(a,time,[0,0,0,0]));
+      expect(poses.map(p=>p[2]>.5)).toEqual(actors.map((_,j)=>i===j));
+      if(i===1){
+        expect(poses[0][1]).toBeLessThan(-.073);
+        expect(poses[0][0]).toBeLessThan(-.186);
+      }
+      if(i===2){
+        expect(poses[0][1]).toBeGreaterThan(.073);
+        expect(poses[0][0]).toBeGreaterThan(.5);
+      }
+      for(const actor of actors){
+        const change=duration*(4+i-start);
+        const a=attend(actor,change-.0001,[0,0,0,0]);
+        const b=attend(actor,change+.0001,[0,0,0,0]);
+        for(let i=0;i<4;i++)expect(a[i]).toBeCloseTo(b[i],9);
+      }
+    }
+  });
+  it('keeps all participants when reducing the density of a crowd',()=>{
+    const scene=new THREE.Scene();
+    const life=new LifeSystem(scene,people,'low');
+    let active=0;
+    scene.traverse(mesh=>{
+      if(!(mesh instanceof THREE.InstancedMesh))return;
+      const focus=mesh.geometry.getAttribute('attention');
+      if(focus)for(let i=0;i<mesh.count;i++)if(focus.getW(i)>.5)active++;
+    });
+    expect(active).toBe(3);
+    life.dispose();
+  });
+});
 
 describe('standing inhabitants',()=>{
   // Measure the built meshes, including boots and fingertips. A correct
@@ -58,6 +172,53 @@ describe('standing inhabitants',()=>{
 });
 
 describe('instanced city life',()=>{
+  it.each([
+    ['guard','watchman','clean','bearded',2],
+    ['customer','basket','parted','silver',3],
+    ['child','child','youth','braided',4],
+  ] as const)('keeps the %s portrait and hat registered across the detail boundary',async(kind,kit,first,second,fit)=>{
+    const data=await readFile('public/assets/figures.glb');
+    const library=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+      .parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
+    const portraits=new Portraits(library.scene);
+    const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(83,1,.3,1000);
+    const paths=Array.from({length:16},(_,i)=>({id:'sentry-'+i,points:[[i%2,0,-12-i*4]],closed:false}));
+    const agents=paths.map(({id})=>({kind,kit,group:'watch',path:id,
+      speed:0,scale:1,offset:0,yaw:0,tint:[1,1,1] as [number,number,number]}));
+    const life=new LifeSystem(scene,{version:1,paths,agents},'balanced',camera,undefined,portraits);
+    const mesh=(name:string)=>scene.getObjectByName('Population_'+name) as THREE.InstancedMesh;
+    const bodies=mesh(kit),heads=['face-'+first,'face-'+second].map(mesh);
+    expect(heads.every(m=>m.count>1&&m.layers.isEnabled(5))).toBe(true);
+    const blocks=new Map<number,number>();
+    for(const z of [0,20,45,95,0]){
+      camera.position.z=z;
+      life.update(.04);
+      expect(bodies.count+mesh(kit+'_distant').count).toBe(16);
+      expect(heads[0].count+heads[1].count).toBe(bodies.count);
+      const slots=new Set<number>();
+      for(const h of heads)for(let i=0;i<h.count;i++){
+        const row=Array.from({length:bodies.count},(_,j)=>j)
+          .find(j=>bodies.instanceMatrix.array[j*16+14]===h.instanceMatrix.array[i*16+14]);
+        expect(row).toBeDefined();
+        slots.add(row!);
+        const block=h===heads[0]?fit:1;
+        expect(h.geometry.getAttribute('hatBlock').getX(i)).toBe(block);
+        expect(bodies.geometry.getAttribute('hatBlock').getX(row!)).toBe(block);
+        blocks.set(bodies.instanceMatrix.array[row!*16+14],block);
+        for(const name of ['gait','attention','costume']){
+          const x=h.geometry.getAttribute(name),y=bodies.geometry.getAttribute(name);
+          for(let k=0;k<4;k++)expect(x.getComponent(i,k)).toBe(y.getComponent(row!,k));
+        }
+      }
+      expect(slots.size).toBe(bodies.count);
+      const far=mesh(kit+'_distant');
+      for(let i=0;i<far.count;i++){
+        const depth=far.instanceMatrix.array[i*16+14];
+        if(blocks.has(depth))expect(far.geometry.getAttribute('hatBlock').getX(i)).toBe(blocks.get(depth));
+      }
+    }
+    life.dispose();
+  });
   it('shares meshes by actor kit, follows routes, reduces performance density, and disposes',()=>{
     const scene=new THREE.Scene();
     const data={version:1,paths:[

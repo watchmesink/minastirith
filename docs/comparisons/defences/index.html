@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minas Tirith · From the Great Gate to the Hallows</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:var(--foreground,CanvasText);font:14px/1.45 var(--font-sans,system-ui,sans-serif);color-scheme:light dark}
+main{max-width:1180px;margin:auto}
+button{color:inherit;font:inherit;cursor:pointer;border:none;background:none;padding:0;line-height:1.2}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ring,Highlight);outline-offset:3px}
+nav{display:flex;align-items:end;justify-content:space-between;gap:4px;margin:0 0 11px;border-bottom:1px solid var(--border,color-mix(in srgb,currentColor 20%,transparent))}
+nav button{padding:10px 0;border-bottom:2px solid transparent;opacity:.67;font-size:clamp(12px,2.7vw,15px);font-weight:550}
+nav button[aria-pressed=true]{border-bottom-color:currentColor;opacity:1}
+#screen{position:relative;overflow:hidden;border-radius:var(--radius,10px);isolation:isolate;aspect-ratio:5/3;--cut:33%}
+#screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;pointer-events:none}
+#screen:is([data-mode=split],[data-mode=fit].large) #earlier{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#screen[data-mode=fit]:not(.large){aspect-ratio:2/1}
+#screen[data-mode=fit]:not(.large) img{width:50%;pointer-events:auto;cursor:zoom-in}
+#screen[data-mode=fit]:not(.large) #later{left:50%}
+#screen[data-mode=fit].large{aspect-ratio:1;max-width:624px;margin:auto}
+#screen:is([data-mode=one],[data-sheet]) :is(#earlier,.tag),
+#screen:not([data-mode=split],[data-mode=fit].large) :is(#bar,#slider){display:none}
+#screen[data-mode=section]{aspect-ratio:4410/1780}
+#screen[data-mode=plan]{aspect-ratio:3456/2340}
+#screen[data-mode=hallows]{aspect-ratio:3880/3180}
+#screen[data-mode=portraits]{aspect-ratio:4/3}
+#screen[data-sheet] #later{cursor:zoom-in;pointer-events:auto}
+#screen[data-sheet].large{aspect-ratio:auto;max-height:68vh;overflow:auto;overscroll-behavior:contain}
+#screen[data-sheet].large #later{position:static;display:block;width:1780px;height:auto;cursor:zoom-out}
+#caption button[hidden]{display:none}
+#enlarge{font-size:20px}
+#bar{pointer-events:none;position:absolute;top:0;bottom:0;left:var(--cut);width:2px;background:#fff;box-shadow:0 0 7px #0005;transform:translateX(-1px)}
+#bar svg{position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 5px #0005)}
+#slider{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y;appearance:none}
+#slider::-webkit-slider-thumb{appearance:none;width:1px}
+#slider::-moz-range-thumb{width:1px;border:0}
+#slider:focus-visible+#bar svg{outline:3px solid var(--ring,Highlight);outline-offset:2px;border-radius:50%}
+.tag{position:absolute;top:10px;left:10px;color:white;background:#101519c7;border-radius:5px;font-weight:550;font-size:12px;padding:4px 9px;pointer-events:none}
+#newLabel{left:auto;right:10px}
+#caption{display:flex;gap:10px;align-items:center;margin:10px 0}
+#title{flex:1;font-size:clamp(14px,2.65vw,18px);font-weight:600;letter-spacing:-.02em}
+#caption button{flex:0 0 32px;width:32px;height:32px;border:1px solid var(--border,color-mix(in srgb,currentColor 24%,transparent));border-radius:50%;display:grid;place-items:center}
+#caption button svg{width:17px}
+#position,#hint{color:var(--muted-foreground,color-mix(in srgb,currentColor 70%,transparent));font-size:12px}
+#position{font-variant-numeric:tabular-nums}
+#reading{margin:-3px 0 15px;max-width:79ch;line-height:1.55;font-size:clamp(13px,2vw,15px)}
+#source{font-weight:600;margin-right:.65em;white-space:nowrap}
+#thumbs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:2px}
+#thumbs button{position:relative;min-width:0;border-radius:5px;aspect-ratio:1.56;opacity:.72}
+#thumbs button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+#thumbs button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:2px;opacity:1}
+#thumbs button:hover,nav button:hover{opacity:1}
+footer{display:flex;align-items:baseline;gap:12px;margin:10px 0 2px;flex-wrap:wrap}
+#hint{flex:1 1 270px;margin:0}
+footer a{font-size:13px;font-weight:600;color:inherit;text-underline-offset:3px}
+@media(max-width:520px){#thumbs button{aspect-ratio:1}#caption{gap:7px}.tag{top:7px;left:7px;font-size:11px;padding:3px 6px}#newLabel{right:7px}#bar svg{width:30px}#position{font-size:11px}}
+@media(max-width:455px){
+  nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;border:0}
+  nav button{font-size:13px;border-bottom-color:color-mix(in srgb,currentColor 15%,transparent)}
+  #thumbs:has(button:nth-child(9)){grid-auto-flow:row;grid-template-columns:repeat(5,1fr)}
+  #thumbs:has(button:nth-child(9)) button{aspect-ratio:1.75}
+  #thumbs:has(button:nth-child(11)){grid-template-columns:repeat(6,1fr)}
+  #thumbs:has(button:nth-child(11)) button{aspect-ratio:1.46}
+}
+</style>
+</head>
+<body>
+<main>
+<nav></nav>
+<div id="screen" data-mode="split">
+  <img id="later" alt=""><img id="earlier" alt="">
+  <input id="slider" type="range" min="0" max="100" step="1" value="33">
+  <span id="bar"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#fff"/><path d="M14.5 13l-5 5 5 5m7-10 5 5-5 5" fill="none" stroke="#1B2229" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+  <span class="tag" id="oldLabel"></span><span class="tag" id="newLabel"></span>
+</div>
+<div id="caption">
+  <span id="title" aria-live="polite"></span><span id="position"></span>
+  <button id="enlarge" aria-controls="screen" hidden>+</button>
+  <button id="prev"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+  <button id="next"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+</div>
+<p id="reading"><span id="source"></span><span id="note"></span></p>
+<div id="thumbs"></div>
+<footer><p id="hint"></p><a id="visit" hidden></a><a id="tour" hidden></a></footer>
+</main>
+<script>
+const groups=[
+  ['Defences','Укрепления',[
+    ['bastions','The flanking bastions','Бастионы у Великих ворот'],
+    ['gate-plan','The gate in plan and elevation','План и фасад Великих ворот','plan'],
+    ['gate','The City Wall and the iron gates','Городская стена и железные створки'],
+    ['gate-gallery','Stairs to the gate towers','Лестницы на привратные башни'],
+    ['bastion-watch','The lookout over the road','Караул над дорогой'],
+    ['second-gate','The landing at the Second Gate','Площадка у вторых ворот'],
+    ['tower-passage','A vaulted passage through the tower','Сводчатый проход в башне']
+  ]],
+  ['Hill and Hallows','Гора и Рат Динен',[
+    ['western-ramparts','The shoulder of Mindolluin','Плечо Миндоллуина'],
+    ['outthrust','The Hill of Guard and the high glens','Холм Стражи и горные долины'],
+    ['shoulder','The cliffs behind the city','Утёсы позади города'],
+    ['mindolluin-section','Through the hill, west to east','Холм Стражи в разрезе','section'],
+    ['hallows-plan','Rath Dínen and the House of the Stewards','План Рат Динен и разрез Дома Наместников','hallows'],
+    ['fen-hollen','From the sixth circle to the Hallows','Спуск с шестого яруса'],
+    ['silent-way','Balusters and carved figures','Балясины и каменные фигуры'],
+    ['hallows','Rath Dínen, the Silent Street','Рат Динен, Улица Молчания'],
+    ['stewards-porch','The porch of the House of the Stewards','Портик Дома Наместников'],
+    ['stewards','Beneath the dome','Под куполом Дома Наместников','one'],
+    ['effigies','Folded hands and stone pillows','Сложенные руки и каменные изголовья','one']
+  ]],
+  ['Street life','Жизнь улиц',[
+    ['inhabitants','Nine faces of the city','Девять лиц города','portraits'],
+    ['lamp-shop','The lampwright’s counter','В лавке фонарщика'],
+    ['lamp-shop-night','A light in the lampwright’s hand','Огонь в руке фонарщика'],
+    ['windlass','A bucket, crank and rope','Ворот и ведро'],
+    ['well','The market well','Колодец у рынка'],
+    ['stalls','Baskets and market stalls','Покупатели у прилавков'],
+    ['playing-green','Ball game at the Old Guesthouse','Игра у Старого гостевого дома'],
+    ['gate-porter','Night watch at Fen Hollen','Привратник у Фен Холлен']
+  ]],
+  ['Headwear','Головные уборы',[
+    ['guard-c-front','City guard · rim and chin strap','Стражник · обод и ремешок'],
+    ['guard-c-bow','City guard · lowering the head','Стражник · наклон головы'],
+    ['citadel-b-side','Citadel · the roots of the wings','Цитадель · крепление крыльев'],
+    ['child-x-side','Child · cap over a plait','Детская шапка поверх косы'],
+    ['child-youth-side','Child · cap over short hair','Детская шапка на короткой стрижке'],
+    ['basket-x-front','Shopper · linen over the hairline','Льняное покрывало у линии волос'],
+    ['basket-silver-nod','Shopper · the fall of the veil','Покрывало при наклоне головы'],
+    ['merchant-b-rear','Merchant · gathered cloth','Торговец · складки над околышем'],
+    ['farmer-c-side','Field worker · the woven brim','Земледелец · плетёные поля']
+  ]]
+];
+const language=new URLSearchParams(location.search).get('lang')||navigator.language;
+const ru=language.toLowerCase().startsWith('ru'),say=(en,ruText)=>ru?ruText:en;
+// References are book and chapter of The Return of the King. Unmarked
+// details describe the particular reconstruction shown in the viewer.
+const notes={
+  bastions:['V.4',
+    'Tolkien places towers and bastions at the gate. Here each bastion projects 18.4 m from the wall so that both posts can see the approach.',
+    'У Толкиена ворота защищают башни и бастионы. В модели бастионы выступают за стену на 18,4 м. С обоих видна дорога к воротам.'],
+  'gate-plan':['',
+    'The green lines end at closed tower doors. The red arrows climb from the gallery to the roofs. Each flight has 24 steps.',
+    'Зелёные линии кончаются у закрытых дверей башен. Бордовые стрелки ведут с галереи на крыши. В каждом марше 24 ступени.'],
+  gate:['V.4',
+    'The outer face of the City Wall is dark and smooth. The iron and steel leaves of the Great Gate roll back on steel posts.',
+    'Снаружи первая стена тёмная и гладкая. Створки Великих ворот из железа и стали опираются на стальные столбы.'],
+  'gate-gallery':['',
+    'The flights climb in opposite directions. A clear strip between them lets the guards cross the gallery without climbing either stair.',
+    'Лестницы поднимаются в противоположных направлениях. Между ними оставлен проход для караула вдоль всей галереи.'],
+  'bastion-watch':['',
+    'From the post a standing guard sees the centre of the road through the gap. Crouching half a metre lower puts the stone breastwork in the way.',
+    'Стоя у зубца, стражник видит середину дороги. Если он пригнётся на полметра, каменный бруствер закроет обзор.'],
+  'second-gate':['V.1',
+    'The Second Gate faces south-east. In this reconstruction the parapet turns towards its tower to guard the edge of the landing.',
+    'Вторые ворота обращены на юго-восток. В модели парапет заворачивает к башне и прикрывает край площадки над нижней улицей.'],
+  'tower-passage':['',
+    'The wall walk passes through the tower. Patrols turn towards the vault and regain their line beyond it. The passage is 2.64 m wide.',
+    'Боевой ход проходит сквозь башню. Дозор смещается к своду, проходит через проём шириной 2,64 м и возвращается на прежнюю линию.'],
+  'western-ramparts':['V.1',
+    'The shoulder meets the city at the height of the fifth wall. Here the two ramparts end on separate ledges of the mountain.',
+    'Плечо горы соединяется с городом на высоте пятой стены. В модели две стены некрополя доходят до разных уступов скалы.'],
+  outthrust:['V.1',
+    'The Hill of Guard projects from Mindolluin. Five high basins give the dark valleys beneath the snowy summit their shape in this model.',
+    'Холм Стражи выдаётся вперёд от Миндоллуина. Чтобы передать тёмные долины под снежной вершиной, в модели сделаны пять горных котловин.'],
+  shoulder:['',
+    'Hard beds form projecting ledges. Channels run down between them and loose rock gathers where the slope eases.',
+    'Прочные пласты образуют выступы. Между ними вода прорезает ложбины. На более пологих участках скапливается осыпь.'],
+  'mindolluin-section':['V.1',
+    'West is on the left. The court is 700 feet above the Great Gate. The cut reveals five road tunnels and the separate final climb.',
+    'Запад слева. Двор Цитадели на 700 футов выше Великих ворот. В разрезе видны пять тоннелей и отдельный последний подъём.'],
+  'hallows-plan':['V.1, V.4, V.7',
+    'The green line follows the descent from Fen Hollen. The rust line marks the Silent Street. The vacant table lies to the right of the entrance.',
+    'Зелёным показан спуск от Фен Холлен, рыжим — Улица Молчания. На плане Дома Наместников справа от входа отмечено свободное ложе.'],
+  'fen-hollen':['V.4, V.7',
+    'The descent begins at Fen Hollen in the sixth wall. The second closed gate at the bottom comes from the earlier model.',
+    'Спуск начинается у Фен Холлен в шестой стене. Вторые закрытые ворота внизу перенесены из прежней модели. В тексте они не указаны.'],
+  'silent-way':['V.4, V.7',
+    'A steep winding road leads past pillars, balusters and statues. The four bends and the positions of the stone figures are inferred.',
+    'Крутая дорога петляет между столбами, балюстрадами и изваяниями. Четыре поворота и места для статуй выбраны при реконструкции.'],
+  hallows:['V.4, V.7',
+    'Pale domes stand along the Silent Street. In this arrangement six smaller tombs precede the Houses of the Kings and Stewards.',
+    'Вдоль Улицы Молчания стоят светлые купола. Здесь шесть малых усыпальниц ведут к Дому Королей и Дому Наместников.'],
+  'stewards-porch':['V.7',
+    'Stone steps rise to the porch. The number of steps and the order of the columns are reconstructed. The open door gives a view down the aisle.',
+    'К портику поднимаются каменные ступени. Их число и форму колонн выбрали для модели. Сквозь открытую дверь виден проход между двумя рядами надгробий.'],
+  stewards:['V.4, V.7',
+    'A great dome covers the House of the Stewards. In the model sixteen high windows light the marble tables from above.',
+    'Дом Наместников накрыт большим куполом. В модели свет падает на мраморные ложа из шестнадцати окон в барабане купола.'],
+  effigies:['V.4',
+    'The figures lie on stone pillows with their hands folded. A table near the door stands empty. The carved faces are anonymous.',
+    'Фигуры лежат со сложенными руками, головы покоятся на каменных подушках. У двери оставлено свободное ложе. Лица вымышлены.'],
+  inhabitants:['',
+    'Each portrait has measured eye and lip positions. Head shape, gait and colouring vary between people who share a portrait.',
+    'Для каждого лица отдельно размечены глаза и линия губ. У жителей с одним исходным лицом различаются черты, походка и оттенки кожи и волос.'],
+  'lamp-shop':['V.1',
+    'Lampwrights’ Street takes its name from the trade. The shop and the encounter at the counter are imagined.',
+    'Улица фонарщиков названа в честь ремесла. Лавка и встреча у прилавка придуманы для модели.'],
+  'lamp-shop-night':['',
+    'The light source moves with the wick. The brass hood screens the light above, and the spot on the counter swings with the lantern.',
+    'Источник света движется вместе с фитилём. Латунный колпак заслоняет свет сверху, а по прилавку вслед за фонарём качается световое пятно.'],
+  windlass:['',
+    'The handle drives the spindle. As the rope winds onto it, the bucket rises by the length of rope taken up.',
+    'За рукоятью вращается вал. На него наматывается верёвка, и ведро поднимается ровно на длину намотанного участка.'],
+  well:['',
+    'Two steps bring the water drawer within reach of the handle. The rope hangs inside the rim and the bucket descends into the water.',
+    'По двум ступеням можно подняться к рукояти ворота. Верёвка проходит внутри каменного обода, ведро погружается в воду.'],
+  stalls:['',
+    'Look at the wicker handles and wrists. The baskets swing as their owners walk, and the fruit moves with the basket.',
+    'Посмотрите на кисти рук и дужки корзин. Корзины раскачиваются при ходьбе, фрукты движутся вместе с ними.'],
+  'playing-green':['V.1',
+    'Children play between the wings of the Old Guesthouse. The ball game is imagined. The two onlookers follow the same ball from different heights.',
+    'Между крыльями Старого гостевого дома играют дети. Игра в мяч придумана для этой сцены. Двое зрителей следят за полётом с разной высоты.'],
+  'gate-porter':['V.4, V.7',
+    'A porter guards the closed door at Fen Hollen. Here a recessed seat and a lamp beside the door mark his post.',
+    'У закрытой двери Фен Холлен дежурит привратник. В модели ему отвели место в нише у двери и поставили рядом фонарь.'],
+  'guard-c-front':['',
+    'The cheek pieces now follow the temples. The narrower helmet has a raised brow and a shallower back.',
+    'Нащёчники прилегают к вискам. Для узкой головы передний край шлема приподнят, а затылочная часть укорочена.'],
+  'guard-c-bow':['',
+    'The leather strap follows the jaw when the guard looks down. The rim stays above the eyes.',
+    'Когда стражник опускает голову, кожаный ремень следует за подбородком. Край шлема остаётся выше глаз.'],
+  'citadel-b-side':['V.1',
+    'The Citadel guards wear high helms with white seabird wings. Here the carved wings rise from the cheek hinges.',
+    'Шлемы стражи Цитадели украшены белыми крыльями морских птиц. В модели резные крылья закреплены над шарнирами нащёчников.'],
+  'child-x-side':['',
+    'The plait lies flat under the cap. The lower edge follows the curve of the hair and lifts above the ears.',
+    'Коса уложена под шапкой. Нижний край огибает волосы на затылке и приподнимается над ушами.'],
+  'child-youth-side':['',
+    'Short hair leaves less volume behind the ears. The back panels come in by up to 16 mm before scaling to the wearer.',
+    'Для короткой стрижки шапку сделали плотнее. На выкройке у затылка убрали до 16 мм лишней ткани.'],
+  'basket-x-front':['',
+    'An inner coif keeps the linen over the hairline. The band turns with the head while the hem rests on the shoulders.',
+    'Под покрывалом появился чепец. Верхняя тесьма поворачивается вместе с головой, а нижний край лежит на плечах.'],
+  'basket-silver-nod':['',
+    'In the first fitting a lock of hair shows through the linen. Extra width at the jaw lets the cloth turn with the hair while the hem stays in place.',
+    'При первой примерке прядь прошла сквозь ткань у щеки. Теперь у челюсти больше места. Ткань поворачивается вместе с волосами, а край остаётся на плечах.'],
+  'merchant-b-rear':['',
+    'The merchant’s cap gathers on one side. The band now wraps closely around the back of the head.',
+    'Ткань шапки торговца собрана с одной стороны. Околыш теперь плотно облегает затылок.'],
+  'farmer-c-side':['',
+    'An inner band holds the straw crown above the brow. Two courses of braid bind the outer edge of the brim.',
+    'Внутренняя лента удерживает соломенную шляпу над бровями. По краю полей идут два ряда плетёной тесьмы.']
+};
+document.documentElement.lang=ru?'ru':'en';
+document.title=say('Minas Tirith · From the Great Gate to the Hallows','Минас-Тирит · От Великих ворот до Рат Динен');
+const byId=id=>document.getElementById(id);
+const nav=document.querySelector('nav'),screenBox=byId('screen'),slider=byId('slider'),thumbs=byId('thumbs');
+// The standalone build embeds the studies once. The viewer sits next
+// to it in the offline folder, or at the root of the development site.
+const packaged=null;
+const source=name=>packaged?packaged.photos[name]:name+'.webp';
+const picture=id=>ru&&['mindolluin-section','gate-plan','hallows-plan'].includes(id)?id+'-ru':id;
+const local=location.protocol==='file:';
+const viewer=document.body.dataset.viewer??(local?'../../../dist/Minas-Tirith.html':'../../../');
+const city=packaged?(local||!packaged.city?packaged.city:'./'):viewer;
+if(city){
+  const tour=byId('tour');
+  tour.href=city+'?tour=defences';
+  tour.textContent=say('Play the tour','Смотреть маршрут в 3D');
+  tour.hidden=false;
+}
+const sunrise=new Set(['bastions','gate-gallery','bastion-watch','outthrust','silent-way','stewards-porch','stewards','lamp-shop']);
+let group=0,index=0;
+const titleOf=entry=>say(entry[1],entry[2]);
+const select=(list,i)=>[...list.children].forEach((el,k)=>el.setAttribute('aria-pressed',String(i===k)));
+const enlarge=byId('enlarge');
+function magnify(on){
+  const fits=screenBox.dataset.mode==='fit';
+  screenBox.classList.toggle('large',on);
+  screenBox.scrollLeft=0;
+  screenBox.scrollTop=0;
+  enlarge.textContent=on?'−':'+';
+  enlarge.setAttribute('aria-expanded',String(on));
+  enlarge.setAttribute('aria-label',fits?
+    (on?say('Show side by side','Показать рядом'):say('Compare with slider','Сравнить с разделителем')):
+    (on?say('Fit to screen','Показать целиком'):say('Enlarge image','Увеличить изображение')));
+  if(on&&!fits)screenBox.tabIndex=0;
+  else screenBox.removeAttribute('tabindex');
+  if(fits){
+    byId('hint').textContent=on?say('Drag the divider. Press − to see both fittings.','Потяните разделитель. Нажмите −, чтобы увидеть оба снимка.'):
+      say('First and final fitting on the same wearer. Tap to compare with the slider.','Один человек до и после подгонки. Нажмите на снимок для сравнения с разделителем.');
+    split();
+  }
+}
+enlarge.onclick=()=>magnify(!screenBox.classList.contains('large'));
+byId('earlier').onclick=()=>magnify(true);
+byId('later').onclick=event=>{
+  if(screenBox.dataset.mode==='fit')return magnify(true);
+  const image=event.currentTarget;
+  const x=event.offsetX/image.clientWidth,y=event.offsetY/image.clientHeight;
+  enlarge.click();
+  if(screenBox.classList.contains('large')){
+    screenBox.scrollLeft=x*image.clientWidth-screenBox.clientWidth/2;
+    screenBox.scrollTop=y*image.clientHeight-screenBox.clientHeight/2;
+  }
+};
+function split(){
+  screenBox.style.setProperty('--cut',slider.value+'%');
+  const percent=Number(slider.value);
+  slider.setAttribute('aria-valuetext',say(percent+'% earlier',percent+'% прежнего вида'));
+  const paired=screenBox.matches('[data-mode=split],[data-mode=fit].large');
+  byId('oldLabel').hidden=paired&&percent<18;
+  byId('newLabel').hidden=paired&&percent>78;
+}
+function show(next){
+  const frames=groups[group][2],fits=group===3;
+  index=(next+frames.length)%frames.length;
+  const entry=frames[index],id=entry[0],mode=fits?'fit':entry[3]||'split';
+  const visit=byId('visit');
+  const sheet=['section','portraits','plan','hallows'].includes(mode);
+  screenBox.dataset.mode=mode;
+  screenBox.toggleAttribute('data-sheet',sheet);
+  magnify(false);
+  enlarge.hidden=!(sheet||fits);
+  visit.hidden=fits||sheet||!city;
+  if(visit.hidden)visit.removeAttribute('href');
+  else{
+    const light=id==='gate-porter'||id.endsWith('-night')?'night':sunrise.has(id)?'morning':'daylight';
+    visit.href=city+'?view='+id.replace(/-night$/,'')+'&light='+light;
+    visit.textContent=say('Visit in 3D','Открыть в 3D');
+  }
+  if(city&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+  const after=fits?'fitting-'+id:id,before=fits?'fitting-before-'+id:'before-'+id;
+  const old=byId('earlier'),recent=byId('later');
+  recent.src=source(picture(after));
+  recent.alt=titleOf(entry)+say(', current',', сейчас');
+  if(mode==='one'||sheet)old.removeAttribute('src');else old.src=source(before);
+  old.alt=titleOf(entry)+say(', earlier',', раньше');
+  byId('oldLabel').textContent=say('Before','До');
+  byId('newLabel').textContent=say('After','После');
+  byId('title').textContent=titleOf(entry);
+  const [chapter,en,translation]=notes[id];
+  const sourceLabel=byId('source');
+  sourceLabel.hidden=!chapter;
+  sourceLabel.textContent=chapter?say('The Return of the King','«Возвращение короля»')+' · '+chapter:'';
+  byId('note').textContent=say(en,translation);
+  byId('position').textContent=(index+1)+' / '+frames.length;
+  if(!fits)byId('hint').textContent=
+    mode==='portraits'?say('Nine portrait studies in the same daylight. Tap a face to enlarge it.','Девять портретов при одинаковом дневном освещении. Нажмите на лицо, чтобы увеличить его.'):
+    mode==='section'?say('The dashed line follows the descent from Fen Hollen. Tap the drawing to enlarge it.','Пунктиром показан спуск от Фен Холлен. Нажмите на разрез, чтобы увидеть детали.'):
+    mode==='plan'?say('North is on the right. Tap the plan to see the stairs and the lines of sight.','Север справа. Нажмите на план, чтобы рассмотреть лестницы и линии обзора.'):
+    mode==='hallows'?say('North is at the top. Tap the drawing to inspect the two rows under the dome.','Север вверху. Нажмите на чертёж, чтобы рассмотреть зал под куполом.'):
+    mode==='one'?say('New interior. There is no earlier view inside the dome.','Новый интерьер. В прежней модели под куполом не было доступного зала.'):
+    say('Drag the divider to compare the same camera, lighting and moment.','Потяните разделитель. Камера, освещение и момент съёмки совпадают.');
+  select(thumbs,index);
+  slider.value='33';
+  split();
+}
+function choose(next,initial=0){
+  group=next;select(nav,group);
+  thumbs.replaceChildren();
+  groups[group][2].forEach((entry,k)=>{
+    const button=document.createElement('button'),img=new Image();
+    button.title=titleOf(entry);
+    button.setAttribute('aria-label',button.title);
+    img.alt='';img.src=source((group===3?'fitting-':'')+picture(entry[0]));
+    button.append(img);
+    button.onclick=()=>show(k);
+    thumbs.append(button);
+  });
+  show(initial);
+}
+nav.setAttribute('aria-label',say('Subjects','Разделы'));
+groups.forEach(([en,russian],k)=>{
+  const button=document.createElement('button');
+  button.textContent=say(en,russian);
+  button.onclick=()=>choose(k);
+  nav.append(button);
+});
+slider.setAttribute('aria-label',say('Earlier image width','Ширина исходного снимка'));
+slider.addEventListener('input',split);
+byId('prev').setAttribute('aria-label',say('Previous image','Предыдущий кадр'));
+byId('next').setAttribute('aria-label',say('Next image','Следующий кадр'));
+byId('prev').onclick=()=>show(index-1);
+byId('next').onclick=()=>show(index+1);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&screenBox.classList.contains('large')){
+    magnify(false);enlarge.focus({preventScroll:true});return;
+  }
+  if(e.target===slider||e.target===screenBox||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();show(index+(e.key==='ArrowRight'?1:-1));
+    if(thumbs.contains(e.target))thumbs.children[index].focus();
+  }
+});
+function fromLink(){
+  const name=location.hash.slice(1);
+  const i=groups.findIndex(g=>g[2].some(entry=>entry[0]===name));
+  if(i<0)choose(0);
+  else choose(i,groups[i][2].findIndex(entry=>entry[0]===name));
+}
+window.addEventListener('hashchange',fromLink);
+fromLink();
+</script>
+</body>
+</html>

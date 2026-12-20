@@ -8,6 +8,7 @@ import type { Quality } from '../types';
 export const floorLevel=213.36+.91*.8;
 export const hallLayer=8;
 const summit=new THREE.Vector3().fromArray(chamber.centre);
+const stewards=new THREE.Vector3(-393,155.12,18);
 export function inHall(p:THREE.Vector3):boolean {
   return p.y>floorLevel+.035&&p.y<235.1&&p.x> -42.4&&p.x<5.4&&Math.abs(p.z)<17.45;
 }
@@ -20,37 +21,38 @@ export class HallProbe {
   private camera?:THREE.CubeCamera;
   private revision=-1;
   private preset='';
-  private atSummit=false;
+  private room='';
   constructor(private type:THREE.TextureDataType){}
   render(device:THREE.WebGLRenderer,scene:THREE.Scene,eye:THREE.Camera,air:Atmosphere,quality:Quality):void {
     const l=air.light;
-    // The upper room and nave never overlap. Reuse a single cube, but
-    // recapture it when the camera passes from one room to the other.
+    // Reuse a single cube. The three interiors never share a viewpoint.
     const above=eye.position.distanceToSquared(summit)<12*12;
-    if(quality==='low'||!above&&!inHall(eye.position)){
-      l.hallLit.value=l.summitLit.value=false;l.hallMap.value=null;
-      if(this.camera&&(quality==='low'||eye.position.distanceToSquared(l.hallCentre.value)>138*138))this.dispose();
+    const tomb=eye.position.distanceToSquared(stewards)<32*32;
+    if(quality==='low'||!above&&!tomb&&!inHall(eye.position)){
+      l.hallLit.value=l.summitLit.value=l.stewardsLit.value=false;l.hallMap.value=null;
+      if(this.camera&&(quality==='low'||eye.position.distanceToSquared(this.camera.position)>138*138))this.dispose();
       return;
     }
+    const room=above?'Light beneath the summit':tomb?'House of the Stewards':'Tower Hall interior';
     const size=above?(quality==='high'?512:320):quality==='high'?384:256;
-    if(this.camera?.renderTarget.width!==size){
+    if(this.camera?.renderTarget.width!==size||room!==this.room){
       this.dispose();
       const target=new THREE.WebGLCubeRenderTarget(size,{
         type:this.type,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,
       });
-      target.texture.name=above?'Light beneath the summit':'Tower Hall interior';
+      target.texture.name=room;
       this.camera=new THREE.CubeCamera(above?.036:.15,above?370:65,target);
-      this.camera.position.copy(above?summit:l.hallCentre.value);
+      this.camera.position.copy(above?summit:tomb?stewards:l.hallCentre.value);
       this.camera.layers.set(hallLayer);
+      this.room=room;
     }
-    if(this.revision!==air.hallRevision||this.preset!==air.preset||above!==this.atSummit){
-      l.hallMap.value=null;l.hallLit.value=l.summitLit.value=false;
-      this.atSummit=above;
+    if(this.revision!==air.hallRevision||this.preset!==air.preset){
+      l.hallMap.value=null;l.hallLit.value=l.summitLit.value=l.stewardsLit.value=false;
       this.camera.update(device,scene);
       this.revision=air.hallRevision;this.preset=air.preset;
     }
     l.hallMap.value=this.camera.renderTarget.texture;
-    l.hallLit.value=!above;l.summitLit.value=above;
+    l.hallLit.value=!above&&!tomb;l.summitLit.value=above;l.stewardsLit.value=tomb;
   }
   dispose():void {
     this.camera?.renderTarget.dispose();
@@ -61,7 +63,7 @@ export class HallProbe {
 export const probeSampling=/* glsl */ `
 uniform highp samplerCube hallMap;
 uniform vec3 hallCentre;
-uniform bool hallLit, summitLit;
+uniform bool hallLit, summitLit, stewardsLit;
 const vec3 anorCentre=vec3(${chamber.centre.map(v=>v.toFixed(5)).join(',')});
 const float anorRadius=${chamber.radius};
 vec3 topReflection(vec3 p,vec3 r,float lod,vec3 sky){
@@ -80,6 +82,20 @@ vec3 topReflection(vec3 p,vec3 r,float lod,vec3 sky){
 vec3 naveReflection(vec3 p,vec3 r,float lod,vec3 sky){
   if(p.y>290.17&&p.y<297.1&&distance(p.xz,anorCentre.xz)<2.15)
     return topReflection(p,r,lod,sky);
+  float inside=stewardsInterior(p);
+  if(inside>0.){
+    // Intersect the actual room bounds before looking up the cube. Use a
+    // diffuse fallback while capturing the room and on low memory devices.
+    vec3 fill=vec3(.056,.05,.043)*fillTint;
+    if(stewardsLit){
+      vec3 here=p-vec3(-393.,155.12,18.);
+      vec3 bounds=vec3(6.96,r.y<0.?3.442:11.81,5.96);
+      vec3 t=(bounds-sign(r)*here)/max(abs(r),vec3(.00001));
+      vec3 hit=here+max(0.,min(min(t.x,t.y),t.z))*r;
+      fill=textureLod(hallMap,hit,lod+1.23).rgb;
+    }
+    return mix(sky,fill,inside);
+  }
   vec3 h=p-hallCentre;
   if(any(greaterThan(abs(h),vec3(23.,11.85,17.34))))return sky;
   // During capture and in the lightest preset the room encloses the

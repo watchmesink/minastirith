@@ -5,11 +5,13 @@ import { Vector3 } from 'three';
 import { CollisionWorld } from '../../src/collision';
 import { preparePath, travel, type PopulationPath } from '../../src/population-path';
 import { BenchmarkFlight } from '../../src/benchmark';
-import { compose, sequence } from '../../src/tour';
+import { compose, defences, sequence } from '../../src/tour';
 import { address, houseId, houseView, plots, plan } from '../../src/districts';
 import { cutwaterAxes } from '../../src/renderer/cutwaters';
 import { riverCentre } from '../../src/geography';
 import { chamberOrbit, frameView } from '../../src/camera-path';
+import { staff } from '../../src/watchman';
+import type { PopulationData } from '../../src/life';
 
 const manifest=JSON.parse(readFileSync('public/scene-manifest.json','utf8'));
 const decoded=gunzipSync(readFileSync('public/assets/collision-index.bin.gz'));
@@ -138,10 +140,12 @@ describe('exported city collision',()=>{
       }
     }
   });
-  it('supports all 27 patrols at paving height along the seven curtain walls',()=>{
+  it('supports continuous two-way patrols through the towers of the seven curtain walls',()=>{
     const data=JSON.parse(readFileSync('public/population.json','utf8'));
     const patrols=data.paths.filter((p:{id:string})=>p.id.startsWith('wall-patrol-'));
-    expect(patrols).toHaveLength(27);
+    // Two flanks, three stretches per middle ring, two on the sixth,
+    // then six intervals between the towers of the Citadel.
+    expect(patrols).toHaveLength(2+4*3+2+6);
     const body=new CollisionWorld(manifest.bounds,.298);
     body.loadIndex(index);
     const p=new Vector3(),a=new Vector3(),b=new Vector3();
@@ -171,6 +175,80 @@ describe('exported city collision',()=>{
     }
     expect(count).toBeGreaterThan(60000);
   },25000);
+  it('crosses all ten round towers and both bastion throats at full camera clearance',()=>{
+    const sweep=(from:Vector3,to:Vector3)=>{
+      for(const [a,b] of [[from,to],[to,from]]){
+        const p=a.clone();
+        expect(world.intersects(p),String(p.toArray())).toBe(false);
+        expect(world.move(p,b.clone().sub(p)),String(p.toArray())).toBe(false);
+        expect(p.distanceTo(b)).toBeLessThan(.001);
+      }
+    };
+    for(const level of manifest.levels.slice(1,6))for(const angle of [.52,2.02]){
+      const a=-Math.sign(level.gateAngle)*angle;
+      const r=level.radius-1.78;
+      const at=(x:number)=>new Vector3(r*Math.cos(a)+x*Math.sin(a),level.height+9.18+1.54,
+                                       r*Math.sin(a)-x*Math.cos(a));
+      sweep(at(-5.4),at(5.4));
+    }
+    for(const sign of [-1,1]){
+      const r=manifest.levels[0].radius,a=sign*35.25/r;
+      const at=(z:number)=>new Vector3((r+z)*Math.cos(a),16.28+1.56,(r+z)*Math.sin(a));
+      sweep(at(-2.39),at(15));
+    }
+  });
+  it('gives each new guard solid footing and a view down the approach',()=>{
+    const data=JSON.parse(readFileSync('public/population.json','utf8'));
+    const posts=data.paths.filter((p:{id:string})=>/^(bastion|gate-[2-6])-watch-/.test(p.id));
+    expect(posts).toHaveLength(12);
+    const guard=new CollisionWorld(manifest.bounds,.31);
+    guard.loadIndex(index);
+    for(const {id,points:[[x,y,z]]} of posts){
+      for(const h of [.33,.85,1.32,1.69])
+        expect(guard.intersects(new Vector3(x,y+h,z)),id).toBe(false);
+      const eye=new Vector3(x,y+1.68,z);
+      // The line-of-sight query omits its final 65 mm to let a marker
+      // sit on a wall. Cross the deck by more than that tolerance.
+      expect(world.occluded(eye,eye.clone().setY(y-.1)),id).toBe(true);
+      if(id.startsWith('bastion')){
+        for(const target of [340,342,344]){
+          const cart=new Vector3(target,1.26,0);
+          expect(world.occluded(eye,cart),id+' '+target).toBe(false);
+          expect(world.occluded(eye.clone().setY(y+1.17),cart),id).toBe(true);
+        }
+      }else{
+        const ramp=manifest.routes.ramps[Number(id.split('-')[1])-2];
+        expect(world.occluded(eye,new Vector3().fromArray(ramp.landing).setY(y+1.4)),id).toBe(false);
+      }
+    }
+  });
+  it('plants the spear of each sentry on stone clear of merlons and copings',()=>{
+    const data:PopulationData=JSON.parse(readFileSync('public/population.json','utf8'));
+    const posts=data.agents.filter(a=>a.kit==='watchman');
+    expect(posts).toHaveLength(18);
+    const probe=new CollisionWorld(manifest.bounds,.051);
+    probe.loadIndex(index);
+    for(const a of posts){
+      const [x,y,z]=data.paths.find(p=>p.id===a.path)!.points[0];
+      if(a.watch){
+        const eye=new Vector3(x,y+1.61*a.scale,z);
+        for(const target of a.watch)
+          expect.soft(world.occluded(eye,new Vector3(...target)),a.path+' looking at '+target).toBe(false);
+      }
+      const c=Math.cos(a.yaw!),s=Math.sin(a.yaw!);
+      const p=new Vector3(x+a.scale*(c*staff[0]+s*staff[1]),y,z+a.scale*(c*staff[1]-s*staff[0]));
+      // Include the ray query's 65 mm end offset in both directions.
+      const point=(h:number)=>p.clone().setY(y+h);
+      expect.soft(world.occluded(point(.13),point(-.086)),a.path+' support').toBe(true);
+      expect.soft(world.occluded(point(.13),point(-.044)),a.path+' foot').toBe(false);
+      for(let h=.082;h<2.1*a.scale;h+=.02){
+        if(probe.intersects(point(h))){
+          expect.soft(false,a.path+' obstructed at '+h).toBe(true);
+          break;
+        }
+      }
+    }
+  });
   it('clears steps, towers and the cloister on all four changes of post in the Citadel',()=>{
     const data=JSON.parse(readFileSync('public/population.json','utf8'));
     const routes=data.paths.filter((p:{id:string})=>p.id.startsWith('citadel-guard-round-'));
@@ -455,7 +533,7 @@ describe('exported city collision',()=>{
 
   it('keeps the whole camera sphere clear on every guided approach',()=>{
     const p=new Vector3(),bad=new Set<string>();
-    for(const shot of sequence){
+    for(const shot of [...sequence,...defences]){
       const view=manifest.viewpoints.find((v:{id:string})=>v.id===shot.id);
       for(let i=0;i<=58;++i){
         const {start,end}=compose(shot,view,1.36-i*.015);
@@ -539,6 +617,31 @@ describe('exported city collision',()=>{
     expect(world.move(q,new Vector3(0,0,-12))).toBe(true);
     expect(q.z).toBeGreaterThan(line[6][1]-street.halfWidth);
   });
+  it('climbs the steps, crosses the porch and walks between the stone tables in the House of the Stewards',()=>{
+    const level=manifest.terrain.rathDinen.street.height;
+    const path=[[0,level],[4.12,level],[6.88,level+1.038],[11.3,level+1.038],
+                [15.1,level+1.038],[21.5,level+1.038]];
+    for(const direction of [path,path.slice().reverse()]){
+      for(const x of [-393.55,-393,-392.45]){
+        const [z,y]=direction[0];
+        const p=new Vector3(x,y+1.66,z);
+        expect(world.intersects(p)).toBe(false);
+        for(const [z,y] of direction.slice(1)){
+          const next=new Vector3(x,y+1.66,z);
+          expect(world.move(p,next.clone().sub(p)),JSON.stringify({x,y,z})).toBe(false);
+          expect(p.distanceTo(next)).toBeLessThan(.001);
+          expect(world.occluded(p,p.clone().setY(y-.21))).toBe(true);
+        }
+      }
+    }
+    const middle=new Vector3(-393,level+2.6,18);
+    expect(world.occluded(middle,middle.clone().setY(level+18))).toBe(false);
+    expect(world.occluded(middle,middle.clone().setY(level+22))).toBe(true);
+    for(const x of [-396.93,-389.07]){
+      const top=new Vector3(x,level+3.1,18-.406);
+      expect(world.occluded(top,top.clone().setY(level+1.73))).toBe(true);
+    }
+  });
   it('keeps the Hallows gate shut and the winding road between its walls',()=>{
     const gate=manifest.terrain.rathDinen.hallowsGate;
     const p=new Vector3(gate[0]+6,gate[1]+2,0);
@@ -547,6 +650,26 @@ describe('exported city collision',()=>{
     expect(p.x).toBeGreaterThan(gate[0]);
     // Push sideways off the road, across its local direction.
     const road=manifest.terrain.rathDinen.road;
+    // Both gates are kept shut. Traverse the entire lane between their
+    // outer thresholds, including the inside of each balustraded bend.
+    const eye=new Vector3(),next=new Vector3();
+    const points=road.line.slice(1,-1);
+    eye.fromArray(points[0]);
+    eye.y+=1.67;
+    expect(world.intersects(eye)).toBe(false);
+    for(const point of [...points.slice(1),...points.slice(0,-1).reverse()]){
+      next.fromArray(point);
+      next.y+=1.67;
+      expect(world.move(eye,next.clone().sub(eye)),String(point)).toBe(false);
+      expect(eye.distanceTo(next)).toBeLessThan(.001);
+    }
+    // The openings through both towers actually meet the gallery.
+    const walk=gate[1]+6.4+1.421;
+    eye.set(gate[0],walk+1.68,-6.42);
+    expect(world.intersects(eye)).toBe(false);
+    expect(world.move(eye,new Vector3(0,0,12.84))).toBe(false);
+    for(let i=-6;i<=6;i++)
+      expect(world.occluded(new Vector3(gate[0],walk+.27,i),new Vector3(gate[0],walk-.2,i))).toBe(true);
     const [x,y,z]=road.line[6],[ax,,az]=road.line[5],[bx,,bz]=road.line[7];
     const t=new Vector3(bx-ax,0,bz-az).normalize(),n=new Vector3(-t.z,0,t.x);
     const q=new Vector3(x,y+1.4,z),start=q.clone();

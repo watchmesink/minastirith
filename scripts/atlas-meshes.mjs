@@ -10,8 +10,9 @@ export const tone={paving:129,roof:166,roof_warm:157,stone:191,trim:236,white_ba
   wall_dark:107,water:174,rock:97,verdigris:150,patina:155,marble:223,metal:96,
   hall_floor:152,glass:57,garden:91,white_bark:242,cloth:164,wood:132,gold:237,dark:67};
 
-export async function drawCity(project,raster){
-  const files=['structure.glb','courts.glb','landmarks.glb',
+export async function drawCity(project,raster,{mountain=false}={}){
+  const files=['structure.glb','defences.glb','courts.glb','landmarks.glb',
+    ...(mountain?['landscape-near.glb']:[]),
     ...(await readdir(dir)).filter(name=>name.endsWith('-high.glb')).sort()];
   const io=new NodeIO();
   for(const file of files){
@@ -20,6 +21,7 @@ export async function drawCity(project,raster){
       const mesh=part.getMesh();
       if(!mesh)continue;
       const m=part.getWorldMatrix();
+      const pier=part.getName().startsWith('Eastern rock prow,');
       for(const primitive of mesh.listPrimitives()){
         const key=primitive.getMaterial().getName().slice(3);
         const p=primitive.getAttribute('POSITION').getArray(),indices=primitive.getIndices().getArray();
@@ -30,7 +32,7 @@ export async function drawCity(project,raster){
         }
         const residential=file.endsWith('-high.glb');
         for(let n=0;n<indices.length;n+=3)
-          raster(data,3*indices[n],3*indices[n+1],3*indices[n+2],tone[key]??146,residential,key);
+          raster(data,3*indices[n],3*indices[n+1],3*indices[n+2],tone[key]??146,residential,key,pier);
       }
     }
   }

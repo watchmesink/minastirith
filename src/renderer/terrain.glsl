@@ -16,8 +16,11 @@ struct RockUV {vec3 st;vec3 dx;vec3 dy;};
 vec3 crossGrain(vec3 p){
   return vec3(.8*p.x-.6*p.z,p.y*.92,.6*p.x+.8*p.z)*.417;
 }
+// In metres, the same plane used for the broken beds in the mountain
+// survey and for the rock under the Silent Street.
+const vec2 dip=vec2(.21,.53);
 vec3 wornBed(vec3 p){
-  return p/vec3(7.1,6.9,7.9)+vec3(0.,.019*p.x-.033*p.z,0.);
+  return vec3(p.x,(p.y+dot(p.xz,dip)),p.z)/vec3(7.1,6.9,7.9);
 }
 vec2 fallen(vec2 p){
   return mat2(.53,.848,-.848,.53)*p/119.;
@@ -400,7 +403,8 @@ vec3 geology(vec3 pos,vec3 n,bool rockOnly,float riverLip,out vec3 newNormal){
   vec2 region=vec2(ground.x+3800.,2048.-ground.y)/4096.;
   float border=max(abs(region.x-.5),abs(region.y-.5));
   float coverage=(1.-smoothstep(.43,.5,border))*smoothstep(23.,103.,height);
-  vec3 survey=mix(vec3(.89,.5,.2),texture2D(slopeLight,region).rgb,coverage);
+  vec4 survey=mix(vec4(.89,.5,.2,1.),texture2D(slopeLight,region),coverage);
+  float deposits=clamp((1.-survey.a)*(255./144.),0.,1.);
   float crown=survey.g-.5;
   float channel=smoothstep(.21,.95,survey.b)*(.7+.3*undulation(ground/19.));
   glenSky=mix(1.,clamp(survey.r*1.31+.29*crown,.16,1.),coverage);
@@ -437,11 +441,13 @@ vec3 geology(vec3 pos,vec3 n,bool rockOnly,float riverLip,out vec3 newNormal){
   // dipping bed keeps the full gradient of its regional deformation.
   // Smaller irregularities in the strata move the sample within that bed.
   vec3 fold=pos;
-  fold.y+=dot(ground,vec2(.163,-.12))+variation*31.+veins*3.1;
+  fold.y+=dot(ground,dip)+variation*31.+veins*3.1;
   fold.xz+=vec2(17.,-13.)*(undulation(vec2(height,ground.y)/114.)-.5);
   vec3 foldX=dFdx(fold),foldY=dFdy(fold);
-  vec2 line=vec2(pos.z*.68-pos.x*.72,.21*pos.x+.53*pos.z+height);
+  vec2 line=vec2(pos.z*.68-pos.x*.72,dot(ground,dip)+height);
   float jointScale=1.-smoothstep(2.,7.,length(fwidth(line)));
+  float section=line.y/21.7+.28*(veins-.5)+.46*(variation-.5);
+  float courseScale=1.-smoothstep(.069,.36,fwidth(section));
   vec2 veinsVariation=vec2(veins,variation);
   vec2 vX=dFdx(veinsVariation),vY=dFdy(veinsVariation);
   // On the plain, all eight stone and scree layers have zero
@@ -486,6 +492,16 @@ vec3 geology(vec3 pos,vec3 n,bool rockOnly,float riverLip,out vec3 newNormal){
     float scab=smoothstep(.18,.69,.39*variation+.33*split+.28*veins);
     vec3 shale=mix(vec3(.475,.553,.617),vec3(.808,.832,.841),scab);
     rockTone*=shale*mix(1.,.69+.48*abut+.24*split-fault*.26,jointScale);
+    // A hard, freshly broken lip and an oxidised recess below it. Only
+    // parts of a bed are exposed at once. Let the narrower band dissolve
+    // before it is smaller than a pixel, including across a grazing edge.
+    float bedding=fract(section+.103*abut+.038*detail);
+    float cut=(smoothstep(.35,.438,bedding)-smoothstep(.451,.572,bedding));
+    float ledge=(smoothstep(.488,.53,bedding)-smoothstep(.612,.78,bedding));
+    float fresh=courseScale*smoothstep(.21,.635,.413*split+.353*vein+.234*detail);
+    rockTone*=1.+fresh*(vec3(.328,.293,.255)*ledge-vec3(.202,.249,.287)*cut);
+    rockTone*=mix(vec3(1.),vec3(1.191,1.138,1.093),
+                  smoothstep(.124,.453,crown+.157*max(n.y,0.))*(1.-damp));
     rockTone*=mix(vec3(1.),vec3(.985,1.027,1.032),nearKeel);
     rockTone*=mix(vec3(1.),.37+closeGrain*2.28,1.-smoothstep(160.,880.,dist));
     // Coarse dip and joints give way to cross-grained mineral inclusions
@@ -542,6 +558,14 @@ vec3 geology(vec3 pos,vec3 n,bool rockOnly,float riverLip,out vec3 newNormal){
     vec3 plants=mix(vec3(.071,.083,.037),vec3(.326,.224,.084),smoothstep(.052,.417,warmth));
     plants*=.39+1.23*rubble+.91*closeGrain;
     rockTone=mix(rockTone,plants,lichen*.744);
+    // Shelves interrupt a rockfall. The toes of the deposits below
+    // the cliffs reach further down than the bare rock mask does.
+    float fan=smoothstep(.018,.421,deposits*(.72+1.12*gravel.g+.36*split));
+    fan*=smoothstep(.27,.76,n.y)*(1.-.65*woodland);
+    vec3 chipsOnSlope=(vec3(.086,.098,.103)+drift*1.17)*(.911+.67*rubble);
+    chipsOnSlope*=mix(vec3(1.04,1.,.926),vec3(.577,.629,.703),damp);
+    rockTone=mix(rockTone,chipsOnSlope,fan);
+    base=mix(base,chipsOnSlope,fan);
     albedo=mix(base,rockTone,rock)*woodLight;
     // A high, wind-packed cap above thin fans of old snow. Keep the
     // stony field at 1,034 m clear. Northern hollows and the bottoms of
@@ -571,6 +595,7 @@ vec3 geology(vec3 pos,vec3 n,bool rockOnly,float riverLip,out vec3 newNormal){
     vec2 flint=textureGrad(screeNormal,flintUV,flintDX,flintDY).xy*2.-1.;
     earthGradient+=vec3(flint.x,0.,flint.y)*.92*waste;
     delta=mix(earthGradient,relief,rock);
+    delta=mix(delta,vec3(flint.x,0.,flint.y)+vec3(loose.x,0.,loose.y)*.64,fan);
   }
   float cloud=.58*undulation(ground/625.+2.2)+.24*variation+.18*veins;
   float shadow=mix(.557,1.09,smoothstep(.31,.62,cloud));

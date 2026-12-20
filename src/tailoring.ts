@@ -1,16 +1,61 @@
-import { Vector3 } from 'three';
+import { MathUtils, Vector3 } from 'three';
 import type { Vec3 } from './types';
 
-type Vertex=(x:number,y:number,z:number,color:number,dyed?:boolean)=>void;
+type Vertex=(x:number,y:number,z:number,color:number,dyed?:boolean,shade?:number)=>void;
 type Knot=[Vec3,number,number?];
 type ClothRow=[number,number,number,number];
 type Oval=(color:number,x:number,y:number,z:number,rx:number,ry:number,rz:number,sides?:number)=>void;
+
+export type Cut='skirt'|'tunic'|'sleeve';
+const {sin,cos}=Math;
+const ease=MathUtils.smoothstep;
+
+/** Shape the pattern before it is graded to fit a particular wearer.
+ * The edging and its underlying cloth use the same height and angle,
+ * independent of the number and spacing of their mesh rings. */
+export function fold(cut:Cut,h:number,t:number,side:number):[radius:number,rise:number,shade:number]{
+  let r:number,d:number,shadow:number;
+  if(cut==='sleeve'){
+    // At the elbow, surplus wool gathers on the inside of the bend.
+    // On the outside the same length of cloth is pulled almost straight.
+    const across=cos(t)*side;
+    const inside=.54+.46*sin(t);
+    const elbow=(1.-ease(Math.abs(h-1.071),.037,.154))*(.36+.64*inside);
+    const cuff=1.-ease(Math.abs(h-.926),.019,.084);
+    const tuck=cos(91*(h-1.068)+1.62*across-.58*sin(2*t));
+    const ripple=sin(104*(h-.927)-1.9*across+.42*sin(t));
+    const seam=sin(t*5+.71*cos(2*t)+4.8*h+.27*side);
+    r=(.043*seam+.013*sin(9*t-5*h))*(.45+.55*ease(h,.858,.931))+
+      .104*elbow*tuck+.071*cuff*ripple;
+    d=.002*seam+.011*elbow*across-.006*cuff*across;
+    shadow=.16*elbow*(1-tuck)+.095*cuff*(1-ripple)+.044*(1-seam);
+  }else if(cut==='skirt'){
+    const waist=ease(h,.691,.983);
+    const grain=t+.051*sin(3*t+1.1*h)-.028*cos(5*t-1.8*h);
+    const wave=11*grain+1.49*h+.54*sin(2*t+h);
+    const pleat=.71*cos(wave)-.23*cos(2*wave)+.176*sin(7*t-1.28*h);
+    const sag=cos(41*(h-.819)+1.54*sin(3*t)+sin(2*t));
+    r=(.101-.064*waist)*pleat+.028*sag*waist*(1.-ease(h,.9,.98));
+    d=(1.-waist)*(.009*sin(3*t)+.006*sin(5*t+.91)+.004*pleat);
+    shadow=.225*Math.max(0,-pleat)+.066*waist*(1.+sag);
+  }else{
+    const waist=1.-ease(Math.abs(h-1.066),.024,.15);
+    const chest=ease(h,1.098,1.3)*(1.-ease(h,1.33,1.43));
+    const pull=cos(83*(h-1.042)+1.84*sin(2*t)+.61*sin(5*t));
+    const pleat=cos(8*t+1.17*sin(3*t+5*h)-2.11*h);
+    const dart=sin(2.5*t+1.22*sin(2*t)+7*h)*cos(t*.5);
+    r=.034*pleat+.041*waist*pull+.026*chest*dart;
+    d=.012*waist*sin(3*t+.57)+.009*chest*sin(2*t+1.23);
+    shadow=.097*waist*(1.-pull)+.068*(1.-pleat)+.084*chest*Math.abs(cos(t));
+  }
+  return [1+r,d,1.-shadow];
+}
 
 /** Accessories share the actor's pivot, buffers, material and instanced draw. */
 export function tailor(vertex:Vertex,oval:Oval,count:()=>number,triangles:number[]){
   // Transport the same cross-section along an articulated curve. The sleeve
   // turns at the elbow without a seam between two intersecting cylinders.
-  function seam(color:number,knots:Knot[],n=8,folds=0,dyed=false,across:Vec3=[1,0,0]){
+  function seam(color:number,knots:Knot[],n=8,folds=0,dyed=false,across:Vec3=[1,0,0],sleeve=false){
     const u=new Vector3(...across),v=new Vector3(),axis=new Vector3();
     let start=count();
     const first=start;
@@ -22,10 +67,13 @@ export function tailor(vertex:Vertex,oval:Oval,count:()=>number,triangles:number
       for(let j=0;j<n;j++){
         const t=Math.PI*2*j/n;
         const crease=folds*t+.24*i+.82*Math.sin(2*t-.22*i);
-        const k=folds?1+.048*Math.sin(crease)-.018*Math.cos(crease*2):1;
+        const bent=sleeve?ease(i,6,12)*(1.-ease(i,22,28)):0;
+        const gather=bent*cos(1.717*i+1.82*sin(t)+.61*cos(2*t+.135*i));
+        const k=folds?1+.048*sin(crease)-.018*cos(crease*2)+.087*gather:1;
         const x=r*k*Math.cos(t),y=h*k*Math.sin(t);
-        const d=folds?.004*Math.sin(t*2.0+.62*i):0;
-        vertex(p[0]+u.x*x+v.x*y+axis.x*d,p[1]+u.y*x+v.y*y+axis.y*d,p[2]+u.z*x+v.z*y+axis.z*d,color,dyed);
+        const d=folds?.004*sin(t*2.0+.62*i)+.008*bent*sin(t+.118*i):0;
+        vertex(p[0]+u.x*x+v.x*y+axis.x*d,p[1]+u.y*x+v.y*y+axis.y*d,p[2]+u.z*x+v.z*y+axis.z*d,
+          color,dyed,1.-.122*(bent-gather));
         if(i){
           const l=start+j,q=start+(j+1)%n;
           triangles.push(l-n,q-n,l,q-n,q,l);
@@ -89,33 +137,53 @@ export function tailor(vertex:Vertex,oval:Oval,count:()=>number,triangles:number
     }
   }
 
-  function palm(tint:number,side:number,wrist:Vec3){
+  function palm(tint:number,side:number,wrist:Vec3,nail?:number){
     const [x,h,z]=wrist;
     const point=(out:number,down:number,forward:number):Vec3=>[x+side*out,h-down,z+forward];
     seam(tint,[
       [point(0,-.025,-.005),.022,.03],[point(0,-.012,-.003),.023,.031],
-      [point(.001,0,0),.021,.032],[point(.002,.021,.005),.023,.037],
-      [point(.003,.047,.008),.021,.043],[point(.005,.067,.009),.018,.042],
-      [point(.005,.077,.009),.014,.036],[point(.004,.082,.01),.006,.031]
-    ],14);
+      [point(.001,0,0),.021,.032],[point(.001,.017,.002),.022,.035],
+      [point(.001,.032,.003),.021,.039],[point(.002,.045,.003),.019,.042],
+      [point(.003,.059,.002),.017,.043],[point(.003,.067,.001),.016,.042],
+      [point(.002,.076,.001),.012,.037],[point(.001,.082,.003),.005,.028]
+    ],20);
     for(let i=0;i<4;i++){
-      const d=.039-.02*i, j=.071-.003*Math.abs(i-1), length=[.082,.091,.083,.068][i];
-      const r=.0107-i*.00058,k=.021+.005*i;
-      const digit=(u:number,bend:number,spread:number):Vec3=>point(.009-bend*k,j+u*length,d+spread*(1.1-i));
+      // Start each metacarpal inside the hand. Curl the last two joints
+      // progressively more towards the palm from index to little finger.
+      const d=.031-.0207*i, j=[.069,.072,.069,.061][i];
+      const length=[.084,.092,.087,.074][i],r=[.0106,.0107,.0101,.0093][i];
+      const base=.055+.042*i,middle=.353+.112*i,tip=.672+.129*i;
+      const digit=(u:number,offset=0):Vec3=>{
+        const a=length*Math.min(.423,u),b=length*Math.max(0,Math.min(.279,u-.423));
+        const c=length*Math.max(0,u-.702),angle=u>.702?tip:u>.423?middle:base;
+        const out=.008-.006*(1-ease(u,-.327,.01))-a*sin(base)-b*sin(middle)-c*sin(tip);
+        const down=j+a*cos(base)+b*cos(middle)+c*cos(tip);
+        return point(out+offset*cos(angle),down+offset*sin(angle),
+          d+.0039*(1.46-i)*u+.0016*sin(3*u+.41*i));
+      };
       seam(tint,[
-        [digit(-.14,-.01,0),r*1.23],[digit(.023,.0,.001),r*1.06],
-        [digit(.237,.047,.002),r*.94],[digit(.417,.168,.003),r],
-        [digit(.519,.248,.0036),r*.91],[digit(.711,.535,.004),r*.82],
-        [digit(.81,.74,.004),r*.79],[digit(.875,.94,.004),r*.624],
-        [digit(.91,1.037,.004),r*.37],[digit(.928,1.092,.004),.0007]
+        [digit(-.318),r*.79],[digit(-.146),r*1.13],[digit(.008),r*1.19],
+        [digit(.104),r*1.053],[digit(.26),r*.929],[digit(.374),r*.984],
+        [digit(.423),r*1.026],[digit(.481),r*.976],[digit(.589),r*.875],
+        [digit(.702),r*.92],[digit(.774),r*.842],[digit(.879),r*.833],
+        [digit(.923),r*.773],[digit(.968),r*.604],[digit(.991),r*.347],[digit(1),r*.09]
+      ],10,0,false,[0,0,1]);
+      if(nail)seam(nail,[
+        [digit(.78,r*.787),r*.22,r*.098],[digit(.813,r*.799),r*.459,r*.112],
+        [digit(.863,r*.818),r*.515,r*.123],[digit(.915,r*.773),r*.489,r*.117],
+        [digit(.952,r*.67),r*.381,r*.094],[digit(.968,r*.599),r*.19,r*.084]
       ],8,0,false,[0,0,1]);
     }
     seam(tint,[
-      [point(-.007,.006,.02),.016],[point(-.01,.021,.032),.017],
-      [point(-.015,.036,.041),.015],[point(-.021,.052,.049),.013],
-      [point(-.024,.068,.054),.012],[point(-.025,.081,.053),.011],
-      [point(-.024,.087,.052),.008],[point(-.022,.09,.051),.001]
-    ],9);
+      [point(-.004,.003,.014),.016],[point(-.008,.021,.028),.018],
+      [point(-.011,.033,.036),.016],[point(-.016,.047,.042),.014],
+      [point(-.021,.058,.046),.013],[point(-.024,.068,.048),.0118],
+      [point(-.025,.078,.049),.0123],[point(-.026,.088,.047),.011],
+      [point(-.025,.096,.043),.01],[point(-.024,.101,.041),.0071],
+      [point(-.023,.103,.039),.001]
+    ],12);
+    if(nail)seam(nail,[[point(-.026,.08,.06),.004,.0012],[point(-.026,.086,.059),.0067,.0013],
+      [point(-.025,.093,.056),.0064,.0013],[point(-.024,.099,.052),.004,.001]],9);
   }
 
   // Pleated leather gathered at the neck. The thong loops around the
@@ -190,9 +258,11 @@ export function tailor(vertex:Vertex,oval:Oval,count:()=>number,triangles:number
     }
   }
 
-  function bentSleeve(c:number,side:number,y:number,z:number,pottery:boolean,hand:Vec3){
-    const point=(x:number,h:number,d:number):Vec3=>[side*x,y+h,z+d];
-    const wrist=(t:number):Vec3=>[side*.232*(1-t)+hand[0]*t,(y+1.088)*(1-t)+hand[1]*t,(z+.204)*(1-t)+hand[2]*t];
+  function bentSleeve(c:number,side:number,y:number,z:number,kind:string,hand:Vec3){
+    const pottery=kind==='potter',playing=kind==='child';
+    const fit=playing?.208/.232:1;
+    const point=(x:number,h:number,d:number):Vec3=>[side*x*fit,y+h,z+d];
+    const wrist=(t:number):Vec3=>[side*.232*fit*(1-t)+hand[0]*t,(y+1.088)*(1-t)+hand[1]*t,(z+.204)*(1-t)+hand[2]*t];
     const arm:Knot[]=[
       [point(.098,1.392,.003),.024,.05],[point(.126,1.397,.004),.032,.062],
       [point(.153,1.389,.005),.043,.068],[point(.174,1.379,.006),.055,.073],
@@ -208,7 +278,15 @@ export function tailor(vertex:Vertex,oval:Oval,count:()=>number,triangles:number
       [wrist(.455),.058,.056],[wrist(.506),.054,.056],[wrist(.54),.055,.054],
       [wrist(.565),.052,.05],[wrist(.64),.047],[wrist(.866),.039],[wrist(.968),.035],
     ];
-    if(pottery){
+    if(playing){
+      // Grade a child's sleeves around the narrower shoulders. Ease
+      // back to the full cuff size at the bindings of the bracer.
+      for(const row of arm){
+        const t=.808+.192*ease(row[0][2],.197,.34);
+        row[1]*=t;
+        if(row[2]!==undefined)row[2]*=t;
+      }
+    }else if(pottery){
       // The elbow must pass over the back of the counter. Keep the
       // shoulder and the palm where they were at the wheel.
       for(const [p] of arm){
@@ -216,7 +294,7 @@ export function tailor(vertex:Vertex,oval:Oval,count:()=>number,triangles:number
         p[1]+=.061*bend;
       }
     }
-    seam(c,arm,20,5,true);
+    seam(c,arm,24,5,true,[1,0,0],true);
     if(pottery){
       seam(0xceb595,[[wrist(.56),.061],[wrist(.592),.063],[wrist(.64),.057],[wrist(.691),.059],
         [wrist(.732),.053],[wrist(.763),.055],[wrist(.824),.049],[wrist(.848),.045]],18,5,true);

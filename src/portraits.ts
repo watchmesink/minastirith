@@ -1,17 +1,18 @@
 import { BufferAttribute, BufferGeometry, Color, Float32BufferAttribute, InstancedMesh, Mesh, Object3D } from 'three';
+import { isStudy, speakingHead, studies, type Study } from './speech';
 
-export type Portrait='clean'|'bearded'|'braided'|'horse'|'goat'|'cow'|'dog'|'herd';
+export type Portrait=Study|'horse'|'goat'|'cow'|'dog'|'herd';
 
 /** Static source buffers in metres. Garments are built around these at runtime.
  * Colour lives in 8-bit sRGB in the file, linear RGB in the shading buffers. */
 export class Portraits {
   private readonly parts=new Map<Portrait,BufferGeometry>();
   constructor(library:Object3D){
-    for(const name of ['clean','bearded','braided','horse','goat','cow','dog','herd'] as const){
+    for(const name of [...studies,'horse','goat','cow','dog','herd'] as const){
       const part=library.getObjectByName(name);
       if(!(part instanceof Mesh)||!part.geometry.index||!part.geometry.getAttribute('color'))
         throw Error('Missing figure study '+name);
-      this.parts.set(name,part.geometry);
+      this.parts.set(name,isStudy(name)?speakingHead(part.geometry,name):part.geometry);
     }
   }
   get(name:Portrait):BufferGeometry{return this.parts.get(name)!;}

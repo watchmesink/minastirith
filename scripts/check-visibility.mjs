@@ -3,8 +3,9 @@
 import { chromium } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 
-const views=['arrival','front','gate','tenements','arcade','potters','seventh-gate','watch',
-  'prow','tree','brook','track','riverbank','high-field','high-ledge'];
+const views=['arrival','front','gate','bastions','tower-passage','tenements','arcade','potters',
+  'windlass','seventh-gate','watch','prow','tree','western-ramparts','stewards','brook',
+  'track','riverbank','high-field','high-ledge'];
 const viewport={width:1680,height:1050};
 const url=new URL(process.env.MINAS_URL||'http://127.0.0.1:5173/');
 url.search='?hud=off&view=arrival';

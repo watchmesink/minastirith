@@ -11,7 +11,7 @@ Every city photograph in the atlas was taken inside the running scene. The upper
 1. [CityRenderer](../src/renderer/city-renderer.ts) schedules the GPU passes for depth, shadows, reflections, exposure accumulation and lens effects. Three.js provides WebGL 2 access, cameras, scene traversal, glTF loading and draw submission. [Material and lighting hooks](../src/renderer/lighting.ts) add the project’s shaders to the GGX reflection model.
 2. On drivers with reversed depth, distant surfaces map near zero in a floating-point texture. This reduces flicker on shores and masonry kilometres away. A [conventional depth path](../src/renderer/depth.ts) covers other drivers. The near plane stays close to the observer.
 3. [Shadow maps](../src/renderer/secondary.ts) cover the city, the nearest 82 m and the valley. Five valley projections share a texture. Additional regions refine the crossing and harbour. Filtering accounts for surface slope, blocker distance and penumbra width. The sun matches the sky. [Clouds](../src/renderer/clouds.ts) attenuate both direct sunlight on fields and light along the camera ray.
-4. The [indirect light bake](../scripts/irradiance.mjs) traces two bounces from static surfaces for morning, daylight and evening. The [city grid](../scripts/city-light.mjs) has a 2.1 m pitch. [Four finer volumes](../scripts/hall-light.mjs) cover the hall, north room, healing ward and tower top. Moving lights and figure shadows are added at runtime. In narrow passages, [screen-space occlusion](../src/occlusion.ts) grounds the stonework.
+4. The [indirect light bake](../scripts/irradiance.mjs) traces two bounces from static surfaces for morning, daylight and evening. The [city grid](../scripts/city-light.mjs) has a 2.1 m pitch. [Five finer volumes](../scripts/hall-light.mjs) cover the Tower Hall, north room, healing ward, tower top and House of the Stewards. Moving lights and figure shadows are added at runtime. In narrow passages, [screen-space occlusion](../src/occlusion.ts) grounds the stonework.
 5. Stone block faces, joints and streaks have separate relief. The wood shader follows planks, end grain and fastener heads. Metal highlights depend on viewing angle, roughness and oxidation. See [limestone](../src/renderer/limestone.glsl), [marble](../src/renderer/marble.glsl), [joinery](../src/renderer/joinery.glsl), [copper](../src/renderer/copper.glsl) and [paving](../src/renderer/paving.glsl).
 6. Water and prominent glass surfaces receive a second view from a reflected camera, clipped at the mirror plane. The Hall of the Kings reflects in the floor. The Tree and surrounding buildings reflect in the fountain. See [water and floor](../src/renderer/secondary.ts), [windows](../src/renderer/glass.ts) and [mirror projection](../src/renderer/mirror-view.ts). The distant Anduin uses an [angular profile](../scripts/river-light.mjs) of the actual banks, ruins, quays and trees. Near water also accounts for refraction, bed, depth, ripples and foam.
 7. [Aerial perspective](../src/renderer/atmospheric-path.glsl) depends on the elevations of both eye and target. The shader integrates air density between them, including separate low layers on the slope and beside the river. They thicken in the morning. Depth of field follows the angle of view and subject distance.
@@ -38,7 +38,9 @@ When frames repeatedly miss the time budget, only the moving scene drops in reso
 
 These limits cover decoded vertex and index data for detailed housing. The browser also holds the base city, landscape, materials, figures, collision index and GPU buffers. Unloading a district leaves the base scene in place. The [loader](../src/assets.ts) selects the nearest of 20 sectors by distance to their arcs. Detail fades in and out. The hall and mountain trail load independently.
 
-A separate [collision model](./validation/collision-index.json) of 5,835,060 triangles supports flight along walls and through arches. A tree of 1,048,575 nodes narrows the search to faces near the camera. The [loader](../src/collision.ts) checks the header and fills the final array incrementally. The 59,623,012-byte gzip expands to 252,005,176 bytes in memory. The camera sphere advances in steps smaller than its radius. The [flight test](../tests/unit/exported-flight.test.ts) traverses the finished tree in both directions, including gates, five tunnels and twenty flights of stairs.
+A separate [collision model](./validation/collision-index.json) of 6,343,959 triangles supports flight along walls and through arches. A tree of 1,048,575 nodes narrows the search to faces near the camera. The [loader](../src/collision.ts) checks the header and fills the final array incrementally. The 56,154,893-byte gzip expands to 138,873,685 bytes in memory. Each group of 64 triangles shares its vertices through byte indices. The same geometry takes 270,325,540 bytes with a separate position for each corner. Both encodings preserve the same floating-point coordinates, triangle order and tree.
+
+The camera sphere advances in steps smaller than its radius. The [flight test](../tests/unit/exported-flight.test.ts) traverses the finished tree in both directions. It checks the gate passages, five tunnels, the main wall patrols, the descent towards Rath Dínen and the open House of the Stewards. The two closed gates along the western route are checked separately.
 
 Geometry groups have separate visibility bounds for the main camera and secondary projections. Trees, shrubs and grazing horses are tested [per instance](../src/groves.ts). A reflection can require objects behind the observer. Sunlight updates also include shadow casters outside the frame. [Near vegetation](../src/renderer/ground-view.ts) uses a compact list of visible instances that preserves colour and orientation. Shadows and reflections use the original planting.
 
@@ -84,13 +86,17 @@ On the mountain, drainage and crack direction shape channels and scree. [Subdivi
 
 ## People and street movement
 
-The ground population consists of 849 figures and groups including pedestrians, riders, carts and animals. Forty birds fly separately. Each [path](../src/population-path.ts) has lateral offsets, turning radii and support heights. The [initial arrangement](../scripts/arrange-traffic.mjs) is calculated when preparing the city. Checks cover a common 9,216-second cycle across 232 routes with 19,141 segments. Near encounters use [oriented bounds](../scripts/traffic-space.ts) with allowances for pose and cargo. Characters follow repeating routes with no independent pathfinding.
+The ground population consists of 872 figures and groups including pedestrians, riders, carts and animals. Forty birds fly separately. Each [path](../src/population-path.ts) has lateral offsets, turning radii and support heights. The [initial arrangement](../scripts/arrange-traffic.mjs) is calculated when preparing the city. Checks cover a common 9,216-second cycle across 250 lane tracks with 19,194 segments. Near encounters use [oriented bounds](../scripts/traffic-space.ts) with allowances for pose and cargo. Characters follow repeating routes with no independent pathfinding.
 
-Each stall has separate [counters](../assets/source/street.py), [produce and wares](../assets/source/provisions.py) and vendors’ hands. Gaze follows head rotation. Skin uses dedicated [normal and reflection maps](../src/renderer/portraits.glsl). The [asset credits](../THIRD-PARTY-NOTICES.md) list three source heads and the linen scan. [Garment construction](../src/tailoring.ts) positions sleeves and apron. Folds, [weave](../src/renderer/linen.glsl) and apron edging become visible up close. [Pose checks](../tests/browser/steps.spec.ts) run during animation.
+At the [windlass](../src/windlass.ts) the crank, hand, drum, rope and water bucket share one rotation. A single [ball](../src/play.ts) passes between two hands, with two other children watching the flight. A [lantern or basket](../src/handheld.ts) hangs from a bar that turns with the hand. The load lags behind its handle. [Transform feedback](../tests/browser/counters.spec.ts) measures the grip at the centre and at both ends in the actual shader. Stationary groups turn towards the current speaker. The [same pose](../src/renderer/pose.ts) casts the shadow.
+
+Each stall has separate [counters](../assets/source/street.py), [produce and wares](../assets/source/provisions.py) and vendors’ hands. Gaze follows head rotation. Skin uses dedicated [normal and reflection maps](../src/renderer/portraits.glsl). The [asset credits](../THIRD-PARTY-NOTICES.md) list nine source heads and the linen scan. [Garment construction](../src/tailoring.ts) positions sleeves and apron. Folds, [weave](../src/renderer/linen.glsl) and apron edging become visible up close. [Pose checks](../tests/browser/steps.spec.ts) run during animation.
 
 For two potters, the same [jug profile](../assets/source/jar.json) defines both the [vessel geometry](../assets/source/ware.py) and the [curve of the fingers](../src/grip.ts). The base, hollow neck, handles and slip decoration are polygonal. The fingers slide along the glaze. Forearm position compensates for the difference in height between the two potters. Each finger has its own length, which the shader uses to locate joint creases and the nail edge. Tendons fan out from wrist to knuckles. Colour and skin relief follow the turning hand and fade below pixel scale. A [GPU test](../tests/browser/counters.spec.ts) reads vertices after shading at 48 phases per potter. Separate checks cover clearance above all nine counters.
 
 The [glaze reflection](../src/renderer/workshop.ts) at the nearest stall combines six views of the striped awning, boards, vessels and sunlit street. Movement of the highlight accounts for the slope of the cloth and edges of the table. The map excludes moving figures. It refreshes after the camera stops if location, geometry or lighting has changed. A broad, diffuse reflection remains during flight past other counters.
+
+Each of the nine portraits has a [separate lip seam](../src/speech.ts) with a shaded inner surface. The mouth opens only on a speaking turn. Each outfit carries the matching [hat pattern](../src/headwear.ts) through the change of detail. The hair is fitted before the [texture projection](../scripts/face-study.mjs) and simplification so that its outline and colour turn together. The [armour](../src/watchman.ts) follows the same brow and jaw as the wearer. A [GPU test](../tests/browser/headwear.spec.ts) measures the outer profiles of the face and hat in 32 directions and checks the distance above the eye line while a person turns or bows.
 
 ## Comparing the two versions
 
@@ -137,9 +143,9 @@ After city changes, rebuild the assets and run `npm run survey` first. In the HT
 
 ## Memory over repeated flights
 
-By the time the camera reaches the ledge, the [surface index](../src/ground.ts) holds 1,692,704 triangles in 229 layers for grass and tree placement, stone supports and water checks. Each occupied cell used to have its own array. An offset table now points to the start and end of a shared buffer range. Large faces on distant slopes share lists with a check against the original cell bounds. Traversal order is preserved even when two elevations tie.
+By the time the camera reaches the ledge, the [surface index](../src/ground.ts) holds 1,765,144 triangles in 238 layers for grass and tree placement, stone supports and water checks. Each occupied cell used to have its own array. An offset table now points to the start and end of a shared buffer range. Large faces on distant slopes share lists with a check against the original cell bounds. Traversal order is preserved even when two elevations tie.
 
-Lists and auxiliary tables occupy 20.93 MiB, excluding face vertices and vectors. Triangle references fell from 19,584,249 to 6,391,990. Checksums matched at all 2,749,603 test points, including road surfaces, boundaries and points with no covering surface. Checks included height, three components of the normal and eligibility for planting after accounting for water, paths and yards. See the [measurements](./validation/ground-3019.21.json) and [test method](../scripts/check-ground.mjs).
+Lists and auxiliary tables occupy 21.32 MiB, excluding face vertices and vectors. With the new terrain, an array per occupied cell uses 19,779,154 triangle references. The packed index uses 6,586,895. The checksums of the two sets of 2,857,666 samples match. Samples include boundaries and points with no covering surface. Checks include height, three components of the normal and eligibility for planting after accounting for water, paths, yards and the Hallows. See the [measurements](./validation/ground-3019.21.json) and [test method](../scripts/check-ground.mjs).
 
 The [profiler](../scripts/profile-memory.mjs) uses an isolated, clean Chrome profile. In Balanced at 2560 × 1440, the camera returns to the panorama after each 45-second route. Required models load, accumulation finishes and garbage collection runs before measurement. Both versions ran on the same machine.
 
@@ -175,12 +181,12 @@ The [flight measurement](./validation/motion-3019.21.json) covers 14 locations i
 
 | Method | Mean absolute brightness difference, out of 255 | Pixels differing by more than 18 | Four-neighbour local contrast |
 | --- | ---: | ---: | ---: |
-| One sample | 6.77 | 8.51% | 5.34 |
-| Previous frame reprojected | 2.32 | 0.49% | 6.89 |
+| One sample | 6.79 | 8.58% | 5.30 |
+| Previous frame reprojected | 2.32 | 0.52% | 6.82 |
 
 Smaller motion-compensated differences indicate steadier edges in these conditions. The last column checks whether fine variations in brightness survive. The measurement covers slow rotation near the centre. Water, flags and walking figures need separate visual review.
 
-The [visibility check](./validation/visibility-3019.21.json) covers 15 views plus a vertical view from Mindolluin, each facing four directions. The [script](../scripts/check-visibility.mjs) fixes time, projection and exposure. It compares three versions in each direction, drawing complete groups first, then visible vegetation only, then culling hidden parts of the city and hillside as well. In all 64 triples, every RGBA channel matched at every pixel. Up to 3,071,241 triangles were removed in a single frame. For static surfaces the maximum reduction was 1,548,787.
+The [visibility check](./validation/visibility-3019.21.json) covers 20 views plus a vertical view from Mindolluin, each facing four directions. The [script](../scripts/check-visibility.mjs) fixes time, projection and exposure. It compares three versions in each direction, drawing complete groups first, then visible vegetation only, then culling hidden parts of the city and hillside as well. In all 84 triples, every RGBA channel matched at every pixel. Up to 3,391,773 triangles were removed in a single frame. For static surfaces the maximum reduction was 2,116,326. A depth bias of one unit separates the paving from its support. Removing the slope-dependent bias keeps paving behind the city hidden at grazing angles.
 
 ```sh
 MINAS_OUT=docs/validation/motion-3019.21.json npm run test:motion
@@ -189,20 +195,20 @@ npm run test:visibility
 
 ## Comparison with a full-resolution frame
 
-The [reconstruction check](../scripts/check-reconstruction.mjs) visits nine locations and forces the lowest Balanced step at 2560 × 1440. Two versions of the motion algorithm use the same geometry. The control uses the previous filter at 1401 × 788. The new path uses 1280 × 720, a reduction of 16.5% in primary samples. Shadow, reflection, output and history costs do not fall proportionally.
+The [reconstruction check](../scripts/check-reconstruction.mjs) visits fourteen locations including the bastions, the tower passage, the well, the western ramparts and the House of the Stewards. It forces the lowest Balanced step at 2560 × 1440. Two versions of the motion algorithm use the same geometry. The control uses the previous filter at 1401 × 788. The new path uses 1280 × 720, a reduction of 16.5% in primary samples. Shadow, reflection, output and history costs do not fall proportionally. To reduce bright trails across dark doorways, the [motion filter](../src/renderer/resolve.glsl) blends the square roots of current and previous radiance, squares the result and weights it by the degree of reconstruction. A stationary camera still averages linear samples.
 
 At each location the camera takes four 21-frame pans at different speeds and directions. The reference is the same pan at full resolution with regular temporal antialiasing. Two further 17-frame runs translate the camera sideways by one or four screen pixels per frame at subject depth. For each comparison position in these runs, a stationary reference accumulates eight fresh samples at full resolution. Figure poses, waves and light stay fixed within each sequence.
 
 | Motion and filter | Brightness error, out of 255 | Error above 18 | Local contrast | Frame-to-frame error change |
 | --- | ---: | ---: | ---: | ---: |
-| Pan, previous | 6.45 | 8.58% | 3.76 | 2.44 |
-| Pan, new | 5.68 | 6.62% | 4.97 | 2.14 |
-| Lateral flight, previous | 7.34 | 10.05% | 3.77 | 5.58 |
-| Lateral flight, new | 6.99 | 9.12% | 4.56 | 5.33 |
+| Pan, previous | 5.48 | 6.36% | 3.31 | 2.09 |
+| Pan, new | 4.70 | 4.44% | 4.31 | 1.86 |
+| Lateral flight, previous | 6.21 | 7.51% | 3.30 | 4.82 |
+| Lateral flight, new | 5.80 | 6.58% | 3.99 | 4.68 |
 
-The first nine frames build history. Four pixels are excluded on each side of the central 448 × 256 region. The first numeric column is the mean absolute difference from the reference. The last gives mean absolute changes in that error after nominal motion compensation. Lateral displacement varies with depth, so parallax affects that metric too. Contrast is measured relative to four neighbours. The references give 6.64 and 6.73 respectively.
+The first nine frames build history. Four pixels are excluded on each side of the central 448 × 256 region. The first numeric column is the mean absolute difference from the reference. The last gives mean absolute changes in that error after nominal motion compensation. Lateral displacement varies with depth, so parallax affects that metric too. Contrast is measured relative to four neighbours. The references give 5.80 and 5.82 respectively.
 
-Mean error fell in 36 of 36 pans and 16 of 18 lateral runs. In fast lateral motion it rose by 0.03 at the outside stairs and 0.15 in the Hall of the Kings, out of 255. [Individual sequences](./validation/reconstruction-3019.21.json) are recorded separately. Results describe the central patch. Fast flight close to leaves, people and specular highlights requires additional visual assessment.
+Mean error fell in 56 of 56 pans and 24 of 28 lateral runs. At the well, lateral motion increased error by 0.090 and 0.106 out of 255 at one and four pixels per frame respectively. At four pixels per frame it rose by 0.014 in the tower passage and 0.115 in the House of the Stewards. [Individual sequences](./validation/reconstruction-3019.21.json) are recorded separately. Results describe the central patch. Fast flight close to leaves, people and specular highlights requires additional visual assessment.
 
 ```sh
 MINAS_OUT=docs/validation/reconstruction-3019.21.json npm run test:reconstruction
@@ -228,6 +234,14 @@ ffmpeg -i dist/Minas-Tirith.mp4 -map 0:v:0 -map_metadata 0 -map_chapters 0 \
 python3 scripts/check-film.py
 ```
 
+### From the Great Gate to the Hallows
+
+The second [camera sequence](../src/tour.ts) lasts 86½ seconds and has twenty shots. Select the play button under the search box in Places, or open the viewer with `?tour=defences`. Each shot has its own starting time in the life of the city. Time stands still while a district loads or the visitor pauses. The street, weather and lights share this clock. When the visitor leaves the tour, the city continues from the last frame. The first tour keeps its original continuous clock.
+
+To record this route set `MINAS_TOUR=defences` in the film command above. The default destination for this recording is `dist/Great-Gate-to-Hallows.mp4`. Substitute this name for the original stem when making the smaller print and pass the path to the 4K file as the first argument of `scripts/check-film.py`. At 24 fps the recording contains 2,076 frames.
+
+The [exposure record](./validation/tour-defences.json) covers all twenty shots at eight samples per frame and a 180° shutter. The [decoder report](./validation/film-defences.json) found no consecutive repeated frames in either file. All twenty chapter starts were seekable in both. The mean RGB difference at the reference frames was 0.36 out of 255 at 4K and 0.49 at 1080p.
+
 ### The Seven Circles album
 
 Open **Gallery.html** beside the films to browse chapters and original photographs. The cover looks over the city from the shoulder of Mindolluin. Chapter previews show a frame near the middle of each shot. Playback starts at its first timestamp. When paused, the arrows show the middle of the adjacent shot to avoid freezing on a dissolve. Switching between 4K and 1080p preserves time and pause state. **Visit in 3D** opens the selected shot’s reference view and lighting. The camera moves away from that reference during the film.
@@ -239,6 +253,15 @@ The [offline album test](../scripts/album/check.mjs) in Chrome covers seven view
 The [public exhibition](https://watchmesink.github.io/minastirith/) keeps the interactive city under `city/`. It loads previews first and full-size WebP images on demand. The streaming copies use 1080p and 720p. Small screens and connections with data saving enabled start at 720p. The [release](https://github.com/watchmesink/minastirith/releases/tag/v3019.21) contains the lossless PNGs and the two higher-bitrate movie files.
 
 ## Performance
+
+Two flights on 20 December 2026 used headless Chrome 159 on the M2 Max, Balanced at 1×. Both followed the same route for about 44.3 seconds after warmup. Each ran alone with a fresh profile. The published edition below used a different browser build and higher system load, so these flights cannot isolate a speed change caused by the new model.
+
+| Viewport | Frames sampled | Mean fps | Median fps | Lowest one-second fps | 95th percentile, ms | Motion resolution range | Host CPU |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| [1680 × 1050](./validation/defences-1680.json) | 2276 | 51.40 | 59.88 | 30.00 | 33.4 | 920 × 575 to 1277 × 798 | 13.94% |
+| [2560 × 1440](./validation/defences-2560.json) | 2463 | 55.62 | 59.88 | 44.00 | 33.3 | 1280 × 720 to 1946 × 1095 | 14.50% |
+
+### Published edition
 
 Measured on 14 December 2026 on an Apple M2 Max with 64 GiB of unified memory, macOS 26.7.3, headless Chrome 158.0.8127.109 and ANGLE Metal. Balanced, 1× output scale. The browser renders once per `requestAnimationFrame` callback. Times include district loading and scheduling. Each [run](../scripts/benchmark.mjs) lasts 45 seconds and passes 21 checkpoints. Frame interval statistics exclude the first 750 ms. GPU work counters span the entire flight. Each viewport ran twice in succession. Screen and window resolution, scaling and refresh rate all matter when comparing results.
 
@@ -289,11 +312,13 @@ node scripts/album/compare.mjs output/reference output/repeat output/plates.json
 
 ## Browser verification
 
-The preliminary suite passed 175 TypeScript tests across 30 files and 146 Python tests. These cover stairs, openings, junctions with rock, routes, Citadel layout and house placement. See the [README](../README.md#verification-and-capture) for commands.
+The [defences and Hallows iteration](DEFENCES-AND-HALLOWS.md) passed 204 TypeScript tests, 164 Python tests and 54 Chrome checks, including the western route and the new headwear measurements. The earlier test counts refer to the model used for the published film.
 
-The [full Chrome run](./validation/chrome-tests.json) completed 41 checks. They include selecting plots by map and address, entering from the atlas, all 25 comparison pairs, the cross-section at three window sizes, quality switching, free flight with pointer lock, collisions, 9× magnification, animation, pause, keyboard input, recovery after failed loads and flight with delayed terrain.
+That preliminary suite passed 175 TypeScript tests across 30 files and 146 Python tests. These cover stairs, openings, junctions with rock, routes, Citadel layout and house placement. See the [README](../README.md#verification-and-capture) for commands.
 
-The [production check](./validation/production-tests.json) exercises the same build at the root of a local server and under a nested path. It checks texture and model URLs, return from the standalone atlas, entering and leaving flight, access to the collision index and the message displayed with WebGL disabled. Run these commands from the repository root.
+The [current Chrome run](./validation/chrome-tests.json) completed 54 checks. They include selecting plots by map and address, entering from the atlas, all 25 comparison pairs in the atlas, the new bilingual comparisons, the cross-section at three window sizes, quality switching, free flight with pointer lock, collisions, 9× magnification, animation, pause, keyboard input, recovery after failed loads and flight with delayed terrain.
+
+The [production check](./validation/production-tests.json) exercises the same build at the root of a local server and under a nested path. It checks texture and model URLs, return from the standalone atlas, entering and leaving flight, access to the collision index, playback from the comparison gallery and the message displayed with WebGL disabled. Run these commands from the repository root.
 
 ```sh
 npm run build
@@ -306,18 +331,18 @@ Run the client in a second terminal.
 node scripts/check-production.mjs http://127.0.0.1:8139/ http://127.0.0.1:8139/exhibits/minas-tirith/
 ```
 
-The [offline check](./validation/offline-3019.21.json) copies only the two HTML files into an empty directory with spaces and a non-ASCII character in the name. A new Chrome profile with networking disabled verifies decoding and checksums for all 76 plates, the cross-section, navigation from plan to city, six places in 3D, camera placement and tour controls. No HTTP or HTTPS requests occurred. SHA-256 hashes of all four documents embedded in the atlas matched the sources. Links to publications on the web require a connection when opened.
+The [offline check](./validation/offline-3019.21.json) copies only the three HTML files into an empty directory with spaces and a non-ASCII character in the name. A new Chrome profile with networking disabled verifies decoding and checksums for all 78 atlas plates, the cross-section, navigation from plan to city, nine places in 3D, camera placement and both tours. It follows the tour link from the comparison gallery into the viewer and advances from the mountain to the bastions. The comparison file adds 67 images, of which 64 are used in each language. The gate study, the plan of the Hallows and the section through the hill each have a Russian and an English edition. All 22 views of the 21 locations link to the 3D viewer with the light used for the corresponding shot. No HTTP or HTTPS requests occurred. SHA-256 hashes of all five documents embedded in the atlas matched the sources. Links to publications on the web require a connection when opened.
 
 ```sh
 npm run portable
 npm run test:offline
 ```
 
-The archive contains the scene, atlas, keyboard guide and licences. The [packager](../scripts/portable.py) reads the archive back to verify every file’s CRC. The film and original stills are separate downloads.
+The archive contains the scene, atlas, comparisons, keyboard guide and licences. The [packager](../scripts/portable.py) reads the archive back to verify every file’s CRC. The film and original stills are separate downloads.
 
 ### WebKit and Firefox
 
-The [two-engine test](../scripts/check-engines.mjs) visits eight places in each of four configurations, then starts, pauses and exits the tour. All 32 visits completed. WebKit 26.0 used reversed depth and Firefox 141.0 conventional depth. Both supported HDR and accumulated eight samples in every settled frame. A separate check measures water brightness on the first transition from daylight in the city to the river in evening light. Both sky panoramas preload for that transition. If a network interruption prevents loading, a retry refreshes the reflection textures.
+The [two-engine test](../scripts/check-engines.mjs) visits sixteen places in each of four configurations, then starts, pauses and exits the tour. All 64 visits completed. The close views include the gate sentry, the winged helm, a boy on the steps and the lamp shop. WebKit 26.0 used reversed depth and Firefox 141.0 conventional depth. Both supported HDR and accumulated eight samples in every settled frame. A separate check measures water brightness on the first transition from daylight in the city to the river in evening light. Both sky panoramas preload for that transition. If a network interruption prevents loading, a retry refreshes the reflection textures.
 
 The served version uses only its own origin. Firefox opened the local copy offline. Playwright’s offline setting on WebKit blocks even local file navigation, so the test intercepted HTTP and HTTPS instead. File-based runs made no network requests. There were no WebGL errors. Firefox warned about a missing parallel compilation extension and an unused vertex shader output. The [full report](./validation/engines-3019.21.json) covers Playwright browser builds on macOS. Results may differ on other hardware.
 

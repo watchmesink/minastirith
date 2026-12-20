@@ -28,7 +28,8 @@ async function boot():Promise<void> {
     const load=async()=>{
       try {
         await app!.load();
-        if(query.get('tour')==='1')app!.startTour();
+        if(query.get('tour')==='defences')app!.startTour('defences');
+        else if(query.get('tour')==='1')app!.startTour();
         else if(/^[1-7]$/.test(query.get('plan')??''))ui.openPlan(Number(query.get('plan')));
       }
       catch(error) {

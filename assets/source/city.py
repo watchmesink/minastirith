@@ -1979,10 +1979,9 @@ def market_layout():
 
 
 def wall_walk_clear(level,angle):
-    """True where a sentry can walk a wall top: clear of gates, towers, wall ends and the prow."""
+    """The middle curtains pass through the round towers at walk level."""
     r=RADII[level];x,z=r*math.cos(angle),r*math.sin(angle)
     if (level<circles.FULL_RING and abs(angle)>ARC-.1) or abs(angle-GATES[level])*r<(27 if level==0 else 17):return False
-    if 1<=level<=5 and any(abs(angle-t)*r<6.5 for t in round_towers(level)):return False
     if level==6 and any(abs(math.remainder(angle-t, TAU))*(r-3.6)<6.8 for t in citadel.TOWER_ANGLES):return False
     return not (SPUR_SECTIONS[0][0]<=x<=SPUR_SECTIONS[-1][0] and abs(z)<spur_width(x,HEIGHTS[level])+4.5)
 
@@ -2263,11 +2262,19 @@ def landmark_pins(views):
                    'market','potters','fountain','stables','seventh-gate','prow','paved-way',
                    'throne','kings-house','high-court','tenements','vaults','ascent',
                    'seedling','threshold','anor','lampwrights','arcade','fourth-street','fifth-street',
-                   'ward','viaduct','merethrond','cloister','north-way','mess','north-room','north-window','greensward','stores','wall-walk'}
+                   'ward','viaduct','merethrond','cloister','north-way','mess','north-room','north-window','greensward','stores','wall-walk',
+                   'bastions','playing-green','lamp-shop','gate-porter','silent-way','stewards-porch','stewards','effigies'}
     points={
         **{name+'-gate':radial(RADII[i]+1.1,GATES[i],HEIGHTS[i]+11.6)
            for i,name in enumerate(('second','third','fourth','fifth','sixth'),1)},
         'gate':(RADII[0]+10,26.92,0),
+        'bastions':(329.57,18.43,-37.32),
+        'gate-gallery':(RADII[0],30.56,0),
+        'bastion-watch':(324.08,18.42,30.77),
+        'tower-passage':radial(RADII[1]-1.78,-.52,HEIGHTS[1]+WALL_H[1]+circles.WALL_WALK+1.836),
+        'silent-way':(-201.5143,166.35,7.4988),
+        'stewards-porch':(-393.,157.41,6.42),
+        'stewards':(-393.,155.3,18.),
         'arcade':radial(275.1,-.25,8.9),
         'merethrond':(palace.FEAST[0],239.4,palace.FEAST[1]),
         'north-room':(palace.GUESTS[0],233.4,palace.GUESTS[1]),
@@ -2307,11 +2314,12 @@ def build():
     import healing
     structures=collection('Seven circles and connecting routes')
     courts=collection('Vaults and service courts')
+    defences=collection('Gate, watch towers and the fortified shoulder')
     walls,roads,wall_solids=city_walls(True,courts)
     walls.object('Seven walled levels, gatehouses and wall stairs',structures)
     roads.object('Reconstructed streets',structures)
     spires,spire_solids,spire_records=city_spires()
-    spires.object('Square towers raised against the tier walls',structures)
+    spires.object('Square towers raised against the tier walls',defences)
     ramp,ramp_solids=ramps();ramp.object('Ramps against the walls and the sixth-circle climb',structures)
     spur=make_spur(structures)
     export(structures,'structure.glb')
@@ -2320,16 +2328,28 @@ def build():
     landmarks=collection('Individually authored landmarks')
     works,citadel_record=citadel_works()
     furnishings=Batch()
-    landmark_batches=[great_gate(),tower_and_court(furnishings),works,white_tree(),healing_gardens(),hallows(),
-                      lodgings.guesthouse(Batch,facade,roof),lodgings.messengers(Batch,facade,roof)]
-    names=['Great Gate','Tower of Ecthelion and Court of the Fountain',
-           'Citadel approach, Seventh Gate, seven towers, prow battlement and halls',
-           'Old White Tree','Houses of Healing and gardens','Fen Hollen, the winding road and Rath Dinen',
-           'Old Guesthouse on Rath Celerdain','Stables and lodgings of the errand-riders']
-    for name,batch in zip(names,landmark_batches):
-        node=batch.object(name,landmarks,name=='Old White Tree')
-        if batch is landmark_batches[1]:node['towerHall']=True
+    gate_work=great_gate()
+    tower_court=tower_and_court(furnishings)
+    old_tree=white_tree()
+    gardens=healing_gardens()
+    tombs=hallows()
+    # Keep both editable masters below the single-file limit. Their nodes
+    # load together before the first frame and share the same flight BVH.
+    landmark_batches=[
+        ('Great Gate',gate_work,defences),
+        ('Tower of Ecthelion and Court of the Fountain',tower_court,landmarks),
+        ('Citadel approach, Seventh Gate, seven towers, prow battlement and halls',works,landmarks),
+        ('Old White Tree',old_tree,landmarks),
+        ('Houses of Healing and gardens',gardens,landmarks),
+        ('Fen Hollen, the winding road and Rath Dinen',tombs,defences),
+        ('Old Guesthouse on Rath Celerdain',lodgings.guesthouse(Batch,facade,roof),landmarks),
+        ('Stables and lodgings of the errand-riders',lodgings.messengers(Batch,facade,roof),landmarks)]
+    for name,batch,group in landmark_batches:
+        node=batch.object(name,group,batch is old_tree)
+        if batch is tower_court:node['towerHall']=True
+        if batch is tombs:node['hallows']=True
     export(landmarks,'landmarks.glb')
+    export(defences,'defences.glb')
     interior=collection('Tower Hall interior')
     furnishings.object('Kings, columns, throne and gilded vault ribs',interior)['towerHall']=True
     export(interior,'tower-hall.glb')
@@ -2367,7 +2387,7 @@ def build():
     market_props=street_props(Batch)
     sectors=[];distant=collection('Complete distant city')
     colliders=Batch();colliders.append(wall_solids);colliders.append(ramp_solids);colliders.append(spire_solids)
-    for batch in landmark_batches:
+    for _,batch,_ in landmark_batches:
         if 'bough' not in batch.m:
             colliders.append(batch)
             continue
@@ -2451,10 +2471,12 @@ def build():
                                 b.box(transform((0,.546,0),pos),(1,1.092,1),'wood',yaw+turn)
                             else:b.tube(pos,transform((0,1.05,0),pos),.423,.423,'wood',12)
                 radius=outer_back(level)-5.0
-                for angle,kit in [(MARKET[1]+.012,cooperage.wain),(MARKET[2]-.02,cooperage.well)]:
-                    pos=(radius*math.cos(angle),HEIGHTS[level]-.016,radius*math.sin(angle))
-                    for batch in (high,medium,colliders):
-                        batch.append(kit(Batch,batch is high,batch is colliders),pos,PI/2-angle,shade=.95)
+                angle=MARKET[1]+.012
+                wagon=radial(radius,angle,HEIGHTS[level]-.016)
+                well,turn=cooperage.well_site()
+                for batch in (high,medium,colliders):
+                    for kit,pos,yaw in ((cooperage.wain,wagon,PI/2-angle),(cooperage.well,well,turn)):
+                        batch.append(kit(Batch,batch is high,batch is colliders),pos,yaw,shade=.95)
             for x,y,z in street_standards(level):
                 if not belongs(x,z):continue
                 high.append(market_props['lamp'],(x,y,z))
@@ -2536,7 +2558,7 @@ def build():
     views=json.loads((ROOT/'assets/source/viewpoints.json').read_text())
     manifest={
         'version':1,'revision':'3019.21','units':'metres','orientation':{'east':'+X','up':'+Y','north':'-Z'},
-        'initialAssets':['assets/landscape-low.glb','assets/structure.glb','assets/courts.glb','assets/landmarks.glb','assets/city-distant.glb'],
+        'initialAssets':['assets/landscape-low.glb','assets/structure.glb','assets/defences.glb','assets/courts.glb','assets/landmarks.glb','assets/city-distant.glb'],
         'interior':{'url':'assets/tower-hall.glb','centre':[-20,224,0],'halfSize':[25,12,18],'enter':68,'leave':168},
         'ascent':mindolluin.AREA,
         'healing':healing.survey(transform),
@@ -2573,11 +2595,11 @@ def build():
                    'hillPatch':{'source':'assets/source/hill.py:hill_relief','bounds':[round(v,3) for v in HILL_BOUNDS],'step':[round(v,3) for v in HILL_STEP],'reference':'ROTK V.1, tolkien-1948; local relief reconstructed'},
                    'rathDinen':{'source':'assets/source/hill.py:rath_dinen','fenHollen':[round(-RADII[5],2),hill.SIXTH_Y,0.0],
                                 'road':{'bends':2*hill.LANE_WAVES,'length':round(hill.lane_length(),1),'grade':round(hill.lane_grade(),4),'from':hill.SIXTH_Y,'to':hill.STREET_Y,'halfWidth':hill.LANE_HALF,
-                                        'line':[[round(x,2),round(y,2),round(z,2)] for x,y,z,_,_ in hill.lane_points(8.0)]},
+                                        'line':[[round(x,2),round(y,2),round(z,2)] for x,y,z,_,_ in hill.lane_points()]},
                                 'hallowsGate':[hill.GATE_X,hill.STREET_Y,0.0],
                                 'street':{'height':hill.STREET_Y,'east':round(hill.STREET_EAST,2),'west':hill.STREET_WEST,'halfWidth':hill.STREET_HALF,
                                           'line':[[round(float(x),2),round(hill.street_z(float(x)),2)] for x in np.arange(hill.STREET_EAST-3,hill.STREET_WEST-1,-4)]},
-                                'tombs':len(hill.tomb_footprints()),'statues':len(hill.statue_sites()),
+                                'tombs':len(hill.tomb_footprints()),'statues':len(hill.statue_sites())+2+len(list(hill.descent_sites())),
                                 'reference':'ROTK V.1, V.4, V.7; reconstruction'}},
         'sources':{'Kings-Letter':'https://www.tolkienestate.com/painting/calligraphy/','Letter-211':'https://www.tolkienestate.com/letters/letter-to-a-reader-rhona-beare-oct-1958/','FOTR-II.2':'The Fellowship of the Ring, Book II, chapter 2','HoME-IX':'Sauron Defeated, Many Partings, the plan of the Citadel','film-arrival':'https://en.wikipedia.org/wiki/Minas_Tirith#Film','film-arrival-amc':'https://www.amctheatres.com/movies/lord-of-the-rings-return-of-the-king-2024-76432','weta-003':'https://www.wetanz.com/us/minas-tirith','tolkien-1948':'https://www.tolkienestate.com/painting/maps/','tolkien-city-sketch':'https://tolkiengateway.net/wiki/File:J.R.R._Tolkien_-_Minas_Tirith.jpg','ROTK-V.1':'The Return of the King, Book V, chapter 1','ROTK-V.4':'The Return of the King, Book V, chapter 4','ROTK-V.7':'The Return of the King, Book V, chapter 7','ROTK-V.8':'The Return of the King, Book V, chapter 8','ROTK-VI.5':'The Return of the King, Book VI, chapter 5','TTT-IV.4':'The Two Towers, Book IV, chapter 4','reconstruction':'Original reconstruction; not directly shown by primary sources'},
     }
@@ -2587,7 +2609,7 @@ def build():
     draft.write_text(json.dumps(manifest,indent=2))
     draft.replace(RAW/'.scene-manifest.pending')
     import city_plan
-    city_plan.save(city_plan.gather(layout,works,landmark_batches[1],citadel_record,surface_height))
+    city_plan.save(city_plan.gather(layout,works,tower_court,citadel_record,surface_height))
     (ROOT/'assets/source/ancient-courts.json').write_text(json.dumps(wards.plan()[1],indent=2))
     (ROOT/'assets/source/house-layout.json').write_text(json.dumps([dict(a,size=[round(v,3) for v in house_size(tuple(a['kit']))]) for a in layout],indent=2))
     entries=',\n'.join('  '+json.dumps(row,separators=(',',':')) for row in wards.routes())

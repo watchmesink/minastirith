@@ -39,6 +39,13 @@ export interface CityPlan {
   wards:SiteBox[];
   spur:Point[];
   towers:[number,number,number][];
+  defences:{
+    flanks:Point[][];
+    drums:{level:number;centre:Point;radius:number;passage:Point[]}[];
+    tombs:SiteBox[];
+    ramparts:Point[][];
+    stewards:Point;
+  };
   lane:Point[];
   prowWalk:Point[];
 }

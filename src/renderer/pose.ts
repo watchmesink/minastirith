@@ -1,5 +1,10 @@
 import clay from '../../assets/source/jar.json' with {type:'json'};
 import { stature } from '../stature';
+import { drawWaterGLSL } from '../windlass';
+import { playGLSL } from '../play';
+import { carriedPart, gripPoint, lampArm } from '../handheld';
+import { swordPart } from '../watchman';
+import { portraitGLSLTable } from '../speech';
 
 /** Fourth component of the gait. Riders share their mount's clock,
  * wheels use road speed, and stationary workers have their own gestures. */
@@ -7,7 +12,16 @@ export function movementCode(kit:string,a:{speed:number;scale:number;path:string
   if(kit==='cart'||kit==='wain')return -2-a.speed/a.scale;
   if(kit==='horse'||kit==='rider')return -1;
   if(kit==='potter')return 2;
-  if(a.path.startsWith('fountain-'))return 3;
+  if(kit==='seated')return 6;
+  if(kit==='waterer')return 7;
+  if(kit==='pitcher')return 8;
+  if(kit==='catcher')return 9;
+  if(kit==='lampwright')return 10;
+  if(kit==='basket')return 11;
+  if(kit==='watchman')return 12;
+  if(a.path.startsWith('play-'))return 13;
+  if(kit==='carrier')return 14;
+  if(a.path.startsWith('fountain-')||a.path==='arcade-friend')return 3;
   if(/^stall-\d+-trader$/.test(a.path))return 5;
   if(a.kind==='customer'||a.kind==='merchant')return 1;
   return kit==='citadel'?4:0;
@@ -36,9 +50,13 @@ export function cadence(kind:string,speed:number,scale:number):[number,number]{
 // Share exact limb motion, pivots and clock between eye and shadow passes.
 export const rigGLSL=`        attribute vec4 joint;
         attribute vec4 pigment;
+        attribute vec2 lips; // signed jaw weight, depth behind the lip
         attribute vec4 costume; // RGB dye, signed vertical component of the road tangent
         attribute vec4 gait;
+        attribute vec4 attention; // focus direction, gesture, listener nod (negative for sentries)
+        attribute float hatBlock; // bare, standard, narrow skull or tied veil
         uniform float lifeTime;
+        ${portraitGLSLTable}
         mat2 turn(float a) { return mat2(cos(a),sin(a),-sin(a),cos(a)); }
         const float hipY=${stature.hip}, kneeY=${stature.knee}, ankleY=${stature.ankle};
         const float shoulderY=${stature.shoulder}, elbowY=${stature.elbow}, neckY=${stature.neck};
@@ -120,6 +138,10 @@ export const poseGLSL=`
         float roll=0.;
         float bob=0.;
         vec3 local=position-joint.xyz;
+        bool carried=part==${carriedPart}.;
+        vec3 unposed=objectNormal;
+        const vec3 grip=vec3(${gripPoint.join(',')});
+        if(carried)local=grip-joint.xyz;
         if(part==1. && gait.z>0.){
           StepFrame solved=walkingLeg(phase,stride,side);
           float scaleLeg=wearerScale(part);
@@ -184,11 +206,25 @@ export const poseGLSL=`
           local.yz+=skin*(mix(shoe,point,bone)-rest);
           vec2 n=objectNormal.yz;
           objectNormal.yz=mix(n,mix(hoof*n,turnLeg*n,bone),skin);
-        }else if(part==2. || part==9. || part==10.) {
+        }else if((part==2. || part==9. || part==10. || carried) && !(gait.w==7.&&side<0.)) {
           pitch=-side*stride*.291+.025*sin(idle);
           float reach=smoothstep(.22,.96,sin(idle*.77+side+gait.x*.27));
+          if(attention.w>.5){
+            // Gesture with one arm. The other hand settles first.
+            float mainHand=step(.0,side*(fract(.819*gait.x)-.5));
+            reach=attention.z*mix(.24,1.,mainHand)+.038*reach;
+          }
           float bend=-.135-.119*stride*side;
-          if(gait.z==0.) {
+          if(gait.w==11.&&gait.z>0.&&side<0.){
+            // With a full basket the elbow stays outside the hip and
+            // only the unloaded arm makes the complete counter-swing.
+            pitch=.092*stride+.017*sin(idle);
+            roll=-.224+.012*cos(phase);
+            bend=-.196-.032*stride;
+          }else if(gait.w==14.){
+            pitch=-side*stride*.205+.014*sin(idle);
+            bend=-.3-.08*stride*side;
+          }else if(gait.z==0.) {
             if(gait.w==2.) {
               pitch=-.019+.049*sin(idle*1.29+side);
               roll=.07*cos(idle*1.83+side);
@@ -198,20 +234,35 @@ export const poseGLSL=`
               pitch=-.356-.262*reach;
               bend=-1.357-.154*reach;
               yaw=side*(.058+.158*reach);
-            } else if(gait.w==1.) {
-              pitch=-.157-.405*reach;
-              bend=-.34-1.073*reach;
+            } else if(gait.w==10.&&side<0.){
+              float show=${lampArm.gesture}*attention.z+${lampArm.rest}*(.5+.5*sin(idle*.82));
+              pitch=${lampArm.pitch}-${lampArm.lift}*show;
+              bend=${lampArm.bend}-${lampArm.flex}*show;
+              yaw=${lampArm.yaw}+${lampArm.turn}*show;
+            } else if(gait.w==11.&&side<0.){
+              roll=-.285+.011*sin(idle*.513);
+              pitch=.021+.033*sin(idle*.603);
+              bend=-.246+.052*cos(idle);
+            } else if(gait.w==1.||gait.w==11.) {
+              pitch=-.091-.47*reach;
+              bend=-.242-1.172*reach;
               yaw=side*.19*reach;
-            } else if(gait.w==3.) {
+            } else if(gait.w==3.||gait.w==10.) {
               pitch=-.123-.336*reach;
               bend=-.19-1.08*reach;
               yaw=side*.23*reach;
-            } else if(gait.w==4.){
+            } else if(gait.w==13.){
+              float wave=smoothstep(.259,.876,sin(.73*idle+gait.x));
+              float ask=wave*(side<0.?.92:.43);
+              pitch=-.081-.415*ask;
+              bend=-.219-1.157*ask;
+              yaw=side*.37*ask;
+            } else if(gait.w==4.||gait.w==12.){
               pitch=.011*sin(idle);
               bend=-.045;
             } else pitch=.024*sin(idle+side)-.077*reach;
           }
-          if(part==10.){
+          if(part==10.||carried){
             float size=wearerScale(part);
             vec2 elbow=vec2(elbowY-shoulderY,${stature.elbowZ})*size;
             bend*=1.-smoothstep(-.058,.058,(local.y-elbow.x)/size);
@@ -230,13 +281,121 @@ export const poseGLSL=`
           // The scan ends in a flat cut. Bury it within the collar
           // even when a bowed head exposes the nape.
           float join=smoothstep(.032,.086,h+.054*smoothstep(.077,.123,local.z/unit));
+          // Shape the face in the original head frame. Keep the brow under
+          // the hat band, and the back of the jaw inside the cheek guards.
+          // The texture coordinates stay in the measured scan.
+          if(pigment.w>5.5&&pigment.w<6.5){
+            vec3 variation=2.*fract(gait.x*vec3(3.71,2.139,1.593)) - 1.;
+            vec2 across=local.xz/unit;
+            float front=smoothstep(.014,.093,across.y);
+            float jaw=join*(1.-smoothstep(.078,.149,h));
+            float cheek=smoothstep(.064,.132,h)*(1.-smoothstep(.134,.212,h));
+            float eye=1.784-.001*features[studyIndex(pigment.w)].z-neckY;
+            float nose=(1.-smoothstep(.006,.026,abs(across.x)))*
+              (1.-smoothstep(.006,.041,abs(h-eye+.026)))*front;
+            float width=1.+(.108*variation.x+.033*variation.y)*jaw+
+              (.067*variation.y+(young?.042:0.))*cheek;
+            local.x*=width;
+            objectNormal.x/=width;
+            local.z+=unit*(front*(.009*jaw*variation.y+.004*cheek*variation.x)+.008*nose*variation.z);
+            local.y+=unit*(.0075*variation.z*jaw+.004*variation.x*cheek)*front;
+            if(young){
+              // Shorten the lower face without moving the lip seam.
+              // Hollow the throat under the jaw, clear of the collar.
+              float lower=1.-smoothstep(.061,.101,h);
+              float tip=smoothstep(.071,.109,across.y);
+              local.y+=unit*.008*lower*tip;
+              local.z-=unit*lower*(.007*front+.006*(1.-tip)*smoothstep(.028,.065,across.y));
+              local.x*=1.-.061*lower*front;
+            }
+          }
+          if(hatBlock==4.&&((pigment.w>=1.&&pigment.w<2.)||pigment.w==3.)){
+            // With short hair there is no plait to support the turned
+            // edge. Take the fullness out behind the ears. Grade the
+            // distant hair shell with it, leaving the forehead free.
+            float band=1.-smoothstep(.213,.298,h);
+            float depth=local.z/unit;
+            float sides=band*(1.-smoothstep(.018,.083,depth));
+            local.x-=sides*(.059*local.x+.004*unit);
+            local.z+=unit*.016*band*smoothstep(.011,.09,-depth);
+            objectNormal.x/=1.-.059*sides;
+          }
+          if(hatBlock==3.&&pigment.w==1.75){
+            // Parted hair leaves less volume over the ears and at the
+            // back. Take in the coif while leaving the hem on the shoulders.
+            float tie=smoothstep(.031,.194,h);
+            float back=smoothstep(.012,.097,-local.z);
+            local.x-=tie*(.103*local.x+.0035);
+            local.z+=tie*(.002-.093*local.z+.009*back);
+            objectNormal.xz/=1.-tie*vec2(.103,.093);
+            local.y-=.006*tie;
+          }
+          // The narrower scan has a higher brow, a shallower occiput
+          // and a little more hair at the front. Grade the entire hat,
+          // including hinges and lining, before turning round the neck.
+          if(hatBlock==2.&&pigment.w!=2.&&(pigment.w<5.5||pigment.w>6.5)){
+            float band=smoothstep(.122,.198,h)*(1.-smoothstep(.248,.324,h));
+            float front=smoothstep(-.058,.096,local.z);
+            float width=.923+.051*smoothstep(.254,.347,h);
+            local.x*=width;
+            objectNormal.x/=width;
+            local.z+=.014*band*(1.-front)+.004*front*smoothstep(.245,.3,h);
+            local.y+=band*(.003+.008*front)-.004*smoothstep(.265,.316,h);
+            if(pigment.w==9.&&h<.109){
+              float chin=smoothstep(.054,.109,local.z);
+              local.z+=chin*.009*(2.*fract(gait.x*2.139)-1.);
+              local.y+=chin*.0075*(2.*fract(gait.x*1.593)-1.);
+            }
+          }
           local.xz*=size;
           local.x*=.969+.062*fract(gait.x*1.721);
           float lift=young?.021+(h-.071)*(size-1.):(h-.309)*(size-1.)+.004;
           local.y+=unit*mix(-.024,lift,join);
-          yaw=sin(idle*.56)*(gait.w==4.?.086:.211);
-          if(gait.w==3.)yaw+=.12*sin(idle*.93);
-          pitch=.046*sin(idle*1.17)+(gait.w==2.?.22:0.);
+          // Hold a direction between quick glances. Two differently
+          // paced oscillators keep passers-by from scanning in unison.
+          float drift=lifeTime*(.149+.112*fract(.687*gait.x))+gait.x;
+          float choice=floor(drift)+smoothstep(.877,1.,fract(drift));
+          yaw=(gait.w==4.?.083:gait.w==12.?.517:.282)*sin(choice*4.141+gait.x)+.039*sin(idle*.53);
+          if(gait.w==8.||gait.w==9.)yaw=0.;
+          pitch=.031*sin(idle*1.17)+.038*cos(choice*2.7)+(gait.w==2.?.22:.043);
+          if(gait.w==7.){
+            pitch+=.298;
+            yaw-=.883;
+          }
+          if(gait.w==6.){
+            // From the seat, look up from the folded hands to the road.
+            float listen=smoothstep(-.58,.44,sin(idle*.251));
+            pitch+=.31-.371*listen;
+            yaw+=.435*listen;
+          }
+          if(attention.w<0.){
+            yaw=attention.x+.016*sin(idle*.534);
+            pitch=attention.y+.014*cos(idle*.792);
+          }else if(attention.w>.5){
+            float inspect=gait.w==2.?.245:gait.w==1.||gait.w==5.?.19:0.;
+            inspect*=smoothstep(.19,.89,sin(idle*.678+gait.x))*(1.-attention.z);
+            yaw=attention.x*.905+sin(idle*.849)*.053;
+            pitch=attention.y*.917+attention.w-1.+.027*sin(idle*1.224)+inspect;
+            if(attention.z>0.&&lips.x!=0.){
+              // The lips part for a syllable and seal between words.
+              // Bring the chin down and back about the hinge at the ear.
+              float beat=idle*13.73+1.12*sin(idle*3.79);
+              float word=smoothstep(-.86,-.19,sin(idle*4.32+1.41));
+              float open=word*smoothstep(-.78,.79,sin(beat)+.19*sin(idle*19.81));
+              float shift=unit*lips.x*attention.z*.0081*open;
+              local.y+=shift;
+              local.z+=shift*.188;
+            }
+          }
+          if(pigment.w==1.75){
+            // Let the fabric turn with the hair down to the jaw. Ease
+            // the rotation out between the jaw and the shoulder seam.
+            float free=smoothstep(-.032,.095,h);
+            pitch*=free;
+            yaw*=free;
+            local.x+=(1.-free)*.005*sin(idle+6.9*local.z);
+            local.z-=(1.-free)*.008*(.5+.5*cos(idle*.82+5.1*local.x));
+          }
         }else if(part==7.){
           // The moving knee carries the cloth. Advance each half of
           // long skirts independently, with some overlap across the pleats.
@@ -252,6 +411,10 @@ export const poseGLSL=`
             local.x+=.017*size*fall*sin(idle+rest.z*8.);
             objectNormal.y+=objectNormal.z*clothTravel*.92;
           }
+        }else if(part==${swordPart}.){
+          pitch=.049*stride+.017*gait.z*cos(phase);
+          yaw=.042*stride;
+          bob=.006*sin(idle)-.039*stride*stride;
         }else if(part==4.) {
           pitch=lifeTime*(-2.-gait.w)/.55;
         }else if(part==5.) {
@@ -265,7 +428,14 @@ export const poseGLSL=`
         }else if(part==8.) {
           roll=sin(idle)*.14*smoothstep(.03,.35,-local.y);
         }
-        if(part>=12.) {
+        if(gait.w==6.){
+          // The seated body yields above the waist, leaving both boots
+          // and the contact with the seat immobile.
+          float back=smoothstep(.69,1.165,position.y);
+          local.z+=back*(.019-.018*sin(idle*.63)+.029*attention.z);
+          local.x+=back*.012*cos(idle*.4);
+          bob=back*.005*sin(idle);
+        }else if(part>=12.&&part<=17.) {
           // Keep both hands close to the reins. The rider follows the
           // gait from the saddle and the driver absorbs the axle bounce.
           float riding=part==16.?1.:1.-step(13.5,part);
@@ -293,13 +463,20 @@ export const poseGLSL=`
         mat2 rx=turn(pitch), ry=turn(yaw), rz=turn(roll);
         local.yz=rx*local.yz; local.xz=ry*local.xz; local.xy=rz*local.xy;
         objectNormal.yz=rx*objectNormal.yz; objectNormal.xz=ry*objectNormal.xz; objectNormal.xy=rz*objectNormal.xy;
-        if((part>=2.&&part<=3.)||part==7.||(part>=9.&&part<12.)){
+        if((part>=2.&&part<=3.)||part==7.||(part>=9.&&part<12.)||carried){
           float size=wearerScale(part);
           bob=size*(.006*sin(idle)-.039*stride*stride);
           // Carry the shoulders (and the arms attached to them) over
           // the planted foot. Let the chest turn against the leading leg.
           float upper=part==7.||part==11.?smoothstep(.74,1.39,position.y/size):1.;
-          float lean=upper*size*(1.-step(3.5,gait.w));
+          float lean=upper*size*(gait.z>0.?1.:1.-step(3.5,gait.w));
+          if(gait.w==14.){
+            // Hinge at the hips to balance the frame and the rolls.
+            mat2 forward=turn(.094+.012*cos(phase*2.));
+            vec2 hip=vec2(hipY,0.);
+            local.yz=hip+forward*(local.yz+joint.yz-hip)-joint.yz;
+            objectNormal.yz=forward*objectNormal.yz;
+          }
           if(gait.z>0.&&part!=3.){
             mat2 twist=turn(.081*upper*stride);
             local.xz=twist*(local.xz+joint.xz)-joint.xz;
@@ -307,6 +484,29 @@ export const poseGLSL=`
           }
           local.x+=lean*(.011*sin(idle*.914)+.019*gait.z*cos(phase));
           local.z+=lean*(.008*cos(idle*.742)+.023*gait.z);
+        }
+        if(carried){
+          // Both ends of the bar turn with the knuckles. The bail below
+          // it pivots towards the vertical and the load trails the step.
+          float sway=gait.w==10.?${lampArm.sway}:.04;
+          mat2 lag=turn(sway*sin(idle*.721-.7));
+          vec3 load=position-grip;
+          float tie=1.-smoothstep(.021,.116,-load.y);
+          vec3 handle=load,barNormal=unposed;
+          handle.xz=ry*handle.xz;
+          handle.xy=rz*handle.xy;
+          barNormal.xz=ry*barNormal.xz;
+          barNormal.xy=rz*barNormal.xy;
+          if(gait.z>0.){
+            mat2 twist=turn(.081*stride);
+            handle.xz=twist*handle.xz;
+            barNormal.xz=twist*barNormal.xz;
+          }
+          load.yz=lag*load.yz;
+          local+=mix(load,handle,tie);
+          objectNormal=unposed;
+          objectNormal.yz=lag*objectNormal.yz;
+          objectNormal=normalize(mix(objectNormal,barNormal,tie));
         }
         // The clay stays on its board in metre units even for differently
         // sized workers. Let the elbow absorb the reach. The fingers can
@@ -322,4 +522,6 @@ export const poseGLSL=`
           bindNormal.xz=grip*bindNormal.xz;
           objectNormal=mix(objectNormal,bindNormal,anchor);
           bob*=1.-anchor;
-        }`;
+        }
+        ${drawWaterGLSL}
+        ${playGLSL}`;

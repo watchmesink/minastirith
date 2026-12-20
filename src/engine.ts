@@ -7,7 +7,7 @@ import { Materials } from './materials';
 import { CollisionWorld, readCollisionIndex } from './collision';
 import { lights } from './types';
 import { houseView } from './districts';
-import { Tour } from './tour';
+import { defences, Tour } from './tour';
 import { FlightController } from './flight';
 import { BenchmarkFlight, BENCHMARK_ROUTE, summarizeFrames } from './benchmark';
 import { Portraits } from './portraits';
@@ -436,11 +436,12 @@ export class Explorer extends EventTarget {
     }
     this.dispatchEvent(new CustomEvent('viewchange',{detail:view}));
   }
-  startTour():void {
+  startTour(route:'city'|'defences'='city'):void {
     if(!this.ready||this.tour||this.disposed||this.benchmark)return;
     this.flight.setMode('helicopter');
     this.flight.hold();
-    this.tour=new Tour(this.manifest.viewpoints,(view,light)=>this.selectView(view,true,light));
+    this.tour=new Tour(this.manifest.viewpoints,(view,light)=>this.selectView(view,true,light),
+      route==='defences'?defences:undefined);
     this.dispatchEvent(new Event('tourchange'));
   }
   pauseTour(paused:boolean):void {
@@ -603,14 +604,17 @@ export class Explorer extends EventTarget {
     // Loading, orbit damping and the travel budget run on wall time. A
     // stopped shutter must not cause the next footstep to jump forward.
     const delta=this.shot?0:dt/1000;
-    this.simulationTime+=delta;
+    // Keep timed actions on the shot clock, even during a loading hold.
+    // Continue from that same instant when the visitor leaves the tour.
+    const playback=this.tour?.moment;
+    this.simulationTime=playback??this.simulationTime+delta;
     const instant=this.shot?.moment??this.simulationTime;
     this.atmosphere.update(this.camera,instant);
     this.groves?.update(this.camera,this.atmosphere.sun.shadow.needsUpdate,this.options.quality);
     this.cover?.update(this.camera,this.options.quality);
     this.atmosphere.closeToGround=!!this.cover?.group.visible;
     this.atmosphere.light.woodland.value=this.cover?.woodland??0;
-    this.life?.update(delta,this.shot?.moment);
+    this.life?.update(delta,this.shot?.moment,playback);
     this.materials.update(instant);
     if(!this.ready)return;
     this.drawScene(time);

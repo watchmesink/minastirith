@@ -66,7 +66,7 @@ function itineraries(data,check){
       throw new Error('Lane speed cannot repeat in the common period: '+key);
     if(!(a.scale>0&&a.offset>=0&&a.offset<1))
       throw new Error('Invalid scale or phase on '+key);
-    const [x,z,h]=envelope(a.kind,a.speed);
+    const [x,z,h]=envelope(a.kit??a.kind,a.speed);
     line.w=Math.max(line.w,x*a.scale);
     line.l=Math.max(line.l,z*a.scale);
     line.h=Math.max(line.h,h*a.scale);

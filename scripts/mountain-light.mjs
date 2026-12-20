@@ -2,6 +2,7 @@
 // Keep the physical sun in the runtime cascades. The baked channels only
 // describe properties of the terrain that do not change during a flight.
 import {rasterHeight} from './height-grid.mjs';
+import {execFileSync} from 'node:child_process';
 import {NodeIO} from '@gltf-transform/core';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -45,10 +46,15 @@ const rays=Array.from({length:sectors},(_,j)=>{
   });
 });
 const byte=v=>Math.min(255,Math.max(0,Math.round(255*v)));
-const pixel=Buffer.alloc(n*3);
+const scree=execFileSync(process.env.PYTHON||'python3',[path.join(root,'scripts/scree.py'),size,step],{
+  input:Buffer.from(heights.buffer),maxBuffer:n*2,
+});
+if(scree.length!==n)throw Error('Incorrect scree field dimensions');
+const pixel=Buffer.alloc(n*4);
 for(let i=0;i<n;i++){
   const x=i%size,z=(i-x)/size,y=heights[i];
-  if(y<0){pixel[i*3]=255;pixel[i*3+1]=128;continue;}
+  pixel[i*4+3]=scree[i];
+  if(y<0){pixel[i*4]=255;pixel[i*4+1]=128;continue;}
   let coverage=0,curve=0;
   for(const ray of rays){
     let tan=0;
@@ -61,10 +67,10 @@ for(let i=0;i<n;i++){
     }
     coverage+=tan*tan/(1+tan*tan);
   }
-  pixel[i*3]=byte(1-coverage/sectors);
-  pixel[i*3+1]=byte(.5+curve/(sectors*1.09));
-  pixel[i*3+2]=byte(Math.log(runoff[i])*.207);
+  pixel[i*4]=byte(1-coverage/sectors);
+  pixel[i*4+1]=byte(.5+curve/(sectors*1.09));
+  pixel[i*4+2]=byte(Math.log(runoff[i])*.207);
 }
-await sharp(pixel,{raw:{width:size,height:size,channels:3}}).webp({lossless:true,effort:5})
+await sharp(pixel,{raw:{width:size,height:size,channels:4}}).webp({lossless:true,effort:5})
   .toFile(path.join(root,'public/textures/slope-light.webp'));
 console.log('Mindolluin daylight and drainage',size,'×',size,step,'m per cell');

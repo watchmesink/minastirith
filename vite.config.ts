@@ -7,7 +7,11 @@ export default defineConfig({
   server: { watch: { ignored: ['**/.playwright-cli/**', '**/output/playwright/**', '**/assets/source/exports/**'] } },
   build: {
     target: 'es2022',
-    rollupOptions: { output: { manualChunks: { three: ['three'] } } },
+    // Keep the exported ward plan cacheable across changes to the renderer.
+    rollupOptions: { output: { manualChunks: {
+      three: ['three'],
+      districts: ['./src/districts.ts'],
+    } } },
     chunkSizeWarningLimit: 850,
   },
 });

@@ -21,7 +21,7 @@
             1320,
             825
           ],
-          "channelDeviation": 61.932
+          "channelDeviation": 61.856
         },
         {
           "id": "gate",
@@ -33,7 +33,31 @@
             1320,
             825
           ],
-          "channelDeviation": 65.65
+          "channelDeviation": 69.198
+        },
+        {
+          "id": "bastions",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 73.977
+        },
+        {
+          "id": "gate-roof",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 39.658
         },
         {
           "id": "tenements",
@@ -45,7 +69,43 @@
             1320,
             825
           ],
-          "channelDeviation": 61.743
+          "channelDeviation": 64.545
+        },
+        {
+          "id": "windlass",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 43.599
+        },
+        {
+          "id": "lamp-shop",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 55.758
+        },
+        {
+          "id": "guesthouse-steps",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 26.666
         },
         {
           "id": "tree",
@@ -57,7 +117,19 @@
             1320,
             825
           ],
-          "channelDeviation": 82.661
+          "channelDeviation": 81.887
+        },
+        {
+          "id": "winged-helm",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 40.314
         },
         {
           "id": "throne",
@@ -69,7 +141,31 @@
             1320,
             825
           ],
-          "channelDeviation": 42.403
+          "channelDeviation": 44.301
+        },
+        {
+          "id": "stewards",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 37.673
+        },
+        {
+          "id": "western-ramparts",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 47.647
         },
         {
           "id": "high-ledge",
@@ -81,7 +177,7 @@
             1320,
             825
           ],
-          "channelDeviation": 60.741
+          "channelDeviation": 59.346
         },
         {
           "id": "watch",
@@ -93,7 +189,7 @@
             1320,
             825
           ],
-          "channelDeviation": 65.344
+          "channelDeviation": 64.809
         },
         {
           "id": "riverbank",
@@ -105,8 +201,9 @@
             1320,
             825
           ],
-          "riverLuma": 180.51,
-          "channelDeviation": 78.237
+          "riverLuma": 182.6,
+          "nightLuma": 53.73,
+          "channelDeviation": 78.37
         }
       ],
       "errors": [],
@@ -141,7 +238,7 @@
             1320,
             825
           ],
-          "channelDeviation": 61.933
+          "channelDeviation": 55.397
         },
         {
           "id": "gate",
@@ -153,7 +250,31 @@
             1320,
             825
           ],
-          "channelDeviation": 65.65
+          "channelDeviation": 69.19
+        },
+        {
+          "id": "bastions",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 74.035
+        },
+        {
+          "id": "gate-roof",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 39.655
         },
         {
           "id": "tenements",
@@ -165,7 +286,43 @@
             1320,
             825
           ],
-          "channelDeviation": 61.622
+          "channelDeviation": 64.545
+        },
+        {
+          "id": "windlass",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 43.6
+        },
+        {
+          "id": "lamp-shop",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 55.67
+        },
+        {
+          "id": "guesthouse-steps",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 26.612
         },
         {
           "id": "tree",
@@ -177,7 +334,19 @@
             1320,
             825
           ],
-          "channelDeviation": 82.673
+          "channelDeviation": 81.851
+        },
+        {
+          "id": "winged-helm",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 39.734
         },
         {
           "id": "throne",
@@ -189,7 +358,31 @@
             1320,
             825
           ],
-          "channelDeviation": 42.18
+          "channelDeviation": 44.154
+        },
+        {
+          "id": "stewards",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 37.673
+        },
+        {
+          "id": "western-ramparts",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 47.718
         },
         {
           "id": "high-ledge",
@@ -201,7 +394,7 @@
             1320,
             825
           ],
-          "channelDeviation": 60.741
+          "channelDeviation": 59.429
         },
         {
           "id": "watch",
@@ -213,7 +406,7 @@
             1320,
             825
           ],
-          "channelDeviation": 65.293
+          "channelDeviation": 64.81
         },
         {
           "id": "riverbank",
@@ -225,8 +418,9 @@
             1320,
             825
           ],
-          "riverLuma": 180.89,
-          "channelDeviation": 78.199
+          "riverLuma": 182.84,
+          "nightLuma": 53.41,
+          "channelDeviation": 78.392
         }
       ],
       "errors": [],
@@ -238,7 +432,9 @@
         "revision": "3019.21"
       },
       "paused": true,
-      "notices": []
+      "notices": [
+        "The resource http://127.0.0.1:5187/fonts/CormorantGaramond.ttf was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing."
+      ]
     },
     {
       "engine": "firefox",
@@ -261,7 +457,7 @@
             1320,
             825
           ],
-          "channelDeviation": 61.973
+          "channelDeviation": 62.324
         },
         {
           "id": "gate",
@@ -273,7 +469,31 @@
             1320,
             825
           ],
-          "channelDeviation": 65.66
+          "channelDeviation": 69.275
+        },
+        {
+          "id": "bastions",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 73.833
+        },
+        {
+          "id": "gate-roof",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 39.287
         },
         {
           "id": "tenements",
@@ -285,7 +505,43 @@
             1320,
             825
           ],
-          "channelDeviation": 61.62
+          "channelDeviation": 64.963
+        },
+        {
+          "id": "windlass",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 43.593
+        },
+        {
+          "id": "lamp-shop",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 55.658
+        },
+        {
+          "id": "guesthouse-steps",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 26.6
         },
         {
           "id": "tree",
@@ -297,7 +553,19 @@
             1320,
             825
           ],
-          "channelDeviation": 82.691
+          "channelDeviation": 81.787
+        },
+        {
+          "id": "winged-helm",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 39.732
         },
         {
           "id": "throne",
@@ -309,7 +577,31 @@
             1320,
             825
           ],
-          "channelDeviation": 42.099
+          "channelDeviation": 44.232
+        },
+        {
+          "id": "stewards",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 37.728
+        },
+        {
+          "id": "western-ramparts",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 47.723
         },
         {
           "id": "high-ledge",
@@ -321,7 +613,7 @@
             1320,
             825
           ],
-          "channelDeviation": 60.486
+          "channelDeviation": 59.341
         },
         {
           "id": "watch",
@@ -333,7 +625,7 @@
             1320,
             825
           ],
-          "channelDeviation": 65.269
+          "channelDeviation": 64.834
         },
         {
           "id": "riverbank",
@@ -345,8 +637,9 @@
             1320,
             825
           ],
-          "riverLuma": 181.49,
-          "channelDeviation": 78.236
+          "riverLuma": 182.41,
+          "nightLuma": 52.52,
+          "channelDeviation": 78.263
         }
       ],
       "errors": [],
@@ -384,7 +677,7 @@
             1320,
             825
           ],
-          "channelDeviation": 61.933
+          "channelDeviation": 61.788
         },
         {
           "id": "gate",
@@ -396,7 +689,31 @@
             1320,
             825
           ],
-          "channelDeviation": 65.622
+          "channelDeviation": 69.267
+        },
+        {
+          "id": "bastions",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 73.954
+        },
+        {
+          "id": "gate-roof",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 39.163
         },
         {
           "id": "tenements",
@@ -408,7 +725,43 @@
             1320,
             825
           ],
-          "channelDeviation": 61.415
+          "channelDeviation": 64.964
+        },
+        {
+          "id": "windlass",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 43.511
+        },
+        {
+          "id": "lamp-shop",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 55.597
+        },
+        {
+          "id": "guesthouse-steps",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 26.6
         },
         {
           "id": "tree",
@@ -420,7 +773,19 @@
             1320,
             825
           ],
-          "channelDeviation": 82.724
+          "channelDeviation": 81.787
+        },
+        {
+          "id": "winged-helm",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 39.783
         },
         {
           "id": "throne",
@@ -432,7 +797,31 @@
             1320,
             825
           ],
-          "channelDeviation": 42.396
+          "channelDeviation": 44.158
+        },
+        {
+          "id": "stewards",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 37.728
+        },
+        {
+          "id": "western-ramparts",
+          "clipped": false,
+          "samples": 8,
+          "expected": 8,
+          "glError": 0,
+          "size": [
+            1320,
+            825
+          ],
+          "channelDeviation": 47.723
         },
         {
           "id": "high-ledge",
@@ -444,7 +833,7 @@
             1320,
             825
           ],
-          "channelDeviation": 60.571
+          "channelDeviation": 59.343
         },
         {
           "id": "watch",
@@ -456,7 +845,7 @@
             1320,
             825
           ],
-          "channelDeviation": 65.24
+          "channelDeviation": 64.822
         },
         {
           "id": "riverbank",
@@ -468,8 +857,9 @@
             1320,
             825
           ],
-          "riverLuma": 179.89,
-          "channelDeviation": 78.264
+          "riverLuma": 181.56,
+          "nightLuma": 53.13,
+          "channelDeviation": 78.345
         }
       ],
       "errors": [],
@@ -482,6 +872,7 @@
       },
       "paused": true,
       "notices": [
+        "[JavaScript Warning: \"Found a sectioned h1 element with no specified font-size or margin properties. More information: https://developer.mozilla.org/docs/Web/HTML/Element/Heading_Elements#specifying_a_uniform_font_size_f",
         "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
         "THREE.WebGLProgram: Program Info Log: WARNING: Output of vertex shader 'webgl_variable' not read by fragment shader"
       ]

@@ -9,7 +9,8 @@ import sharp from 'sharp';
 const site=new URL(process.env.MINAS_URL||'http://127.0.0.1:5173/');
 const folder=process.env.MINAS_OUT||'output/engines';
 const viewport={width:1320,height:825};
-const places=['arrival','gate','tenements','tree','throne','high-ledge','watch','riverbank'];
+const places=['arrival','gate','bastions','gate-roof','tenements','windlass','lamp-shop','guesthouse-steps',
+  'tree','winged-helm','throne','stewards','western-ramparts','high-ledge','watch','riverbank'];
 const records=[];
 await mkdir(folder,{recursive:true});
 

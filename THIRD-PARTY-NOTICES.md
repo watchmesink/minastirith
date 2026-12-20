@@ -53,6 +53,16 @@ The assets below are provided under [CC0 1.0](https://polyhaven.com/license). Sc
 
 The simplified source GLBs carry `CC0-1.0` in their node metadata. The preparation script verifies this tag and the SHA-256 of each source before remeshing. [Human Head](https://grab3d.com/models/anatomy/human-head/), [Man in T-shirt](https://grab3d.com/models/characters/man-in-t-shirt/) and [Woman in Sweater](https://grab3d.com/models/characters/woman-in-sweater/) supply cropped head studies. [Horse](https://grab3d.com/models/animals/horse/), [Goat](https://grab3d.com/models/animals/goat/), [Bull](https://grab3d.com/models/animals/bull/) and [German Shepherd](https://grab3d.com/models/animals/german-shepherd/) supply animal forms. Surface colour is resampled onto vertices. The portrait atlas combines cylindrical views, a separate top projection for the hair, and normal data from the three head studies to preserve the appearance of the eyes, mouth and hairline. The animal rigs, harness, clothing, animation and steps are authored locally.
 
+### Mint
+
+The following six 3D head studies are released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) on their individual Mint model pages.
+
+* [Young Woman Head](https://mint.gg/free-3d-models/young-woman-head) and [Middle Aged Woman Head](https://mint.gg/free-3d-models/middle-aged-woman-head)
+* [Teenage Boy Head](https://mint.gg/free-3d-models/teenage-boy-head) and [Old Man Head](https://mint.gg/free-3d-models/old-man-head)
+* [Middle Aged Man Head](https://mint.gg/free-3d-models/middle-aged-man-head) and [Middle Eastern Man Head](https://mint.gg/free-3d-models/middle-eastern-man-head)
+
+The [preparation script](scripts/portraits.mjs) verifies each source GLB against a pinned SHA-256 digest. It scales and crops the busts, fits the hair and neck, remeshes the surfaces and resamples colour and normal data into the same atlas as the three Grab3D studies. The measured eye positions, lips, animation, dress and headwear are local work.
+
 ## Reference material
 
 The subject, place names and architectural inspiration derive from J.R.R. Tolkien's works and Peter Jackson's film adaptation. Reference images in `docs/references/` belong to their respective rights holders, including the film's rights holders, Wētā Workshop and the Tolkien Estate. They are retained for study and comparison, outside `public/` and `dist/`; they are not application textures or original project art.

@@ -5,7 +5,7 @@ import { Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import { frameView } from '../../src/camera-path';
 import { preparePath, travel, type PopulationPath } from '../../src/population-path';
-import { sequence } from '../../src/tour';
+import { defences, sequence } from '../../src/tour';
 import type { SceneManifest } from '../../src/types';
 
 const scene:SceneManifest=JSON.parse(readFileSync('public/scene-manifest.json','utf8'));
@@ -15,7 +15,7 @@ const routes=new Map((population.paths as PopulationPath[]).map(row=>[row.id,row
 it('checks every pair of published ground tracks over their full common period',()=>{
   const result=execFileSync(process.execPath,['--experimental-strip-types','scripts/arrange-traffic.mjs','--check'],
     {encoding:'utf8',stdio:['ignore','pipe','pipe']});
-  expect(result).toContain('Checked 849 ground actors over 9216 seconds.');
+  expect(result).toContain('Checked 872 ground actors over 9216 seconds.');
 },12000);
 
 it('joins the full outward and return legs at constant speed without a position or heading jump',()=>{
@@ -44,17 +44,36 @@ it('joins the full outward and return legs at constant speed without a position 
   expect(joints).toBeGreaterThan(18000);
 });
 
+it('keeps boots and skirts on the market apron through both turns, clear of the raised kerb',()=>{
+  const people=population.agents.filter((a:{path:string})=>a.path==='market-errands');
+  expect(people.some((a:{kit:string})=>a.kit==='basket')).toBe(true);
+  expect(people.some((a:{kit:string})=>a.kit==='carrier')).toBe(true);
+  const p=new Vector3(),t=new Vector3();
+  for(const lane of new Set<number>(people.map((a:{lane:number})=>a.lane))){
+    const path=preparePath(routes.get('market-errands')!,lane);
+    let gap=Infinity;
+    for(let d=0;d<path.total;d+=.04){
+      travel(path,d,p,t);
+      // Include a full step on the rounded return. The inner edge of
+      // the apron is just beyond the 300 mm wide kerb at r=200.50.
+      gap=Math.min(gap,Math.hypot(p.x,p.z)-.38-200.65);
+      if(Math.abs(p.y-71.104)>.001)throw Error('Incorrect apron height');
+    }
+    expect(gap).toBeGreaterThan(.05);
+  }
+});
+
 it('keeps the cameras outside the traffic, for both orientations and during the tour',()=>{
   const seen=new Set<string>(),eyes:{id:string;point:Vector3}[]=[];
   for(const view of scene.viewpoints){
-    const shot=sequence.find(s=>s.id===view.id);
+    const shots=[...sequence,...defences].filter(s=>s.id===view.id);
     for(let j=0;j<=58;j++){
       const {position}=frameView(view,1.36-.015*j);
-      const key=position.toArray().join(',');
+      const key=view.id+':'+position.toArray().join(',');
       if(seen.has(key))continue;
       seen.add(key);
       eyes.push({id:view.id,point:position});
-      if(shot){
+      for(const shot of shots){
         const dolly=new Vector3(...shot.dolly);
         for(let i=1;i<=24;i++)eyes.push({id:view.id+' (tour)',point:position.clone().addScaledVector(dolly,i/24)});
       }
@@ -67,7 +86,7 @@ it('keeps the cameras outside the traffic, for both orientations and during the 
   for(const agent of population.agents){
     if(agent.kind==='bird')continue;
     const path=preparePath(routes.get(agent.path)!,agent.lane);
-    const [width,length,height]=envelope(agent.kind,agent.speed);
+    const [width,length,height]=envelope(agent.kit??agent.kind,agent.speed);
     const scale=agent.scale;
     const reach=Math.hypot(width,length)*scale+.56;
     const {points,lengths,total}=path;

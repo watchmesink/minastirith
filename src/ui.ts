@@ -1,5 +1,4 @@
 import { Matrix4, Vector3 } from 'three';
-import { sequence } from './tour';
 import { CityPlanDialog } from './city-plan';
 import { address, houseId, numerals, plots } from './districts';
 import { Explorer } from './engine';
@@ -114,6 +113,7 @@ export class Interface {
     $('hide-hud').onclick=()=>this.hud(false);
     $('restore-hud').onclick=()=>this.hud(true);
     $('tour-start').onclick=()=>app.startTour();
+    $('defences-tour').onclick=()=>{this.closeDialogs();app.startTour('defences');};
     $('tour-pause').onclick=()=>app.pauseTour(!app.tour?.paused);
     $('tour-exit').onclick=()=>app.stopTour();
     $('tour-prev').onclick=()=>app.stepTour(-1);
@@ -333,6 +333,7 @@ export class Interface {
   }
 
   private filterPlaces(query:string):void {
+    $('defences-tour').hidden=!!query.trim();
     const words=searchText(query).split(/\s+/);
     let count=0;
     for(const button of $('places-list').querySelectorAll<HTMLButtonElement>('[data-view]')){
@@ -437,7 +438,7 @@ export class Interface {
     $('tour-title').textContent=view.title;
     if(this.app.tour){
       $<HTMLButtonElement>('tour-prev').disabled=this.app.tour.index<=0;
-      $<HTMLButtonElement>('tour-next').disabled=this.app.tour.index>=sequence.length-1;
+      $<HTMLButtonElement>('tour-next').disabled=this.app.tour.index>=this.app.tour.shots.length-1;
     }
     this.description();
     const index=address(view.id),home=plots[index];
@@ -450,6 +451,25 @@ export class Interface {
     $('source-heading').textContent=view.title+'  ·  '+chapter;
     $('source-text').textContent=note;
     const regions:Record<string,string>={
+      outthrust:'THE WHITE MOUNTAINS · EASTERN FACE',
+      bastions:'FIRST CIRCLE · THE CITY WALL',
+      'gate-gallery':'FIRST CIRCLE · GATE TOWERS',
+      'gate-roof':'FIRST CIRCLE · THE GREAT GATE',
+      'cloth-market':'THIRD CIRCLE · THE MARKET',
+      pottery:'THIRD CIRCLE · THE POTTERS’ ROW',
+      'guesthouse-steps':'FIRST CIRCLE · OLD GUESTHOUSE',
+      'winged-helm':'THE CITADEL · THE TUNNEL',
+      'bastion-watch':'FIRST CIRCLE · SOUTHERN BASTION',
+      'tower-passage':'SECOND CIRCLE · NORTHERN WALL',
+      'playing-green':'FIRST CIRCLE · OLD GUESTHOUSE',
+      'lamp-shop':'FIRST CIRCLE · RATH CELERDAIN',
+      windlass:'THIRD CIRCLE · MARKET WELL',
+      'gate-porter':'SIXTH CIRCLE · FEN HOLLEN',
+      'silent-way':'THE HALLOWS · WESTERN ROAD',
+      'western-ramparts':'MINDOLLUIN · THE SHOULDER',
+      'stewards-porch':'RATH DÍNEN · THE WEST COURT',
+      stewards:'RATH DÍNEN · THE GREAT DOME',
+      effigies:'THE HOUSE OF THE STEWARDS',
       'high-ledge':'MINDOLLUIN · NORTHERN LEDGE',
       'service-yards':'SIXTH CIRCLE · SERVICE COURTS',
       'north-row':'FIRST CIRCLE · HOUSE 294',

@@ -1,4 +1,4 @@
-"""Put both standalones in the same folder and verify all archived bytes."""
+"""Put the viewer, atlas and comparisons together and verify the archive."""
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -8,6 +8,7 @@ DIST = ROOT / 'dist'
 FILES = {
     'Minas-Tirith.html': DIST / 'Minas-Tirith.html',
     'Seven-Circles.html': DIST / 'Seven-Circles.html',
+    'Great-Gate-to-Hallows.html': DIST / 'Great-Gate-to-Hallows.html',
     'START.txt': ROOT / 'docs/START.txt',
     'THIRD-PARTY-NOTICES.md': ROOT / 'THIRD-PARTY-NOTICES.md',
     'public/licenses/three.txt': ROOT / 'public/licenses/three.txt',

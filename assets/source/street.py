@@ -454,10 +454,14 @@ def fountain_court(Batch):
             b.box((x+1.6,.58,-7.18),(1.67,.13,1.31),'trim')
             herb_pot(b,x+1.6,.65,-7.18,j)
         else:
-            for model in (b,solid):
-                model.box((x+1.6,.512,-8.97),(2.17,.119,.57),'wood')
+            # The planks bear on the piers, 469 mm above the paving.
+            solid.box((x+1.6,.585,-8.97),(2.17,.12,.57),'wood')
+            for k in (-1,0,1):
+                b.box((x+1.6,.585,-8.97+k*.191),(2.17,.12,.183),'wood',shade=.936+.13*k)
             for dx in (.72,2.48):
-                b.box((x+dx,.31,-8.97),(.22,.38,.48),'stone')
+                b.box((x+dx,.344,-8.97),(.22,.39,.48),'stone')
+                for i in (-1,1):
+                    b.tube((x+dx,.644,-8.97+i*.19),(x+dx,.65,-8.97+i*.19),.018,.016,'metal',7)
             herb_pot(b,x+.28,.17,-9.41,j)
     from lampwrights import shop
     shop(b,solid)

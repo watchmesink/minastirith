@@ -3,7 +3,7 @@
  * Work in the accessor's own space, including quantized coordinates.
  * No triangle is split, removed, reversed or copied between cells.
  */
-const staticAssets=/^(structure|courts|landmarks|landscape-near|landscape-low)\.glb$/;
+const staticAssets=/^(structure|defences|courts|landmarks|landscape-near|landscape-low)\.glb$/;
 const staticSurface=/^MT_(terrain|paving|stone|trim|rock|mountain|slate|roof|roof_warm|dark|metal|wall_dark|wood|statuary)$/;
 // Meshopt delta coding is most efficient when the first use of each
 // vertex follows the previous one. Repack in the new traversal order.

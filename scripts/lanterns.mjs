@@ -11,7 +11,7 @@ const dir=fileURLToPath(new URL('../assets/source/',import.meta.url));
 const src=path.join(dir,'exports');
 const io=new NodeIO();
 const emitters=[];
-const files=['structure.glb','courts.glb','landmarks.glb',
+const files=['structure.glb','defences.glb','courts.glb','landmarks.glb',
              ...(await readdir(src)).filter(s=>s.endsWith('-high.glb')).sort()];
 for(const file of files){
   const doc=await io.read(path.join(src,file));
@@ -34,7 +34,7 @@ for(const file of files){
       }
       for(const {lo,hi} of clusters){
         const [x,y,z]=lo.map((a,i)=>+((a+hi[i])*.5).toFixed(3));
-        if(Math.max(Math.abs(x),Math.abs(z))>=333||y>243||y< -1)continue;
+        if(x<=-417||x>=345||Math.abs(z)>=333||y>243||y< -1)continue;
         const radius=Math.hypot(hi[0]-lo[0],hi[2]-lo[2])*.37;
         if(radius<.045||hi[1]-lo[1]<.08)throw Error('Fragmented light in '+node.getName());
         if(emitters.some(p=>Math.hypot(x-p[0],y-p[1],z-p[2])<.6))continue;
@@ -47,9 +47,10 @@ emitters.sort((a,b)=>a[1]-b[1]||a[0]-b[0]||a[2]-b[2]);
 await writeFile(path.join(dir,'lanterns.json'),'[\n  '+emitters.map(e=>JSON.stringify(e)).join(',\n  ')+'\n]\n');
 console.log(emitters.length,'fixtures of which',emitters.filter(e=>e[3]>0).length,'burn all day');
 
-// A single lossless atlas stores a 5.25 m grid of variable-length light
-// lists, the light records and their spherical depth maps. No new draw
-// calls or dynamic cube renders are needed when a light becomes visible.
+// One lossless atlas holds the light lists, fixture records and spherical
+// depth maps. Extend only the east-west axis to cover the burial houses
+// without allocating more cells. Six metres per cell and 84 codes per
+// metre keep the full 768 m extent inside the original 16-bit field.
 const width=1024, size=90, rays=octahedralRays(size), trace=sourceVisibility(lightMesh());
 const records=128*128*48,links=records+2048*3,shadows=links+131072;
 if(emitters.length>2048)throw Error('Too many lantern records');
@@ -58,19 +59,19 @@ const pixels=Buffer.alloc(width*height*3);
 const clusters=new Map();
 for(const [i,[x,y,z,r]] of emitters.entries()){
   const u=3*(records+3*i);
-  [x+336,y+6,z+336].forEach((c,k)=>{
-    const p=Math.round(c*96);
+  [x+420,y+6,z+336].forEach((c,k)=>{
+    const p=Math.round(c*(k===0?84:96));
     if(p<0||p>65535)throw Error('Lamp outside the grid');
     pixels[u+k]=p%256;pixels[u+3+k]=p>>8;
   });
   const reach=Math.min(10.25,4.03+24*Math.abs(r));
   pixels[u+6]=Math.round(Math.abs(r)*255);pixels[u+7]=r<0?0:255;pixels[u+8]=Math.round(reach*20);
-  const [px,py,pz]=[x+336,y+6,z+336].map(n=>n/5.25);
+  const px=(x+420)/6,py=(y+6)/5.25,pz=(z+336)/5.25;
   for(let b=Math.max(0,Math.floor(py)-2);b<=Math.min(47,Math.floor(py)+2);b++)
     for(let c=Math.max(0,Math.floor(pz)-2);c<=Math.min(127,Math.floor(pz)+2);c++)
       for(let a=Math.max(0,Math.floor(px)-2);a<=Math.min(127,Math.floor(px)+2);a++){
         const distance=(q,j)=>Math.max(j-q,0,q-j-1);
-        const d=5.25*Math.hypot(distance(px,a),distance(py,b),distance(pz,c));
+        const d=Math.hypot(6*distance(px,a),5.25*distance(py,b),5.25*distance(pz,c));
         if(d>=reach)continue;
         const key=a+128*(c+128*b);
         if(!clusters.has(key))clusters.set(key,[]);

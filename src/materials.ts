@@ -195,8 +195,12 @@ export class Materials {
       };
     }
     if (key === 'paving' || key === 'garden') {
+      // Only break depth ties with the supporting slab. Slope-scaled
+      // offset grows without bound at grazing incidence and can pull
+      // the western road through the hill in the eastern elevation.
       mat.polygonOffset=true;
-      mat.polygonOffsetFactor=mat.polygonOffsetUnits=this.reversed?1:-1;
+      mat.polygonOffsetFactor=0;
+      mat.polygonOffsetUnits=this.reversed?1:-1;
     }
     if (key === 'banner' || key === 'white_banner' || key === 'cloth' || key === 'leaves') mat.side = THREE.DoubleSide;
     if (key === 'water'||key==='rill') {
@@ -434,7 +438,7 @@ export class Materials {
     const sharedMaterials=new Set(this.cache.values());
     const sharedTextures=new Set(this.textures.values());
     root.traverse((object) => {
-      if(object.userData.towerHall)object.traverse(part=>part.layers.enable(hallLayer));
+      if(object.userData.towerHall||object.userData.hallows)object.traverse(part=>part.layers.enable(hallLayer));
       if (!(object instanceof THREE.Mesh)) return;
       const old = Array.isArray(object.material) ? object.material : [object.material];
       const next = old.map(material => this.get(material.name));

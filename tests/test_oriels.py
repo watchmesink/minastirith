@@ -21,7 +21,7 @@ def local_faces():
     # The same sightlines must survive the curtain mesh as well as the
     # chambers. A later addition to either GLB could block an open arch.
     paths = ROOT/'assets/source/exports'
-    tri = np.concatenate([t for name in ('structure.glb','courts.glb') for t in pieces(paths/name)])
+    tri = np.concatenate([t for name in ('structure.glb','defences.glb','courts.glb') for t in pieces(paths/name)])
     low, high = tri.min(axis=1), tri.max(axis=1)
     def take(level, angle, base):
         x,y,z = c.radial(c.RADII[level],angle,base)

@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-14T19:37:26.497Z",
-  "browserVersion": "158.0.8127.109",
+  "capturedAt": "2026-12-20T16:30:11.927Z",
+  "browserVersion": "159.0.8154.110",
   "checks": [
     {
       "base": "http://127.0.0.1:8139/",
@@ -34,10 +34,10 @@
         "revision": "3019.21",
         "reference": "ROTK-V.1",
         "stats": {
-          "fps": 14.11681665784366,
-          "frameMs": 70.83749999999998,
-          "drawCalls": 769,
-          "triangles": 5458119,
+          "fps": 44.51325720921225,
+          "frameMs": 22.46521739130438,
+          "drawCalls": 834,
+          "triangles": 6141189,
           "loadedSectors": 0,
           "resolution": "1440 × 900",
           "speed": 0
@@ -60,9 +60,9 @@
           "ruinedLots": 634,
           "thornBushes": 8061,
           "fieldWalls": 113,
-          "landscapeTrees": 43534,
+          "landscapeTrees": 43535,
           "horses": 64,
-          "population": 889
+          "population": 912
         }
       },
       "gzip": {
@@ -72,7 +72,7 @@
           31,
           139
         ],
-        "bytes": 59623012
+        "bytes": 56154893
       },
       "flightReady": true,
       "survey": "http://127.0.0.1:8139/Seven-Circles.html?plot=house-013#plots",
@@ -82,7 +82,10 @@
         "coverage": [
           5400,
           4032
-        ]
+        ],
+        "lamp": "http://127.0.0.1:8139/?view=lamp-shop&light=night",
+        "tour": "http://127.0.0.1:8139/?tour=defences",
+        "firstShot": "outthrust"
       },
       "fallback": "This view needs WebGL 2.",
       "external": [],
@@ -120,10 +123,10 @@
         "revision": "3019.21",
         "reference": "ROTK-V.1",
         "stats": {
-          "fps": 15.881418740074142,
-          "frameMs": 62.96666666666655,
-          "drawCalls": 769,
-          "triangles": 5458413,
+          "fps": 58.07200929152155,
+          "frameMs": 17.21999999999998,
+          "drawCalls": 834,
+          "triangles": 6141189,
           "loadedSectors": 0,
           "resolution": "1440 × 900",
           "speed": 0
@@ -146,9 +149,9 @@
           "ruinedLots": 634,
           "thornBushes": 8061,
           "fieldWalls": 113,
-          "landscapeTrees": 43534,
+          "landscapeTrees": 43535,
           "horses": 64,
-          "population": 889
+          "population": 912
         }
       },
       "gzip": {
@@ -158,7 +161,7 @@
           31,
           139
         ],
-        "bytes": 59623012
+        "bytes": 56154893
       },
       "flightReady": true,
       "survey": "http://127.0.0.1:8139/exhibits/minas-tirith/Seven-Circles.html?plot=house-013#plots",
@@ -168,7 +171,10 @@
         "coverage": [
           5400,
           4032
-        ]
+        ],
+        "lamp": "http://127.0.0.1:8139/exhibits/minas-tirith/?view=lamp-shop&light=night",
+        "tour": "http://127.0.0.1:8139/exhibits/minas-tirith/?tour=defences",
+        "firstShot": "outthrust"
       },
       "fallback": "This view needs WebGL 2.",
       "external": [],

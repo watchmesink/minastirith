@@ -32,6 +32,41 @@ def place(batch, name, part, *args, **kwargs):
     batch.plan.setdefault(name,[]).append(outline(batch.v[start:]))
 
 
+def defences(surface):
+    """Footprints for the interactive plan, projected from the builders."""
+    import circles as c
+    import defences as works
+    import hill
+
+    def point(x,z):return [round(x,3),round(z,3)]
+    def on_wall(r,a,u,v):
+        return point((r+v)*cos(a)+u*sin(a),(r+v)*sin(a)-u*cos(a))
+    radius=c.RADII[0]
+    flanks=[[on_wall(radius,side*works.FLANK/radius,u,v)
+             for u,v in works.flank_outline(.62)] for side in (-1,1)]
+    drums=[]
+    for i in range(1,6):
+        for a in c.round_towers(i):
+            r=c.RADII[i]+.6
+            drums.append(dict(level=i+1,centre=on_wall(r,a,0,0),radius=4.2,
+                              passage=[on_wall(r,a,u,works.PASSAGE) for u in (-4.2,4.2)]))
+    tombs=[[*point(x,z),w,d,round(yaw,6)] for x,z,w,d,_,yaw in hill.tomb_footprints()]
+    walls=[]
+    for *_,(west,east,near,far) in hill.tomb_sites():
+        side=1 if far>near else -1
+        west+=hill.RIDGE_WALL/2
+        east-=hill.RIDGE_WALL/2
+        walls.append([point(west,hill.street_z(west)+side*hill.STREET_HALF),
+                      point(west,far),point(east,far),
+                      point(east,hill.street_z(east)+side*hill.STREET_HALF)])
+    _,east,north,south=hill.WEST_ROCK
+    for side,edge in ((-1,north),(1,south)):
+        walls.append([point(hill.west_seat(surface,side),edge),point(east,edge),
+                      point(east,side*hill.STREET_HALF)])
+    return dict(flanks=flanks,drums=drums,tombs=tombs,ramparts=walls,
+                stewards=point(*hill.STEWARDS[:2]))
+
+
 def gather(layout,works,tower,record,surface):
     import circles as c
     import citadel, healing, loggias, masonry, rear, upper_way, wards
@@ -109,7 +144,7 @@ def gather(layout,works,tower,record,surface):
     return dict(arc=c.ARC,tunnel=bend(0,path.covered),cut=bend(path.covered,path.length),
                 homes=[plot(p,i) for i,p in enumerate(layout)],
                 vacant=[plot(p,len(layout)+i) for i,p in enumerate(wards.plan()[1])],
-                tiers=ring,sites=sites,wards=wards6,spur=c.SPUR_SECTIONS,
+                tiers=ring,sites=sites,wards=wards6,spur=c.SPUR_SECTIONS,defences=defences(surface),
                 towers=[[round(p['position'][0],2),round(p['position'][2],2),p['radius']] for p in record['towers']],
                 lane=record['royalPrecinct']['northLane'],
                 prowWalk=[[round(x,3),round(z,3)] for x,_,z in citadel.prow_walk()])

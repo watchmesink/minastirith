@@ -4,7 +4,8 @@
 import sharp from 'sharp';
 import path from 'node:path';
 // One millimetre per pixel in height and across each orthographic crown.
-// Put the three polar caps in the same texture beneath the three strips.
+// Each group of three cylindrical strips shares a row of polar caps
+// and a row of face normals. Pack the groups side by side.
 const across=768,rise=384,top=288,frontSize=256;
 export function portraitStrip(position,uv,triangles,albedo,w,h,normals){
   function project(crown){
@@ -103,17 +104,24 @@ function raster(turn,uv,triangles,albedo,w,h,width,height,wrap,normals){
 }
 
 export async function exportPortraits(root,rows){
-  if(rows.length!==3)throw Error('Expected three head studies');
-  const raw={width:across,height:rise*rows.length+top+frontSize,channels:3};
-  function tiles(name,lines){
+  if(rows.length!==9)throw Error('Expected nine head studies');
+  const raw={width:3*across,height:rise*3+top+frontSize,channels:3};
+  function tiles(group,name,lines){
     const block=Buffer.alloc(across*lines*3);
     const line=frontSize*3;
-    rows.forEach((study,i)=>{
+    group.forEach((study,i)=>{
       for(let y=0;y<lines;y++)study[name].copy(block,(3*y+i)*line,y*line,(y+1)*line);
     });
     return block;
   }
-  const pixels=Buffer.concat([...rows.map(r=>r.sides),tiles('cap',top),tiles('relief',frontSize)]);
+  const pixels=Buffer.alloc(raw.width*raw.height*3);
+  const stride=across*3;
+  for(let bank=0;bank<3;bank++){
+    const group=rows.slice(bank*3,bank*3+3);
+    const page=Buffer.concat([...group.map(r=>r.sides),tiles(group,'cap',top),tiles(group,'relief',frontSize)]);
+    for(let y=0;y<raw.height;y++)
+      page.copy(pixels,(3*y+bank)*stride,y*stride,(y+1)*stride);
+  }
   // Preserve all three channels at the same resolution. Chroma
   // subsampling rotates small normals at the lashes and nostrils.
   await sharp(pixels,{raw}).webp({lossless:true,effort:6})

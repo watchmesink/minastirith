@@ -1,8 +1,14 @@
 [
   {
     "file": "structure.glb",
-    "originalBytes": 101860920,
-    "bytes": 24878564,
+    "originalBytes": 91287432,
+    "bytes": 22357920,
+    "saving": 0.755
+  },
+  {
+    "file": "defences.glb",
+    "originalBytes": 60106348,
+    "bytes": 14640800,
     "saving": 0.756
   },
   {
@@ -13,45 +19,45 @@
   },
   {
     "file": "landmarks.glb",
-    "originalBytes": 103123116,
-    "bytes": 24393672,
-    "saving": 0.763
+    "originalBytes": 83967488,
+    "bytes": 19354828,
+    "saving": 0.769
   },
   {
     "file": "landscape-low.glb",
-    "originalBytes": 102675928,
-    "bytes": 33791808,
+    "originalBytes": 102676000,
+    "bytes": 33791920,
     "saving": 0.671
   },
   {
     "file": "city-distant.glb",
-    "originalBytes": 25028764,
-    "bytes": 6991124,
+    "originalBytes": 25067748,
+    "bytes": 6999524,
     "saving": 0.721
   },
   {
     "file": "collision.glb",
-    "originalBytes": 104781588,
-    "bytes": 28246028,
-    "saving": 0.73
+    "originalBytes": 101606436,
+    "bytes": 34732196,
+    "saving": 0.658
   },
   {
     "file": "landscape-near.glb",
-    "originalBytes": 50975892,
-    "bytes": 15760812,
-    "saving": 0.691
+    "originalBytes": 58062740,
+    "bytes": 18070764,
+    "saving": 0.689
   },
   {
     "file": "farms-and-orchards.glb",
-    "originalBytes": 18583956,
-    "bytes": 4064376,
+    "originalBytes": 18584172,
+    "bytes": 4064252,
     "saving": 0.781
   },
   {
     "file": "figures.glb",
-    "originalBytes": 1920400,
-    "bytes": 746884,
-    "saving": 0.611
+    "originalBytes": 3373696,
+    "bytes": 1289132,
+    "saving": 0.618
   },
   {
     "file": "landscape-ascent.glb",
@@ -97,14 +103,14 @@
   },
   {
     "file": "level-1-north-high.glb",
-    "originalBytes": 20925352,
-    "bytes": 5505772,
+    "originalBytes": 20961640,
+    "bytes": 5513340,
     "saving": 0.737
   },
   {
     "file": "level-1-north-mid.glb",
-    "originalBytes": 5005216,
-    "bytes": 1288072,
+    "originalBytes": 5039200,
+    "bytes": 1295492,
     "saving": 0.743
   },
   {
@@ -217,14 +223,14 @@
   },
   {
     "file": "level-3-south-high.glb",
-    "originalBytes": 21584872,
-    "bytes": 5759168,
+    "originalBytes": 21529240,
+    "bytes": 5747568,
     "saving": 0.733
   },
   {
     "file": "level-3-south-mid.glb",
-    "originalBytes": 1123304,
-    "bytes": 323636,
+    "originalBytes": 1128304,
+    "bytes": 324616,
     "saving": 0.712
   },
   {

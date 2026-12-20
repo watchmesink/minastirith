@@ -49,6 +49,7 @@ it('sees the upper Anduin over the rendered seventh wall through each north wind
   const manifest=JSON.parse(await readFile('public/scene-manifest.json','utf8'));
   const {northChamberFloor:floor,northWindows}=manifest.citadel.royalPrecinct;
   const wall=await surfaces('structure'),house=await surfaces('landmarks');
+  const spires=await surfaces('defences','bend');
   for(const group of [wall,house])expect(group.length).toBeGreaterThan(100);
   const shore=await surfaces('landscape-low','bend','MT_terrain');
   const water=await surfaces('landscape-low','bend','MT_water');
@@ -66,6 +67,7 @@ it('sees the upper Anduin over the rendered seventh wall through each north wind
       eye.y+=.547;look();
       expect(blocked(house),'above the sill').toBeFalsy();
       expect(blocked(wall),'parapet at '+x).toBeFalsy();
+      expect(blocked(spires),'watch towers and spires at '+x).toBeFalsy();
       const range=eye.distanceTo(river);
       const before=(limit:number)=>([a,b,c]:Triangle)=>
         ray.intersectTriangle(a,b,c,false,hit)&&hit.distanceTo(eye)<limit;

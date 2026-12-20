@@ -1,5 +1,5 @@
-// Tower Hall, northern lodgings, east ward and summit. Four resolutions in one
-// non-mipmapped atlas keep even the limestone shader within WebGL2's
+// Tower Hall, northern lodgings, east ward, summit and House of the Stewards. One
+// non-mipmapped atlas keeps even the limestone shader within WebGL2's
 // minimum texture-unit budget. The eye still renders all direct light.
 import { transport } from './irradiance.mjs';
 import sharp from 'sharp';
@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
-const atlasWidth=1728,atlasHeight=2460;
+const atlasWidth=1728,atlasHeight=3160;
 const pixels=Buffer.alloc(3*atlasWidth*atlasHeight);
 async function bake(spec,cols,start){
   const [width,height,depth]=spec.dims;
@@ -52,6 +52,17 @@ await bake({
   reflectance:key=>({anor:.013,black_marble:.046,metal:.12,marble:.69,trim:.61,stone:.52,wood:.14})[key]??.24,
   samples:[246,118],blur:2,
 },24,2100);
+
+// The volume includes the entire portico. Its deep shade is important
+// for the balance between the open leaves and the high ring of windows.
+await bake({
+  name:'House of the Stewards',files:['defences.glb'],
+  origin:[-402.6,150,6],dims:[96,126,100],resolution:5,
+  include:node=>node.getExtras().hallows,
+  reflectance:key=>({marble:.73,statuary:.63,wood:.16,metal:.14,cloth:.53,
+    trim:.53,stone:.43,paving:.33,basalt:.038})[key]??.22,
+  samples:[198,93],blur:2,
+},18,2460);
 
 await sharp(pixels,{raw:{width:atlasWidth,height:atlasHeight,channels:3}})
   .webp({lossless:true,effort:5}).toFile(path.join(root,'public/textures/hall-light.webp'));

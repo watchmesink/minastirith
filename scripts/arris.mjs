@@ -105,9 +105,9 @@ export function packCorner(wash,mask){
   return 255-code;
 }
 
-const detailed=/^(?:structure|courts|landmarks|tower-hall|level-.+-high)\.glb$/;
+const detailed=/^(?:structure|defences|courts|landmarks|tower-hall|level-.+-high)\.glb$/;
 // Medium and distant lods carry the same limewash data without creases.
-export const dressedAssets=/^(?:structure|courts|landmarks|tower-hall|level-.+-(?:high|mid)|city-distant)\.glb$/;
+export const dressedAssets=/^(?:structure|defences|courts|landmarks|tower-hall|level-.+-(?:high|mid)|city-distant)\.glb$/;
 
 export function dressEdges(doc,file){
   if(!dressedAssets.test(file))return;

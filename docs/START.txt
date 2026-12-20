@@ -2,11 +2,14 @@ MINAS TIRITH     /     3019.21
 
 Extract the entire archive. Open Minas-Tirith.html in a desktop browser
 with hardware acceleration and WebGL 2. File loading has been tested on
-macOS in Chrome 158, WebKit 26 and Firefox 141. The first launch of the
+macOS in Chrome 159, WebKit 26 and Firefox 141. The first launch of the
 large HTML file can take a while.
 
 Press V to start the 96-second tour of 16 locations.
-Press G to visit a place by name.
+Press G to visit a place by name. Below the search box, choose
+From the Great Gate to the Hallows for a second tour of 20 views.
+Press Space to pause the action, including a catch on the steps,
+a turn of the well handle and a sentry looking along the road.
 For a moonlit flight, choose Night in Scene settings before pressing V.
 Try Above the Citadel to see the moon reflected in the Anduin.
 
@@ -19,6 +22,16 @@ The White Tree      The fountain, the old Tree and the guards
 The Prow Passage    Follow the guards through the arch to the battlement
 The Tower Hall      The throne, the Steward’s chair and the marble floor
 The Outer Stair     Upper homes and outdoor stairs in the first circle
+
+To explore the defences, start at The Flanking Bastions, then visit
+Above the Great Gate and The Tower Passage. At street level try Drawing
+Water, The Lampwright’s Stall and The Guesthouse Green.
+
+On the sixth circle, press Shift + M and follow the western arrow to the
+Hallows. The two gates on the descent are shut. Use G to move between
+The Porter’s Lodge, The Road to the Hallows and The Western Ramparts.
+From The Stone Steps you can fly through the door into the House of the
+Stewards. Look up to see the windows under the dome.
 
 Controls
 
@@ -54,11 +67,21 @@ the White Tower shows house heights and terrace widths at one scale.
 Compare views of two versions and visit any of 806 addresses, including
 792 occupied houses and 14 vacant estates. Building layout and Seven wall
 towers relate the upper court to the description of Tolkien’s sketch.
-Keep both HTML files together under their original names.
+Keep the HTML files together under their original names.
+
+Open Great-Gate-to-Hallows.html to compare 20 views with the earlier
+city. Drag the divider or use the arrow keys to move between pictures.
+Two new views show the inside of the House of the Stewards. Visit in 3D
+opens each place in the same light. Visit the lampwright at night to
+see the flame light his hand. Select either plan, the street portraits
+or the section through the hill to see them at a larger scale. Headwear shows
+nine pairs of portraits from the first and final fittings. These
+close-ups use a separate camera. Select a face to use the divider.
+Choose Play the tour to open the second route in the viewer.
 
 The film and the full-resolution album are separate downloads. To see the
 complete exhibition, put Gallery.html, the Stills and Posters folders,
-Minas-Tirith.mp4 and Minas-Tirith-1080p.mp4 beside the two viewer files.
+Minas-Tirith.mp4 and Minas-Tirith-1080p.mp4 beside the three HTML files.
 Open Gallery.html to watch the film, switch resolutions without losing
 your place and examine a photograph at full size. Visit in 3D opens the
 matching view and light in the viewer.

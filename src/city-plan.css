@@ -42,7 +42,7 @@
 .plan-tunnel { stroke-dasharray:3 4 }
 .plan-climb,.plan-lane { stroke:var(--copper); stroke-width:1.8 }
 .plan-lane { stroke-dasharray:2 4 }
-.plan-lane[data-site]:is(:hover,.selected) { stroke:#ffe8ab; stroke-width:3 }
+:is(.plan-lane,.plan-climb)[data-site]:is(:hover,.selected) { stroke:#ffe8ab; stroke-width:3 }
 .plan-climb.covered { stroke-dasharray:3 3 }
 .plan-bridges { fill:#93aba6c4; stroke:#f2d496; stroke-width:.65 }
 .plan-steps { stroke:#c6a581; stroke-width:3; stroke-dasharray:.85 1.6 }
@@ -152,6 +152,8 @@
 #plan-drawing .plan-house:is(.selected,:hover) { fill-opacity:.835 }
 #plan-drawing :is(.plan-extension,.plan-stair) { fill-opacity:.845 }
 #plan-drawing .plan-tower { fill-opacity:.28 }
+#plan-drawing .plan-tower[data-site]:is(:hover,.selected) { fill-opacity:.85; stroke:#ffe8ab }
+#plan-drawing .plan-tower + .plan-tunnel { pointer-events:none }
 #plan-drawing.unmarked > :not(.plan-relief) { visibility:hidden }
 #plan-drawing.unmarked .plan-relief { opacity:1 }
 #plan-shading[aria-pressed="true"] { color:var(--ink); background:var(--gold); border-radius:5px 0 0 5px }

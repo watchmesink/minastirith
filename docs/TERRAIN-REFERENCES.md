@@ -1,5 +1,7 @@
 # Mountain terrain
 
+The [latest terrain study](DEFENCES-AND-HALLOWS.md#why-the-city-stands-clear-of-the-mountain) covers the glacial basins, beds, talus and contact of the western walls with the cliff. The [longitudinal section](comparisons/defences/mindolluin-section.webp) is drawn directly from the exported city and mountain. It includes the grade from Fen Hollen to the tombs.
+
 ## Revision 3019.17: the shoulder behind the Citadel
 
 11 December 2026. The rock behind the Citadel now follows the book instead of the film and the Wētā collectible. ROTK V.1 joins the Hill of Guard to Mindolluin by "the narrow shoulder" that "rose to the height of the fifth wall, was hedged with great ramparts right up to the precipice that overhung its western end". The tombs stand "between the mountain and the tower". VI.5 puts "the precipice that stood behind the City" below Mindolluin's high field. The [reference specification](REFERENCE-SPECIFICATION.md#rath-dínen-fen-hollen-and-the-shoulder) maps each element to its passage.

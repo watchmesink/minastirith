@@ -1,10 +1,10 @@
-// Four volumes, one texture. Keep every sample at least half a texel
+// Five volumes, one texture. Keep every sample at least half a texel
 // inside its slice, so the neighbouring storey never bleeds in.
 uniform sampler2D hallTransfer;
 vec3 roomLayer(vec2 uv,float j,float columns,vec2 size,float top){
   vec2 tile=vec2(mod(j,columns),floor(j/columns));
   vec2 pixel=vec2(0.,top)+tile*size+clamp(uv,vec2(.5),size-.5);
-  return texture2D(hallTransfer,pixel/vec2(1728.,2460.)).rgb;
+  return texture2D(hallTransfer,pixel/vec2(textureSize(hallTransfer,0))).rgb;
 }
 float availableLight(vec3 cell,vec2 extent,float layers,float cols,float top){
   float y=clamp(cell.y-.5,0.,layers-1.01);
@@ -18,6 +18,33 @@ float bouncedDaylight(vec3 p,vec3 n){
      (p.x> -7.28&&abs(p.z)>2.93))return -1.;
   vec3 cell=(p+.446*n-vec3(-44.,212.,-18.))*3.;
   return .134+1.44*availableLight(cell,vec2(144.,108.),84.,12.,0.);
+}
+// House of the Stewards. The high lights face every point of the compass.
+// The wooden leaves turn inwards at the north end of the chamber.
+float stewardsInterior(vec3 p){
+  vec3 q=p-vec3(-393.,151.678,18.);
+  if(q.y<-.12||q.y>20.||abs(q.x)>7.43||abs(q.z)>7.34)return 0.;
+  if(q.y<9.91){
+    float door=1.-smoothstep(2.07,2.38,abs(q.x));
+    float wall=max(abs(q.x)-6.99,max(q.z-6.,-q.z-6.-door));
+    return 1.-smoothstep(.08,.38,wall);
+  }
+  float height=max(0.,q.y-13.16);
+  return 1.-smoothstep(5.41,5.75,length(vec3(q.xz,.945*height)));
+}
+vec3 stewardsLight(vec3 p,vec3 n,vec3 ambient){
+  float inside=stewardsInterior(p);
+  if(inside<=0.)return ambient;
+  vec3 cell=(p+.205*n-vec3(-402.6,150.,6.))*5.;
+  float energy=availableLight(cell,vec2(96.,100.),126.,18.,2460.);
+  // Recover the dominant direction of the overhead ring and entrance.
+  vec3 overhead=vec3(-393.,163.11,18.)-p;
+  vec3 door=vec3(-393.,154.04,11.38)-p;
+  float well=max(0.,dot(n,overhead))*inversesqrt(dot(overhead,overhead)+15.);
+  float north=max(0.,dot(n,door))*max(0.,-door.z)/(dot(door,door)+4.);
+  vec3 bounce=vec3(.98,.951,.887)*(.074+energy*2.13);
+  vec3 cool=vec3(.89,1.08,1.29)*energy*(.66*well+1.23*north);
+  return mix(ambient,bounce+cool,inside);
 }
 vec3 upperChamber(vec3 p,vec3 n,vec3 ambient){
   if(p.y<290.14||p.y>297.17||abs(p.x+11.)>2.3||abs(p.z)>2.3)return ambient;

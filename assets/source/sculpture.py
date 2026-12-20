@@ -103,7 +103,7 @@ def winged_crown(b):
             p=q
 
 
-def head(b, turn, variant=0, crown=True):
+def head(b, turn, variant=0, crown=True, *, resting=False):
     """Hair, diadem and carving in the frame of a 1.74 m standing figure."""
     mesh=studies()['bearded' if variant%2 and variant%3!=1 else 'clean']
     pivot=1.595
@@ -127,9 +127,13 @@ def head(b, turn, variant=0, crown=True):
         carving(part,[(side*.009,1.632,.127,.003),(side*.028,1.637,.13,.0064),
                       (side*.044,1.637,.123,.006),(side*.059,1.632,.112,.0047),
                       (side*.068,1.626,.1,.0014)],.89)
-        carving(part,[(side*.018,1.612,.121,.001),(side*.03,1.618,.124,.0023),
-                      (side*.041,1.618,.122,.0027),(side*.056,1.612,.113,.001)],.682)
-        part.tube((side*.036,1.613,.108),(side*.036,1.613,.122),.006,.0036,'trim',8,.657)
+        if resting:
+            carving(part,[(side*.015,1.615,.119,.001),(side*.028,1.61,.124,.0027),
+                          (side*.043,1.609,.122,.003),(side*.059,1.614,.11,.001)],.708)
+        else:
+            carving(part,[(side*.018,1.612,.121,.001),(side*.03,1.618,.124,.0023),
+                          (side*.041,1.618,.122,.0027),(side*.056,1.612,.113,.001)],.682)
+            part.tube((side*.036,1.613,.108),(side*.036,1.613,.122),.006,.0036,'trim',8,.657)
     if variant%3==1:
         # The lower lip remains in relief. Flute the beard on one connected
         # surface with a slightly parted, swept tip.
@@ -165,7 +169,7 @@ def head(b, turn, variant=0, crown=True):
     b.append(part,yaw=turn)
 
 
-def carved_arm(b,sign,bent,variant):
+def carved_arm(b,sign,bent,variant,*,resting=False):
     """Folded sleeves, turned cuff and a hand resting across the breast.
 
     Work in the plane of the chest so the fingers follow the forearm but
@@ -196,10 +200,24 @@ def carved_arm(b,sign,bent,variant):
     y=1.064+.022*(variant%3)
     chest=1.213 if bent else 1.032
     depth=.241 if variant%3==0 else (.19 if bent else .177)
-    loft([(.163,1.408,.004,.053,.064),(.201,1.361,.001,.091,.112),
-          (.224,1.271,.014,.094,.111),(.249,y+.079,.045,.092,.10),
-          (.244,y+.008,.073,.103,.112),(.242,y-.074,.086,.073,.079),
-          (.241,y-.092,.085,.03,.054)],20,.87,.084)
+    if resting:
+        # Set the hands on top of each other and keep the sleeves apart.
+        chest=1.139+.019*(variant%3)+(.012 if bent else 0)
+        depth=.233 if bent else .178
+    if resting:
+        # Rest the elbow on the spread cloak. The underside of the sleeve
+        # flattens against the stone while the turn-back rises over it.
+        loft([(.148,1.433,.016,.045,.052),(.192,1.407,.012,.074,.084),
+              (.208,1.361,.006,.094,.119),(.224,1.278,-.004,.088,.112),
+              (.232,y+.119,.002,.095,.131),(.239,y+.077,-.004,.091,.119),
+              (.244,y+.039,.009,.101,.138),(.248,y-.008,.018,.099,.131),
+              (.248,y-.046,.036,.087,.12),(.247,y-.078,.041,.067,.095),
+              (.246,y-.089,.047,.029,.054)],32,.867,.096)
+    else:
+        loft([(.163,1.408,.004,.053,.064),(.201,1.361,.001,.091,.112),
+              (.224,1.271,.014,.094,.111),(.249,y+.079,.045,.092,.10),
+              (.244,y+.008,.073,.103,.112),(.242,y-.074,.086,.073,.079),
+              (.241,y-.092,.085,.03,.054)],20,.87,.084)
     # Crop the pleats at the bend and let the turn-back hang a little.
     x=.109 if bent else .089
     loft([(.312,y+.009,.108,.038,.044),(.263,y+.002,.133,.083,.086),
@@ -212,7 +230,7 @@ def carved_arm(b,sign,bent,variant):
               (x+f-.012,u+.012*(chest-y)/(.26-x),depth-.009,.066,.062)],12,.84)
     # Metacarpals broaden towards the first knuckles. Carve the fingers
     # separately, following the convexity of the book or the opposite arm.
-    rise=.049 if bent else .018
+    rise=.023 if resting else (.049 if bent else .018)
     loft([(x+.015,chest-rise*.16,depth,.036,.037),
           (x-.024,chest+rise*.39,depth+.006,.041,.032),
           (x-.06,chest+rise*.70,depth+.011,.048,.029),

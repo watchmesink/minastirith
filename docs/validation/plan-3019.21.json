@@ -7,6 +7,7 @@
   "fixedWorksMethod": "Per address, prism of the High outline against each GLB face of the fixed works. Greatest separation on the projected edge normals or the vertical. Positive values certify a gap. Faces below the plinth are excluded. Distant pairs use the stated cap.",
   "fixedWorksAssets": [
     "structure",
+    "defences",
     "courts",
     "landmarks",
     "landscape-near"
@@ -972,7 +973,7 @@
         "house-383": 0.11363,
         "house-384": 0.11343,
         "house-385": 0.08786,
-        "house-386": 0.08677,
+        "house-386": 0.07473,
         "house-387": 0.12915,
         "house-388": 0.1231,
         "house-389": 0.12157,

@@ -224,7 +224,10 @@ void main(){
         // near the corners of the input footprint. Reject disocclusions
         // with the same signed depth and parallax tests as above.
         vec2 delta=min(f,1.-f);
-        float mass=(1.18+.42*travel)*exp2(-8.*dot(delta,delta));
+        // A sideways step uncovers the far edge of a column before
+        // every shading sample lands on it. Broaden the footprint
+        // slightly and favour the newly measured surface during travel.
+        float mass=(1.18+.65*travel)*exp2(-(8.-travel)*dot(delta,delta));
         float update=clamp((1.-historyBlend)*mass,.028,.836);
         float stable=1.-smoothstep(.25,10.,speed);
         blend=mix(blend,support*(1.-update),stable*reconstruction);
@@ -237,7 +240,14 @@ void main(){
       }
     }
     vec3 previous=clamp(prev.rgb,lo*(.78-allowance)-.014,hi*(1.19+allowance)+.016);
-    rgb=mix(rgb,previous,blend);
+    vec3 linear=mix(rgb,previous,blend);
+    if(reconstruction>0.){
+      // Limit bright trails across dark openings by averaging in
+      // square-root space before returning to linear radiance.
+      // A settled camera still integrates independent linear samples.
+      vec3 compressed=mix(sqrt(max(rgb,vec3(0.))),sqrt(max(previous,vec3(0.))),blend);
+      rgb=mix(linear,compressed*compressed,reconstruction);
+    }else rgb=linear;
   }
   gl_FragColor=vec4(min(rgb,vec3(96.)),actor?-z:z);
 #endif

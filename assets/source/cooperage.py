@@ -5,6 +5,8 @@ The stalls use larger versions of the same goods. Their old footprints
 remain clear of the working aisle.
 """
 from functools import lru_cache
+import json
+from pathlib import Path
 from math import cos, sin, tau
 
 
@@ -190,66 +192,71 @@ def shaft(b,point,a,c,lo,hi,inner,outer,mat,tone):
     b.quad(p(outer,c,lo),p(outer,c,hi),p(inner,c,hi),p(inner,c,lo),mat,tone*.85)
 
 
-def bucket(b):
-    """An open, tapering pail in the bight of the rope, just above the coping."""
-    def p(r,a,y):
-        return r*cos(a),y,.157+r*sin(a)
-    def tip(a):
-        return .224*cos(a),1.733+.227*sin(a),.157
-    for j in range(16):
-        a,c=tau*j/16,tau*(j+1)/16
-        b.quad(p(.16,a,1.369),p(.218,a,1.812),p(.218,c,1.812),p(.16,c,1.369),
-               'wood',.731+.106*((j*5)%6))
-        b.quad(p(.188,c,1.812),p(.188,a,1.812),p(.134,a,1.367),p(.134,c,1.367),'wood',.653)
-        b.quad(p(.218,a,1.812),p(.188,a,1.812),p(.188,c,1.812),p(.218,c,1.812),'wood')
-        for y in (1.424,1.747):
-            r=.169+.134*(y-1.369)
-            shaft(b,p,a,c,y,y+.038,r-.015,r+.006,'metal',1)
-        b.tube(tip(a/2),tip(c/2),.011,.011,'metal',5)
-    b.tube((0,1.37,.157),(0,1.396,.157),.156,.156,'wood',16)
-    b.tube((0,1.946,.157),(0,2.794,.157),.019,.019,'wood',7,1.48)
-    for s in (-1,1):
-        b.tube((s*.193,1.733,.157),(s*.236,1.733,.157),.026,.022,'patina',8)
+# The fixed ironwork, the carrier and the animated gear use one survey.
+GEAR=json.loads(Path(__file__).with_name('windlass.json').read_text())
+
+
+def well_site():
+    from circles import MARKET, HEIGHTS, outer_back
+    level,_,end=MARKET
+    r,a=outer_back(level)-5.,end-.02
+    return (r*cos(a),HEIGHTS[level]-.016,r*sin(a)),tau/4-a
+
+
+def water_carrier(stand):
+    (x,y,z),yaw=well_site()
+    c,s=cos(yaw),sin(yaw)
+    u,v=GEAR['x'],GEAR['z']
+    stand('waterer','market-windlass',(x+c*u+s*v,y+GEAR['step'],z-s*u+c*v),
+          yaw+tau/2,scale=1.,variant=4,tint=[.906,1.016,.972])
 
 
 @lru_cache(maxsize=4)
 def well(Batch,detail=True,solid=False):
+    """Fixed coping, axle bearings and two treads below the crank.
+
+    The drum, rope, pail and crank belong to the carrier's animated mesh.
+    Their entire sweep lies inside the well and its ironwork collider.
+    """
+    g=GEAR
     b=Batch()
+    axis=g['axis']
+    for i in range(2):
+        top=(i+1)*g['step']/2
+        u=1.613 if i==0 else 1.531
+        b.box((u,top-.097,.524),(.973-i*.158,.194,1.155-.38*i),'stone')
+        if detail and not solid:
+            b.box((u,top-.033,.524),(1.024-i*.158,.066,1.2-.38*i),'trim',shade=.847)
     if solid:
-        b.tube((0,0,0),(0,1.244,0),1.25,1.28,'stone',18)
-        b.box((.102,2.064,0),(2.55,1.674,.35),'wood')
-        b.box((1.468,2.612,-.125),(.41,.478,.438),'wood')
+        b.tube((0,0,0),(0,1.018,0),1.25,1.28,'stone',24)
+        b.box((.063,1.417,0),(2.577,.829,.43),'wood')
+        b.box((1.564,axis,0),(.491,.417,.401),'metal')
         return b
-    def p(r,a,y):
-        return r*cos(a),y,r*sin(a)
-    count=24 if detail else 14
-    for i,(lo,hi,r) in enumerate([(0,.143,1.218),(.141,.446,1.163),(.443,.714,1.165),
-                                 (.711,1.071,1.16),(1.07,1.128,1.212),(1.126,1.244,1.28)]):
+    def p(r,a,y):return r*cos(a),y,r*sin(a)
+    count=28 if detail else 14
+    for i,(lo,hi,r) in enumerate([(0,.118,1.218),(.117,.341,1.163),(.339,.584,1.165),
+                                 (.583,.846,1.16),(.844,.907,1.212),(.906,1.018,1.28)]):
         for j in range(count):
             a=tau*(j+.5*(i%2))/count
             tone=.837+.056*((j*7+i)%6)
             shaft(b,p,a,a+tau/count,lo,hi,.865,r,'stone' if i<4 else 'trim',tone)
             if i==3:b.face([(0,WATER,0),p(.881,a+tau/count,WATER),p(.881,a,WATER)],'water')
     for s in (-1,1):
-        b.box((s*1.045,2.066,0),(.204,1.652,.231),'wood')
+        x=s*g['post']
+        b.box((x,(.997+axis+.179)/2,0),(.211,axis+.179-.997,.262),'wood')
+        b.box((x,axis+.173,0),(.247,.086,.328),'wood',shade=.796)
+        b.tube((x-s*.147,axis,0),(x+s*.161,axis,0),.142,.142,'metal',16)
+        b.tube((x+s*.158,axis,0),(x+s*.182,axis,0),.121,.109,'patina',16)
         if detail:
-            for y in (1.29,1.461,2.621,2.817):
-                b.box((s*1.045,y,0),(.22,.067,.246),'metal')
-            for end in (-1,1):
-                b.tube((s*.986,1.23,end*.541),(s*1.045,1.931,end*.046),.062,.044,'wood',5)
-            b.tube((s*1.137,2.72,0),(s*1.219,2.72,0),.139,.131,'patina',12)
-    b.tube((-1.253,2.72,0),(1.351,2.72,0),.115,.115,'wood',16)
-    b.tube((1.322,2.72,0),(1.322,2.438,-.227),.046,.036,'metal',9)
-    b.tube((1.284,2.438,-.227),(1.648,2.438,-.227),.031,.031,'patina',9)
-    b.tube((1.389,2.438,-.227),(1.63,2.438,-.227),.049,.041,'wood',10)
-    if detail:
-        for i in range(15):
-            x=-.56+.04*i
-            b.tube((x-.018,2.72,0),(x+.018,2.72,0),.159,.159,'wood',16,1.23+.15*(i%3))
-        bucket(b)
-    else:
-        b.tube((0,1.369,.157),(0,1.812,.157),.162,.218,'wood',10)
-        b.tube((0,1.81,.157),(0,2.72,.157),.022,.022,'wood',5)
+            for y in (1.076,1.212,axis-.133,axis+.111):
+                b.box((x,y,0),(.227,.061,.274),'metal')
+                for t in (-1,1):
+                    b.tube((x,y,.131*t),(x,y,.154*t),.021,.013,'patina',7)
+            for t in (-1,1):
+                b.tube((x*.951,1.012,t*.495),(x,axis-.187,t*.065),.062,.044,'wood',6)
+                b.box((x*.951,1.042,t*.493),(.151,.086,.131),'metal')
+                b.tube((x*.951-s*.086,1.045,t*.495),(x*.951+s*.086,1.045,t*.495),
+                       .019,.019,'patina',8)
     return b
 
 

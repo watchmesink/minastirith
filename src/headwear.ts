@@ -1,14 +1,30 @@
 /** The styles of the townsfolk are conjectural. Measure the crown and
- * neck against the three portrait meshes, in millimetres. Positive Z is
+ * neck against the portrait meshes, in millimetres. Positive Z is
  * the nose. Each row can turn back on itself to model a bound edge. */
+import type { Study } from './speech';
+
 type Vertex=(x:number,y:number,z:number,color:number,dyed?:boolean)=>void;
 type Fabric=[number,boolean?];
 type Row=[number,number,number,number,number?,number?,Fabric?];
 type Fold=(a:number,i:number,h:number,x:number,z:number)=>[number,number,number];
 
+export function hatBlock(study:Study){
+  return study==='clean'?2:study==='parted'?3:study==='youth'?4:1;
+}
+
+export function headwear(kind:string){
+  switch(kind){
+    case 'citadel':case 'guard':case 'watchman':case 'soldier':return 'helmet';
+    case 'cart':case 'wain':case 'farmer':return 'straw';
+    case 'child':case 'pitcher':case 'catcher':return 'bonnet';
+    case 'customer':case 'basket':return 'veil';
+    case 'citizen':case 'merchant':case 'seated':case 'waterer':return 'wool';
+  }
+}
+
 export function drapery(vertex:Vertex,count:()=>number,index:number[]){
   const {sin,cos,PI}=Math;
-  function turn(y:number,z:number,rows:Row[],fabric:Fabric,fold:Fold,n=52){
+  function turn(y:number,z:number,rows:Row[],fabric:Fabric,fold:Fold,n=52,lining=false){
     const start=count();
     for(let i=0;i<rows.length;i++){
       const [h,w,r,d,l=0,opening=0,tone=fabric]=rows[i];
@@ -18,95 +34,156 @@ export function drapery(vertex:Vertex,count:()=>number,index:number[]){
         const a=rows[0][5]?opening+(2*PI-2*opening)*s:(s-.5)*2*PI;
         const [dx,dy,dz]=fold(a,i,h,w*sin(a),r*cos(a));
         const [color,dye]=opening&&j%(n-1)===0?[0xf4e3c7,false]:tone;
-        vertex(.001*(l+w*sin(a)+dx),y+.001*(h+dy),z+.001*(d+r*cos(a)+dz),color,dye);
+        vertex(.001*(l+w*sin(a)+dx),y+.001*(h+dy),z+.001*(d+r*cos(a)+dz),lining?0xb1a28e:color,dye);
         if(!i||!j)continue;
         const b=start+i*n+j;
-        index.push(b-n-1,b-n,b-1);
-        if(w>0)index.push(b-n,b,b-1);
+        if(lining)index.push(b-n-1,b-1,b-n,b-n,b-1,b);
+        else{
+          index.push(b-n-1,b-n,b-1);
+          if(w>0)index.push(b-n,b,b-1);
+        }
       }
     }
   }
 
-  function wool(y:number,z:number,merchant:boolean){
+  // Hat blocks follow the scalp up from the nape. The first turns form
+  // a soft inner band that bears on the forehead and under the hair.
+  function wool(y:number,z:number,merchant:boolean,distant=false){
     const cap:Fabric=[merchant?0x963f32:0x84674d,true],edge:Fabric=[merchant?0x673123:0x50392b],
-      welt:Fabric=[merchant?0xd5a26a:0xb2966f];
-    const w=merchant?109:101;
-    turn(y,z,[
-      [1652,w-17,103,10],[1650,w-3,116,9],[1651,w+1,119,9,0,0,edge],
-      [1654,w+3,120,9],[1657,w+4,121,9],[1660,w+4,121,9,0,0,welt],
-      [1662,w+4,121,9],[1672,w+3,119,9],[1678,w+4,120,8],[1680,w+4,120,8,0,0,edge],
-      [1683,w+2,118,8],[1686,w-1,116,8],[1688,w+4,120,6,1],
-      [1695,w+10,123,4,4],[1704,w+11,123,1,7],[1719,w+8,119,-3,9],
-      [1735,96,109,-6,10],[1748,81,96,-11,12],[1758,63,74,-15,15],
-      [1765,43,51,-20,16],[1769,21,26,-22,17],[1770,0,0,-23,18]
-    ],cap,(a,i,h,x,d)=>{
-      const t=Math.max(0,(h-1686)/84);
-      const pleat=Math.sin(a*7+1.05*sin(a*3)+t*1.83)+.56*cos(a*14+t*2.6);
-      const f=i>11?.036*pleat*(1.23-t):.009*pleat;
-      const lean=.052*d+x*(merchant?-.047:.061)+1.82*sin(a*3)*Math.min(1,(1770-h)/26);
-      return [x*f,lean+(i>12?d*.025+pleat*t*(1-t)*6:0),d*f];
-    },65);
+      welt:Fabric=[merchant?0xd5a26a:0xb2966f],felt:Fabric=[0x302021];
+    const rows:Row[]=[
+      [1631,84,98,12,0,0,felt],[1626,92,111,12,0,0,felt],
+      [1625,99,117,12,0,0,edge],[1626,102,120,12],[1629,104,121,12],
+      [1631,104,121,12,0,0,edge],[1633,104,121,12,0,0,welt],
+      [1635,104,121,12],[1648,103,119,12],[1652,104,121,12,0,0,edge],
+      [1655,104,121,12],[1657,102,119,12],[1659,101,118,12],
+      [1663,104,120,12],[1672,105,121,11,1],[1686,103,118,10,2],
+      [1704,96,109,9,3],[1720,86,99,9,4],[1734,71,82,9,5],
+      [1745,51,60,8,6],[1751,28,33,7,6],[1753,0,0,6,6]
+    ];
+    // A cloth merchant's extra fullness is drawn into the same fitted
+    // band. Put the surplus on one side, away from the straight seam.
+    if(merchant)for(let i=13;i<rows.length;i++){
+      const row=rows[i],u=(i-13)/8;
+      row[0]+=10*u;
+      row[1]+=18*Math.sin(Math.PI*u)**.67;
+      row[2]+=10*Math.sin(Math.PI*u);
+      row[3]-=13*u;
+      row[4]=(row[4]??0)+16*Math.sin(u*1.74);
+    }
+    const profile=distant?[0,3,9,14,16,18,21].map(i=>rows[i]):rows;
+    turn(y,z,profile,cap,(a,i,h,x,d)=>{
+      const t=Math.max(0,Math.min(1,(h-1659)/(merchant?104:94)));
+      const pleat=sin(a*8+1.05*sin(a*3)+t*1.83)+.56*cos(a*16+t*2.6);
+      const f=.006*pleat+(merchant?.051:.029)*pleat*Math.sin(PI*Math.sqrt(t));
+      const lean=(.133*d+x*(merchant?-.049:.032)+1.2*sin(a*3))*(1-t);
+      // The widest section behind the ears lies on a diagonal through
+      // the back of the head. Allow room there without lifting the brow.
+      const back=Math.max(0,-sin(2*a)*Math.sign(x));
+      const ease=.061*back*(1-t);
+      return [x*(f+ease),lean+pleat*t*(1-t)*5,d*(f+ease)];
+    },distant?13:65);
   }
 
-  // The smaller face sits lower under the band. Cut the back high and
-  // round to enclose the hair, tapering into the nape behind the ears.
-  function bonnet(){
+  // The asymmetrical braid sits to the wearer's right. Cup it at the
+  // back and draw the upper panels in towards the crown.
+  function bonnet(distant=false){
     const wool:Fabric=[0x845341,true],hem:Fabric=[0x543529],thread:Fabric=[0xcdab78];
-    turn(0,0,[
-      [1618,74,89,-6],[1615,94,108,-6],[1616,102,117,-6,0,0,hem],
-      [1619,104,121,-6],[1622,105,122,-6,0,0,thread],[1625,105,122,-6],
-      [1642,105,121,-8],[1645,104,121,-8,0,0,hem],[1648,107,123,-8],
-      [1663,107,122,-11],[1682,104,119,-15],[1706,93,106,-19,3],
-      [1722,77,87,-23,6],[1734,57,65,-27,8],[1741,34,41,-29,9],[1745,0,0,-31,10]
-    ],wool,(a,i,h,x,z)=>{
-      const f=Math.max(0,(1681-h)/66);
-      const fold=i<8?.007:.023;
-      const tuck=fold*(sin(a*8+h*.016)+cos(a*5)*.51);
-      return [x*tuck,(z*.174+x*.044)*f+1.6*sin(a*3),z*tuck];
-    },49);
+    const rows:Row[]=[
+      [1613,76,88,-2,6,0,hem],[1607,89,105,-4,6,0,hem],[1605,96,114,-5,6],
+      [1606,99,118,-6,6],[1609,100,119,-6,6,0,thread],[1612,100,119,-6,6],
+      [1627,101,119,-7,6],[1630,101,118,-8,6,0,hem],[1632,99,117,-9,6],
+      [1635,97,116,-10,6],[1640,100,118,-11,6],[1659,96,112,-14,5],
+      [1676,87,101,-19,4],[1696,73,84,-21,3],[1711,58,66,-21,3],
+      [1723,41,48,-20,2],[1729,24,29,-18,2],[1731,0,0,-18,2]
+    ];
+    const profile=distant?[0,3,7,11,13,15,17].map(i=>rows[i]):rows;
+    turn(0,0,profile,wool,(a,i,h,x,d)=>{
+      const t=Math.min(1,Math.max(0,(h-1635)/96));
+      const gather=(.005+.026*sin(PI*Math.sqrt(t)))*(sin(a*8+h*.016)+cos(a*5)*.51);
+      // The bottom edge turns under the plait, rising over each ear.
+      // Draw the rear panels in with the hair while keeping the brow.
+      const back=Math.max(0,-cos(a)),hem=Math.max(0,Math.min(1,(1615-h)/10));
+      const rise=.141*d+8.5*back*back;
+      return [x*gather,(rise-x*.028+1.4*sin(a*3))*(1-t),
+        d*gather+back*(21+4*hem)*(1-t)];
+    },distant?13:57);
   }
 
-  function harvest(y:number,z:number){
-    const straw:Fabric=[0xd0ad69],reed:Fabric=[0xa27842],cord:Fabric=[0x725333];
-    turn(y,z,[
-      [1661,96,106,2],[1662,123,134,2],[1657,173,184,3],[1649,207,222,4],
-      [1646,219,234,5,0,0,reed],[1647,222,236,5],[1650,224,238,5],
-      [1654,222,236,5],[1656,218,233,4,0,0,reed],[1658,207,222,3],
-      [1667,169,181,3],[1674,128,142,3],[1677,120,134,3],
-      [1681,118,131,3,0,0,reed],[1684,119,132,3,0,0,cord],
-      [1691,117,130,3,0,0,cord],[1693,116,129,3,0,0,reed],
-      [1696,114,127,3],[1742,106,116,1],[1758,98,109,-1],[1767,87,97,-2],
-      [1774,62,71,-2],[1776,33,39,-2],[1773,0,0,-2],
-    ],straw,(a,i,h,x,d)=>{
-      const bend=Math.max(0,(Math.hypot(x,d)-112)/119);
-      const f=.012*sin(a*5)*bend;
-      const brush=i>12&&i<18?.76*sin(26*a):0;
-      return [x*f,d*.061-x*.053+bend*(9.8*sin(3*a)+6.7*cos(2*a)+sin(11*a))+brush,d*f];
-    },73);
+  function harvest(y:number,z:number,distant=false){
+    const straw:Fabric=[0xc9a160],reed:Fabric=[0x996c39],cord:Fabric=[0x59402a];
+    const rows:Row[]=[
+      [1642,83,98,12,0,0,cord],[1632,95,113,12,0,0,cord],
+      [1632,101,118,12,0,0,reed],[1636,106,123,12],[1640,111,128,12],
+      [1637,151,166,10],[1629,187,201,9],[1626,200,215,8,0,0,reed],
+      [1627,203,218,8],[1630,205,220,8],[1633,204,219,8,0,0,reed],
+      [1635,201,216,8],[1636,198,213,8],[1640,180,195,9],
+      [1648,145,160,11],[1650,113,130,12],[1653,109,126,12],
+      [1656,110,127,12,0,0,reed],[1658,111,128,12,0,0,cord],
+      [1667,110,127,12,0,0,cord],[1670,109,126,12,0,0,reed],
+      [1673,107,124,12],[1694,105,121,12],[1715,99,114,11],
+      [1735,89,102,10],[1747,76,87,9],[1755,58,68,8],
+      [1759,32,38,7],[1757,0,0,6]
+    ];
+    const profile=distant?[0,4,8,11,15,18,20,24,26,28].map(i=>rows[i]):rows;
+    turn(y,z,profile,straw,(a,i,h,x,d)=>{
+      const bend=Math.max(0,(Math.hypot(x,d)-124)/96);
+      const f=.011*sin(a*5)*bend;
+      const tilt=(.086*d-.029*x)*(1-Math.max(0,(h-1667)/98));
+      const ripple=6.5*sin(3*a)+4.8*cos(2*a)+1.3*sin(11*a);
+      const twist=h>=1656&&h<=1670?.84*sin(26*a):0;
+      return [x*f,tilt+bend*ripple+twist,d*f];
+    },distant?17:81);
   }
 
-  function veil(y:number,z:number){
-    const linen:Fabric=[0xe7dac6],ochre:Fabric=[0xc09d66],silk:Fabric=[0xf9eed8];
+  function veil(y:number,z:number,distant=false){
+    const linen:Fabric=[0xdacdb8],ochre:Fabric=[0xb2874a],silk:Fabric=[0xf3e7d5];
     // The edge of the coif turns above the temples. The embroidered
     // band has a continuous circumference under the folds at the crown.
-    turn(y,z,[
-      [1293,193,174,-107,0,1.278],[1298,194,176,-106,0,1.276,silk],
-      [1345,179,161,-82,0,1.25],[1395,162,155,-67,0,1.139],
-      [1447,150,167,-55,0,1.011],[1513,127,147,-29,0,1.03],
-      [1579,117,141,-19,0,1.019],[1611,116,139,-14,0,.92],
-      [1632,116,136,-18,0,.795],[1648,117,132,-21,0,.602,silk],
-      [1659,118,128,-23,0,.311],[1662,118,127,-23],
-      [1665,118,127,-23,0,0,silk],[1668,118,127,-23,0,0,ochre],
-      [1673,118,127,-23,0,0,ochre],[1675,118,127,-23,0,0,silk],
-      [1679,117,125,-22],[1696,115,122,-23],[1718,106,121,-23],
-      [1746,91,103,-25],[1767,70,81,-23],[1777,44,49,-24],[1782,0,0,-23]
-    ],linen,(a,i,h,x,d)=>{
-      const t=Math.min(1,Math.max(0,(1652-h)/359));
+    const rows:Row[]=[
+      [1293,207,166,-116,0,1.278],[1297,208,167,-116,0,1.276,silk],
+      [1300,208,168,-115,0,1.275,ochre],[1303,208,168,-115,0,1.274,silk],
+      [1310,205,166,-113,0,1.271],[1345,187,165,-97,0,1.25],
+      [1374,176,160,-82,0,1.207],[1395,163,158,-68,0,1.139],
+      // Allow the gathered hair to turn inside the cloth at the jaw.
+      [1421,151,161,-57,0,1.05],[1447,145,155,-51,1,1.035],
+      [1486,132,147,-36,3,1.028],[1513,123,141,-27,4,1.023],
+      [1568,111,133,-16,6,.993],[1594,107,130,-13,6,.867],
+      [1609,106,127,-10,6,.755],[1622,105,124,-9,6,.558,silk],
+      [1629,106,122,-9,6,.288],[1632,106,121,-9,6],
+      [1635,106,122,-9,6,0,silk],[1637,108,123,-9,6,0,ochre],
+      [1641,108,123,-9,6,0,ochre],[1643,108,123,-9,6,0,silk],
+      [1646,108,123,-10,6,0,ochre],[1649,105,121,-11,6,0,silk],
+      [1653,107,122,-12,6],[1662,111,125,-15,6],[1686,108,123,-18,6],
+      [1714,99,114,-24,5],[1737,87,97,-26,5],[1756,65,75,-24,4],
+      [1768,41,46,-22,3],[1772,0,0,-20,3]
+    ];
+    const profile=distant?[0,7,11,13,16,17,26,28,30,31].map(i=>rows[i]):rows;
+    const fall:Fold=(a,i,h,x,d)=>{
+      const t=Math.min(1,Math.max(0,(1628-h)/335));
       const sway=1.7*sin(3*a+t*.257)+sin(10*a+t);
-      const f=(.017+.086*t)*sin(11*a+sway*.56)+.025*t*cos(19*a);
+      const crown=Math.min(1,Math.max(0,(h-1649)/13))*Math.max(0,(1772-h)/110);
+      const f=(.017+.06*t)*sin(11*a+sway*.56)+.018*t*cos(19*a)+
+        crown*(.044*cos(9*a+.76*sin(4*a)+h*.024)+.024*sin(15*a-.018*h));
       const edge=Math.max(0,1-t*6);
-      return [x*f+t*7*sin(a*2+t),edge*(.044*d-.018*x)+t*6.71*sway,d*f];
-    },65);
+      // The centre falls down the back. The two sides lie across the
+      // shoulders, sweeping up towards the pin above each temple.
+      const s=Math.min(1,Math.max(0,(cos(a)+.89)/.51));
+      const shoulder=.394*Math.max(0,1505-h)*s*s*(3-2*s);
+      // The centre-parted styles have a higher hairline and carry
+      // their volume towards the temples. The linen lies on the coif.
+      const brow=1-Math.min(1,Math.max(0,(1628-h)/110));
+      const lower=Math.min(1,Math.max(0,(h-1649)/123));
+      return [x*f+t*9*sin(a*2+t)+x*.042*brow,edge*(.053*d-.027*x)+t*4.65*sway+shoulder+
+        crown*(.041*d+3.1*cos(4*a)+2.5*sin(7*a))-29*lower,d*f+21*brow];
+    };
+    const n=distant?13:73;
+    // The under-coif wraps over the hairline, inside the open cloth.
+    if(!distant)turn(y,z,[[1634,87,102,-7,6],[1629,96,113,-7,6],
+      [1630,101,119,-8,6],[1635,105,120,-9,6]],silk,fall,n);
+    turn(y,z,profile,linen,fall,n);
+    // Both sides of the open cloth can be seen in profile.
+    turn(y,z,profile.filter(row=>row[0]<=1632),linen,fall,n,true);
   }
 
   /** Turn the falling folds over both shoulder caps. A tight elliptical
@@ -157,6 +234,7 @@ export function drapery(vertex:Vertex,count:()=>number,index:number[]){
       [1444,142,126,4],[1450,121,114,5],[1455,112,111,3],
       [1461,116,114,5],[1465,116,114,6,0,0,welt],[1468,115,111,7],
       [1474,109,105,7],[1477,105,100,7,0,0,thread],[1478,85,74,5],[1463,66,57,4]);
+    const lowNeck=kind==='matron'||kind==='customer';
     turn(0,0,rows,linen,(a,i,h,x,z)=>{
       const across=sin(a),front=cos(a),f=Math.max(0,Math.min(1,(1448-h)/59));
       const loosen=f*(.82+fall*.18)*(1-.44*across*across);
@@ -167,8 +245,9 @@ export function drapery(vertex:Vertex,count:()=>number,index:number[]){
       const fringe=i===0?0:i<8?1:Math.max(0,Math.min(1,(1416-h)/(28+104*fall)));
       const height=fringe*(-55*front*front-13*front+9*sin(4*a)+8*across-
         (1.-fall)*(28+13*across*across)+4*sin(9*a+2*sin(a*4)));
+      const throat=lowNeck?Math.max(0,Math.min(1,(h-1395)/72))*(13+11*Math.max(0,front)):0;
       return [x*(.231*f*front*front+.053*fringe*(1-fall)+loosen*ripples+roll),
-        height+2.9*sin(a*3+h*.029)+4.2*cos(2*a+.021*h)-fringe*(long?55:37)*Math.max(0,cos(a+.672))**6,
+        height+2.9*sin(a*3+h*.029)+4.2*cos(2*a+.021*h)-fringe*(long?55:37)*Math.max(0,cos(a+.672))**6-throat,
         z*(.419*f*across*across+loosen*ripples+roll+Math.max(0,-front)*.09*f)];
     },53);
   }

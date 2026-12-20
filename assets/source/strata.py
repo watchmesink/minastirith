@@ -147,9 +147,60 @@ def split_faces(b,triangles,bearing):
     return total
 
 
+def shoulder_faces(b,triangles,bearing):
+    """Broken beds on the shoulder and the overhanging western headwall.
+
+    The toes of the lower walls, the summit paving and the descent are
+    clear. Near the dressed rock, reject an entire group if even its upper
+    lip would protrude through the floors of the Hallows.
+    """
+    x,y,z=triangles.mean(axis=1).T
+    use=(x>-486)&(x<-257)&(abs(z)<146)&(y>43)&(y<301)
+    use&=((y<140)&((x<-338)|(abs(z)<67)) | (x<-434)&(y>171))
+    site=triangles[use]
+    centres=site.mean(axis=1)
+    n=np.cross(site[:,1]-site[:,0],site[:,2]-site[:,0])
+    area=np.linalg.norm(n,axis=1)
+    n/=np.maximum(area[:,None],1.e-9)
+    x,y,z=centres.T
+    # Keep several beds intact between the more fractured horizons.
+    seam=y+.21*x+.53*z+4.*np.sin(x/39.+z/53.)
+    stress=np.clip(.54+.5*np.cos(seam*(np.pi*2./21.7))+.22*np.sin(x*.117-z*.033),.08,1.)
+    rng=Random(60192)
+    total=0
+    for k in np.flatnonzero((n[:,1]>.076)&(n[:,1]<.81)):
+        if rng.random()>.5*area[k]*stress[k]*.016:continue
+        p,normal=centres[k],n[k]
+        u=np.cross([.21,1.,.53],normal)
+        if u@u<.06:continue
+        u=normalize(u)
+        v=normalize(np.cross(normal,u))
+        w=rng.uniform(3.2,9.4)
+        h=w*rng.uniform(.31,.77)
+        depth=h*rng.uniform(.43,.88)
+        tint=rng.uniform(.79,1.067)
+        group=type(b)()
+        number=0
+        for j in range(1+rng.randrange(3)):
+            drift=(v*rng.uniform(-.31,.61)*h+u*w*.84*(-1)**j) if j else p*0.
+            number+=plate(group,p,normal,u,v,w,h,depth,rng,tint,drift,bearing)
+            w,h,depth=w*.76,h*.65,depth*.69
+        if not number:continue
+        high=np.max(group.v,axis=0)
+        low=np.min(group.v,axis=0)
+        if high[0]>-240. or low[1]<=27.:continue
+        if high[0]>-427. and high[1]>147.:continue
+        if high[0]>-329. and max(abs(low[2]),abs(high[2]))>75.:continue
+        b.append(group)
+        total+=number
+    return total
+
+
 def build(terrain,bearing):
     points=np.array(terrain.v)
     faces=np.array([f for f in terrain.f if len(f)==3])
     b=type(terrain)()
-    split_faces(b,points[faces],bearing)
+    triangles=points[faces]
+    split_faces(b,triangles,bearing)
+    shoulder_faces(b,triangles,bearing)
     return b

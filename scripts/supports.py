@@ -8,7 +8,7 @@ each building, including its widest projections, up to the highest flue.
 import numpy as np
 from spatial import pieces
 
-ASSETS=('structure','courts','landmarks','landscape-near')
+ASSETS=('structure','defences','courts','landmarks','landscape-near')
 CURB=.15   # Start above the street, ignoring the plinth and paving joints.
 LIMIT=.4   # Report a lower bound. Further faces need no fine pass.
 

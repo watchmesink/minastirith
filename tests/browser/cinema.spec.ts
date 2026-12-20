@@ -187,6 +187,73 @@ test('pauses the tour at the current frame and gives control back at the same ca
   expect(await page.evaluate(()=>window.__MINAS__!.renderer.getContext().getError())).toBe(0);
 });
 
+test('holds the action on the second tour and leaves the visitor at the same instant',async({page})=>{
+  await page.setViewportSize({width:840,height:505});
+  await page.goto('/?tour=defences');
+  await page.waitForFunction(()=>window.__MINAS__?.tour?.index===0);
+  const shots=await page.evaluate(()=>window.__MINAS__!.tour!.shots.map(s=>s.id));
+  expect(shots[0]).toBe('outthrust');
+  await page.evaluate(n=>window.__MINAS__!.stepTour(n),shots.indexOf('guesthouse-steps'));
+  await page.waitForFunction(()=>{
+    const app=window.__MINAS__!;
+    return app.currentView.id==='guesthouse-steps'&&app.tour!.elapsed>.85;
+  });
+  await page.keyboard.press('Space');
+  await atRest(page);
+  const frozen=await page.evaluate(async()=>{
+    const app=window.__MINAS__!,pipe=app.pipeline;
+    const draw=pipe.render.bind(pipe),samples:number[][]=[];
+    pipe.render=(time,life,fade,id)=>{
+      draw(time,life,fade,id);
+      samples.push([app.atmosphere.light.time.value,life??-1]);
+    };
+    const instant=app.tour!.moment!;
+    for(let i=0;i<5;i++)await new Promise(requestAnimationFrame);
+    const still=samples.splice(0);
+    app.stopTour();
+    await new Promise(requestAnimationFrame);
+    pipe.render=draw;
+    return {instant,still,first:samples[0]};
+  });
+  expect(frozen.still.length).toBeGreaterThan(2);
+  for(const [scene,life] of frozen.still){
+    expect(scene).toBeCloseTo(frozen.instant,4);
+    expect(life).toBeCloseTo(frozen.instant,4);
+  }
+  expect(frozen.first[1]).toBeGreaterThanOrEqual(frozen.instant);
+  expect(frozen.first[1]-frozen.instant).toBeLessThanOrEqual(.10001);
+  await expect(page).toHaveURL(/#guesthouse-steps$/);
+  await page.setViewportSize({width:360,height:740});
+  await page.keyboard.press('KeyG');
+  const play=page.locator('#defences-tour'),search=page.locator('#place-search');
+  await expect(play).toBeVisible();
+  for(const [width,height] of [[568,320],[740,360],[360,740]]){
+    await page.setViewportSize({width,height});
+    const layout=await page.locator('#places-dialog').evaluate(dialog=>({
+      horizontal:dialog.scrollWidth-dialog.clientWidth,
+      vertical:dialog.scrollHeight-dialog.clientHeight,
+      list:document.getElementById('places-list')!.clientHeight,
+    }));
+    expect([layout.horizontal,layout.vertical]).toEqual([0,0]);
+    expect(layout.list).toBeGreaterThan(100);
+  }
+  await search.fill('winged');
+  await expect(play).toBeHidden();
+  await expect(page.locator('[data-view="winged-helm"]')).toBeVisible();
+  await search.clear();
+  await play.click();
+  await page.waitForFunction(()=>window.__MINAS__?.tour?.index===0);
+  await page.evaluate(n=>window.__MINAS__!.stepTour(n),shots.indexOf('lamp-shop'));
+  await page.waitForFunction(()=>window.__MINAS__!.currentView.id==='lamp-shop');
+  await expect(page.locator('#tour-next')).toBeEnabled();
+  expect(await page.evaluate(()=>window.__MINAS__!.options.light)).toBe('night');
+  await page.keyboard.press('BracketRight');
+  await page.waitForFunction(()=>window.__MINAS__!.currentView.id==='watch');
+  await expect(page.locator('#tour-next')).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#watch$/);
+});
+
 test('loads the high ledge on direct entry and releases focus and geometry when leaving',async({page})=>{
   await page.goto('/?view=seedling&hud=off');
   await page.waitForFunction(()=>window.__MINAS__?.ready);
@@ -216,21 +283,36 @@ test('loads the high ledge on direct entry and releases focus and geometry when 
   })).toBe(false);
 });
 
-test('reflects the hall in the marble and releases its probe on exit',async({page})=>{
+test('switches the marble reflection between the Tower Hall and the House of the Stewards',async({page})=>{
   await page.goto('/?view=throne&hud=off');
   await page.waitForFunction(()=>window.__MINAS__?.detailReady&&window.__MINAS__.readyToCapture);
   const probe=()=>page.evaluate(()=>{
     const a=window.__MINAS__!,light=a.atmosphere.light;
-    return {enabled:light.hallLit.value,faces:light.hallMap.value?.image?.length??0,
+    return {enabled:light.hallLit.value,stewards:light.stewardsLit.value,faces:light.hallMap.value?.image?.length??0,
+      room:light.hallMap.value?.name,probe:light.hallMap.value?.uuid,
       level:light.mirrorLevel.value,error:a.renderer.getContext().getError()};
   });
   const reflected=await probe();
-  expect(reflected).toMatchObject({enabled:true,faces:6,error:0});
+  expect(reflected).toMatchObject({enabled:true,stewards:false,faces:6,error:0});
   expect(reflected.level).toBeCloseTo(214.088,3);
+  await page.evaluate(()=>window.__MINAS__!.visit('stewards',true));
+  await atRest(page);
+  const inside=await probe();
+  expect(inside).toMatchObject({enabled:false,stewards:true,room:'House of the Stewards',faces:6,error:0});
+  expect(inside.probe).not.toBe(reflected.probe);
+  await page.evaluate(()=>window.__MINAS__!.visit('effigies',true));
+  await atRest(page);
+  expect(await probe()).toMatchObject({probe:inside.probe,stewards:true,faces:6,error:0});
+  await page.evaluate(()=>window.__MINAS__!.setQuality('low',false));
+  await atRest(page);
+  expect(await probe()).toMatchObject({enabled:false,stewards:false,faces:0,error:0});
+  await page.evaluate(()=>window.__MINAS__!.setQuality('balanced',false));
+  await atRest(page);
+  expect(await probe()).toMatchObject({enabled:false,stewards:true,faces:6,error:0});
   await page.evaluate(()=>window.__MINAS__!.visit('arrival',true));
   await page.waitForFunction(()=>window.__MINAS__!.readyToCapture);
   const outside=await probe();
-  expect(outside).toMatchObject({enabled:false,faces:0,error:0});
+  expect(outside).toMatchObject({enabled:false,stewards:false,faces:0,error:0});
   expect(outside.level).not.toBeCloseTo(reflected.level,2);
 });
 

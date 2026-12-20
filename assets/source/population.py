@@ -5,6 +5,8 @@ by their `lane`; standing figures and animals carry a fixed `yaw`. The herd
 horses modeled in farms-and-orchards.glb are not repeated here.
 """
 import math
+import json
+from pathlib import Path
 import ways
 from upper_way import street_shift
 from geography import HARLOND, PORT_YAW, east_road
@@ -48,12 +50,18 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
         return identifier
 
     def add(kind, path, *, speed=None, scale=None, tint=None, variant=None, offset=None,
-            lane=None, yaw=None):
+            lane=None, yaw=None, group=None, kit=None, watch=None):
         agent = {'kind': kind, 'path': path,
                  'offset': round(rng.random() if offset is None else offset, 5),
                  'speed': round(rng.uniform(.7, 1.3) if speed is None else speed, 3),
                  'scale': round(rng.uniform(.88, 1.12) if scale is None else scale, 3),
                  'tint': tint or [round(rng.uniform(.78, 1.12), 3) for _ in range(3)]}
+        if kit is not None:
+            agent['kit']=kit
+        if group is not None:
+            agent['group']=group
+        if watch is not None:
+            agent['watch']=watch
         if variant is not None:
             agent['variant'] = variant
         if lane:
@@ -142,8 +150,10 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
     save_path('grand-route', out_and_back(grand))
 
     # Sentries walk each wall top between the gates, the wall ends and the prow.
-    from circles import WALL_H, WALL_WALK
+    from circles import WALL_H, WALL_WALK, round_towers
+    from defences import patrol_radius, sentries
     patrols = []
+    posts = []
     for level in range(7):
         # Centre both lanes on the deck. The inner 40 cm on the old
         # centre line did not suffice for a pair of passing guards.
@@ -165,8 +175,17 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
         for run in runs:
             if (run[-1]-run[0])*radius < 30:
                 continue
-            patrols.append(save_path(f'wall-patrol-{level+1}-{len(patrols)+1}', out_and_back(
-                [[radius*math.cos(a), y, radius*math.sin(a)] for a in run])))
+            route = []
+            for a in run:
+                track = patrol_radius(level,a)
+                route.append([track*math.cos(a),y,track*math.sin(a)])
+            patrols.append(save_path(f'wall-patrol-{level+1}-{len(patrols)+1}',out_and_back(route)))
+            # A second pair shares the long beat across the forward
+            # tower. The rear drum is already near a turn in the patrol.
+            half_lane=.53 if level in range(1,6) else .45
+            posts.append((patrols[-1],half_lane))
+            if level in range(1,6) and run[0]<round_towers(level)[0]<run[-1]:
+                posts.append((patrols[-1],half_lane))
 
     # The east road from the Great Gate across the Pelennor.
     road = []
@@ -179,13 +198,16 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
     # Residents, hawkers and shoppers circulate through all six rings.
     for i in range(156):
         add('citizen', street_ids[i % 6], speed=rng.uniform(.65, 1.2),
-            scale=rng.uniform(.9, 1.1), variant=i % 6, lane=rng.uniform(.3, 1.9))
+            scale=rng.uniform(.9, 1.1), variant=i % 6, lane=rng.uniform(.3, 1.9),
+            kit='carrier' if i%11==3 else None)
     for i in range(12):
         add('merchant', 'street-3', speed=rng.uniform(.25, .6),
             scale=rng.uniform(.95, 1.08), variant=i % 5, lane=rng.uniform(.3, 1.9))
     for i in range(20):
-        add('customer', 'street-3', speed=rng.uniform(.5, .9), variant=i % 6,
-            lane=rng.uniform(.3, 1.9))
+        # Loaded buyers keep to the wide return lane of the ring road.
+        speed,across = rng.uniform(.5, .9),rng.uniform(.3, 1.9)
+        add('customer', 'street-3', speed=speed, variant=i % 6, lane=across,
+            kit='basket' if across>1.2 else None)
     # A trader stands behind every market stall with two shoppers before it.
     for j, stall in enumerate(market):
         sx, sy, sz = stall['position']
@@ -196,19 +218,24 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
             return [sx+c*lx+s*lz, sy-.016, sz-s*lx+c*lz]
 
         stand('potter' if j in WORKSHOPS else 'merchant', f'stall-{j}-trader',
-              at(0, -.12), yaw, scale=rng.uniform(.99, 1.02), variant=j % 5)
-        for k, lx in enumerate((-.34, 1.16)):
+              at(0, -.12), yaw, scale=rng.uniform(.99, 1.02), variant=j % 5, group=f'stall-{j}')
+        # Scatter companions in pairs without closing the path along the stalls.
+        offset=.156*math.sin(1.916*j)
+        for k,lx in enumerate((-.46+offset,1.231+offset+.093*math.cos(3.88*j))):
             # Leave room for the fingertips during the upswing of the
             # greeting. The nearer shopper can still reach the front rail.
-            stand('customer', f'stall-{j}-shopper-{k}', at(lx, 1.81+.13*k), yaw+math.pi+lx*.32,
-                  scale=rng.uniform(.9, 1.08), variant=(j+k) % 6)
-    for i in range(54):
-        add('guard', patrols[i % len(patrols)], speed=rng.uniform(.45, .85), lane=.452,
+            stand('customer', f'stall-{j}-shopper-{k}', at(lx, 1.833+.057*k+.025*math.sin(2.616*j+k)),
+                  yaw+math.pi+lx*.37, scale=rng.uniform(.9, 1.08),
+                  variant=(j+k) % 6, group=f'stall-{j}',
+                  kit='basket' if not k and j%2==0 else None)
+    for i in range(2*len(posts)):
+        path,lane=posts[i % len(posts)]
+        add('guard', path, speed=rng.uniform(.45, .85), lane=lane,
             scale=rng.uniform(.98, 1.1), variant=i % 3)
     # Sentries flank the Great Gate; four Guards of the Citadel face outward
     # at the four sides of the greensward, clear of the fountain and paving.
     for j, z in enumerate((-16.5, -9.5, 9.5, 16.5)):
-        stand('guard', f'gate-sentry-{j}', [gate_x+13, GATE_COURT, z], math.pi/2, scale=1.06)
+        stand('guard', f'gate-sentry-{j}', [gate_x+13, GATE_COURT, z], math.pi/2, scale=1.06, kit='watchman')
     for j in range(4):
         a = math.pi/4+j*math.pi/2
         stand('guard', f'tree-guard-{j}', [38.5+12.5*math.cos(a), heights[6]+COURT, 9.35*math.sin(a)],
@@ -220,7 +247,7 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
             lane=rng.uniform(.6, 4.5) if on_road else rng.uniform(.2, 1.2))
     for i in range(14):
         add('citizen', 'east-road', speed=rng.uniform(.7, 1.2), scale=rng.uniform(.9, 1.1),
-            variant=i % 6, lane=rng.uniform(.6, 4.5))
+            variant=i % 6, lane=rng.uniform(.6, 4.5),kit='carrier' if i%3==2 else None)
     for i in range(20):
         add('child', street_ids[i % 4], speed=rng.uniform(.8, 1.4),
             scale=rng.uniform(.65, .82), variant=i % 4, lane=rng.uniform(.3, 1.9))
@@ -318,9 +345,9 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
         for i in range(30):
             add('citizen', identifier, speed=rng.uniform(.65, 1.2),
                 scale=rng.uniform(.9, 1.1), variant=i % 6, lane=rng.uniform(.3, 1.9))
-    # The porter of Fen Hollen stands by his little house beside the way (ROTK V.4).
-    stand('citizen', 'fen-hollen-porter', [-121.0, heights[5]+STREET, -5.2], math.atan2(-9.0, 5.2),
-          scale=1.0, variant=2)
+    # The porter's chair inside the arch, beside his lantern (RotK V.4).
+    stand('citizen', 'fen-hollen-porter', [-122.543, heights[5]+.121, -8.063], 0,
+          scale=1.0, variant=2, kit='seated')
 
     # Companions by the fountain, on the dry side of the rim, clear of the main way.
     for j, (cx,cz) in enumerate(((3.1,.4),(-3.4,-.7))):
@@ -328,16 +355,17 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
             a = math.tau*k/3+.21*j
             stand('citizen' if k != 2 or j else 'child', f'fountain-{j}-{k}',
                   [SQUARE[0]+cx+.86*math.cos(a), .035, SQUARE[2]+cz+.86*math.sin(a)],
-                  -math.pi/2-a, scale=rng.uniform(.91,1.02), variant=j*3+k)
-    # A shorter errand circuit keeps the stalls busy even when the ring traffic is far away.
-    # The same offset and semicircular turns as the city streets keep
-    # both lines apart at the ends of the row of stalls.
-    angles=[.2+.398*i/40 for i in range(41)]
+                  -math.pi/2-a, scale=rng.uniform(.91,1.02), variant=j*3+k, group=f'fountain-{j}')
+    # Both files walk on the apron outside the raised kerb at r=200.5.
+    # Turn in the gaps beside the customers at the first and last stands.
+    angles=[.217+.391*i/40 for i in range(41)]
+    lane_radius=201.742
     save_path('market-errands', out_and_back([
-        [201.2*math.cos(a),heights[2]-.016,201.2*math.sin(a)] for a in angles]))
+        [lane_radius*math.cos(a),heights[2]-.016,lane_radius*math.sin(a)] for a in angles]))
     for i in range(17):
         add('customer' if i%3 else 'citizen', 'market-errands', offset=i/17,
-            speed=.83, scale=rng.uniform(.94,1.06), variant=i%6, lane=.92)
+            speed=.83, scale=rng.uniform(.94,1.06), variant=i%6, lane=.64,
+            kit='basket' if i%3==1 else 'carrier' if i in (0,9) else None)
     for i in range(64):
         add('citizen' if i%5 else 'farmer', street_ids[i%5], speed=rng.uniform(.71,1.32),
             scale=rng.uniform(.91,1.07), variant=i%6, lane=rng.uniform(.31,1.7))
@@ -352,7 +380,8 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
     save_path('harlond-wharf',[quay(-10.62,-72),quay(-10.62,72)])
     for i in range(22):
         add('merchant' if i%4==0 else 'farmer' if i%3==0 else 'citizen',
-            'harlond-wharf',speed=.93,lane=.71,offset=(i+.26)/22,variant=i%7)
+            'harlond-wharf',speed=.93,lane=.71,offset=(i+.26)/22,variant=i%7,
+            kit='carrier' if i%2 else None)
     # Book V.1 puts a lookout at the eastern end of the rock pier.
     # This is a duty watch, not a civilian gathering inside the Citadel.
     # Two short shifts move along the flanks, clear of the open cutting,
@@ -472,7 +501,31 @@ def build_population(surface_height, heights, radii, gates, ramp_path, horses, f
     # striking of the hour, including the lane to the north lodging.
     from watch import muster
     muster(save_path, add, heights[6]+COURT)
+    sentries(stand)
+    from cooperage import water_carrier
+    water_carrier(stand)
+    celerdain(stand)
     counts = {}
     for agent in agents:
         counts[agent['kind']] = counts.get(agent['kind'], 0)+1
     return {'version': 1, 'paths': paths, 'agents': agents, 'counts': counts}
+
+
+def celerdain(stand):
+    """Only the street, guesthouse and boys at play are explicit in V.1."""
+    from lampwrights import FLOOR
+    stand('citizen','seat-arcade',(274.41,FLOOR,-8.972),math.pi-.128,
+          scale=1.,variant=3,group='arcade',kit='seated')
+    stand('citizen','arcade-friend',(274.846,FLOOR,-10.521),-.239,
+          scale=.978,variant=4,group='arcade')
+    stand('lampwright','show-lamp',(286.326,FLOOR,-10.483),1.396,
+          scale=1.014,variant=0,group='oil-lamps')
+    stand('customer','choose-lamp',(287.967,FLOOR,-10.116),-1.868,
+          scale=.978,variant=2,group='oil-lamps')
+    # A pass from the grass goes through a clear bay between the columns.
+    game=json.loads(Path(__file__).with_name('green.json').read_text())
+    for i,where in enumerate(('grass','porch')):
+        stand('child',f'play-{where}',(game['x'],game[where+'Floor'],game[where]),
+              i*math.pi,scale=game['scale'],variant=5-i,kit='catcher' if i else 'pitcher')
+    stand('child','play-watching',(281.643,.75,16.934),-1.963,scale=.884,variant=2)
+    stand('child','play-friend',(280.712,.118,12.262),-1.162,scale=.862,variant=0)

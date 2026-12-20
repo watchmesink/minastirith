@@ -3,6 +3,7 @@
 uniform highp sampler2D lamplight;
 uniform vec3 counterLamps[9];
 uniform vec4 marketBounds;
+uniform vec4 handLamp;
 ivec3 lampBytes(int k){
   return ivec3(255.*texelFetch(lamplight,ivec2(k%1024,k/1024),0).rgb+.5);
 }
@@ -26,6 +27,21 @@ float flameShadow(int id,vec3 ray,float distanceToLight,float cosine){
              mix(shadeAt(t,ij+ivec2(0,1),dist),shadeAt(t,ij+ivec2(1),dist),f.x),f.y);
 }
 vec3 lamplitSurface(vec3 p,vec3 n,vec3 eye,vec3 albedo,float roughness,vec3 light){
+  if(handLamp.w>0.){
+    // The thin horn scatters the flame. The pan and bonnet block the
+    // strongest vertical rays. End the pool before the rear of the shop.
+    vec3 delta=handLamp.xyz-p;
+    float d2=dot(delta,delta);
+    if(d2<3.24){
+      vec3 l=delta*inversesqrt(max(d2,.0001));
+      float mask=1.-.86*smoothstep(.71,.91,abs(l.y));
+      float falloff=(1.-smoothstep(1.87,3.24,d2))/(d2+.093);
+      float nl=max(0.,dot(n,l));
+      float sheen=pow(max(0.,dot(n,normalize(l+normalize(eye)))),mix(68.,7.,roughness));
+      vec3 reflected=albedo*(.073+.927*nl)+.24*nl*sheen*(1.-roughness);
+      light+=reflected*vec3(1.,.438,.133)*(.69*handLamp.w*mask*falloff);
+    }
+  }
   // Portable lamps share the positions of their glass in the market.
   // Their short pools end at the counter top and never reach the next stall.
   if(night&&distance(p,marketBounds.xyz)<marketBounds.w){
@@ -39,8 +55,8 @@ vec3 lamplitSurface(vec3 p,vec3 n,vec3 eye,vec3 albedo,float roughness,vec3 ligh
     }
   }
   if(textureSize(lamplight,0).x<1024)return light;
-  vec3 origin=vec3(336.,6.,336.);
-  ivec3 cell=ivec3(floor((p+origin)/5.25));
+  vec3 origin=vec3(420.,6.,336.);
+  ivec3 cell=ivec3(floor((p+origin)/vec3(6.,5.25,5.25)));
   if(any(lessThan(cell,ivec3(0)))||any(greaterThanEqual(cell,ivec3(128,48,128))))return light;
   // Keep the pools of light along the terraces visible from the valley.
   float fade=night?1.-smoothstep(900.,1800.,dot(eye,eye)/1800.):
@@ -57,7 +73,7 @@ vec3 lamplitSurface(vec3 p,vec3 n,vec3 eye,vec3 albedo,float roughness,vec3 ligh
     if(index.z==0&&!night&&dusk<.5)continue;
     int id=index.x+256*index.y;
     int rec=786432+id*3;
-    vec3 centre=vec3(lampBytes(rec)+lampBytes(rec+1)*256)/96.-origin;
+    vec3 centre=vec3(lampBytes(rec)+lampBytes(rec+1)*256)/vec3(84.,96.,96.)-origin;
     vec3 delta=p-centre;
     vec3 data=vec3(lampBytes(rec+2));
     float d2=max(.0001,dot(delta,delta));

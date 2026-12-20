@@ -52,7 +52,7 @@ function cut(raw,a,b,c){
 }
 
 const io=new NodeIO();
-for(const name of ['structure.glb','courts.glb','landmarks.glb',
+for(const name of ['structure.glb','defences.glb','courts.glb','landmarks.glb',
   ...(await readdir(assets)).filter(n=>n.endsWith('-high.glb')).sort()]){
   const doc=await io.read(assets+name);
   for(const node of doc.getRoot().listNodes()){

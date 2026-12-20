@@ -20,16 +20,16 @@
   ],
   "mean": {
     "single": {
-      "mae": 6.76591,
-      "rms": 12.69211,
-      "over18Percent": 8.51021,
-      "laplacian": 5.33858
+      "mae": 6.78829,
+      "rms": 12.87293,
+      "over18Percent": 8.57662,
+      "laplacian": 5.30077
     },
     "reprojected": {
-      "mae": 2.32172,
-      "rms": 3.67841,
-      "over18Percent": 0.49326,
-      "laplacian": 6.889
+      "mae": 2.31997,
+      "rms": 3.62736,
+      "over18Percent": 0.51573,
+      "laplacian": 6.82303
     }
   },
   "records": [
@@ -37,224 +37,224 @@
       "id": "arrival",
       "focalPixels": 1471.88368,
       "single": {
-        "mae": 9.5732,
-        "rms": 17.91031,
-        "over18Percent": 12.72751,
-        "laplacian": 6.58494
+        "mae": 9.78058,
+        "rms": 18.45868,
+        "over18Percent": 13.1613,
+        "laplacian": 6.41704
       },
       "reprojected": {
-        "mae": 2.6878,
-        "rms": 4.69818,
-        "over18Percent": 0.95197,
-        "laplacian": 8.12688
+        "mae": 2.63697,
+        "rms": 4.52565,
+        "over18Percent": 0.93911,
+        "laplacian": 7.77832
       }
     },
     {
       "id": "watch",
       "focalPixels": 1086.3961,
       "single": {
-        "mae": 6.31239,
-        "rms": 13.16201,
-        "over18Percent": 6.63578,
-        "laplacian": 5.02912
+        "mae": 6.31396,
+        "rms": 13.16388,
+        "over18Percent": 6.63078,
+        "laplacian": 4.97134
       },
       "reprojected": {
-        "mae": 2.30664,
-        "rms": 4.11895,
-        "over18Percent": 0.5966,
-        "laplacian": 6.48993
+        "mae": 2.279,
+        "rms": 3.94993,
+        "over18Percent": 0.55976,
+        "laplacian": 6.34022
       }
     },
     {
       "id": "ridge",
       "focalPixels": 987.43488,
       "single": {
-        "mae": 9.67354,
-        "rms": 18.66899,
-        "over18Percent": 13.54784,
-        "laplacian": 7.23734
+        "mae": 10.03759,
+        "rms": 19.27271,
+        "over18Percent": 14.28307,
+        "laplacian": 7.30351
       },
       "reprojected": {
-        "mae": 2.69127,
-        "rms": 4.59314,
-        "over18Percent": 1.03672,
-        "laplacian": 9.32045
+        "mae": 2.72982,
+        "rms": 4.62385,
+        "over18Percent": 1.12963,
+        "laplacian": 9.31732
       }
     },
     {
       "id": "brook",
       "focalPixels": 1086.3961,
       "single": {
-        "mae": 4.38234,
-        "rms": 7.59799,
-        "over18Percent": 3.01525,
-        "laplacian": 4.28397
+        "mae": 4.51653,
+        "rms": 7.97172,
+        "over18Percent": 3.42593,
+        "laplacian": 4.31163
       },
       "reprojected": {
-        "mae": 2.01861,
-        "rms": 2.86239,
-        "over18Percent": 0.14837,
-        "laplacian": 5.92442
+        "mae": 2.03223,
+        "rms": 2.88611,
+        "over18Percent": 0.16526,
+        "laplacian": 5.95456
       }
     },
     {
       "id": "track",
       "focalPixels": 902.56037,
       "single": {
-        "mae": 10.45376,
-        "rms": 16.18487,
-        "over18Percent": 17.78502,
-        "laplacian": 7.73674
+        "mae": 10.36103,
+        "rms": 16.09598,
+        "over18Percent": 17.55175,
+        "laplacian": 7.67121
       },
       "reprojected": {
-        "mae": 2.90041,
-        "rms": 4.41198,
-        "over18Percent": 0.69814,
-        "laplacian": 10.1913
+        "mae": 2.88887,
+        "rms": 4.34749,
+        "over18Percent": 0.66788,
+        "laplacian": 10.1875
       }
     },
     {
       "id": "gate",
       "focalPixels": 1010.71655,
       "single": {
-        "mae": 8.94286,
-        "rms": 16.51834,
-        "over18Percent": 13.51202,
-        "laplacian": 7.94909
+        "mae": 8.91137,
+        "rms": 16.96167,
+        "over18Percent": 13.36829,
+        "laplacian": 7.99085
       },
       "reprojected": {
-        "mae": 2.53238,
-        "rms": 4.0874,
-        "over18Percent": 0.57002,
-        "laplacian": 10.17928
+        "mae": 2.56289,
+        "rms": 4.13229,
+        "over18Percent": 0.7214,
+        "laplacian": 10.23984
       }
     },
     {
       "id": "tenements",
       "focalPixels": 828.7969,
       "single": {
-        "mae": 4.80864,
-        "rms": 9.06434,
-        "over18Percent": 4.19412,
-        "laplacian": 4.27241
+        "mae": 4.45157,
+        "rms": 8.96784,
+        "over18Percent": 3.97457,
+        "laplacian": 3.95688
       },
       "reprojected": {
-        "mae": 2.00355,
-        "rms": 2.78877,
-        "over18Percent": 0.1124,
-        "laplacian": 5.6014
+        "mae": 1.96542,
+        "rms": 2.75431,
+        "over18Percent": 0.11919,
+        "laplacian": 5.11474
       }
     },
     {
       "id": "tree",
       "focalPixels": 932.94656,
       "single": {
-        "mae": 6.47158,
-        "rms": 13.31368,
-        "over18Percent": 7.2758,
-        "laplacian": 5.65009
+        "mae": 6.48524,
+        "rms": 13.29223,
+        "over18Percent": 7.29116,
+        "laplacian": 5.63919
       },
       "reprojected": {
-        "mae": 2.40302,
-        "rms": 4.19709,
-        "over18Percent": 0.649,
-        "laplacian": 7.13104
+        "mae": 2.38965,
+        "rms": 3.93792,
+        "over18Percent": 0.58915,
+        "laplacian": 7.07621
       }
     },
     {
       "id": "throne",
       "focalPixels": 654.75406,
       "single": {
-        "mae": 4.54415,
-        "rms": 8.39737,
-        "over18Percent": 4.89679,
-        "laplacian": 3.2772
+        "mae": 4.5529,
+        "rms": 8.37544,
+        "over18Percent": 4.87399,
+        "laplacian": 3.28299
       },
       "reprojected": {
-        "mae": 1.92696,
-        "rms": 2.69369,
-        "over18Percent": 0.07939,
-        "laplacian": 3.88321
+        "mae": 1.92312,
+        "rms": 2.65855,
+        "over18Percent": 0.06924,
+        "laplacian": 3.89726
       }
     },
     {
       "id": "riverbank",
       "focalPixels": 811.82149,
       "single": {
-        "mae": 3.78843,
-        "rms": 9.77009,
-        "over18Percent": 3.71976,
-        "laplacian": 3.50156
+        "mae": 3.79281,
+        "rms": 9.79239,
+        "over18Percent": 3.73186,
+        "laplacian": 3.49911
       },
       "reprojected": {
-        "mae": 1.99887,
-        "rms": 3.09521,
-        "over18Percent": 0.22843,
-        "laplacian": 4.10611
+        "mae": 2.00101,
+        "rms": 3.03553,
+        "over18Percent": 0.24358,
+        "laplacian": 4.12737
       }
     },
     {
       "id": "pelennor",
       "focalPixels": 828.7969,
       "single": {
-        "mae": 3.03729,
-        "rms": 4.81686,
-        "over18Percent": 1.08044,
-        "laplacian": 2.8147
+        "mae": 3.05248,
+        "rms": 4.88382,
+        "over18Percent": 1.11968,
+        "laplacian": 2.81955
       },
       "reprojected": {
-        "mae": 1.84547,
-        "rms": 2.41101,
-        "over18Percent": 0.01444,
-        "laplacian": 3.7071
+        "mae": 1.84603,
+        "rms": 2.40814,
+        "over18Percent": 0.01255,
+        "laplacian": 3.69852
       }
     },
     {
       "id": "high-field",
       "focalPixels": 1740.02089,
       "single": {
-        "mae": 9.6764,
-        "rms": 18.6428,
-        "over18Percent": 14.32572,
-        "laplacian": 6.71276
+        "mae": 9.61796,
+        "rms": 18.5803,
+        "over18Percent": 14.14449,
+        "laplacian": 6.61524
       },
       "reprojected": {
-        "mae": 2.65139,
-        "rms": 4.39939,
-        "over18Percent": 0.88095,
-        "laplacian": 8.93905
+        "mae": 2.6443,
+        "rms": 4.33482,
+        "over18Percent": 0.88289,
+        "laplacian": 8.82695
       }
     },
     {
       "id": "lookout",
       "focalPixels": 679.87584,
       "single": {
-        "mae": 2.80119,
-        "rms": 4.79468,
-        "over18Percent": 1.06631,
-        "laplacian": 2.87832
+        "mae": 2.84671,
+        "rms": 5.2577,
+        "over18Percent": 1.16437,
+        "laplacian": 2.95361
       },
       "reprojected": {
-        "mae": 1.85932,
-        "rms": 2.68293,
-        "over18Percent": 0.08959,
-        "laplacian": 4.34014
+        "mae": 1.85621,
+        "rms": 2.60742,
+        "over18Percent": 0.09148,
+        "laplacian": 4.42294
       }
     },
     {
       "id": "approach",
       "focalPixels": 1949.16414,
       "single": {
-        "mae": 10.25703,
-        "rms": 18.84714,
-        "over18Percent": 15.36055,
-        "laplacian": 6.81187
+        "mae": 10.31529,
+        "rms": 19.1467,
+        "over18Percent": 15.35147,
+        "laplacian": 6.77864
       },
       "reprojected": {
-        "mae": 2.67842,
-        "rms": 4.4576,
-        "over18Percent": 0.84962,
-        "laplacian": 8.50566
+        "mae": 2.72412,
+        "rms": 4.58102,
+        "over18Percent": 1.02912,
+        "laplacian": 8.54072
       }
     }
   ]

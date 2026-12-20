@@ -47,6 +47,18 @@ try{
     });
     if(links.entrance!==base+'?view=house-013'||links.roof!==base+'?view=house-013-roof')
       throw Error('Unexpected return path '+JSON.stringify(links));
+    const gallery=await page.locator('a[href="Great-Gate-to-Hallows.html"]').evaluate(a=>a.href);
+    if(gallery!==base+'Great-Gate-to-Hallows.html')throw Error('Missing comparisons at '+gallery);
+    await page.goto(gallery+'#lamp-shop-night');
+    await page.locator('#later').evaluate(img=>img.decode());
+    links.lamp=await page.locator('#visit').evaluate(a=>a.href);
+    links.tour=await page.locator('#tour').evaluate(a=>a.href);
+    if(links.tour!==base+'?tour=defences')throw Error('Unexpected tour link '+links.tour);
+    if(links.lamp!==base+'?view=lamp-shop&light=night')throw Error('Unexpected return path '+links.lamp);
+    await page.locator('#tour').click({timeout:60000});
+    await page.waitForFunction(()=>window.__MINAS__?.tour?.elapsed>.25,null,{timeout:120000});
+    links.firstShot=await page.evaluate(()=>window.__MINAS__.currentView.id);
+    if(links.firstShot!=='outthrust')throw Error('Wrong opening view '+links.firstShot);
     await page.goto(base+'?webgl=off');
     await page.locator('#fatal-error').waitFor({state:'visible'});
     const fallback=await page.locator('#error-title').textContent();

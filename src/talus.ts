@@ -31,6 +31,16 @@ function fragment():THREE.BufferGeometry{
 }
 
 const step=16,reach=136,seeds=78;
+const east=-266,foot=17;
+// The outcrops on the shoulder must be in the contact index before
+// any tile near the Silent Street is cached.
+export function nearShoulder(p:THREE.Vector3){
+  return p.x<east+reach+step&&p.x>-486-reach-step&&
+    Math.abs(p.z)<176+reach+step&&p.y<146+reach+step;
+}
+export function belowTombs(x:number,y:number,z:number){
+  return x> -486&&x<east&&Math.abs(z)<176&&y>foot&&y<145;
+}
 // Bound the instance buffer even for a full disc without any exclusions.
 // A tile can contain at most one block per seed.
 const capacity=seeds*(1+Math.ceil(2*reach/step))**2;
@@ -57,16 +67,30 @@ export class Talus{
     const rnd=()=>((word=Math.imul(word,1664525)+1013904223|0)>>>0)/4294967296;
     for(let k=0;k<seeds;k++){
       const x=(i+rnd())*step,z=(j+rnd())*step;
-      if(x> -486||x< -2320||z< -1710||z>1240)continue;
+      if(x>east||x< -2320||z< -1710||z>1240)continue;
       const y=this.ground.elevation(x,z,normal);
-      if(!(y>110&&y<933)||normal.y<.071||this.ground.occupied(x,z,y,1.81))continue;
+      const shoulder=belowTombs(x,y,z);
+      if(x> -486&&!shoulder)continue;
+      if(!(y>(shoulder?foot:110)&&y<933)||normal.y<(shoulder?.512:.071)||
+          this.ground.occupied(x,z,y,1.81))continue;
       // Blocks collect just under the lip. Groups follow the same
       // inclined bedding as the outcrops in the landscape material.
       const bed=.21*x+.53*z+y;
       const fold=.47+.19*Math.sin(.71*bed+.27*x)+.24*Math.cos(.42*x+.36*z)+.14*Math.sin(x*1.71-z*.67);
       const pool=THREE.MathUtils.smoothstep(fold,.17,.87);
-      if(rnd()>.24+.73*pool+.224*normal.y)continue;
-      const r=(.178+1.14*rnd()**2.52)*(.72+.59*pool);
+      let catchment=1;
+      if(shoulder){
+        // A shelf at the foot of a chute collects debris. A narrow
+        // convex crest sheds it. Look both up and down the same line.
+        const reach=3.42/Math.max(.15,Math.hypot(normal.x,normal.z));
+        const dx=reach*normal.x,dz=reach*normal.z;
+        const drop=y-this.ground.elevation(x+dx,z+dz);
+        const rise=this.ground.elevation(x-dx,z-dz)-y;
+        catchment=THREE.MathUtils.smoothstep(rise-drop,-2.36,2.77);
+        if(drop>6.1||catchment<.061)continue;
+      }
+      if(rnd()>(.24+.73*pool+.224*normal.y)*catchment)continue;
+      const r=(.178+1.14*rnd()**2.52)*(.72+.59*pool)*(.42+.58*catchment);
       const thickness=r*(.354+.44*rnd());
       const angle=.54+.87*(rnd()-.5)+Math.PI*Math.floor(4*rnd())*.5;
       align.setFromUnitVectors(up,normal).multiply(yaw.setFromAxisAngle(up,angle));
@@ -79,8 +103,8 @@ export class Talus{
   }
   update(p:THREE.Vector3,quality:Quality){
     const m=this.mesh;
-    if(quality==='low'||p.x> -486+reach||p.x< -2320-reach||p.z< -1710-reach||
-        p.z>1240+reach||p.y<110-reach||p.y>933+reach){
+    if(quality==='low'||p.x< -2320-reach||p.z< -1710-reach||p.z>1240+reach||
+        p.y>933+reach||p.y<foot-reach||((p.x> -486+reach||p.y<110-reach)&&!nearShoulder(p))){
       m.visible=false;return;
     }
     if(this.here.distanceToSquared(p)<7*7){m.visible=m.count>0;return;}

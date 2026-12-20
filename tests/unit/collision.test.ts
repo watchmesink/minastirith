@@ -62,10 +62,32 @@ describe('streaming a collision index',()=>{
       controller.close();
     }
   });
+  const indexed=new Uint8Array(20+40+4+36+3);
+  new Uint32Array(indexed.buffer,0,5).set([0x3143544d,2,1,1,3]);
+  new Float32Array(indexed.buffer,20,6).set([-5,0,-5,5,0,5]);
+  new Int32Array(indexed.buffer,44,4).set([-1,-1,0,1]);
+  new Float32Array(indexed.buffer,64,9).set([-5,0,-5,0,0,5,5,0,-5]);
+  indexed.set([0,1,2],100);
   it('handles a fragmented header with or without transport decompression',async()=>{
-    for(const input of [bytes,gzipSync(bytes)]){
+    for(const source of [bytes,indexed])for(const input of [source,gzipSync(source)]){
       const result=await readCollisionIndex(stream(input));
-      expect(new Uint8Array(result)).toEqual(bytes);
+      expect(new Uint8Array(result)).toEqual(source);
+    }
+  });
+  it('uses the same indexed triangle for swept contacts and the visual line of sight',()=>{
+    const world=fixture(),eye=new Vector3(0,4,0);
+    world.loadIndex(indexed.buffer);
+    expect(world.occluded(eye,new Vector3(0,-1,0))).toBe(true);
+    expect(world.occluded(eye,new Vector3(0,1,0))).toBe(false);
+    expect(world.move(eye,new Vector3(0,-10,0))).toBe(true);
+    expect(eye.y).toBeCloseTo(1.152,2);
+  });
+  it('rejects invalid counts, block offsets and local vertex references',()=>{
+    const world=fixture();
+    for(const at of [4,16,60,101]){
+      const bad=indexed.slice();
+      bad[at]=255;
+      expect(()=>world.loadIndex(bad.buffer)).toThrow();
     }
   });
   it('rejects short responses and excessive lengths before loading the hierarchy',async()=>{

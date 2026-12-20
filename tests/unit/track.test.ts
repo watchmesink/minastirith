@@ -2,7 +2,7 @@ import { it, expect } from 'vitest';
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { GroundIndex } from '../../src/ground';
 import { axleHalf, CartTrack, rutHeight, trackOffset } from '../../src/track';
-import { Talus } from '../../src/talus';
+import { nearShoulder, Talus } from '../../src/talus';
 
 function plane(x:number,y:number,z:number){
   const p=[-260,-260, -260,260, 260,260, 260,-260];
@@ -58,6 +58,24 @@ it('seats gravel on the angled triangles and repeats the same scatter after an e
   track.update(eye,'low');
   expect(collect()).toEqual([]);
   track.dispose();material.dispose();
+});
+
+it('continues the scree onto the lower shoulder but leaves the burial courts clear',()=>{
+  const ground=plane(-341,77,64),material=new MeshBasicMaterial();
+  const talus=new Talus(ground,material),eye=new Vector3(-341,110,64);
+  expect(nearShoulder(eye)).toBe(true);
+  talus.update(eye,'high');
+  const {count,instanceMatrix}=talus.mesh;
+  expect(count).toBeGreaterThan(900);
+  for(let i=0;i<count;i++){
+    const [x,y,z]=instanceMatrix.array.slice(i*16+12,i*16+15);
+    if(Math.abs(y-ground.elevation(x,z))>.000017||x> -266||Math.abs(z)>176)
+      throw Error('Unsupported fragment on the shoulder');
+  }
+  const street=new Talus(plane(-350,165,0),material);
+  street.update(eye.set(-350,161,0),'high');
+  expect(street.mesh.count).toBe(0);
+  talus.dispose();street.dispose();material.dispose();
 });
 
 it('attaches fell fragments to the measured surface, keeping their transforms across tile boundaries',()=>{

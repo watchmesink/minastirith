@@ -9,10 +9,44 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'assets/source'))
 from city import erosion
 from mindolluin import old_way, HALLOW
 from hill import ENCLOSURE_WEST
-from weathering import catchment, bell, NORTH, SOUTH, EAST, WEST
+from weathering import catchment, bell, rockfall, hollows, scree, NORTH, SOUTH, EAST, WEST
 
 
 class MountainDrainage(unittest.TestCase):
+    def test_scree_is_local_to_the_foot_of_the_exposed_face(self):
+        x=np.arange(100)
+        bed=np.tile(np.maximum(0,(37-x)*7.),(31,1))
+        cover=scree(bed,4.)
+        self.assertGreater(cover[:,37].min(),.82)
+        self.assertLess(cover[:,:33].max(),.01)
+        self.assertLess(cover[:,48:].max(),.01)
+        self.assertTrue(np.all(cover[:,38:43]>cover[:,39:44]))
+        self.assertFalse(scree(np.full_like(bed,120.),4.).any())
+        np.testing.assert_allclose(scree(bed.T,4.),cover.T,atol=1.e-7)
+
+    def test_loose_stone_comes_to_rest_on_the_floor_of_the_glen(self):
+        bed=np.tile(np.array([23.,16.,7.,1.,0.,0.,0.,1.,9.,18.]),(15,1))
+        debris=np.zeros_like(bed)
+        debris[7,0]=16.
+        cover=rockfall(bed,debris,1.5,2.)
+        self.assertAlmostEqual(cover.sum(),debris.sum(),places=10)
+        self.assertGreaterEqual(cover.min(),0.)
+        self.assertGreater(cover[:,3:7].sum(),15.)
+        self.assertGreater(np.count_nonzero(cover[:,4]),1)
+        self.assertFalse(cover[:,-1].any())
+        np.testing.assert_allclose(cover,cover[::-1],atol=1.e-12)
+        np.testing.assert_allclose(rockfall(bed*0,debris*.02,1.5,2.),debris*.02)
+
+    def test_cirques_are_open_downslope_and_separated_by_rock_ribs(self):
+        u=np.array([-1.,-.5,0.,.5,1.])
+        a=-.57
+        x,z=-1654.+425.*np.cos(a)*u,-704.+425.*np.sin(a)*u
+        relief=hollows(x,z,u*0.)
+        self.assertLess(relief[0],1.)
+        self.assertGreater(relief[2],100.)
+        self.assertGreater(relief[1],relief[3])
+        self.assertLess(relief[4],24.)
+
     def test_runoff_terminates_in_each_basin_including_flat_troughs(self):
         # The steepest descent is measured in metres even on a
         # rectangular cell. No point wraps round to the opposite side.

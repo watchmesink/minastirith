@@ -67,7 +67,7 @@ export function lightMaterial(material:THREE.MeshStandardMaterial, key:string, l
   const moving=foliage||scrub||key==='white_banner';
   const masonry=['statuary','produce','glaze','cloth','metal','glass','stone','trim','paving','roof','roof_warm','wall_dark','wood','patina','verdigris','rock','garden','actor'].includes(key);
   const cellar=['stone','trim','wood','paving','metal','gold','hide'].includes(key);
-  const nearLamp=cellar||['produce','glaze','actor','cloth','glass','roof','roof_warm','patina','verdigris','rock','wall_dark','garden'].includes(key);
+  const nearLamp=cellar||['produce','glaze','actor','cloth','glass','roof','roof_warm','patina','verdigris','rock','wall_dark','garden','statuary','marble'].includes(key);
   const polished=['statuary','hall_floor','marble','black_marble','basalt','vault'].includes(key);
   const room=polished||['anor','jewel','gold','metal','silver'].includes(key);
   const inside=room||['trim','stone','wood','cloth','hide'].includes(key);
@@ -178,10 +178,10 @@ export function lightMaterial(material:THREE.MeshStandardMaterial, key:string, l
         ${key==='water'?bankHorizon:''}
         ${water||paving||key==='hall_floor'||key==='wall_dark'?reflectionGLSL:''}
         ${polished?'uniform sampler2D calcite,tracery;':''}
+        ${inside?daylight:''}
         ${room?probeSampling:''}
         ${key==='glaze'?stallSampling:''}
         ${key==='glass'?glassSampling:''}
-        ${inside?daylight:''}
         ${cellar?lamps:''}
         ${nearLamp?lanterns:''}
         ${loose?'uniform sampler2D shelfMap,shelfNormal;':''}
@@ -208,6 +208,7 @@ export function lightMaterial(material:THREE.MeshStandardMaterial, key:string, l
         incident=northernRoom(mtPoint,wallNormal,incident);
         incident=eastWard(mtPoint,wallNormal,incident);
         incident=upperChamber(mtPoint,wallNormal,incident);
+        incident=stewardsLight(mtPoint,wallNormal,incident);
         float internal=bouncedDaylight(mtPoint,wallNormal);
         if(internal>0.){
           vec3 tint=mix(vec3(1.22,1.04,.89),vec3(1.4,.98,.72),dusk);
@@ -520,7 +521,7 @@ function reflections(key:string,room:boolean):string {
     float well=1.-smoothstep(1.14,2.66,length(mtPoint.xz-vec2(162.665,121.111)));
     well*=1.-smoothstep(.032,.21,abs(mtPoint.y-71.104));
     margin+=well;
-    float polished=clamp(margin*1.4+.072+.74*dampSetts-.067*wear+.194*flagstone,0.,1.);
+    float polished=clamp(margin*1.4+.059+.631*dampSetts-.047*wear+.194*flagstone,0.,1.);
     polished*=1.-.685*screened;
     // Nearby wet stones are 0.87 m below the well's water level. Only
     // use their own sky term rather than projecting the raised waterline.
@@ -549,7 +550,8 @@ function reflections(key:string,room:boolean):string {
       float sunImage=pow(max(0.,dot(mirrorDir,sunDirection)),310.);
       float rolloff=1.-smoothstep(6.,42.,length(vViewPosition));
       vec3 sheen=env*(.783+.217*grazing)+sunTint*sunImage*mtShadow*rolloff*1.47;
-      outgoingLight=outgoingLight*mix(.65,.276,silver)+sheen*mix(.126,.274,silver);
+      vec3 polish=brass?vec3(1.,.684,.306):vec3(.974,.992,1.);
+      outgoingLight=outgoingLight*mix(.736,.347,silver)+polish*sheen*mix(.105,.224,silver);
     }else if(localPattern.w>5.5&&localPattern.w<6.5){
       vec3 n=normalize(normal);
       float edge=pow(1.-saturate(dot(n,normalize(vViewPosition))),2.);
@@ -573,7 +575,15 @@ function reflections(key:string,room:boolean):string {
         outgoingLight+=portraitDetail.y*fiber*(.047*glow*skyView*fillTint+
           sunTint*illumination*(.022+.166*sheen+.061*glow));
       }
-    }else if(localPattern.w>9.5){
+    }else if(localPattern.w==13.){
+      // The pane is bound to the moving lamp. The warm core follows
+      // the wick, while the crimped edges stay darker under the frame.
+      float h=localPattern.y;
+      float rim=smoothstep(-.105,-.077,h)*(1.-smoothstep(.082,.116,h));
+      float core=exp(-186.*h*h);
+      vec3 horn=mix(vec3(1.,.32,.066),vec3(1.,.724,.292),core);
+      outgoingLight+=horn*handLamp.w*(.294+rim*(.658+2.03*core));
+    }else if(localPattern.w==10.){
       // Soft backlighting through the pale vanes.
       float edge=1.-saturate(dot(normalize(normal),normalize(vViewPosition)));
       outgoingLight+=diffuseColor.rgb*(.072+.069*skyView+.071*edge)*fillTint;

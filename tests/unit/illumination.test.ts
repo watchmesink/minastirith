@@ -10,7 +10,7 @@ const records=128*128*48,links=records+2048*3,shadows=links+131072,res=90;
 const read=(name:string)=>sharp('public/textures/'+name+'.webp').raw().toBuffer({resolveWithObject:true});
 
 describe('Baked light sent to the shader',()=>{
-  it.each([['hall-light',1728,2460],['city-light',2560,2560]] as const)(
+  it.each([['hall-light',1728,3160],['city-light',2560,2560]] as const)(
     'keeps three different sun directions in %s',async(name,width,height)=>{
       const {data,info}=await read(name);
       expect([info.width,info.height,info.channels]).toEqual([width,height,3]);
@@ -38,16 +38,17 @@ describe('Baked light sent to the shader',()=>{
         const id=data.readUInt16LE(i);
         const [x,y,z,r]=fixture[id];
         if(data[i+2]!==Number(r>0)*255)throw Error('Ignition mismatch for lamp '+id);
-        const home=Math.floor((x+336)/5.25)+128*(Math.floor((z+336)/5.25)+128*Math.floor((y+6)/5.25));
+        const home=Math.floor((x+420)/6)+128*(Math.floor((z+336)/5.25)+128*Math.floor((y+6)/5.25));
         if(home===cell)hit.add(id);
       }
     }
     expect(hit.size).toBe(fixture.length);
     for(const [id,[x,y,z,r]] of fixture.entries()){
       const k=3*(records+3*id);
-      for(const [j,p] of [x+336,y+6,z+336].entries()){
-        const decoded=(data[k+j]+256*data[k+3+j])/96;
-        if(Math.abs(p-decoded)>.00521)throw Error('Lamp position mismatch for '+id);
+      for(const [j,p] of [x+420,y+6,z+336].entries()){
+        const scale=j===0?84:96;
+        const decoded=(data[k+j]+256*data[k+3+j])/scale;
+        if(Math.abs(p-decoded)>.5001/scale)throw Error('Lamp position mismatch for '+id);
       }
       expect(data[k+6]).toBe(Math.round(Math.abs(r)*255));
       expect(data[k+8]).toBe(Math.round(Math.min(10.25,4.03+24*Math.abs(r))*20));

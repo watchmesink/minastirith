@@ -11,7 +11,8 @@ const viewport={width:2560,height:1440};
 const args=['--enable-gpu','--ignore-gpu-blocklist'];
 if(process.platform==='darwin')args.push('--use-angle=metal');
 const browser=await chromium.launch({channel:'chrome',headless:true,args});
-const locations=['arrival','gate','tenements','tree','watch','front','high-ledge','throne','riverbank'];
+const locations=['arrival','gate','tenements','tree','watch','front','high-ledge','throne','riverbank',
+  'bastions','tower-passage','windlass','western-ramparts','stewards'];
 const trials=[
   ...[[1,0],[0,1],[-1,1],[3,2]].map(([dx,dy])=>({kind:'pan',dx,dy})),
   ...[1,4].map(dx=>({kind:'slide',dx,dy:0})),

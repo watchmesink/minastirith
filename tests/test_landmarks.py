@@ -131,7 +131,10 @@ class Landmarks(unittest.TestCase):
                 self.assertLess(reach, 18.95 if not i else 11.6)
         g = great_gate()
         self.assertIn('wall_dark',g.m)
-        self.assertNotIn('wood',g.m)
+        # Roof stores, spear shafts and hatches sit above the iron gate.
+        # No timber may extend into the portal, doors or fighting gallery.
+        timber=[g.v[k][1] for f,m in zip(g.f,g.m) if m=='wood' for k in f]
+        self.assertGreater(min(timber),29.75)
         for side in (-1,1):
             metal = [g.v[k] for f,m in zip(g.f,g.m) if m=='metal' for k in f
                      if g.v[k][0]<RADII[0]-8 and abs(g.v[k][2]-7.42*side)<.6]

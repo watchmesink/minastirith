@@ -1,6 +1,48 @@
 import { test,expect } from '@playwright/test';
 import sharp from 'sharp';
 
+test('the oil lamp lights the maker, the customer and the counter without lighting the next shop',async({page})=>{
+  await page.setViewportSize({width:960,height:576});
+  await page.goto('/?view=lamp-shop&light=night&hud=off');
+  await page.waitForFunction(()=>window.__MINAS__?.detailReady&&window.__MINAS__.readyToCapture);
+  const result=await page.evaluate(async()=>{
+    const app=window.__MINAS__!,pipe=app.pipeline;
+    const render=pipe.render,light=app.atmosphere.light.handLamp.value;
+    const exposure=async()=>{
+      const bitmap=await createImageBitmap(await app.photograph(2.5));
+      const canvas=document.createElement('canvas');
+      canvas.width=bitmap.width;canvas.height=bitmap.height;
+      const ctx=canvas.getContext('2d')!;
+      ctx.drawImage(bitmap,0,0);bitmap.close();
+      const mean=(u:number,v:number)=>{
+        const rgba=ctx.getImageData(u*canvas.width-6,v*canvas.height-6,12,12).data;
+        const sum=[0,0,0,0];
+        for(let i=0;i<rgba.length;i++)sum[i%4]+=rgba[i]/144;
+        return sum;
+      };
+      return [mean(.37,.63),mean(.31,.68),mean(.49,.72),mean(.73,.35),mean(.045,.33)];
+    };
+    const lit=await exposure();
+    // Trip the same shutter, suppressing just the moving source. All
+    // other lamps, poses, shadows and exposure settings remain unchanged.
+    pipe.render=function(...args){
+      const w=light.w;
+      light.w=0;
+      try{return render.apply(this,args);}finally{light.w=w;}
+    };
+    try{
+      const dark=await exposure();
+      return lit.map((rgb,i)=>rgb.map((v,k)=>v-dark[i][k]));
+    }finally{pipe.render=render;}
+  });
+  expect(result[0][0]).toBeGreaterThan(110);
+  for(const [red,,blue] of result.slice(1,4)){
+    expect(red).toBeGreaterThan(12);
+    expect(red).toBeGreaterThan(blue*1.35);
+  }
+  expect(Math.abs(result[4][0])).toBeLessThan(3);
+});
+
 test('night keeps a cool sky, a visible moon and warm windows, then returns to daylight',async({page})=>{
   await page.setViewportSize({width:960,height:600});
   await page.goto('/?view=watch&light=night&hud=off');

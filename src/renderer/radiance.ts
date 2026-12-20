@@ -22,6 +22,7 @@ export class Radiance {
   readonly time = { value: 0 };
   readonly lamplight = { value: null as THREE.Texture|null };
   readonly counterLamps = { value: Array.from({length:9},()=>new THREE.Vector3(0,-1000,0)) };
+  readonly handLamp = { value: new THREE.Vector4(0,0,0,0) };
   readonly marketBounds = { value: new THREE.Vector4(0,0,0,0) };
   readonly cityTransfer = { value: null as THREE.Texture|null };
   readonly hallTransfer = { value: null as THREE.Texture|null };
@@ -34,6 +35,7 @@ export class Radiance {
   readonly woodland = { value: 0 };
   readonly hallLit = { value: false };
   readonly summitLit = { value: false };
+  readonly stewardsLit = { value: false };
   readonly paneMaps = { value: Array<THREE.Texture|null>(3).fill(null) };
   readonly paneMatrices = { value: Array.from({length:3},()=>new THREE.Matrix4()) };
   readonly panePlanes = { value: Array.from({length:3},()=>new THREE.Vector4(0,0,0,0)) };

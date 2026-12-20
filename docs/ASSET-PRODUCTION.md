@@ -2,6 +2,14 @@
 
 > For 3019.21 use the [current build sequence](../README.md#working-on-the-model), [source notes and dimensions](SOURCES-3019.21.md) and [GPU pipeline](RENDERER-3019.21.md). The earlier production notes below document the stages of the project. Regenerate the pavement, light fields, city plan, collision and optimized meshes together after a geometry change.
 
+### Defences, terrain and actors
+
+The initial scene includes `defences.glb` alongside the landscape, structure, courts, landmarks and distant city. The [exporter](../assets/source/city.py) puts the Great Gate, square watch towers and the Hallows in this additional file so that each original GLB stays below 100 MiB. The flanking works and the round towers belong to the continuous curtain in `structure.glb`. Both files contribute to the light and survey passes. Use `npm run assets` to update the interdependent geometry, lighting, paths, plan and index. The partial rebuild below is for local geometry inspection.
+
+The v2 [flight index](validation/collision-index.json) keeps the bounding volumes and triangle order. Each group of 64 triangles shares its own table of full-precision positions. A byte selects one of at most 192 entries. The browser reads the compressed stream into a single buffer, checks the dimensions and local indices and resolves vertices during traversal. The lighting pass still uses flat v1 triangles. [Python](../tests/test_spatial.py) checks round trips and [TypeScript](../tests/unit/collision.test.ts) tests the two readers.
+
+After adjusting cameras, run `npm run views:capture` with `MINAS_OUT` set to a fresh directory, a running development server in `MINAS_URL` and no light override. Then run `node scripts/view-catalogue.mjs "$MINAS_OUT"` to update the Places preview sheet.
+
 ## Editable source
 
 The authoritative assets are the Python recipes, JSON viewpoints and PNG surface masters. No DCC application is required. The pipeline uses Python 3.11, NumPy, Pillow, Node.js and glTF Transform. `package-lock.json` and `requirements.txt` record the dependencies.
@@ -48,7 +56,7 @@ The WebP textures are compressed for transfer and decoded to ordinary GPU textur
 Incremental geometry export is available:
 
 ```sh
-python3 assets/source/city.py --only structure.glb,landmarks.glb,collision.glb
+python3 assets/source/city.py --only structure.glb,defences.glb,landmarks.glb,collision.glb
 python3 scripts/build-collision.py
 node scripts/optimize-assets.mjs
 ```

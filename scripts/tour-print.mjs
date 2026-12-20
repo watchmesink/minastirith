@@ -14,7 +14,8 @@ export async function finishPrint(raw,mp4,plan){
     if(!titles[view])throw Error('Missing chapter name for '+view);
     return ['[CHAPTER]','TIMEBASE=1/'+fps,'START='+first,'END='+(first+count),'title='+titles[view]].join('\n');
   });
-  await writeFile(meta,[';FFMETADATA1','title=Minas Tirith · The Seven Circles',...chapters,''].join('\n'));
+  const title=plan.route==='defences'?'From the Great Gate to the Hallows':'The Seven Circles';
+  await writeFile(meta,[';FFMETADATA1','title=Minas Tirith · '+title,...chapters,''].join('\n'));
   // Annex B has no container timestamps. The shutter owns the time base,
   // even when a hardware encoder put the display refresh rate in its SPS.
   const scale=fps*1000;

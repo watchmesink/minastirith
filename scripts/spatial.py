@@ -37,7 +37,31 @@ def pieces(path,skip=(),*,labelled=False):
                 yield p[indices]
 
 
-def tree(triangles):
+def indexed_positions(ordered):
+    """Share identical float32 triples within 64 consecutive BVH triangles.
+
+    Even a block of disjoint faces has only 192 corners. Local indices
+    therefore fit in a byte. Use the complete bit pattern as the key,
+    retaining signed zero, vertex order and the precision of the original.
+    """
+    vertices=ordered.view('V12').ravel()
+    offsets=[]
+    points=[]
+    indices=np.empty(len(vertices),dtype=np.uint8)
+    count=0
+    for start in range(0,len(vertices),64*3):
+        block=vertices[start:start+64*3]
+        unique,first,inverse=np.unique(block,return_index=True,return_inverse=True)
+        # Preserve spatial locality and long runs in the gzip stream.
+        order=first.argsort()
+        offsets.append(count)
+        points.append(unique[order])
+        indices[start:start+len(block)]=order.argsort()[inverse.ravel()]
+        count+=len(unique)
+    return np.asarray(offsets,dtype='<u4'),np.concatenate(points),indices
+
+
+def tree(triangles,*,indexed=False):
     low=triangles.min(axis=1);high=triangles.max(axis=1);centres=(low+high)*.5
     order=np.arange(len(triangles),dtype=np.uint32);boxes=[];nodes=[]
     def partition(start,end):
@@ -52,6 +76,11 @@ def tree(triangles):
             nodes[index]=[left,right,0,0]
         return index
     partition(0,len(order))
-    header=struct.pack('<4sIII',b'MTC1',1,len(nodes),len(triangles))
-    buffer=header+np.asarray(boxes,dtype='<f4').tobytes()+np.asarray(nodes,dtype='<i4').tobytes()+triangles[order].astype('<f4').tobytes()
-    return buffer,len(nodes)
+    parts=[struct.pack('<4sIII',b'MTC1',2 if indexed else 1,len(nodes),len(triangles))]
+    ordered=np.ascontiguousarray(triangles[order],dtype='<f4')
+    if indexed:
+        offsets,points,indices=indexed_positions(ordered)
+        parts.append(struct.pack('<I',len(points)))
+    parts.extend([np.asarray(boxes,dtype='<f4'),np.asarray(nodes,dtype='<i4')])
+    parts.extend([offsets,points,indices] if indexed else [ordered])
+    return b''.join(parts),len(nodes)

@@ -1,6 +1,5 @@
-// Record the actual GPU tour. Use the Vite development URL so the recorder
-// can import the same shots as the viewer. Frame delivery is decoupled
-// from rendering time, including the district loading pauses between shots.
+// Record the actual GPU tour using the viewer's own list of shots.
+// District loading between shots does not affect output frame timing.
 import { finishPrint } from './tour-print.mjs';
 import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
@@ -8,7 +7,9 @@ import { open, mkdir, mkdtemp, rm, rename, writeFile } from 'node:fs/promises';
 import { resolve, join, dirname } from 'node:path';
 
 const env=process.env;
-const filename=resolve(env.MINAS_FILM||'dist/Minas-Tirith.mp4');
+const route=env.MINAS_TOUR||'city';
+if(!['city','defences'].includes(route))throw Error('Use city or defences for MINAS_TOUR.');
+const filename=resolve(env.MINAS_FILM||(route==='city'?'dist/Minas-Tirith.mp4':'dist/Great-Gate-to-Hallows.mp4'));
 const url=new URL(env.MINAS_URL||'http://127.0.0.1:5173/');
 url.search='?view=brook&hud=off';
 const width=Number(env.MINAS_WIDTH||1920),height=Number(env.MINAS_HEIGHT||1080);
@@ -39,8 +40,7 @@ try{
   await page.goto(url.href,{waitUntil:'domcontentloaded',timeout:120000});
   await page.waitForFunction(()=>window.__MINAS__?.detailReady&&window.__MINAS__.collision.ready,
     undefined,{timeout:120000});
-  const result=await page.evaluate(async({width,height,fps,samples,bitrate,preview})=>{
-    const {sequence}=await import('/src/tour.ts');
+  const result=await page.evaluate(async({width,height,fps,samples,bitrate,preview,route})=>{
     const a=window.__MINAS__,gl=a.renderer.getContext();
     const config={codec:'avc1.640033',width,height,bitrate,framerate:fps,
       avc:{format:'annexb'},latencyMode:'realtime',hardwareAcceleration:'prefer-hardware'};
@@ -100,8 +100,8 @@ try{
     cancelAnimationFrame(a.request);
     // Keep the live shot selector, easing, camera, streaming, lens and
     // closing aperture. Only advance the shutter at a controlled cadence.
-    a.startTour();
-    const tour=a.tour,advance=tour.update.bind(tour);
+    a.startTour(route);
+    const tour=a.tour,sequence=tour.shots,advance=tour.update.bind(tour);
     tour.update=()=>false;
     const enter=()=>advance(0,a.camera.aspect,true,false);
     const yieldFrame=()=>new Promise(requestAnimationFrame);
@@ -161,9 +161,9 @@ try{
     encoder.close();
     if(error)throw error;
     if(written!==frames)throw Error(`Only ${written} of ${frames} frames were encoded.`);
-    return {revision:a.manifest.revision,config,fps,samples,frames,shutterDegrees:180,
+    return {revision:a.manifest.revision,route,config,fps,samples,frames,shutterDegrees:180,
       integration:'linear HDR before tone mapping',referenceGrid,shots};
-  },{width,height,fps,samples,bitrate,preview});
+  },{width,height,fps,samples,bitrate,preview,route});
   await stream.close();
   if(errors.length)throw Error(errors.join('\n'));
   const track=await finishPrint(raw,muxed,result);
