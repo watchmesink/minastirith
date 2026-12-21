@@ -2,6 +2,7 @@
 // large standalone HTMLs, print masters and other private working files.
 import { strict as assert } from 'node:assert';
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { copyFile, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { build } from 'vite';
@@ -12,6 +13,10 @@ if(!album||!output)throw Error('Usage: npm run pages -- <unpacked album> <new di
 const src=resolve(album),out=resolve(output),city=join(out,'city'),media=join(out,'media');
 const web='https://watchmesink.github.io/minastirith/';
 const repo='https://github.com/watchmesink/minastirith';
+// Pages can be published from a feature branch before its notes reach main.
+// Keep the atlas and credits tied to the same revision as the city.
+const ref=existsSync('.git')?execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim():'main';
+const source=`${repo}/blob/${ref}`;
 const read=file=>readFile(file,'utf8');
 const {revision,viewpoints}=JSON.parse(await read('public/scene-manifest.json'));
 const release=repo+'/releases/download/v'+revision+'/';
@@ -65,7 +70,7 @@ const atlas=(await read('docs/seven-circles.html'))
   .replace('<body id="top">','<body id="top" data-viewer="./">')
   .replace('href="data:,"','href="./favicon.svg"')
   .replaceAll('href="../?', 'href="./?')
-  .replace(/href="((?:(?:SOURCES|RENDERER)-[\d.]+|DEFENCES-AND-HALLOWS)\.md)"/g,`href="${repo}/blob/main/docs/$1"`)
+  .replace(/href="((?:(?:SOURCES|RENDERER)-[\d.]+|DEFENCES-AND-HALLOWS)\.md)"/g,`href="${source}/docs/$1"`)
   .replace('</head>',tags('city/Seven-Circles.html','Minas Tirith · Atlas','Explore the Citadel plan, a cross-section of the seven circles and the streets of the White City.')+'\n</head>');
 assert(atlas.includes('data-viewer="./"'));
 await textFile('city/Seven-Circles.html',atlas);
@@ -159,7 +164,7 @@ const downloads=`
   <a href="${release}Minas-Tirith-album.zip">Complete album ↓</a>
   <a href="${repo}/releases/tag/v${revision}">Downloads</a>
   <a href="${repo}">GitHub</a>
-  <a href="${repo}/blob/main/THIRD-PARTY-NOTICES.md">Credits and licences</a>`;
+  <a href="${source}/THIRD-PARTY-NOTICES.md">Credits and licences</a>`;
 const albumHTML=(await read('scripts/album/screen.html'))
   .replace('<title>',`<meta name="description" content="${summary}">${tags('','Minas Tirith · The Seven Circles',summary)}
   <title>`)
@@ -171,7 +176,9 @@ const albumHTML=(await read('scripts/album/screen.html'))
       button.replace('class="primary"','class="outline"'))
   .replace('4K · 24 fps','Full HD · 24 fps')
   .replace('>1080p</button>','>720p</button>').replace('>4K</button>','>1080p</button>')
-  .replace('<a href="#top">Back to top',`<a href="city/?tour=1&amp;hud=off">Guided flight</a>${downloads}
+  .replace('<a href="#top">Back to top',`<a href="city/?tour=1&amp;hud=off">Guided flight</a>
+  <a href="city/?tour=defences">From the Great Gate to the Hallows</a>
+  <a href="city/comparisons/defences/">Compare the reconstructions</a>${downloads}
   <a href="#top">Back to top`)
   .replace('</style>',`
     #runtime {font-size:.87em;color:var(--cloud);opacity:.86;font-variant-numeric:tabular-nums}
