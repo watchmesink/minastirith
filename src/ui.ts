@@ -348,7 +348,10 @@ export class Interface {
     const descriptions:Record<string,string>={arrival:'Across the Pelennor',gate:'First circle',terraces:'The terraced city',citadel:'Seventh circle',tree:'Court of the Fountain',healing:'Sixth circle · reconstructed',hallows:'The Silent Street · reconstructed','fen-hollen':'Sixth circle · reconstructed',shoulder:'Behind the Citadel',pelennor:'Beyond the outer wall',anduin:'Toward Osgiliath',alley:'A reconstructed street',approach:'Across the Pelennor','paved-way':'Second circle'};
     const views=this.app.manifest.viewpoints;
     const columns=5,rows=Math.ceil(views.length/columns);
-    list.style.setProperty('--atlas',`url("${assetURL('textures/views.webp')}")`);
+    // A relative URL in var(--atlas) resolves against the compiled stylesheet
+    // in assets/. Resolve it against the viewer first, including its site prefix.
+    const atlas=new URL(assetURL('textures/views.webp'),document.baseURI);
+    list.style.setProperty('--atlas',`url("${atlas.href}")`);
     $('places-count').textContent=String(views.length);
     const search=$<HTMLInputElement>('place-search');
     search.oninput=()=>this.filterPlaces(search.value);

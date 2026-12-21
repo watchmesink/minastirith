@@ -23,6 +23,20 @@ try{
       return {status:response.status,contentEncoding:response.headers.get('content-encoding'),magic:[bytes[0],bytes[1]],bytes:bytes.length};
     });
     await page.locator('[data-dialog="places-dialog"]').click();
+    const previews=await page.locator('#places-list .place-preview').evaluateAll(async tiles=>{
+      // Check the URL the browser resolved from the shipped CSS, including
+      // any nested deployment prefix, and decode the actual contact sheet.
+      const styles=tiles.map(tile=>getComputedStyle(tile));
+      const backgrounds=new Set(styles.map(style=>style.backgroundImage));
+      const positions=new Set(styles.map(style=>style.backgroundPosition));
+      const count=window.__MINAS__.manifest.viewpoints.length;
+      if(!count||tiles.length!==count||positions.size!==count||backgrounds.size!==1)
+        throw Error('Missing or repeated Places previews');
+      const image=new Image();
+      image.src=styles[0].backgroundImage.match(/^url\("(.+)"\)$/)?.[1]??'';
+      await image.decode().catch(()=>{throw Error('Could not decode Places previews at '+image.src);});
+      return {count,url:image.src,width:image.naturalWidth,height:image.naturalHeight};
+    });
     await page.locator('[data-view="gate"]').click();
     await page.waitForFunction(()=>!window.__MINAS__.flight.transitioning);
     await page.locator('#mode-drone').click();
@@ -63,7 +77,7 @@ try{
     await page.locator('#fatal-error').waitFor({state:'visible'});
     const fallback=await page.locator('#error-title').textContent();
     const passed=errors.length===0&&external.length===0&&gzip.status===200&&flightReady&&fallback.includes('WebGL 2');
-    const record={base,passed,initial,gzip,flightReady,survey,links,fallback,external,errors};checks.push(record);
+    const record={base,passed,initial,gzip,previews,flightReady,survey,links,fallback,external,errors};checks.push(record);
     console.log(JSON.stringify(record));await page.close();
   }
 }finally{

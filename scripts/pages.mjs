@@ -90,8 +90,10 @@ for(const f of pairs)await copyFile(join('docs',plates,f),join(city,plates,f));
 
 const comparisons='comparisons/defences';
 await mkdir(join(city,comparisons));
-const gallery=await read(join('docs',comparisons,'index.html'));
-await textFile('city/'+comparisons+'/index.html',gallery.replace('<body>','<body data-viewer="../../">'));
+const gallery=(await read(join('docs',comparisons,'index.html')))
+  .replace('href="data:,"','href="../../favicon.svg"')
+  .replace('<body>','<body data-viewer="../../">');
+await textFile('city/'+comparisons+'/index.html',gallery);
 for(const name of await readdir(join('docs',comparisons))){
   if(name.endsWith('.webp'))await copyFile(join('docs',comparisons,name),join(city,comparisons,name));
 }

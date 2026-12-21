@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-20T22:14:17.212Z",
+  "capturedAt": "2026-12-21T09:20:42.953Z",
   "browserVersion": "159.0.8154.110",
   "checks": [
     {
@@ -34,10 +34,10 @@
         "revision": "3019.21",
         "reference": "ROTK-V.1",
         "stats": {
-          "fps": 27.09502612734663,
-          "frameMs": 36.907142857142844,
+          "fps": 20.6262891430714,
+          "frameMs": 48.481818181818284,
           "drawCalls": 834,
-          "triangles": 6140721,
+          "triangles": 6141189,
           "loadedSectors": 0,
           "resolution": "1440 × 900",
           "speed": 0
@@ -73,6 +73,12 @@
           139
         ],
         "bytes": 56154893
+      },
+      "previews": {
+        "count": 100,
+        "url": "http://127.0.0.1:8139/textures/views.webp",
+        "width": 1120,
+        "height": 2800
       },
       "flightReady": true,
       "survey": "http://127.0.0.1:8139/Seven-Circles.html?plot=house-013#plots",
@@ -123,10 +129,10 @@
         "revision": "3019.21",
         "reference": "ROTK-V.1",
         "stats": {
-          "fps": 29.03600464576072,
-          "frameMs": 34.440000000000026,
+          "fps": 14.116816657843684,
+          "frameMs": 70.83749999999986,
           "drawCalls": 834,
-          "triangles": 6140721,
+          "triangles": 6141189,
           "loadedSectors": 0,
           "resolution": "1440 × 900",
           "speed": 0
@@ -162,6 +168,12 @@
           139
         ],
         "bytes": 56154893
+      },
+      "previews": {
+        "count": 100,
+        "url": "http://127.0.0.1:8139/exhibits/minas-tirith/textures/views.webp",
+        "width": 1120,
+        "height": 2800
       },
       "flightReady": true,
       "survey": "http://127.0.0.1:8139/exhibits/minas-tirith/Seven-Circles.html?plot=house-013#plots",
